@@ -81,6 +81,28 @@ grep -q 'SurfaceLayout\.layout' "$REPO_DIR/shell/shell.qml" 2>/dev/null \
     && pass "shell.qml forces the SurfaceLayout singleton to exist" \
     || fail "shell.qml never references SurfaceLayout, so its IPC target is not registered"
 
+grep -q 'historyLimit: 51' "$FILE" 2>/dev/null \
+    && pass "history keeps 50 undos" \
+    || fail "historyLimit: 51 missing"
+
+grep -q 'property var history' "$FILE" 2>/dev/null \
+    && pass "history snapshots exist" \
+    || fail "no history property"
+
+grep -q 'function undo()' "$FILE" 2>/dev/null \
+    && pass "undo exists" \
+    || fail "no undo()"
+
+grep -q 'function redo()' "$FILE" 2>/dev/null \
+    && pass "redo exists" \
+    || fail "no redo()"
+
+# The suite already pins a single `GlobalConfig.layout.surfaces =` assignment.
+# That shared writer is what undo/redo must reuse; a second assignment fails it.
+grep -q 'function applySnapshot(' "$FILE" 2>/dev/null \
+    && pass "undo/redo share one writer" \
+    || fail "no applySnapshot()"
+
 echo ""
 echo "layout_service_test: $PASS passed, $FAIL failed"
 [[ $FAIL -eq 0 ]]

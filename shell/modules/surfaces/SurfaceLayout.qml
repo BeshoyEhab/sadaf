@@ -32,6 +32,16 @@ Singleton {
 
     readonly property var frame: LayoutSchema.frameSurface(layout)
 
+    // ── History ─────────────────────────────────────────────────────────────
+    // One snapshot per committed state: the initial layout plus the result of
+    // each edit, so the last 50 edits can be undone. Session-only.
+    readonly property int historyLimit: 51
+    property var history: []
+    property int historyIndex: -1
+    readonly property bool canUndo: historyIndex > 0
+    readonly property bool canRedo: historyIndex >= 0 && historyIndex < history.length - 1
+    property string lastError: ""
+
     function focusedScreenName(): string {
         const monitor = Hypr.focusedMonitor;
         return monitor && monitor.name ? monitor.name : "*";
@@ -149,17 +159,96 @@ Singleton {
     }
 
     function commit(next): bool {
+        const normalized = LayoutSchema.normalize(next);
+        const after = JSON.stringify(normalized.surfaces);
+        const stored = GlobalConfig.layout.surfaces;
+        const storedJson = stored && stored.length ? layoutJson(stored) : "";
+        // Already stored: answer ok without pushing history, so an edit that
+        // changes nothing does not consume an undo step.
+        if (storedJson === after)
+            return true;
+
+        const schema = LayoutSchema.validate(normalized, knownIds);
+        if (!schema.ok) {
+            lastError = schema.errors.length ? schema.errors[0].message : "invalid layout";
+            console.warn("[layout] refused:", JSON.stringify(schema.errors.slice(0, 3)));
+            return false;
+        }
+        const itemErrors = widgetErrors(normalized);
+        if (itemErrors.length > 0) {
+            lastError = itemErrors[0];
+            console.warn("[layout] refused:", JSON.stringify(itemErrors.slice(0, 3)));
+            return false;
+        }
+
+        // On the very first write nothing is stored yet, so the "before" state
+        // is the in-memory migration the bar is currently showing.
+        const before = storedJson || JSON.stringify(LayoutSchema.normalize(root.layout).surfaces);
+        if (!applySnapshot(after))
+            return false;
+        pushHistory(before, after);
+        lastError = "";
+        return true;
+    }
+
+    function layoutJson(surfaces): string {
+        return JSON.stringify(LayoutSchema.normalize({ surfaces: surfaces || [] }).surfaces);
+    }
+
+    // The only place that assigns the config, so undo/redo and commit cannot
+    // drift apart. Returns false (and sets lastError) on a bad snapshot.
+    function applySnapshot(json): bool {
+        var parsed;
+        try {
+            parsed = JSON.parse(json);
+        } catch (e) {
+            lastError = String(e);
+            return false;
+        }
+        const surfaces = Array.isArray(parsed) ? parsed : (parsed.surfaces || []);
+        const next = LayoutSchema.normalize({ version: 1, surfaces: surfaces });
         const schema = LayoutSchema.validate(next, knownIds);
         if (!schema.ok) {
-            console.warn("[layout] refused:", JSON.stringify(schema.errors.slice(0, 3)));
+            lastError = schema.errors.length ? schema.errors[0].message : "invalid layout";
             return false;
         }
         const itemErrors = widgetErrors(next);
         if (itemErrors.length > 0) {
-            console.warn("[layout] refused:", JSON.stringify(itemErrors.slice(0, 3)));
+            lastError = itemErrors[0];
             return false;
         }
         GlobalConfig.layout.surfaces = next.surfaces;
+        return true;
+    }
+
+    function pushHistory(before, after): void {
+        var next = history.slice(0, historyIndex + 1);
+        if (next.length === 0)
+            next.push(before);
+        next.push(after);
+        while (next.length > historyLimit)
+            next.shift();
+        history = next;
+        historyIndex = next.length - 1;
+    }
+
+    function undo(): bool {
+        if (!canUndo)
+            return false;
+        const target = historyIndex - 1;
+        if (!applySnapshot(history[target]))
+            return false;
+        historyIndex = target;
+        return true;
+    }
+
+    function redo(): bool {
+        if (!canRedo)
+            return false;
+        const target = historyIndex + 1;
+        if (!applySnapshot(history[target]))
+            return false;
+        historyIndex = target;
         return true;
     }
 
@@ -259,6 +348,14 @@ Singleton {
 
         function validate(): string {
             return JSON.stringify(LayoutSchema.validate(root.layout, root.knownIds));
+        }
+
+        function undo(): string {
+            return root.undo() ? "ok" : "refused";
+        }
+
+        function redo(): string {
+            return root.redo() ? "ok" : "refused";
         }
 
         function detach(type: string): string {
