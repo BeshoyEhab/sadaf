@@ -68,6 +68,7 @@ Item {
     }
 
     function checkPopout(pos: real): void {
+        if (LayoutEditor.active) return;
         const ch = findEntry(pos);
 
         if (ch?.entryId !== "tray")

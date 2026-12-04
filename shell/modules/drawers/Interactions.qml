@@ -8,6 +8,7 @@ import qs.components.controls
 import qs.services
 import qs.modules.bar as Bar
 import qs.modules.bar.popouts as BarPopouts
+import qs.modules.surfaces
 
 CustomMouseArea {
     id: root
@@ -117,6 +118,8 @@ CustomMouseArea {
     }
 
     function onWheel(event: WheelEvent): void {
+        if (LayoutEditor.active)
+            return;
         if (hideForFullscreen)
             return;
         if (inBarArea(event.x, event.y)) {
@@ -131,6 +134,8 @@ CustomMouseArea {
 
     onPressed: event => dragStart = Qt.point(event.x, event.y)
     onContainsMouseChanged: {
+        if (LayoutEditor.active)
+            return;
         if (!containsMouse) {
             // Only hide if not activated by shortcut
             if (!osdShortcutActive) {
@@ -166,6 +171,8 @@ CustomMouseArea {
     }
 
     onPositionChanged: event => {
+        if (LayoutEditor.active)
+            return;
         if (popouts.isDetached)
             return;
 

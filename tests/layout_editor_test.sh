@@ -85,6 +85,30 @@ SPIKE_REFS=$(grep -rn 'LayoutSpike' "$REPO_DIR/shell" "$REPO_DIR/tests" --includ
     && pass "no LayoutSpike references remain" \
     || fail "$SPIKE_REFS LayoutSpike reference(s) remain"
 
+grep -q 'LayoutEditor.active ? WlrLayer.Overlay' "$CONTENT" 2>/dev/null \
+    && pass "ContentWindow forces the Overlay layer while editing" \
+    || fail "layer override missing"
+grep -q 'mask: LayoutEditor.active ? fullScreenRegion' "$CONTENT" 2>/dev/null \
+    && pass "ContentWindow masks the full screen while editing" \
+    || fail "full-screen mask override missing"
+grep -q 'hasFullscreen ? emptyRegion : regions' "$CONTENT" 2>/dev/null \
+    && pass "the normal mask expression is intact" \
+    || fail "the normal mask expression was lost"
+grep -q '#08ffffff' "$CONTENT" 2>/dev/null \
+    && fail "the spike tint is still in ContentWindow" \
+    || pass "the spike tint is gone"
+
+grep -q '^import qs.modules.surfaces' "$INTERACTIONS" 2>/dev/null \
+    && pass "Interactions imports the surfaces module" \
+    || fail "Interactions does not import qs.modules.surfaces"
+GUARDS=$(grep -c 'if (LayoutEditor.active)' "$INTERACTIONS" 2>/dev/null || true)
+[[ "$GUARDS" -ge 3 ]] \
+    && pass "Interactions no-ops hover/wheel while editing ($GUARDS guards)" \
+    || fail "expected 3 editing guards in Interactions, found $GUARDS"
+grep -A1 'function checkPopout' "$BAR" 2>/dev/null | grep -q 'if (LayoutEditor.active) return;' \
+    && pass "Bar.checkPopout is a no-op while editing" \
+    || fail "checkPopout does not guard LayoutEditor.active"
+
 echo ""
 echo "layout_editor_test: $PASS passed, $FAIL failed"
 [[ $FAIL -eq 0 ]]

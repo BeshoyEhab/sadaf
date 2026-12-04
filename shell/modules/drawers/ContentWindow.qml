@@ -321,13 +321,6 @@ StyledWindow {
         }
     }
 
-    // Spike-only proof that the forced layer surface covers the whole screen.
-    Rectangle {
-        anchors.fill: parent
-        color: "#08ffffff"
-        visible: LayoutEditor.active
-    }
-
     component PanelBg: BlobRect {
         required property Item panel
         property real deformAmount: 0.15
