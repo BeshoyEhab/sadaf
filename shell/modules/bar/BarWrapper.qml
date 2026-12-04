@@ -5,6 +5,7 @@ import Quickshell
 import Caelestia.Config
 import qs.components
 import qs.utils
+import qs.modules.surfaces
 import qs.modules.bar.popouts as BarPopouts
 
 Item {
@@ -34,7 +35,7 @@ Item {
             return Config.border.thickness;
         return isVertical ? contentWidth : contentHeight;
     }
-    readonly property bool shouldBeVisible: !hideForFullscreen && !disabled && (Config.bar.persistent || visibilities.bar || isHovered)
+    readonly property bool shouldBeVisible: !hideForFullscreen && !disabled && (LayoutSpike.active || Config.bar.persistent || visibilities.bar || isHovered)
 
     property bool isHovered
 
@@ -103,6 +104,20 @@ Item {
             visibilities: root.visibilities
             popouts: root.popouts // qmllint disable incompatible-type
             fullscreen: root.fullscreen
+        }
+
+        onLoaded: {
+            const hosts = (content.item as Bar)?.regionHosts;
+            if (!hosts)
+                return;
+            LayoutSpike.register(root.screen.name, "start", hosts.start);
+            LayoutSpike.register(root.screen.name, "center", hosts.center);
+            LayoutSpike.register(root.screen.name, "end", hosts.end);
+        }
+
+        onStatusChanged: {
+            if (content.status === Loader.Null)
+                LayoutSpike.unregister(root.screen.name);
         }
     }
 }

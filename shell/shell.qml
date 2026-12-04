@@ -31,6 +31,7 @@ ShellRoot {
     // exist even on a shell with no bar. The surface renderers bind too.
     QtObject {
         readonly property var layoutState: SurfaceLayout.layout
+        readonly property bool spikeActive: LayoutSpike.active
     }
 
     Background {}

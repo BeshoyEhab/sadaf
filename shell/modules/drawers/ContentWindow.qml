@@ -12,6 +12,7 @@ import qs.components
 import qs.components.containers
 import qs.services
 import qs.modules.bar
+import qs.modules.surfaces
 
 StyledWindow {
     id: root
@@ -64,10 +65,10 @@ StyledWindow {
 
     name: "drawers"
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: (fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top
-    WlrLayershell.keyboardFocus: visibilities.launcher || visibilities.session || visibilities.workspaceOverview ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.layer: LayoutSpike.active ? WlrLayer.Overlay : ((fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top)
+    WlrLayershell.keyboardFocus: LayoutSpike.active || visibilities.launcher || visibilities.session || visibilities.workspaceOverview ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    mask: visibilities.workspaceOverview ? fullScreenRegion : (hasFullscreen ? emptyRegion : regions)
+    mask: LayoutSpike.active ? fullScreenRegion : (visibilities.workspaceOverview ? fullScreenRegion : (hasFullscreen ? emptyRegion : regions))
 
     anchors.top: true
     anchors.bottom: true
@@ -317,6 +318,13 @@ StyledWindow {
 
             Component.onCompleted: Visibilities.bars.set(root.screen, this)
         }
+    }
+
+    // Spike-only proof that the forced layer surface covers the whole screen.
+    Rectangle {
+        anchors.fill: parent
+        color: "#08ffffff"
+        visible: LayoutSpike.active
     }
 
     component PanelBg: BlobRect {

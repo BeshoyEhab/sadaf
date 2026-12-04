@@ -201,6 +201,51 @@ Singleton {
         return commit(LayoutSchema.setSurfaceEnabled(layout, surfaceId, on !== false));
     }
 
+    // ── Spike (Task 1) ───────────────────────────────────────────────────────
+    // Only proves the geometry and one drop round-trip. Snapshots the layout
+    // before writing so spikeUndo can restore it exactly.
+    property string spikeUndoSnapshot: ""
+
+    function spikeDropTo(x: real, y: real): string {
+        const target = LayoutSpike.targetAt(x, y);
+        if (!target)
+            return "no-target";
+        const snapshot = JSON.stringify(LayoutSchema.normalize(root.layout).surfaces);
+        const next = LayoutSchema.normalize(root.layout);
+        const frame = LayoutSchema.frameSurface(next);
+        if (!frame)
+            return "no-frame";
+
+        var clock = null;
+        for (var r = 0; r < LayoutSchema.REGION_NAMES.length && !clock; r++) {
+            const list = frame.regions[LayoutSchema.REGION_NAMES[r]];
+            for (var i = 0; i < list.length; i++) {
+                if (list[i].type !== "clock")
+                    continue;
+                clock = list.splice(i, 1)[0];
+                break;
+            }
+        }
+        if (!clock)
+            return "no-clock";
+
+        frame.regions[target.region].splice(0, 0, clock);
+        if (!commit(next))
+            return "refused";
+        root.spikeUndoSnapshot = snapshot;
+        return "ok";
+    }
+
+    function spikeUndoCommit(): string {
+        if (!root.spikeUndoSnapshot)
+            return "nothing";
+        const parsed = JSON.parse(root.spikeUndoSnapshot);
+        if (!commit({ version: 1, surfaces: parsed }))
+            return "refused";
+        root.spikeUndoSnapshot = "";
+        return "ok";
+    }
+
     IpcHandler {
         target: "layout"
 
@@ -270,6 +315,25 @@ Singleton {
 
         function popoverStateOn(surfaceId: string): string {
             return root.describeBroker(root.brokerFor(surfaceId));
+        }
+
+        // Spike (Task 1): edit toggle, target rects, one drop, one undo.
+        function spikeEdit(state: string): string {
+            LayoutSpike.active = state !== "off";
+            LayoutSpike.screenName = LayoutSpike.active ? root.focusedScreenName() : "";
+            return LayoutSpike.active ? "on" : "off";
+        }
+
+        function spikeTargets(): string {
+            return LayoutSpike.targetsJson();
+        }
+
+        function spikeDrop(x: real, y: real): string {
+            return root.spikeDropTo(x, y);
+        }
+
+        function spikeUndo(): string {
+            return root.spikeUndoCommit();
         }
     }
 }

@@ -32,6 +32,10 @@ Item {
 
     readonly property int activeWindowMaxHeight: Math.max(0, centerWrapper.height - root.vPadding * 2)
 
+    // The three region hosts, read by BarWrapper once the bar loads so the
+    // editor can ask each host for its live widget rects.
+    readonly property var regionHosts: ({ start: startHost, center: centerHost, end: endHost })
+
     function closeTray(): void {
         if (!Config.bar.tray.compact)
             return;
