@@ -65,10 +65,10 @@ StyledWindow {
 
     name: "drawers"
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: LayoutSpike.active ? WlrLayer.Overlay : ((fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top)
-    WlrLayershell.keyboardFocus: LayoutSpike.active || visibilities.launcher || visibilities.session || visibilities.workspaceOverview ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.layer: LayoutEditor.active ? WlrLayer.Overlay : ((fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top)
+    WlrLayershell.keyboardFocus: LayoutEditor.active || visibilities.launcher || visibilities.session || visibilities.workspaceOverview ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    mask: LayoutSpike.active ? fullScreenRegion : (visibilities.workspaceOverview ? fullScreenRegion : (hasFullscreen ? emptyRegion : regions))
+    mask: LayoutEditor.active ? fullScreenRegion : (visibilities.workspaceOverview ? fullScreenRegion : (hasFullscreen ? emptyRegion : regions))
 
     anchors.top: true
     anchors.bottom: true
@@ -315,6 +315,7 @@ StyledWindow {
             popouts: panels.popouts
 
             fullscreen: root.hasFullscreen
+            forceVisible: LayoutEditor.active && LayoutEditor.screenName === root.screen?.name
 
             Component.onCompleted: Visibilities.bars.set(root.screen, this)
         }
@@ -324,7 +325,7 @@ StyledWindow {
     Rectangle {
         anchors.fill: parent
         color: "#08ffffff"
-        visible: LayoutSpike.active
+        visible: LayoutEditor.active
     }
 
     component PanelBg: BlobRect {

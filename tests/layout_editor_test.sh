@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Structural gate for the layout editor: state, target registry, dock wiring
+# and the layer/mask override. Behaviour is covered by layout_edit_math_test.js
+# (pure math) and the opt-in tests/layout_editor_e2e.sh (live IPC).
+set -uo pipefail
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+EDITOR="$REPO_DIR/shell/modules/surfaces/LayoutEditor.qml"
+WRAPPER="$REPO_DIR/shell/modules/bar/BarWrapper.qml"
+BAR="$REPO_DIR/shell/modules/bar/Bar.qml"
+CONTENT="$REPO_DIR/shell/modules/drawers/ContentWindow.qml"
+INTERACTIONS="$REPO_DIR/shell/modules/drawers/Interactions.qml"
+SHELL="$REPO_DIR/shell/shell.qml"
+PASS=0
+FAIL=0
+
+pass() { echo -e "  \033[0;32mPASS\033[0m $1"; ((++PASS)); }
+fail() { echo -e "  \033[0;31mFAIL\033[0m $1"; ((++FAIL)); }
+
+echo "═══ layout_editor ═══"
+
+[[ -f "$EDITOR" ]] && pass "LayoutEditor.qml exists" || fail "missing $EDITOR"
+grep -q '^pragma Singleton' "$EDITOR" 2>/dev/null \
+    && pass "LayoutEditor is a singleton" \
+    || fail "LayoutEditor.qml is not a singleton"
+grep -q 'import qs.services' "$EDITOR" 2>/dev/null \
+    && pass "imports qs.services (Hypr, Visibilities)" \
+    || fail "missing import qs.services"
+
+grep -q 'fullscreen' "$EDITOR" 2>/dev/null \
+    && grep -q '"fullscreen"' "$EDITOR" 2>/dev/null \
+    && pass "enter() refuses fullscreen" \
+    || fail "no fullscreen refusal"
+grep -q 'active = false' "$EDITOR" 2>/dev/null \
+    && pass "leave() clears active" \
+    || fail "leave() does not clear active"
+grep -q 'HISTORY_LIMIT\|historyLimit' "$EDITOR" 2>/dev/null \
+    && fail "history lives in LayoutEditor (must stay in SurfaceLayout)" \
+    || pass "no history in LayoutEditor"
+grep -q 'screenName !== root.screenName\|screenName === root.screenName' "$EDITOR" 2>/dev/null \
+    && grep -q 'return null' "$EDITOR" 2>/dev/null \
+    && pass "targets are filtered by screen" \
+    || fail "no screen filter in the target provider"
+grep -q '!w.allowHelpers' "$EDITOR" 2>/dev/null \
+    && grep -q 'Repeater' "$EDITOR" 2>/dev/null \
+    && fail "LayoutEditor renders with a Repeater (should be data only)" \
+    || pass "palette excludes helpers by capability, data singleton only"
+grep -q 'group\.children' "$EDITOR" 2>/dev/null \
+    && fail "palette branches on the group id" \
+    || pass "palette never branches on the group id"
+grep -q 'function registerWindow(' "$EDITOR" 2>/dev/null \
+    && pass "registerWindow exists" \
+    || fail "no registerWindow()"
+
+grep -q 'forceVisible' "$WRAPPER" 2>/dev/null \
+    && grep -q 'shouldBeVisible.*forceVisible\|forceVisible.*shouldBeVisible' "$WRAPPER" 2>/dev/null \
+    && pass "BarWrapper.forceVisible is part of shouldBeVisible" \
+    || fail "forceVisible is not wired into shouldBeVisible"
+grep -q 'LayoutEditor.registerSurface' "$WRAPPER" 2>/dev/null \
+    && pass "BarWrapper registers via LayoutEditor" \
+    || fail "BarWrapper does not call LayoutEditor.registerSurface"
+for region in start center end; do
+    grep -q "\"$region\"" "$WRAPPER" 2>/dev/null \
+        && pass "BarWrapper registers $region" \
+        || fail "BarWrapper never registers $region"
+done
+grep -q 'Component.onDestruction' "$WRAPPER" 2>/dev/null \
+    && grep -q 'unregisterSurface' "$WRAPPER" 2>/dev/null \
+    && pass "BarWrapper unregisters its regions" \
+    || fail "BarWrapper never unregisters"
+
+grep -q 'regionHosts' "$BAR" 2>/dev/null \
+    && pass "Bar exposes regionHosts" \
+    || fail "Bar has no regionHosts"
+
+grep -q 'LayoutEditor.active' "$SHELL" 2>/dev/null \
+    && pass "shell.qml forces LayoutEditor to exist" \
+    || fail "shell.qml never references LayoutEditor"
+grep -q 'LayoutEditor.active' "$CONTENT" 2>/dev/null \
+    && pass "ContentWindow binds the editor state" \
+    || fail "ContentWindow does not bind LayoutEditor.active"
+
+SPIKE_REFS=$(grep -rn 'LayoutSpike' "$REPO_DIR/shell" "$REPO_DIR/tests" --include='*.qml' --include='*.js' --include='*.sh' 2>/dev/null | grep -v '/upstream/' | grep -v 'layout_editor_test.sh' | wc -l)
+[[ "$SPIKE_REFS" -eq 0 ]] \
+    && pass "no LayoutSpike references remain" \
+    || fail "$SPIKE_REFS LayoutSpike reference(s) remain"
+
+echo ""
+echo "layout_editor_test: $PASS passed, $FAIL failed"
+[[ $FAIL -eq 0 ]]

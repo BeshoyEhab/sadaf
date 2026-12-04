@@ -35,9 +35,21 @@ Item {
             return Config.border.thickness;
         return isVertical ? contentWidth : contentHeight;
     }
-    readonly property bool shouldBeVisible: !hideForFullscreen && !disabled && (LayoutSpike.active || Config.bar.persistent || visibilities.bar || isHovered)
+    readonly property bool shouldBeVisible: !disabled && (forceVisible || (!hideForFullscreen && (Config.bar.persistent || visibilities.bar || isHovered)))
+
+    // The editor forces the dock on even when it would normally be hidden, so
+    // its widget rects exist while editing.
+    property bool forceVisible: false
 
     property bool isHovered
+
+    function unregisterRegions(): void {
+        const name = root.screen.name;
+        for (const region of ["start", "center", "end"])
+            LayoutEditor.unregisterSurface("shell:" + name + ":" + region);
+    }
+
+    Component.onDestruction: root.unregisterRegions()
 
     // A popover must not outlive the bar it is anchored to. The popout renderer
     // lives in Panels, not inside this wrapper's Loader, so a fast pointer exit
@@ -110,14 +122,17 @@ Item {
             const hosts = (content.item as Bar)?.regionHosts;
             if (!hosts)
                 return;
-            LayoutSpike.register(root.screen.name, "start", hosts.start);
-            LayoutSpike.register(root.screen.name, "center", hosts.center);
-            LayoutSpike.register(root.screen.name, "end", hosts.end);
+            const name = root.screen.name;
+            for (const region of ["start", "center", "end"]) {
+                const host = hosts[region];
+                if (host)
+                    LayoutEditor.registerSurface("shell:" + name + ":" + region, name, () => LayoutEditor.regionTarget(name, region, host));
+            }
         }
 
         onStatusChanged: {
             if (content.status === Loader.Null)
-                LayoutSpike.unregister(root.screen.name);
+                root.unregisterRegions();
         }
     }
 }
