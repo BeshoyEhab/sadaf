@@ -163,4 +163,40 @@ assert(L.nextInstanceId("clock", []) === "clock", "first instance is the type");
 assert(L.nextInstanceId("clock", [{ instance: "clock" }]) === "clock-2", "second instance gets -2");
 assert(L.nextInstanceId("clock", [{ instance: "clock" }, { instance: "clock-2" }]) === "clock-3", "third instance gets -3");
 
+// ── Editor mutators ─────────────────────────────────────────────────────────
+const moved = L.moveWidget(migrated, { surfaceId: "shell", region: "end", instance: "clock" },
+                           { surfaceId: "shell", region: "start", index: 0 });
+eq(types(L.frameSurface(moved).regions.start), "clock,logo,workspaces", "frame reorder lands at the index");
+eq(types(L.frameSurface(moved).regions.end), "tray,statusIcons,power", "source region loses the item");
+eq(moved.surfaces[0].regions.start[0].instance, "clock", "instance preserved on move");
+assert(L.validate(moved, ids).ok, "moveWidget output validates");
+eq(JSON.stringify(migrated.surfaces), JSON.stringify(L.fromBarEntries(entries, regions, ids).surfaces),
+   "moveWidget does not mutate its input");
+
+const toWin = L.moveWidget(migrated, { surfaceId: "shell", region: "end", instance: "clock" },
+                           { create: "window", screen: "eDP-1" });
+eq(L.windowsFor(toWin, "eDP-1").length, 1, "move to a new window creates the surface");
+eq(L.windowsFor(toWin, "eDP-1")[0].items[0].instance, "clock", "moved item keeps its instance");
+eq(L.frameSurface(toWin).regions.end.some(i => i.type === "clock"), false, "moved item left the frame");
+
+const winBack = L.moveWidget(toWin, { surfaceId: L.windowsFor(toWin, "eDP-1")[0].id, region: "", instance: "clock" },
+                             { surfaceId: "shell", region: "end", index: 1 });
+eq(types(L.frameSurface(winBack).regions.end), "tray,clock,statusIcons,power", "window to frame restores the order");
+eq(winBack.surfaces.some(s => s.kind === "window"), false, "emptied window surface is removed");
+
+const removedLogo = L.removeWidget(migrated, { surfaceId: "shell", region: "start", instance: "logo" });
+eq(types(L.frameSurface(removedLogo).regions.start), "workspaces", "removeWidget removes a frame item");
+assert(L.frameSurface(removedLogo) !== null, "the frame is never removed");
+
+const added = L.addWidgetToFrame(migrated, "clock", "start", 1);
+eq(types(L.frameSurface(added).regions.start), "logo,clock,workspaces", "addWidgetToFrame inserts at the index");
+eq(L.frameSurface(added).regions.start[1].instance, "clock-2", "second clock gets clock-2");
+assert(L.validate(added, ids).ok, "addWidgetToFrame output validates");
+eq(JSON.stringify(L.addWidgetToFrame(migrated, "clock", "nope", 0).surfaces),
+   JSON.stringify(L.normalize(migrated).surfaces), "unknown region is a no-op");
+const taken = L.takeWidget(migrated, { surfaceId: "shell", region: "end", instance: "missing" });
+eq(taken.item, null, "missing ref yields no item");
+eq(JSON.stringify(taken.layout.surfaces), JSON.stringify(L.normalize(migrated).surfaces),
+   "missing ref leaves the layout untouched");
+
 console.log("\nlayout_schema_test: all assertions passed");

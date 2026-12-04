@@ -489,3 +489,156 @@ function setSurfaceEnabled(layout, id, enabled) {
     }
     return base;
 }
+
+// ── Editor mutators ─────────────────────────────────────────────────────────
+// A `ref` is `{surfaceId, region, instance}`; `region` only identifies a frame
+// region. A `target` is `{surfaceId, region, index}` for an existing surface,
+// or `{create: "window"|"panel", slot?, mount?, screen?}` for a new one.
+// `index < 0` appends. Every function normalizes and returns a new layout.
+
+function findInstance(list, instance) {
+    var items = list || [];
+    for (var i = 0; i < items.length; i++) {
+        if (items[i].instance === instance)
+            return i;
+    }
+    return -1;
+}
+
+function listFor(surface, region) {
+    if (!surface)
+        return null;
+    if (surface.kind === "frame") {
+        if (REGION_NAMES.indexOf(region) === -1)
+            return null;
+        return surface.regions[region];
+    }
+    return surface.items;
+}
+
+function clampIndex(index, length) {
+    if (typeof index !== "number" || index < 0)
+        return length;
+    return index > length ? length : index;
+}
+
+function takeWidget(layout, ref) {
+    var base = normalize(layout);
+    var result = { layout: base, item: null };
+    if (!ref || !ref.surfaceId)
+        return result;
+    var surface = surfaceById(base, ref.surfaceId);
+    if (!surface)
+        return result;
+
+    var regions = surface.kind === "frame"
+        ? (ref.region ? [ref.region] : REGION_NAMES)
+        : [""];
+    for (var r = 0; r < regions.length && result.item === null; r++) {
+        var list = listFor(surface, regions[r]);
+        if (!list)
+            continue;
+        var index = findInstance(list, ref.instance);
+        if (index === -1)
+            continue;
+        result.item = list.splice(index, 1)[0];
+        if (surface.kind === "frame") {
+            result.item.region = regions[r];
+            result.item.index = index;
+        }
+    }
+
+    if (result.item !== null && surface.kind !== "frame" && surface.items.length === 0)
+        base.surfaces = base.surfaces.filter(function (s) { return s.id !== surface.id; });
+    return result;
+}
+
+function insertWidget(layout, item, target) {
+    var base = normalize(layout);
+    var dest = target || {};
+    var moved = normalizeItem(item, []);
+    var create = dest.create || "";
+
+    if (create === "window" || create === "panel") {
+        var kind = create;
+        var id = nextSurfaceId(kind, base.surfaces);
+        var surface = emptySurface(kind, id, dest.mount || defaultMount(kind), dest.slot || "", dest.screen || "*");
+        if (kind === "window")
+            surface.title = "caelestia-window:" + id;
+        moved.region = "";
+        moved.index = 0;
+        surface.items.push(moved);
+        base.surfaces.push(surface);
+        return base;
+    }
+
+    var existing = surfaceById(base, dest.surfaceId);
+    if (!existing)
+        return base;
+    var list = listFor(existing, dest.region);
+    if (!list)
+        return base;
+    var at = clampIndex(dest.index, list.length);
+    moved.region = existing.kind === "frame" ? dest.region : "";
+    moved.index = at;
+    list.splice(at, 0, moved);
+    return base;
+}
+
+function targetIsValid(base, target) {
+    var dest = target || {};
+    if (dest.create === "window" || dest.create === "panel")
+        return true;
+    return listFor(surfaceById(base, dest.surfaceId), dest.region) !== null;
+}
+
+function moveWidget(layout, ref, target) {
+    var base = normalize(layout);
+    if (!targetIsValid(base, target))
+        return base;
+    var taken = takeWidget(base, ref);
+    if (taken.item === null)
+        return taken.layout;
+    return insertWidget(taken.layout, taken.item, target);
+}
+
+function removeWidget(layout, ref) {
+    return takeWidget(layout, ref).layout;
+}
+
+function surfaceInstances(surface) {
+    if (!surface)
+        return [];
+    if (surface.kind !== "frame")
+        return surface.items || [];
+    var out = [];
+    for (var r = 0; r < REGION_NAMES.length; r++)
+        out = out.concat(surface.regions[REGION_NAMES[r]] || []);
+    return out;
+}
+
+function addWidget(layout, type, target) {
+    var base = normalize(layout);
+    var dest = target || {};
+    var siblings = [];
+    if (!dest.create) {
+        var surface = surfaceById(base, dest.surfaceId);
+        var list = listFor(surface, dest.region);
+        if (!list)
+            return base;
+        // Instances are unique per surface, not per region: the frame spans
+        // three lists but is one surface, so `findInstance` must not see two
+        // "clock"s in two regions.
+        siblings = surfaceInstances(surface);
+    }
+    var item = normalizeItem({ type: type }, siblings);
+    return insertWidget(base, item, dest);
+}
+
+function addWidgetToFrame(layout, type, region, index) {
+    if (REGION_NAMES.indexOf(region) === -1)
+        return normalize(layout);
+    var frame = frameSurface(layout);
+    return addWidget(layout, type, { surfaceId: frame ? frame.id : "shell", region: region, index: index });
+}
+
