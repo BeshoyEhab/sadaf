@@ -31,6 +31,55 @@ Item {
     // Host contract, same properties a widget reads on the dock or in a window.
     readonly property real activeWindowMaxHeight: Math.max(0, height * 0.5)
 
+    // Screen-space provider for the layout editor. The dock's own provider
+    // covers the frame regions; this one covers the strip pinned inside it.
+    function target(): var {
+        if (!root.surface || !root.screen || root.screen.name !== LayoutEditor.screenName)
+            return null;
+        const host = root.horizontal ? row : column;
+        const origin = root.mapToItem(null, 0, 0);
+        const items = [];
+        const frames = host.frames || [];
+        for (var i = 0; i < frames.length; i++) {
+            const frame = frames[i];
+            if (!frame)
+                continue;
+            const instance = frame.item?.instance ?? "";
+            const p = frame.mapToItem(null, 0, 0);
+            items.push({
+                instance: instance,
+                type: frame.entryId ?? "",
+                x: p.x,
+                y: p.y,
+                w: frame.width,
+                h: frame.height,
+                rawIndex: LayoutEditor.rawIndexOf(host, instance, i)
+            });
+        }
+        return {
+            surfaceId: root.surface.id,
+            region: "",
+            kind: "panel",
+            orientation: root.horizontal ? "horizontal" : "vertical",
+            x: origin.x,
+            y: origin.y,
+            w: root.width,
+            h: root.height,
+            rawCount: root.surfaceItems.length,
+            items: items
+        };
+    }
+
+    Component.onCompleted: {
+        if (root.surface)
+            LayoutEditor.registerSurface("attached:" + root.surface.id, root.screen?.name ?? "", () => root.target());
+    }
+
+    Component.onDestruction: {
+        if (root.surface)
+            LayoutEditor.unregisterSurface("attached:" + root.surface.id);
+    }
+
     visible: surface ? surface.enabled !== false : false
     implicitWidth: horizontal ? row.implicitWidth : column.implicitWidth
     implicitHeight: horizontal ? row.implicitHeight : column.implicitHeight

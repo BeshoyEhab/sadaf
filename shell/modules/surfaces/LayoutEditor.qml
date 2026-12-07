@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.services
 import "../widgets/WidgetRegistry.js" as Registry
 
@@ -49,11 +50,29 @@ Singleton {
     property var surfaceProviders: []
     property var windowProviders: []
 
+    // Window geometry is the one thing a widget host cannot know: the
+    // compositor places the toplevel. Keyed by surface id, in screen
+    // coordinates (hyprctl's global `at` minus the monitor origin).
+    property var windowGeometry: ({})
+
     Timer {
         interval: 250
         repeat: true
         running: root.active
-        onTriggered: root.refreshTargets()
+        onTriggered: {
+            root.pollWindows();
+            root.refreshTargets();
+        }
+    }
+
+    Process {
+        id: clientsProc
+
+        command: ["hyprctl", "clients", "-j"]
+
+        stdout: StdioCollector {
+            onStreamFinished: root.readClients(text)
+        }
     }
 
     Timer {
@@ -169,6 +188,82 @@ Singleton {
         root.windowProviders = next;
     }
 
+    // ── Window geometry ──────────────────────────────────────────────────────
+    function pollWindows(): void {
+        if (!root.active || clientsProc.running)
+            return;
+        clientsProc.running = true;
+    }
+
+    // Parse `hyprctl clients -j` and keep the window surfaces on this screen.
+    // A failed read keeps the previous geometry rather than dropping every
+    // window target for a frame.
+    function readClients(raw: string): void {
+        const monitor = Hypr.focusedMonitor;
+        const originX = monitor ? monitor.x : 0;
+        const originY = monitor ? monitor.y : 0;
+        const next = {};
+        try {
+            const clients = JSON.parse(raw);
+            for (var i = 0; i < clients.length; i++) {
+                const client = clients[i] || {};
+                const title = client.title || "";
+                if (!title.startsWith("caelestia-window:"))
+                    continue;
+                const id = title.slice("caelestia-window:".length);
+                next[id] = {
+                    x: (client.at?.[0] ?? 0) - originX,
+                    y: (client.at?.[1] ?? 0) - originY,
+                    w: client.size?.[0] ?? 0,
+                    h: client.size?.[1] ?? 0,
+                    focusHistoryID: typeof client.focusHistoryID === "number" ? client.focusHistoryID : Infinity
+                };
+            }
+        } catch (e) {
+            return;
+        }
+        root.windowGeometry = next;
+        root.refreshTargets();
+    }
+
+    // Merge a window provider's local layout with the compositor geometry.
+    // A window with no geometry yet is skipped, never drawn at the origin.
+    function windowTarget(entry): var {
+        const local = entry.provider();
+        if (!local)
+            return null;
+        const geometry = root.windowGeometry[entry.surfaceId];
+        if (!geometry)
+            return null;
+        const items = [];
+        const source = local.items || [];
+        for (var i = 0; i < source.length; i++) {
+            const item = source[i];
+            items.push({
+                instance: item.instance,
+                type: item.type,
+                x: geometry.x + item.x,
+                y: geometry.y + item.y,
+                w: item.w,
+                h: item.h,
+                rawIndex: item.rawIndex
+            });
+        }
+        return {
+            surfaceId: local.surfaceId,
+            region: "",
+            kind: "window",
+            orientation: local.orientation,
+            x: geometry.x,
+            y: geometry.y,
+            w: geometry.w,
+            h: geometry.h,
+            focusHistoryID: geometry.focusHistoryID,
+            rawCount: local.rawCount,
+            items: items
+        };
+    }
+
     // ── Targets ──────────────────────────────────────────────────────────────
     function rawIndexOf(host, instance, fallback): int {
         const list = host.items || [];
@@ -237,7 +332,7 @@ Singleton {
             const win = root.windowProviders[w];
             if (win.screenName && win.screenName !== root.screenName)
                 continue;
-            const target = win.provider();
+            const target = root.windowTarget(win);
             if (target)
                 out.push(target);
         }

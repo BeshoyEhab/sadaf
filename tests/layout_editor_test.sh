@@ -109,6 +109,49 @@ grep -A1 'function checkPopout' "$BAR" 2>/dev/null | grep -q 'if (LayoutEditor.a
     && pass "Bar.checkPopout is a no-op while editing" \
     || fail "checkPopout does not guard LayoutEditor.active"
 
+# ── Task 7: slots, panels and windows register their targets ────────────────
+SLOT="$REPO_DIR/shell/modules/surfaces/FrameSlot.qml"
+PANEL="$REPO_DIR/shell/modules/surfaces/PanelSurface.qml"
+WINDOW="$REPO_DIR/shell/modules/surfaces/WindowSurface.qml"
+
+grep -q 'LayoutEditor.registerSurface("attached:" + root.surface.id' "$SLOT" 2>/dev/null \
+    && pass "FrameSlot registers an attached panel target" \
+    || fail "FrameSlot does not register with LayoutEditor"
+grep -q 'LayoutEditor.unregisterSurface("attached:" + root.surface.id' "$SLOT" 2>/dev/null \
+    && pass "FrameSlot unregisters on destruction" \
+    || fail "FrameSlot never unregisters"
+grep -q 'kind: "panel"' "$SLOT" 2>/dev/null \
+    && pass "FrameSlot targets are panel kind" \
+    || fail "FrameSlot target kind is not panel"
+
+grep -q 'LayoutEditor.registerSurface' "$PANEL" 2>/dev/null \
+    && pass "PanelSurface registers with LayoutEditor" \
+    || fail "PanelSurface does not register"
+grep -q 'LayoutEditor.unregisterSurface' "$PANEL" 2>/dev/null \
+    && pass "PanelSurface unregisters on destruction" \
+    || fail "PanelSurface never unregisters"
+grep -q 'oy = panel.screen.height - bottom - panel.height' "$PANEL" 2>/dev/null \
+    && pass "PanelSurface places bottom panels inside the reserved border" \
+    || fail "PanelSurface has no bottom origin"
+grep -q 'ox = panel.screen.width - right - panel.width' "$PANEL" 2>/dev/null \
+    && pass "PanelSurface places right panels inside the reserved border" \
+    || fail "PanelSurface has no right origin"
+
+grep -q 'LayoutEditor.registerWindow(win.surface.id' "$WINDOW" 2>/dev/null \
+    && pass "WindowSurface registers a window target" \
+    || fail "WindowSurface does not registerWindow"
+grep -q 'LayoutEditor.unregisterWindow(win.surface.id' "$WINDOW" 2>/dev/null \
+    && pass "WindowSurface unregisters on destruction" \
+    || fail "WindowSurface never unregisters"
+
+grep -q '"hyprctl"' "$EDITOR" 2>/dev/null && grep -q '"clients"' "$EDITOR" 2>/dev/null \
+    && grep -q '"-j"' "$EDITOR" 2>/dev/null \
+    && pass "LayoutEditor polls hyprctl clients -j" \
+    || fail "no hyprctl clients polling"
+grep -q 'focusHistoryID' "$EDITOR" 2>/dev/null \
+    && pass "window targets carry focusHistoryID" \
+    || fail "window targets have no focusHistoryID"
+
 echo ""
 echo "layout_editor_test: $PASS passed, $FAIL failed"
 [[ $FAIL -eq 0 ]]

@@ -48,6 +48,48 @@ FloatingWindow {
             SurfaceLayout.show(surface.id, false);
     }
 
+    // Window-local provider: a floating window knows its own layout but not
+    // where the compositor put it. LayoutEditor adds the hyprctl rect.
+    function target(): var {
+        if (!win.surface || !win.screen || win.screen.name !== LayoutEditor.screenName)
+            return null;
+        // `win` is a Window, not an Item, so mapToItem cannot target it; the
+        // content item's origin is the window's top-left.
+        const content = win.contentItem;
+        if (!content)
+            return null;
+        const items = [];
+        const frames = inner.frames || [];
+        for (var i = 0; i < frames.length; i++) {
+            const frame = frames[i];
+            if (!frame)
+                continue;
+            const instance = frame.item?.instance ?? "";
+            const p = frame.mapToItem(content, 0, 0);
+            items.push({
+                instance: instance,
+                type: frame.entryId ?? "",
+                x: p.x,
+                y: p.y,
+                w: frame.width,
+                h: frame.height,
+                rawIndex: LayoutEditor.rawIndexOf(inner, instance, i)
+            });
+        }
+        return {
+            surfaceId: win.surface.id,
+            region: "",
+            kind: "window",
+            orientation: win.horizontal ? "horizontal" : "vertical",
+            x: 0,
+            y: 0,
+            w: win.width,
+            h: win.height,
+            rawCount: win.surfaceItems.length,
+            items: items
+        };
+    }
+
     // Host contract, part 2: drawer state. Windows keep their own visibility
     // object for their widgets; they must not register it in `Visibilities`,
     // because that map holds the frame's object that every shortcut toggles.
@@ -66,15 +108,19 @@ FloatingWindow {
     }
 
     Component.onCompleted: {
-        if (win.surface)
+        if (win.surface) {
             SurfaceLayout.registerBroker(win.surface.id, broker);
+            LayoutEditor.registerWindow(win.surface.id, win.screen?.name ?? "", () => win.target());
+        }
         if (win.surfaceItems.some(item => WidgetCatalog.meta(item.type)?.wantsFocus))
             win.requestActivate();
     }
 
     Component.onDestruction: {
-        if (win.surface)
+        if (win.surface) {
             SurfaceLayout.unregisterBroker(win.surface.id);
+            LayoutEditor.unregisterWindow(win.surface.id);
+        }
     }
 
     ClipRect {

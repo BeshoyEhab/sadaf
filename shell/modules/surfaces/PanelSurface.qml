@@ -35,6 +35,63 @@ StyledWindow {
     // otherwise steal focus from the app underneath whenever it is clicked.
     readonly property bool wantsFocus: surfaceItems.some(item => WidgetCatalog.meta(item.type)?.wantsFocus)
 
+    // Screen-space provider. A layer surface is positioned by the compositor,
+    // so a child's mapToItem() is window-local; the slot supplies the origin.
+    // Panels are laid out inside the monitor's reserved border zones (the dock
+    // and the border exclusions), not at the raw screen edges.
+    function target(): var {
+        if (!panel.surface || !panel.screen || panel.screen.name !== LayoutEditor.screenName)
+            return null;
+        const reserved = Hypr.monitorFor(panel.screen)?.lastIpcObject?.reserved ?? [0, 0, 0, 0];
+        const left = reserved[0] ?? 0;
+        const top = reserved[1] ?? 0;
+        const right = reserved[2] ?? 0;
+        const bottom = reserved[3] ?? 0;
+        var ox = left;
+        var oy = top;
+        if (panel.slot === "bottom")
+            oy = panel.screen.height - bottom - panel.height;
+        else if (panel.slot === "right")
+            ox = panel.screen.width - right - panel.width;
+
+        const host = panel.horizontal ? rowHost : columnHost;
+        // `panel` is a Window, not an Item, so mapToItem cannot target it; the
+        // content item's origin is the panel's top-left.
+        const content = panel.contentItem;
+        if (!content)
+            return null;
+        const items = [];
+        const frames = host.frames || [];
+        for (var i = 0; i < frames.length; i++) {
+            const frame = frames[i];
+            if (!frame)
+                continue;
+            const instance = frame.item?.instance ?? "";
+            const p = frame.mapToItem(content, 0, 0);
+            items.push({
+                instance: instance,
+                type: frame.entryId ?? "",
+                x: ox + p.x,
+                y: oy + p.y,
+                w: frame.width,
+                h: frame.height,
+                rawIndex: LayoutEditor.rawIndexOf(host, instance, i)
+            });
+        }
+        return {
+            surfaceId: panel.surface.id,
+            region: "",
+            kind: "panel",
+            orientation: panel.horizontal ? "horizontal" : "vertical",
+            x: ox,
+            y: oy,
+            w: panel.width,
+            h: panel.height,
+            rawCount: panel.surfaceItems.length,
+            items: items
+        };
+    }
+
     name: "panel-" + surface.id
 
     WlrLayershell.exclusiveZone: 0
@@ -69,13 +126,17 @@ StyledWindow {
     }
 
     Component.onCompleted: {
-        if (panel.surface)
+        if (panel.surface) {
             SurfaceLayout.registerBroker(panel.surface.id, broker);
+            LayoutEditor.registerSurface("panel:" + panel.surface.id, panel.screen?.name ?? "", () => panel.target());
+        }
     }
 
     Component.onDestruction: {
-        if (panel.surface)
+        if (panel.surface) {
             SurfaceLayout.unregisterBroker(panel.surface.id);
+            LayoutEditor.unregisterSurface("panel:" + panel.surface.id);
+        }
     }
 
     ClipRect {
