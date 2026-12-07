@@ -388,5 +388,32 @@ Singleton {
         function editState(): string {
             return LayoutEditor.stateJson();
         }
+
+        // Structured edits for the editor canvas and the e2e suite. `move`
+        // names both ends so a widget can cross surfaces in one commit; `add`
+        // creates a widget of `type` in a region ("" means a window/panel's
+        // item list); `index < 0` appends. Both go through the editor's single
+        // commit path, so a refusal never pushes history.
+        function move(fromSurface: string, fromRegion: string, instance: string, toSurface: string, toRegion: string, index: int): string {
+            const action = {
+                kind: "move",
+                ref: { surfaceId: fromSurface, region: fromRegion, instance: instance },
+                target: { surfaceId: toSurface, region: toRegion, index: index }
+            };
+            return LayoutEditor.applyAction(action) ? "ok" : "refused";
+        }
+
+        function add(type: string, surface: string, region: string, index: int): string {
+            const action = {
+                kind: "add",
+                type: type,
+                target: { surfaceId: surface, region: region, index: index }
+            };
+            return LayoutEditor.applyAction(action) ? "ok" : "refused";
+        }
+
+        function drop(token: string, x: real, y: real): string {
+            return LayoutEditor.dropToken(token, { x: x, y: y });
+        }
     }
 }

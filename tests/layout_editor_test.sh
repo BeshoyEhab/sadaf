@@ -152,6 +152,57 @@ grep -q 'focusHistoryID' "$EDITOR" 2>/dev/null \
     && pass "window targets carry focusHistoryID" \
     || fail "window targets have no focusHistoryID"
 
+# ── Task 8: drop glue, messages and IPC ────────────────────────────────────
+LAYOUT="$REPO_DIR/shell/modules/surfaces/SurfaceLayout.qml"
+
+grep -q 'import "LayoutDrop.js" as LayoutDrop' "$EDITOR" 2>/dev/null \
+    && pass "LayoutEditor imports the drop resolver" \
+    || fail "LayoutEditor does not import LayoutDrop.js"
+grep -q 'function applyAction(' "$EDITOR" 2>/dev/null \
+    && pass "applyAction exists" \
+    || fail "no applyAction()"
+for mutator in removeWidget moveWidget addWidget insertWidget takeWidget; do
+    grep -q "LayoutSchema.$mutator" "$EDITOR" 2>/dev/null \
+        && pass "applyAction maps to $mutator" \
+        || fail "applyAction never calls $mutator"
+done
+grep -q 'showMessage(SurfaceLayout.lastError)' "$EDITOR" 2>/dev/null \
+    && pass "a refused commit surfaces SurfaceLayout.lastError" \
+    || fail "no inline error on refusal"
+grep -q 'function dropToken(' "$EDITOR" 2>/dev/null \
+    && grep -q '"no-target"' "$EDITOR" 2>/dev/null \
+    && pass "dropToken refuses with no-target when inactive" \
+    || fail "dropToken has no inactive refusal"
+grep -q 'function findInstance(' "$EDITOR" 2>/dev/null \
+    && pass "findInstance resolves a token to a ref" \
+    || fail "no findInstance()"
+grep -q 'LayoutDrop.resolveDrop' "$EDITOR" 2>/dev/null \
+    && pass "dropToken uses the pure resolver" \
+    || fail "dropToken does not call LayoutDrop.resolveDrop"
+for verb in beginDrag updateDrag endDrag cancelDrag; do
+    grep -q "function $verb(" "$EDITOR" 2>/dev/null \
+        && pass "drag API has $verb" \
+        || fail "drag API missing $verb"
+done
+
+for verb in 'move(fromSurface: string, fromRegion: string, instance: string, toSurface: string, toRegion: string, index: int)' \
+            'add(type: string, surface: string, region: string, index: int)' \
+            'drop(token: string, x: real, y: real)'; do
+    grep -q "function $verb" "$LAYOUT" 2>/dev/null \
+        && pass "IPC has ${verb%%(*}" \
+        || fail "IPC missing ${verb%%(*}"
+done
+grep -q 'kind: "move"' "$LAYOUT" 2>/dev/null && grep -q 'kind: "add"' "$LAYOUT" 2>/dev/null \
+    && pass "move/add build action objects" \
+    || fail "move/add do not build actions"
+MOVE_CALLS=$(grep -c 'LayoutEditor.applyAction' "$LAYOUT" 2>/dev/null || true)
+[[ "$MOVE_CALLS" -ge 2 ]] \
+    && pass "move/add call applyAction ($MOVE_CALLS call sites)" \
+    || fail "move/add bypass applyAction"
+grep -q 'LayoutEditor.dropToken' "$LAYOUT" 2>/dev/null \
+    && pass "drop delegates to LayoutEditor.dropToken" \
+    || fail "drop does not call LayoutEditor.dropToken"
+
 echo ""
 echo "layout_editor_test: $PASS passed, $FAIL failed"
 [[ $FAIL -eq 0 ]]

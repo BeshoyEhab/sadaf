@@ -5,6 +5,8 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 import "../widgets/WidgetRegistry.js" as Registry
+import "LayoutDrop.js" as LayoutDrop
+import "LayoutSchema.js" as LayoutSchema
 
 // The layout editor's session state: which screen is being edited, the live
 // rects every hosting surface registered, and the palette/trash geometry the
@@ -54,6 +56,12 @@ Singleton {
     // compositor places the toplevel. Keyed by surface id, in screen
     // coordinates (hyprctl's global `at` minus the monitor origin).
     property var windowGeometry: ({})
+
+    // Live pointer drag, owned here so the canvas is pure rendering: the canvas
+    // calls beginDrag/updateDrag/endDrag, the editor resolves and commits.
+    // `ref` is set for a widget drag, `type` for a palette chip.
+    property var drag: ({ active: false, source: "", type: "", instance: "", ref: null, pointer: { x: 0, y: 0 } })
+    property var dragAction: null
 
     Timer {
         interval: 250
@@ -130,6 +138,7 @@ Singleton {
     function leave(): void {
         if (!root.active)
             return;
+        root.cancelDrag();
         root.active = false;
         root.targets = [];
         root.screenName = "";
@@ -341,6 +350,157 @@ Singleton {
 
     function targetsJson(): string {
         return JSON.stringify(root.targets);
+    }
+
+    // ── Drop glue ────────────────────────────────────────────────────────────
+    // A `ref` identifies a placed widget: `{surfaceId, region, instance}`.
+    // Tokens are what IPC and the canvas carry: an instance if one exists,
+    // otherwise a widget type (a palette chip or a fresh drop).
+    function findInstance(token: string): var {
+        if (!token)
+            return null;
+        const surfaces = SurfaceLayout.layout.surfaces || [];
+        for (var i = 0; i < surfaces.length; i++) {
+            const surface = surfaces[i];
+            const regions = surface.kind === "frame" ? ["start", "center", "end"] : [""];
+            for (var r = 0; r < regions.length; r++) {
+                const list = surface.kind === "frame" ? (surface.regions?.[regions[r]] || []) : (surface.items || []);
+                for (var j = 0; j < list.length; j++) {
+                    if (list[j].instance === token) {
+                        return {
+                            surfaceId: surface.id,
+                            region: surface.kind === "frame" ? regions[r] : "",
+                            instance: token
+                        };
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    // Resolve a pointer into the one action a drop performs. The trash is a
+    // circle around the trash card and the palette is chrome the pointer can
+    // cross without dropping onto the screen behind it.
+    function actionFor(point, ref, type): var {
+        const trash = root.trashRect;
+        return LayoutDrop.resolveDrop(root.targets, point, {
+            ref: ref,
+            type: type,
+            screen: { width: root.screenWidth, height: root.screenHeight },
+            band: 48,
+            trash: { x: trash.x + trash.w / 2, y: trash.y + trash.h / 2, r: trash.w / 2 },
+            chrome: [root.paletteRect]
+        });
+    }
+
+    // The only writer the editor has: map an action to a schema mutator, then
+    // hand the whole layout to commit so validation and history stay in one
+    // place. A refusal is shown inline, never silently dropped.
+    function applyAction(action): bool {
+        if (!action || !action.kind)
+            return false;
+        const base = SurfaceLayout.layout;
+        var next = null;
+
+        if (action.kind === "remove") {
+            if (!action.ref)
+                return false;
+            next = LayoutSchema.removeWidget(base, action.ref);
+        } else if (action.kind === "move") {
+            if (!action.ref || !action.target)
+                return false;
+            next = LayoutSchema.moveWidget(base, action.ref, action.target);
+        } else if (action.kind === "add") {
+            if (!action.type || !action.target)
+                return false;
+            next = LayoutSchema.addWidget(base, action.type, action.target);
+        } else if (action.kind === "create-panel" || action.kind === "create-window") {
+            const kind = action.kind === "create-panel" ? "panel" : "window";
+            const target = { create: kind, screen: root.screenName || "*" };
+            if (kind === "panel") {
+                target.slot = action.slot || "top";
+                target.mount = SurfaceLayout.mountForSlot(target.slot);
+            }
+            if (action.ref) {
+                const taken = LayoutSchema.takeWidget(base, action.ref);
+                if (!taken.item)
+                    return false;
+                next = LayoutSchema.insertWidget(taken.layout, taken.item, target);
+            } else if (action.type) {
+                next = LayoutSchema.addWidget(base, action.type, target);
+            } else {
+                return false;
+            }
+        } else {
+            return false;
+        }
+
+        if (!next)
+            return false;
+        if (!SurfaceLayout.commit(next)) {
+            root.showMessage(SurfaceLayout.lastError);
+            return false;
+        }
+        root.refreshTargets();
+        return true;
+    }
+
+    // `no-target` is distinct from `refused`: with the editor closed a drop is
+    // not an error, it just has nowhere to land.
+    function dropToken(token: string, point): string {
+        if (!root.active)
+            return "no-target";
+        const ref = root.findInstance(token);
+        const action = root.actionFor(point || { x: 0, y: 0 }, ref, ref ? "" : token);
+        if (!action || action.kind === "none")
+            return "refused";
+        if (!root.applyAction(action))
+            return "refused";
+        return action.kind === "remove" ? "removed" : "ok";
+    }
+
+    // ── Drag session ─────────────────────────────────────────────────────────
+    // `desc` is `{source, type?, instance?, pointer}`: a palette chip carries a
+    // type, a placed widget an instance. `source` is inferred when omitted.
+    function beginDrag(desc): void {
+        const d = desc || {};
+        const ref = d.instance ? root.findInstance(d.instance) : null;
+        const pointer = d.pointer || { x: 0, y: 0 };
+        root.drag = {
+            active: true,
+            source: d.source || (ref ? "target" : "palette"),
+            type: d.type || "",
+            instance: d.instance || "",
+            ref: ref,
+            pointer: pointer
+        };
+        root.dragAction = root.actionFor(pointer, ref, root.drag.type);
+    }
+
+    function updateDrag(point): void {
+        if (!root.drag.active)
+            return;
+        const pointer = { x: point?.x ?? 0, y: point?.y ?? 0 };
+        root.drag = Object.assign({}, root.drag, { pointer: pointer });
+        root.dragAction = root.actionFor(pointer, root.drag.ref, root.drag.type);
+    }
+
+    // Commit the last resolved action. Returns false for a cancelled drag or a
+    // refusal (the refusal is already on screen via applyAction).
+    function endDrag(): bool {
+        if (!root.drag.active)
+            return false;
+        const action = root.dragAction;
+        root.cancelDrag();
+        if (!action || action.kind === "none")
+            return false;
+        return root.applyAction(action);
+    }
+
+    function cancelDrag(): void {
+        root.drag = { active: false, source: "", type: "", instance: "", ref: null, pointer: { x: 0, y: 0 } };
+        root.dragAction = null;
     }
 
     function stateJson(): string {
