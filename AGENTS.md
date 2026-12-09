@@ -92,19 +92,50 @@ Any widget can live in any container. A **surface** is a placement; a **widget**
 | `shell/modules/surfaces/PopoverBroker.qml` | State + timing only: open/close, 150 ms hover debounce, anchor centre |
 | `shell/modules/surfaces/PopoverSurface.qml` | `PopupWindow` (xdg_popup) renderer anchored to a widget, for window/panel/slot hosts |
 | `shell/modules/surfaces/FrameSlot.qml` | Attached panel inside `Panels`; `Panels.registerSlot` feeds `Regions.qml`'s mask cut-outs |
+| `shell/modules/surfaces/LayoutEditor.qml` | Arrange-mode session state: targets, palette/trash geometry, drag session, preview, IPC target `layout`'s editor verbs |
+| `shell/modules/surfaces/LayoutEditorCanvas.qml` | Arrange-mode chrome: outlines, palette grid, trash, ghost, banner, keys; hosted last by `Interactions` |
+| `shell/modules/surfaces/LayoutDrop.js` | Pure drop math: `resolveDrop`, `targetAt`, `nearestTarget`, `insertIndexFor`, `rawIndexFor`, `grabRect`, `itemAt` |
 
 **Host contract** (every surface provides these to its widgets, because a widget cannot tell where it was put): `screen`, `visibilities`, `fullscreen`, `activeWindowMaxHeight`, `popovers`. A missing one is a `TypeError` at creation, not a blank tile. `WindowSurface` and `PanelSurface` keep their `DrawerVisibilities` local: only `ContentWindow` registers the frame's object in `Visibilities` (keyed by `screen.name`), otherwise shortcuts toggle a dead object.
 
 **Popovers are per hosting surface.** The dock keeps its inline renderer (`Popouts.Wrapper` → `PopoverBroker` inside the full-screen drawer, which already has a pass-through mask). Windows, layer panels and attached slots use `PopoverSurface`: a mapped `FloatingWindow` cannot grow (`trySetWidth/Height` no-op while visible), and a layer panel that grew to hold a popover would swallow clicks across the whole strip.
 
-**IPC target `layout`:** `list` · `frame` · `validate` · `detach <type>` · `attach <id>` · `window <type>` · `panel <type> <slot>` · `enable <id>` · `hide <id>` · `remove <id>` · `popover <name>` · `popoverOn <surfaceId> <name>` · `popoverState` · `popoverStateOn <surfaceId>`. `show` is not a verb because the Quickshell CLI already owns it. Panel mount is inferred from the slot: a `FRAME_SLOTS` name is attached, an edge name is a layer surface.
+**IPC target `layout`:** `list` · `frame` · `validate` · `detach <type>` · `attach <id>` · `window <type>` · `panel <type> <slot>` · `enable <id>` · `hide <id>` · `remove <id>` · `popover <name>` · `popoverOn <surfaceId> <name>` · `popoverState` · `popoverStateOn <surfaceId>` · `edit <on|off>` · `undo` · `redo` · `targets` · `move <fromSurface> <fromRegion> <instance> <toSurface> <toRegion> <index>` · `add <type> <surface> <region> <index>` · `drop <instance> <x> <y>` · `editState`. `show` is not a verb because the Quickshell CLI already owns it. Panel mount is inferred from the slot: a `FRAME_SLOTS` name is attached, an edge name is a layer surface.
 
 **Surface rules that must not regress:**
 1. **`close()` must clear `currentName`, not just `hasCurrent`** — the popout content keys off `currentName`, so clearing only the flag leaves it painting against a dead anchor (the "popup stuck at the top-left" bug).
 2. **A popover must not outlive its host** — `BarWrapper` closes on hide, `Interactions` closes on surface leave, and `ClipWrapper` freezes the last live anchor centre while the close animation runs.
 3. **`SurfaceLayout` is the only item accessor** (`itemsFor`) and the only writer (`commit`), which validates the whole layout and the widget list before writing `GlobalConfig.layout.surfaces`.
 4. **The frame is never removed or re-enabled by IPC** — `remove("shell")` normalizes instead of deleting; the dock is the fallback surface.
-5. **New popover renderers keep the `ClipRect` count in `tests/qml_cliprect_test.sh` in sync** (currently 18 call sites).
+5. **New popover renderers keep the `ClipRect` count in `tests/qml_cliprect_test.sh` in sync** (currently 19 call sites).
+
+### Layout editor (SUPER+SHIFT+E)
+
+Modal arrange mode: the dock becomes a canvas where widgets can be dragged between regions and surfaces, new widgets can be dragged out of the palette, and widgets can be dropped on the trash. Enter from `SUPER+SHIFT+E` (`caelestia:arrange`), Nexus → Panels → "Arrange widgets", or `qs -c caelestia ipc call layout edit on`. Escape clears a drag, then leaves; Ctrl+Z / Ctrl+Shift+Z undo and redo.
+
+| File | Purpose |
+|---|---|
+| `shell/modules/surfaces/LayoutEditor.qml` | Session: active screen, target rects, palette/trash rects, drag baseline and preview |
+| `shell/modules/surfaces/LayoutEditorCanvas.qml` | Chrome + pointer handling; last child of `Interactions`, `z: 10` above the instance-site `Panels`/`BarWrapper` |
+| `shell/modules/surfaces/LayoutDrop.js` | Pure resolution: drop action, insertion index, grab boxes, hit test |
+| `tests/layout_editor_test.sh` | Structural checks |
+| `tests/layout_edit_math_test.js` | Node tests for `LayoutDrop.js` |
+| `tests/layout_editor_e2e.sh` | Opt-in live IPC test (`LAYOUT_E2E=1`) |
+
+Rules that must not regress:
+
+1. **One write path.** `move`/`add`/`drop`/drag-end all reach `LayoutEditor.applyAction` → `SurfaceLayout.commit`. A refused commit shows the message inline and must not push history (the e2e proves undo after a refusal reverts the previous real edit).
+2. **The preview never reaches the config.** `SurfaceLayout.preview` is a JSON snapshot of the surfaces; `displayLayout` parses it and `itemsFor` renders it, while windows, panels, history and validation keep reading the committed `layout`. `endDrag` clears the preview before the single commit, so it cannot leak into auto-save.
+3. **A drag resolves against frozen geometry.** `beginDrag` captures `dragBaseline` (layout) and `dragTargets` (rects); every move rebuilds the preview from the baseline and resolves the action against the frozen rects. Resolving against live rects makes a reflow move the thresholds under the pointer, so the action oscillates.
+4. **The dock strip is a drop surface.** `dockRectFor` unions the frame targets and stretches the bar's axis to the screen edge; `resolveDrop` snaps a point inside it to `nearestTarget`. Without this, the empty stretch between regions fell through to the edge band and created a top/bottom panel ("logo above the logo / below the battery").
+5. **The visible box is the grab box.** `LayoutDrop.grabRect` gives every widget the 4px halo plus a 20px floor per axis, and `LayoutDrop.itemAt` hit-tests those boxes with a nearest-centre tie-break. A spacer defaults to 0×0 and a separator is a 1px hairline; without the floor, the only widgets the palette can add can never be hit, so they can never be dragged to the trash.
+6. **Hosts model items by index.** `WidgetHost`/`WidgetRowHost` repeat over `visibleItems.length` and read `visibleItems[index]`. A `ScriptModel` reorder leaves delegates in creation order, which rendered a reordered widget at its old slot.
+7. **The palette is a grid, not a scroller.** `Flow` over `LayoutEditor.paletteWidgets`, sized by `paletteChipWidth/Height`, `paletteColumns` and `paletteRows`; `paletteRect` is the single source of the card geometry. A horizontal `ListView` clipped the tail with no scrollbar and stole the chip drag when flickable.
+8. **Clicks are not drags.** `pressPoint` + `dragMoved` (squared distance > 16) means a press-and-release cancels instead of resolving to the neighbouring slot.
+9. **The editor is modal.** Entering sets the dock's layer to `Overlay` and refuses while a fullscreen window is on the focused workspace; `Shortcuts.qml` closes Nexus on entry (`WindowFactory.closeAll`) so the floating toplevel cannot sit over the canvas, and that is why `LayoutEditor` never imports the Nexus module.
+10. **Palette/trash geometry is single-source.** The editor computes the rects, the canvas draws them, and `actionFor` gives them to the drop resolver as chrome/trash.
+
+Visible-to-raw indexing: `itemsFor` renders only enabled items, so the nth visible widget is not the nth stored item. Every write converts with `rawIndexFor` (`LayoutDrop.js`) instead of using the visible index directly.
 
 ### Display switcher (SUPER+P)
 
