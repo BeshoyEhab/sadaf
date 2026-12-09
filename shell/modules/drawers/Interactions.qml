@@ -497,4 +497,11 @@ CustomMouseArea {
 
         Behavior on opacity { NumberAnimation { duration: 200 } }
     }
+
+    // Last child, and above the instance-site `Panels`/`BarWrapper` (which are
+    // added to this MouseArea by ContentWindow after its own children) via z.
+    // The editor owns every pointer gesture while it is open.
+    LayoutEditorCanvas {
+        anchors.fill: parent
+    }
 }

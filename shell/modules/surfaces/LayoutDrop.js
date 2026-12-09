@@ -99,6 +99,40 @@ function rawIndexFor(target, point) {
     return typeof target.rawCount === "number" ? target.rawCount : items.length;
 }
 
+// Squared distance from a point to the nearest edge of a rect (0 inside).
+function rectDistance(point, rect) {
+    if (!point || !rect || typeof rect.w !== "number" || typeof rect.h !== "number")
+        return Infinity;
+    var dx = 0;
+    var dy = 0;
+    if (point.x < rect.x)
+        dx = rect.x - point.x;
+    else if (point.x > rect.x + rect.w)
+        dx = point.x - (rect.x + rect.w);
+    if (point.y < rect.y)
+        dy = rect.y - point.y;
+    else if (point.y > rect.y + rect.h)
+        dy = point.y - (rect.y + rect.h);
+    return dx * dx + dy * dy;
+}
+
+// The nearest target to a point outside every region rect. Used for the empty
+// stretches of the dock between regions, where the user is still clearly
+// dropping onto the bar: ties keep the earlier (registration-order) target.
+function nearestTarget(targets, point) {
+    var list = targets || [];
+    var best = null;
+    var bestDistance = Infinity;
+    for (var i = 0; i < list.length; i++) {
+        var distance = rectDistance(point, list[i]);
+        if (distance < bestDistance) {
+            bestDistance = distance;
+            best = list[i];
+        }
+    }
+    return best;
+}
+
 // Resolve a pointer position to the single action a drop performs. Order is
 // deliberate: the trash is a destination, chrome swallows the drop, a target
 // decides between move and add, then the edge band creates a panel, and
@@ -119,6 +153,15 @@ function resolveDrop(targets, point, opts) {
     }
 
     var hit = targetAt(targets, point);
+    // Empty stretch inside the dock: snap to the region the pointer is
+    // closest to instead of treating the dock's own background as desktop.
+    // Without this, dragging through the gap between two regions fell through
+    // to the edge band and dropped a new panel.
+    if (!hit && o.dock && pointInRect(point, o.dock)) {
+        var near = nearestTarget(targets, point);
+        if (near)
+            hit = { target: near, item: null };
+    }
     if (hit) {
         var target = {
             surfaceId: hit.target.surfaceId,
@@ -146,4 +189,45 @@ function resolveDrop(targets, point, opts) {
     else
         win.type = o.type;
     return win;
+}
+
+// The box a widget is both drawn and grabbed by. Normal widgets keep the small
+// halo the editor already painted; a helper with no size (a spacer defaults to
+// 0×0, a separator is a hairline) gets a floor, otherwise it can never be hit
+// and therefore never dragged to the trash.
+function grabRect(rect, minimum, margin) {
+    var r = rect || {};
+    var w0 = typeof r.w === "number" ? r.w : 0;
+    var h0 = typeof r.h === "number" ? r.h : 0;
+    var pad = typeof margin === "number" ? margin : 4;
+    var min = typeof minimum === "number" ? minimum : 20;
+    var w = Math.max(w0 + pad * 2, min);
+    var h = Math.max(h0 + pad * 2, min);
+    return { x: r.x - (w - w0) / 2, y: r.y - (h - h0) / 2, w: w, h: h };
+}
+
+// The widget under a point, tested against each item's grab box. Nearest centre
+// breaks the tie where a tiny helper's floor overlaps its neighbour, so a press
+// next to a separator grabs the separator instead of the icon beside it.
+function itemAt(targets, point, minimum, margin) {
+    var list = targets || [];
+    var best = null;
+    var bestDistance = Infinity;
+    for (var i = list.length - 1; i >= 0; i--) {
+        var items = list[i].items || [];
+        for (var j = items.length - 1; j >= 0; j--) {
+            var item = items[j];
+            var r = grabRect(item, minimum, margin);
+            if (point.x < r.x || point.x >= r.x + r.w || point.y < r.y || point.y >= r.y + r.h)
+                continue;
+            var dx = point.x - (item.x + item.w / 2);
+            var dy = point.y - (item.y + item.h / 2);
+            var d = dx * dx + dy * dy;
+            if (d < bestDistance) {
+                bestDistance = d;
+                best = item;
+            }
+        }
+    }
+    return best;
 }

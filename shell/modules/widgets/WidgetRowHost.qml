@@ -21,6 +21,10 @@ RowLayout {
     readonly property var hitTest: core.hitTest
     readonly property var frameFor: core.frameFor
 
+    // Same integer-model rule as WidgetHost: the layout follows child order,
+    // so the child order must be the item order at all times.
+    readonly property var visibleItems: Registry.visibleItems(root.items)
+
     WidgetHostCore {
         id: core
         repeater: frameRepeater
@@ -29,16 +33,14 @@ RowLayout {
     Repeater {
         id: frameRepeater
 
-        model: ScriptModel {
-            values: Registry.visibleItems(root.items)
-        }
+        model: root.visibleItems.length
 
         delegate: WidgetFrame {
             id: frame
 
-            required property var modelData
+            required property int index
 
-            item: modelData
+            item: root.visibleItems[index]
             hostContext: root.hostContext
             orientation: root.orientation
         }

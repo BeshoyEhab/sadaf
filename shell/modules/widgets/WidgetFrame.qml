@@ -26,6 +26,10 @@ Item {
     function buildWidget(): void {
         if (root.created !== null || root.errorText !== "")
             return;
+        // Transient while the host's item array and the repeater count catch
+        // up with each other; the next item change retries.
+        if (!root.item || !root.item.type)
+            return;
 
         try {
             const comp = WidgetCatalog.componentFor(root.item?.type ?? "");

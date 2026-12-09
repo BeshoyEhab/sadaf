@@ -121,7 +121,10 @@ WIDGETS_DIR="$SHELL_DIR/modules/widgets"
 [[ -f "$WIDGETS_DIR/WidgetFrame.qml" ]] && pass "WidgetFrame.qml exists" || fail "WidgetFrame.qml missing"
 
 grep -q '^ColumnLayout' "$WIDGETS_DIR/WidgetHost.qml" && pass "WidgetHost root is ColumnLayout" || fail "WidgetHost root is not ColumnLayout"
-grep -q 'ScriptModel' "$WIDGETS_DIR/WidgetHost.qml" && pass "WidgetHost uses ScriptModel" || fail "WidgetHost does not use ScriptModel"
+# Integer model: the layout follows child order, and a ScriptModel reorders its
+# values without moving the delegates it already created, which renders a
+# reordered widget at its old slot.
+grep -q 'model: root.visibleItems.length' "$WIDGETS_DIR/WidgetHost.qml" && pass "WidgetHost models items by index" || fail "WidgetHost does not model items by index"
 # Disabled items must be filtered out: validateItems keeps them, so the host
 # has to render through visibleItems or a disabled widget would still show.
 grep -q 'visibleItems' "$WIDGETS_DIR/WidgetHost.qml" && pass "WidgetHost filters disabled items" || fail "WidgetHost does not filter disabled items"
@@ -141,7 +144,7 @@ grep -q 'hitTest: core.hitTest' "$WIDGETS_DIR/WidgetRowHost.qml" && pass "Widget
 grep -q '^RowLayout' "$WIDGETS_DIR/WidgetRowHost.qml" && pass "WidgetRowHost root is RowLayout" || fail "WidgetRowHost root is not RowLayout"
 grep -q 'WidgetHostCore {' "$WIDGETS_DIR/WidgetRowHost.qml" && pass "WidgetRowHost uses the core" || fail "WidgetRowHost does not use the core"
 grep -q 'function hitTest' "$WIDGETS_DIR/WidgetRowHost.qml" && fail "WidgetRowHost duplicates hit-testing (core should own it)" || pass "WidgetRowHost forwards hit-testing to the core"
-grep -q 'ScriptModel' "$WIDGETS_DIR/WidgetRowHost.qml" && pass "WidgetRowHost uses ScriptModel" || fail "WidgetRowHost does not use ScriptModel"
+grep -q 'model: root.visibleItems.length' "$WIDGETS_DIR/WidgetRowHost.qml" && pass "WidgetRowHost models items by index" || fail "WidgetRowHost does not model items by index"
 grep -q 'hostContext: root.hostContext' "$WIDGETS_DIR/WidgetRowHost.qml" && pass "WidgetRowHost forwards hostContext" || fail "WidgetRowHost does not forward hostContext"
 
 grep -q 'createObject' "$WIDGETS_DIR/WidgetFrame.qml" && pass "WidgetFrame creates the widget with initial properties" || fail "WidgetFrame missing createObject"
@@ -167,10 +170,10 @@ grep -qF 'host.activeWindowMaxHeight ?? (host.height * 0.25)' "$DOCK_ACTIVE_WIND
 # The frame builds in its own Component.onCompleted, so the delegate must
 # supply the frame's inputs as bindings (initial properties) and the host
 # must derive its frames from the repeater.
-grep -qPz 'delegate: WidgetFrame\s*\{[^}]*required property var modelData[^}]*item:\s*modelData' \
+grep -qPz 'delegate: WidgetFrame\s*\{[^}]*required property int index[^}]*item:\s*root\.visibleItems\[index\]' \
     "$WIDGETS_DIR/WidgetHost.qml" \
-    && pass "WidgetHost delegate supplies item as an initial property" \
-    || fail "WidgetHost delegate does not supply item as an initial property"
+    && pass "WidgetHost delegate supplies item by index" \
+    || fail "WidgetHost delegate does not supply item by index"
 grep -qPz 'delegate: WidgetFrame\s*\{[^}]*hostContext:\s*root\.hostContext' \
     "$WIDGETS_DIR/WidgetHost.qml" \
     && pass "WidgetHost delegate forwards hostContext" \

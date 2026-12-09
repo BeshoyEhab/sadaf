@@ -30,6 +30,25 @@ Singleton {
         return LayoutSchema.fromBarEntries(GlobalConfig.bar.entries, Registry.REGIONS, knownIds);
     }
 
+    // Live drag preview: the surface list the editor is proposing right now.
+    // `itemsFor` renders it so the dock reflows under the pointer, but the
+    // committed `layout` — history, validation, windows, panels — never sees
+    // it. The editor clears this before the drop's single commit, so the
+    // preview can never leak into the config.
+    property string preview: ""
+
+    readonly property var displayLayout: {
+        if (!preview)
+            return layout;
+        try {
+            const parsed = JSON.parse(preview);
+            const surfaces = Array.isArray(parsed) ? parsed : (parsed.surfaces || []);
+            return LayoutSchema.normalize({ version: 1, surfaces: surfaces });
+        } catch (e) {
+            return layout;
+        }
+    }
+
     readonly property var frame: LayoutSchema.frameSurface(layout)
 
     // ── History ─────────────────────────────────────────────────────────────
@@ -50,7 +69,7 @@ Singleton {
     function itemsFor(surface, region): var {
         if (!surface)
             return [];
-        return LayoutSchema.itemsFor(layout, surface.id, region || "");
+        return LayoutSchema.itemsFor(displayLayout, surface.id, region || "");
     }
 
     function windowsFor(screenName): var {

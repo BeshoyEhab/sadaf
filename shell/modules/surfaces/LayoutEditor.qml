@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Caelestia.Config
 import qs.services
 import "../widgets/WidgetRegistry.js" as Registry
 import "LayoutDrop.js" as LayoutDrop
@@ -44,9 +45,22 @@ Singleton {
         w: 56,
         h: 56
     })
+
+    // The palette is a grid, not a scrolling strip: the chips are all visible,
+    // so a widget can never be stranded outside the card. The chip size and the
+    // grid metrics live here so the card (drop chrome), the canvas and the row
+    // count cannot disagree.
+    readonly property int paletteChipWidth: 92
+    readonly property int paletteChipHeight: 52
+    readonly property int paletteColumns: Math.max(1, Math.floor(
+        (Math.min(screenWidth * 0.6, 720) - Tokens.padding.medium * 2 + Tokens.spacing.small)
+        / (paletteChipWidth + Tokens.spacing.small)))
+    readonly property int paletteRows: Math.max(1, Math.ceil(paletteWidgets.length / paletteColumns))
     readonly property var paletteRect: {
         const w = Math.min(screenWidth * 0.6, 720);
-        return { x: (screenWidth - w) / 2, y: screenHeight - 112 - 16, w: w, h: 112 };
+        const h = paletteRows * paletteChipHeight + (paletteRows - 1) * Tokens.spacing.small
+            + Tokens.padding.medium * 2;
+        return { x: (screenWidth - w) / 2, y: screenHeight - h - 16, w: w, h: h };
     }
 
     property var surfaceProviders: []
@@ -62,6 +76,48 @@ Singleton {
     // `ref` is set for a widget drag, `type` for a palette chip.
     property var drag: ({ active: false, source: "", type: "", instance: "", ref: null, pointer: { x: 0, y: 0 } })
     property var dragAction: null
+
+    // The layout as it was when the drag started. Every preview is computed
+    // from this baseline, so reflowing does not compound, and a drop restores
+    // it before the single real commit. `dragTargets` is frozen for the same
+    // reason: resolving against live, reflowing rects would oscillate.
+    property string dragBaseline: ""
+    property var dragTargets: []
+
+    // A press on a widget is not a drag until the pointer actually moves;
+    // otherwise a plain click would resolve to the neighbouring slot and
+    // silently reorder the widget.
+    property var pressPoint: ({ x: 0, y: 0 })
+    property bool dragMoved: false
+
+    // The dragged widget's live rect, after the preview has reflowed it into the
+    // slot it would occupy. This is the "ghost": the real widget is already
+    // where it will land, so the canvas only needs to ring it.
+    readonly property var dragSlot: {
+        if (!root.drag.active || !root.drag.ref)
+            return null;
+        const instance = root.drag.ref.instance;
+        const targets = root.targets || [];
+        for (var i = 0; i < targets.length; i++) {
+            const target = targets[i];
+            const items = target.items || [];
+            for (var j = 0; j < items.length; j++) {
+                const item = items[j];
+                if (item.instance === instance) {
+                    return {
+                        x: item.x,
+                        y: item.y,
+                        w: item.w,
+                        h: item.h,
+                        horizontal: (target.orientation || "vertical") === "horizontal",
+                        surfaceId: target.surfaceId,
+                        region: target.region || ""
+                    };
+                }
+            }
+        }
+        return null;
+    }
 
     Timer {
         interval: 250
@@ -370,7 +426,8 @@ Singleton {
                         return {
                             surfaceId: surface.id,
                             region: surface.kind === "frame" ? regions[r] : "",
-                            instance: token
+                            instance: token,
+                            type: list[j].type || ""
                         };
                     }
                 }
@@ -379,19 +436,81 @@ Singleton {
         return null;
     }
 
+    // Union of the frame targets, stretched along the bar's axis to the screen
+    // edges. A point anywhere in that column/row belongs to the bar even
+    // between regions or just past its first/last widget, so it must not fall
+    // through to the screen-edge panel band (which is what turned a small
+    // overshoot into a new top/bottom panel).
+    function dockRectFor(list): var {
+        var left = Infinity;
+        var top = Infinity;
+        var right = -Infinity;
+        var bottom = -Infinity;
+        const targets = list || [];
+        for (var i = 0; i < targets.length; i++) {
+            const target = targets[i];
+            if (!target || target.kind !== "frame")
+                continue;
+            left = Math.min(left, target.x);
+            top = Math.min(top, target.y);
+            right = Math.max(right, target.x + target.w);
+            bottom = Math.max(bottom, target.y + target.h);
+        }
+        if (left === Infinity)
+            return null;
+        if (bottom - top >= right - left)
+            return { x: left, y: 0, w: right - left, h: root.screenHeight };
+        return { x: 0, y: top, w: root.screenWidth, h: bottom - top };
+    }
+
     // Resolve a pointer into the one action a drop performs. The trash is a
     // circle around the trash card and the palette is chrome the pointer can
-    // cross without dropping onto the screen behind it.
-    function actionFor(point, ref, type): var {
+    // cross without dropping onto the screen behind it. `targets` defaults to
+    // the live rects; a drag passes its frozen snapshot so reflowing widgets
+    // cannot move the thresholds under the pointer.
+    function actionFor(point, ref, type, targets): var {
         const trash = root.trashRect;
-        return LayoutDrop.resolveDrop(root.targets, point, {
+        const list = targets || root.targets;
+        return LayoutDrop.resolveDrop(list, point, {
             ref: ref,
             type: type,
             screen: { width: root.screenWidth, height: root.screenHeight },
             band: 48,
+            dock: root.dockRectFor(list),
             trash: { x: trash.x + trash.w / 2, y: trash.y + trash.h / 2, r: trash.w / 2 },
             chrome: [root.paletteRect]
         });
+    }
+
+    // The layout a drag is proposing, from the baseline captured at beginDrag.
+    // Chrome, the screen edge, empty desktop and a window/panel destination all
+    // preview the baseline: only the dock renders `itemsFor`, so previewing a
+    // drop onto a window would make the widget vanish with no landing spot.
+    function previewFor(action): string {
+        const base = { version: 1, surfaces: JSON.parse(root.dragBaseline || "[]") };
+        const frameDrop = action && action.target && action.target.surfaceId === "shell";
+        var next = null;
+        if (action && action.kind === "move" && action.ref && frameDrop)
+            next = LayoutSchema.moveWidget(base, action.ref, action.target);
+        else if (action && action.kind === "add" && action.type && frameDrop)
+            next = LayoutSchema.addWidget(base, action.type, action.target);
+        else if (action && action.kind === "remove" && action.ref)
+            next = LayoutSchema.removeWidget(base, action.ref);
+        return JSON.stringify((next || base).surfaces);
+    }
+
+    // Publish the preview and refresh the rects after the hosts relayout, so the
+    // canvas rings the widget where it just moved. The assignment is skipped
+    // when unchanged, so a pointer move inside one slot costs no relayout.
+    function updatePreview(): void {
+        if (!root.dragBaseline) {
+            SurfaceLayout.preview = "";
+            return;
+        }
+        const preview = root.previewFor(root.dragAction);
+        if (SurfaceLayout.preview !== preview)
+            SurfaceLayout.preview = preview;
+        Qt.callLater(root.refreshTargets);
     }
 
     // The only writer the editor has: map an action to a schema mutator, then
@@ -463,10 +582,18 @@ Singleton {
     // ── Drag session ─────────────────────────────────────────────────────────
     // `desc` is `{source, type?, instance?, pointer}`: a palette chip carries a
     // type, a placed widget an instance. `source` is inferred when omitted.
+    // The drag freezes the layout and the target rects: every preview is
+    // recomputed from the baseline (so reflow cannot compound) and every action
+    // is resolved against the rects the user saw when the drag began (so the
+    // reflow cannot move the thresholds under the pointer).
     function beginDrag(desc): void {
         const d = desc || {};
         const ref = d.instance ? root.findInstance(d.instance) : null;
         const pointer = d.pointer || { x: 0, y: 0 };
+        root.dragBaseline = JSON.stringify(SurfaceLayout.layout.surfaces);
+        root.dragTargets = (root.targets || []).slice();
+        root.pressPoint = pointer;
+        root.dragMoved = false;
         root.drag = {
             active: true,
             source: d.source || (ref ? "target" : "palette"),
@@ -475,32 +602,48 @@ Singleton {
             ref: ref,
             pointer: pointer
         };
-        root.dragAction = root.actionFor(pointer, ref, root.drag.type);
+        root.dragAction = root.actionFor(pointer, ref, root.drag.type, root.dragTargets);
+        root.updatePreview();
     }
 
     function updateDrag(point): void {
         if (!root.drag.active)
             return;
         const pointer = { x: point?.x ?? 0, y: point?.y ?? 0 };
+        if (!root.dragMoved) {
+            const dx = pointer.x - root.pressPoint.x;
+            const dy = pointer.y - root.pressPoint.y;
+            root.dragMoved = dx * dx + dy * dy > 16;
+        }
         root.drag = Object.assign({}, root.drag, { pointer: pointer });
-        root.dragAction = root.actionFor(pointer, root.drag.ref, root.drag.type);
+        root.dragAction = root.actionFor(pointer, root.drag.ref, root.drag.type, root.dragTargets);
+        root.updatePreview();
     }
 
-    // Commit the last resolved action. Returns false for a cancelled drag or a
-    // refusal (the refusal is already on screen via applyAction).
+    // Commit the last resolved action. Returns false for a click (no movement),
+    // a cancelled drag or a refusal (the refusal is already on screen via
+    // applyAction). The preview is dropped first: commit must read the
+    // committed layout, and the bar must be back on it before the single write.
     function endDrag(): bool {
         if (!root.drag.active)
             return false;
         const action = root.dragAction;
+        const moved = root.dragMoved;
         root.cancelDrag();
-        if (!action || action.kind === "none")
+        if (!moved || !action || action.kind === "none")
             return false;
         return root.applyAction(action);
     }
 
     function cancelDrag(): void {
+        SurfaceLayout.preview = "";
         root.drag = { active: false, source: "", type: "", instance: "", ref: null, pointer: { x: 0, y: 0 } };
         root.dragAction = null;
+        root.dragBaseline = "";
+        root.dragTargets = [];
+        root.dragMoved = false;
+        if (root.active)
+            Qt.callLater(root.refreshTargets);
     }
 
     function stateJson(): string {

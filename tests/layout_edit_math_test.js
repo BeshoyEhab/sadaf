@@ -92,4 +92,67 @@ eq(D.resolveDrop([wA], { x: 120, y: 120 }, { ...base, ref }).kind, "move", "a dr
 eq(D.resolveDrop([wA], { x: 120, y: 120 }, { ...base, ref }).target.surfaceId, "window-1", "move carries the destination surface");
 eq(D.resolveDrop([], { x: 960, y: 600 }, { ...base, ref: null }).kind, "create-window", "a palette chip on empty desktop creates a window");
 
+// ── dock gaps ───────────────────────────────────────────────────────────────
+// Empty stretches between regions are part of the dock: dropping there must
+// pick the nearest region, never the screen-edge panel band.
+const gapA = {
+  surfaceId: "shell", region: "start", kind: "frame", orientation: "vertical",
+  x: 0, y: 0, w: 30, h: 80, rawCount: 1,
+  items: [ { instance: "logo", type: "logo", x: 0, y: 0, w: 30, h: 20, rawIndex: 0 } ],
+};
+const gapB = {
+  surfaceId: "shell", region: "end", kind: "frame", orientation: "vertical",
+  x: 0, y: 200, w: 30, h: 100, rawCount: 2,
+  items: [
+    { instance: "tray", type: "tray", x: 0, y: 200, w: 30, h: 20, rawIndex: 0 },
+    { instance: "clock", type: "clock", x: 0, y: 240, w: 30, h: 20, rawIndex: 1 },
+  ],
+};
+const dock = { x: 0, y: 0, w: 30, h: 300 };
+eq(D.nearestTarget([gapA, gapB], { x: 10, y: 100 }).region, "start", "the nearer region wins in a gap");
+eq(D.nearestTarget([gapA, gapB], { x: 10, y: 150 }).region, "end", "the gap midpoint belongs to the closer region");
+const gapDrop = D.resolveDrop([gapA, gapB], { x: 10, y: 150 }, { ...base, dock });
+eq(gapDrop.kind, "add", "a chip dropped in a dock gap still adds");
+eq(gapDrop.target.region, "end", "the gap drop lands in the nearest region");
+eq(gapDrop.target.index, 0, "a point above the first item inserts at 0");
+eq(D.resolveDrop([gapA, gapB], { x: 10, y: 100 }, { ...base, dock }).target.index, 1, "a point below the last item appends");
+eq(D.resolveDrop([gapA, gapB], { x: 10, y: 100 }, { ...base, ref, dock }).kind, "move", "a dragged widget in a gap still moves");
+eq(D.resolveDrop([gapA, gapB], { x: 10, y: 150 }, base).slot, "left", "outside the dock the edge band still creates a panel");
+eq(D.resolveDrop([gapA, gapB], { x: 10, y: 600 }, { ...base, dock }).slot, "left", "the dock rect only covers the dock");
+
+// ── grab boxes ──────────────────────────────────────────────────────────────
+// The palette only adds helpers (a spacer defaults to 0×0, a separator is a
+// hairline), and a zero-size rect can never be hit: dragging such a widget to
+// the trash silently did nothing.
+const zero = { instance: "spacer", type: "spacer", x: 30, y: 824, w: 0, h: 0, rawIndex: 2 };
+eq(D.grabRect(zero, 20, 4), { x: 20, y: 814, w: 20, h: 20 }, "a zero-size helper gets a floor");
+eq(D.grabRect({ x: 10, y: 8, w: 19, h: 1 }, 20, 4), { x: 6, y: -1.5, w: 27, h: 20 }, "a hairline separator gets a floor on its thin axis");
+eq(D.grabRect({ x: 0, y: 0, w: 40, h: 48 }, 20, 4), { x: -4, y: -4, w: 48, h: 56 }, "a normal widget keeps its halo");
+eq(D.grabRect({ x: 5, y: 5 }, 20, 4), { x: -5, y: -5, w: 20, h: 20 }, "a missing size still yields a box");
+
+const helperTargets = [
+  { surfaceId: "shell", region: "end", items: [
+    { instance: "tray", type: "tray", x: 10, y: 776, w: 40, h: 48, rawIndex: 0 },
+    { instance: "spacer", type: "spacer", x: 30, y: 824, w: 0, h: 0, rawIndex: 1 },
+    { instance: "separator", type: "separator", x: 10, y: 836, w: 19, h: 1, rawIndex: 2 },
+  ] },
+];
+eq(D.itemAt(helperTargets, { x: 30, y: 824 }, 20, 4).instance, "spacer", "a zero-size spacer is grabbable at its position");
+eq(D.itemAt(helperTargets, { x: 30, y: 829 }, 20, 4).instance, "spacer", "the spacer's floor covers a few pixels around it");
+eq(D.itemAt(helperTargets, { x: 13, y: 839 }, 20, 4).instance, "separator", "a separator is grabbable beside its hairline");
+eq(D.itemAt(helperTargets, { x: 30, y: 800 }, 20, 4).instance, "tray", "a normal widget is still hit inside its halo");
+eq(D.itemAt(helperTargets, { x: 30, y: 880 }, 20, 4), null, "nothing is hit far from every box");
+eq(D.itemAt([], { x: 0, y: 0 }, 20, 4), null, "no targets means no hit");
+
+// Overlap: a tiny helper's floor reaches into its neighbour; nearest centre
+// must give the helper the press on its own marker, not the big neighbour.
+const overlapTargets = [
+  { surfaceId: "shell", region: "end", items: [
+    { instance: "clock", type: "clock", x: 10, y: 700, w: 40, h: 133, rawIndex: 0 },
+    { instance: "spacer", type: "spacer", x: 30, y: 836, w: 0, h: 0, rawIndex: 1 },
+  ] },
+];
+eq(D.itemAt(overlapTargets, { x: 30, y: 836 }, 20, 4).instance, "spacer", "the nearest centre wins over a tall neighbour");
+eq(D.itemAt(overlapTargets, { x: 30, y: 800 }, 20, 4).instance, "clock", "a press well inside the neighbour is not stolen");
+
 console.log("layout_edit_math: all assertions passed");
