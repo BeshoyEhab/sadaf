@@ -30,6 +30,8 @@ hl.bind("SHIFT + F7", hl.dsp.exec_cmd(qsIpcCall .. " presentationMode toggle"), 
 hl.bind("SUPER + J", hl.dsp.exec_cmd("qs -c $qsConfig ipc call drawers toggle bar"), { description = "Shell: Toggle bar" })
 -- Displays (mirror / extend / main screen)
 hl.bind("SUPER + P", hl.dsp.global("caelestia:displays"), { description = "Display: Open display switcher" })
+-- Layout editor (arrange widgets in the dock)
+hl.bind("SUPER + SHIFT + E", hl.dsp.global("caelestia:arrange"), { description = "Shell: Arrange widgets" })
 -- Cheat sheet (SUPER+/) — OSD moved to SUPER+SHIFT+/
 hl.bind("SUPER + Slash", hl.dsp.global("caelestia:cheatsheet"), { description = "Shell: Toggle cheat sheet" })
 hl.bind("SUPER + SHIFT + Slash", hl.dsp.exec_cmd("qs -c $qsConfig ipc call drawers toggle osd"), { description = "Shell: Toggle OSD" })

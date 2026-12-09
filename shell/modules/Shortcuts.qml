@@ -6,6 +6,7 @@ import Caelestia.Config
 import qs.components.misc
 import qs.services
 import qs.modules.nexus
+import qs.modules.surfaces
 
 Scope {
     id: root
@@ -21,6 +22,29 @@ Scope {
         name: "nexus"
         description: "Open nexus"
         onPressed: WindowFactory.create()
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "arrange"
+        description: "Arrange widgets"
+        onPressed: {
+            if (root.blockFullscreen && !LayoutEditor.active)
+                return;
+            LayoutEditor.toggle();
+        }
+    }
+
+    // The editor is modal and the canvas draws on the dock's layer, under a
+    // floating Nexus toplevel, so entering it closes Nexus. Kept here rather
+    // than inside LayoutEditor so the editor never imports the Nexus module.
+    Connections {
+        target: LayoutEditor
+
+        function onEntered() {
+            WindowFactory.closeAll();
+        }
     }
 
     // qmllint disable unresolved-type

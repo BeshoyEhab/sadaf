@@ -2,6 +2,7 @@ import QtQuick.Layouts
 import Caelestia.Config
 import qs.services
 import qs.modules.nexus.common
+import qs.modules.surfaces
 
 PageBase {
     id: root
@@ -44,11 +45,21 @@ PageBase {
         }
 
         NavRow {
-            last: true
             icon: "construction"
             label: qsTr("Utilities")
             status: Config.utilities.enabled ? qsTr("Enabled") : qsTr("Disabled")
             onClicked: root.nState.openSubPage(5)
+        }
+
+        NavRow {
+            last: true
+            icon: "dashboard_customize"
+            label: qsTr("Arrange widgets")
+            status: qsTr("Drag widgets around the desktop")
+            onClicked: {
+                root.nState.close();
+                LayoutEditor.toggle();
+            }
         }
 
         ToggleRow {

@@ -339,6 +339,32 @@ grep -q 'function nearestTarget' "$REPO_DIR/shell/modules/surfaces/LayoutDrop.js
     && pass "drop resolution snaps to the nearest region" \
     || fail "drop resolution has no nearest region"
 
+# ── Task 10: entry points ───────────────────────────────────────────────────
+SHORTCUTS="$REPO_DIR/shell/modules/Shortcuts.qml"
+PANELS_PAGE="$REPO_DIR/shell/modules/nexus/pages/PanelsPage.qml"
+FACTORY="$REPO_DIR/shell/modules/nexus/WindowFactory.qml"
+KEYBINDS="$REPO_DIR/hyprland/.config/hypr/hyprland/keybinds.lua"
+
+grep -q 'name: "arrange"' "$SHORTCUTS" 2>/dev/null \
+    && pass "the arrange shortcut is registered" \
+    || fail "no CustomShortcut registers arrange"
+grep -q 'LayoutEditor.toggle()' "$SHORTCUTS" 2>/dev/null \
+    && pass "the arrange shortcut toggles the editor" \
+    || fail "the arrange shortcut does not toggle the editor"
+grep -q 'WindowFactory.closeAll()' "$SHORTCUTS" 2>/dev/null \
+    && pass "entering the editor closes Nexus" \
+    || fail "Nexus stays open over the editor"
+grep -q 'function closeAll' "$FACTORY" 2>/dev/null \
+    && grep -q 'Component.onDestruction: root.forget' "$FACTORY" 2>/dev/null \
+    && pass "WindowFactory tracks and closes its windows" \
+    || fail "WindowFactory cannot close all Nexus windows"
+grep -q 'LayoutEditor.toggle' "$PANELS_PAGE" 2>/dev/null \
+    && pass "Nexus offers an arrange row" \
+    || fail "Nexus has no arrange entry"
+grep -q 'caelestia:arrange' "$KEYBINDS" 2>/dev/null \
+    && pass "SUPER+SHIFT+E dispatches caelestia:arrange" \
+    || fail "no keybind dispatches caelestia:arrange"
+
 echo ""
 echo "layout_editor_test: $PASS passed, $FAIL failed"
 [[ $FAIL -eq 0 ]]
