@@ -56,6 +56,7 @@ test_suite "popover_surface_test" "tests/popover_surface_test.sh"
 test_suite "upstream_ports_test" "tests/upstream_ports_test.sh"
 test_suite "hyprland_config_test" "tests/hyprland_config_test.sh"
 test_suite "prelock_dim_math_test" "tests/prelock_dim_math_test.sh"
+test_suite "prelock_dim_qml_test" "tests/prelock_dim_qml_test.sh"
 
 echo ""
 echo "═══════════════════════════════════════════"

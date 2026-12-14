@@ -36,6 +36,11 @@ Scope {
         onUnlockRequested: root.lock.lock.unlock()
     }
 
+    PreLockDim {
+        enabled: root.enabled
+        sessionLock: root.lock.lock
+    }
+
     Variants {
         model: GlobalConfig.general.idle.timeouts
 
