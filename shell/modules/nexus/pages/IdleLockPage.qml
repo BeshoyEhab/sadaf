@@ -52,6 +52,16 @@ PageBase {
             onMoved: v => root.setTimeoutMinutes(0, Math.round(v))
         }
 
+        StepperRow {
+            label: qsTr("Dim before lock")
+            subtext: qsTr("Seconds the screen dims before the lock screen appears (0 = off)")
+            value: GlobalConfig.general.idle.dimBeforeLock
+            from: 0
+            to: 60
+            stepSize: 1
+            onMoved: v => GlobalConfig.general.idle.dimBeforeLock = Math.round(v)
+        }
+
         ToggleRow {
             text: qsTr("Lock before sleep")
             subtext: qsTr("Show the lock screen when waking from suspend")
