@@ -44,7 +44,9 @@ has "$DIM" "monitor.brightness" && ok "saved brightness is captured" || bad "sav
 has "$DIM" "Number.isFinite" && ok "monitors without a backlight are skipped" || bad "NaN brightness is not guarded"
 has "$DIM" "Brightness.getMonitorForScreen" && ok "restore resolves the monitor by screen" || bad "restore holds a delegate"
 has "$DIM" "setBrightness(entries[i].value)" && ok "saved value is restored" || bad "saved value is not restored"
-has "$DIM" "onLockStateChanged" && ok "locking restores the saved value" || bad "locking does not restore"
+has "$DIM" "onLockStateChanged" && ok "lock state is observed" || bad "lock state is not observed"
+has "$DIM" "if (!root.sessionLock?.locked)" && ok "the dim holds through lock; unlock restores" || bad "lock handling is wrong"
+has "$DIM" "if (root.sessionLock?.locked)" && ok "no dim starts while locked" || bad "dim can start while locked"
 has "$DIM" "Component.onDestruction" && ok "destruction lifts the OSD suppression" || bad "destruction can strand suppression"
 has "$DIM" "if (!root.armed)" && ok "disarming restores the saved value" || bad "disarming leaves a dim"
 

@@ -36,7 +36,7 @@
 - Overlay: when the **saved** brightness was below `0.2` absolute, fade a black overlay from `0` to `0.6` opacity over the same 2 seconds, so an already-dark monitor still visibly darkens. A screen above the threshold dims through the backlight alone and gets no overlay. The overlay is a per-screen, input-transparent `PanelWindow` in `WlrLayer.Overlay` with an empty `mask: Region {}` and `exclusionMode: Ignore`.
 - The fade must not pop the brightness OSD: the `Brightness` singleton gets a `suppressOsd` flag that the OSD checks in `onBrightnessChanged`, set while a fade is running and cleared when it ends.
 - On activity before lock: stop the lerp, restore `saved` exactly on every monitor, clear the overlay (overlay returns to `0` immediately, brightness restore is immediate too so the user never types on a dim screen).
-- On lock engaging: restore `saved` exactly and clear the overlay, so the lock screen is readable. Brightness keys pressed while dimmed are input, so they cancel the dim and then behave normally.
+- On lock: the dim is kept. The lock screen stays at the dimmed backlight (the overlay is hidden while locked), and the first input — a mouse move or the password keystroke — resets idle, ending the fade and restoring the exact saved values. Unlocking is the fallback that guarantees the restore. No dim can start while locked.
 - Multi-monitor: every monitor gets its own saved value and target; the overlay covers every screen. Monitors without a controllable backlight only get the overlay path.
 
 ## Files
@@ -57,7 +57,9 @@
 
 ## Verification (user-run)
 
-- Set the lock timeout to 2 minutes and `Dim before lock` to 10 s; leave the machine idle: the backlight fades over 2 s starting 10 s before the lock, then holds; the lock screen appears at 2 minutes at normal brightness.
+- Set the lock timeout to 2 minutes and `Dim before lock` to 10 s; leave the machine idle: the backlight fades over 2 s starting 10 s before the lock, then holds; the lock screen appears dimmed.
+- Move the mouse or type on the lock screen: brightness returns to the pre-dim value; no overlay remains.
+- Unlock without moving (keyboard-only): the unlock also restores the saved brightness.
 - Break the idle with the mouse at ~5 s before lock: brightness returns to the pre-dim value and no overlay remains.
 - Start with backlight below ~20 %: the overlay fades in as well; start above it and the backlight dim is the only change.
 - `qs -c caelestia ipc call config` / shell reload keeps the saved value sane (no stuck dim after a reload).

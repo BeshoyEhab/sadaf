@@ -11,7 +11,11 @@ import "PreLockDim.js" as DimMath
 // seconds of idle time the backlight fades (over two seconds) to 40% of
 // whatever it was. When that original level was already under 20% a
 // click-through black overlay fades in too, so the screen still visibly
-// darkens. Any input restores the exact saved values; so does locking.
+// darkens.
+//
+// The dim holds through the lock screen: moving the mouse or typing the
+// password resets idle, which ends the fade and restores the exact saved
+// values. Unlocking is the fallback that guarantees the restore.
 //
 // The lock timeout entry in `general.idle.timeouts` stays the single source of
 // truth: `lockEntry` finds it and `leadSeconds` derives the dim timeout from
@@ -111,6 +115,10 @@ Scope {
     }
 
     function overlayFor(screen: ShellScreen): real {
+        // The lock surface is above every layer, but do not keep a mapped
+        // curtain behind it: the backlight carries the dim while locked.
+        if (root.sessionLock?.locked)
+            return 0;
         const entries = root.saved;
         for (let i = 0; i < entries.length; i++) {
             if (entries[i].screen === screen)
@@ -139,10 +147,13 @@ Scope {
     Connections {
         target: root.sessionLock
 
+        // Locking keeps the dim: the lock screen stays dark until the first
+        // input (a mouse move or the password keystroke) resets idle and ends
+        // the fade. Unlocking is the fallback restore.
         // `locked` notifies through `lockStateChanged`; there is no
         // `lockedChanged` signal on WlSessionLock.
         function onLockStateChanged(): void {
-            if (root.sessionLock?.locked)
+            if (!root.sessionLock?.locked)
                 root.end();
         }
     }

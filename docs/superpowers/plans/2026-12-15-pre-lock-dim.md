@@ -24,7 +24,7 @@
 
 - A dim armed while the lock entry is disabled or the idle subsystem is inhibited must not dim or leave a stale overlay.
 - `brightnessctl`/`ddcutil` must not be called on every animation frame; only on whole-percent changes.
-- Locking during the dim must restore brightness so the lock screen is readable.
+- Locking during the dim keeps the lock screen dimmed; its first input (mouse or password) restores the saved brightness, and unlocking is the fallback restore.
 - A mid-dim config change (lead, enable) must not leave a saved value stuck.
 - A screen hotplugged mid-dim must not break the fade or restore.
 
@@ -191,8 +191,9 @@ Tell the user to restart (`qs -c caelestia` is daemonized; a full logout/`pkill 
 
 ## Verification (user-run; do not run the live idle test yourself)
 
-- Settings → Screen lock shows "Dim before lock"; with lock at 5 min and lead 10 s, the backlight eases down from 4:50 and the lock screen appears at 5:00 at normal brightness.
+- Settings → Screen lock shows "Dim before lock"; with lock at 5 min and lead 10 s, the backlight fades from 4:50 over 2 s and the lock screen appears at 5:00 dimmed.
+- Move the mouse or type the password on the lock screen: brightness returns to the pre-dim value.
 - Move the mouse at ~4:55: brightness returns to the exact pre-dim value, no dark overlay remains.
-- Set brightness below 50 % first: the 40 % target lands under 20 %, so the black overlay also fades in.
-- Press SUPER+L during the fade: lock screen appears with restored brightness.
+- Set brightness below 20 % first: the overlay fades in as well; above 20 % the backlight dim is the only change.
+- Press SUPER+L during the fade (input): the fade ends, so the manual lock appears at the restored brightness. An idle lock with no input keeps the dim until you touch the lock screen.
 - `~/.config/caelestia/shell.json` gains `"dimBeforeLock": 10` under `general.idle`.
