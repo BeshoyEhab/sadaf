@@ -39,8 +39,17 @@ eq(D.leadSeconds(300, 10), 10, "lead is the configured value");
 eq(D.leadSeconds(300, 0), 0, "0 disables");
 eq(D.leadSeconds(300, -5), 0, "negative disables");
 eq(D.leadSeconds(300, 400), 299, "lead is clamped below the lock timeout");
-eq(D.leadSeconds(1, 10), 1, "a one-second lock timeout dims for one second");
+eq(D.leadSeconds(1, 10), 0, "a one-second lock timeout cannot dim");
 eq(D.leadSeconds(0, 10), 0, "disabled lock timeout disables the dim");
+
+// ── dimTimeout ──────────────────────────────────────────────────────────────
+// IdleMonitor.timeout is a duration, so the companion must fire at the lock
+// timeout minus the lead, never at the lead itself.
+eq(D.dimTimeout(300, 10), 290, "dim starts ten seconds before a five-minute lock");
+eq(D.dimTimeout(300, 0), 0, "no lead means no dim timeout");
+eq(D.dimTimeout(300, 299), 1, "a full-length lead still fires one second early");
+eq(D.dimTimeout(300, 300), 0, "a lead equal to the lock never arms");
+eq(D.dimTimeout(0, 10), 0, "a disabled lock never arms");
 
 // ── dimTarget / lerp ────────────────────────────────────────────────────────
 near(D.dimTarget(0.8), 0.32, "target is 40% of the saved value");

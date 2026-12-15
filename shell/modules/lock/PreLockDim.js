@@ -34,9 +34,20 @@ function lockEntry(timeouts) {
 function leadSeconds(lockTimeout, dimBeforeLock) {
     var lead = Number(dimBeforeLock) || 0
     var lock = Number(lockTimeout) || 0
-    if (lead <= 0 || lock <= 0)
+    if (lead <= 0 || lock <= 1)
         return 0
-    return Math.min(lead, Math.max(1, lock - 1))
+    return Math.min(lead, lock - 1)
+}
+
+// Absolute idle duration at which the fade starts. `IdleMonitor.timeout` is a
+// duration, not a countdown to the lock: the companion must fire at
+// lockTimeout - lead, or it would dim after `lead` seconds of idle and hold.
+function dimTimeout(lockTimeout, lead) {
+    var lock = Number(lockTimeout) || 0
+    var value = Number(lead) || 0
+    if (lock <= 0 || value <= 0 || value >= lock)
+        return 0
+    return lock - value
 }
 
 // Backlight level the fade targets.

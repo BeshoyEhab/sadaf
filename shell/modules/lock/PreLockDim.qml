@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -22,7 +24,9 @@ Scope {
     // The WlSessionLock; locked restores the saved brightness.
     required property var sessionLock
 
-    // [{ monitor, value, percent }] captured once when the fade starts.
+    // [{ screen, value, percent }] captured once when the fade starts. The
+    // screen, not the Brightness delegate: an unplug destroys that delegate
+    // (a Variants instance) and a stale reference would throw mid-fade.
     property var saved: []
     property bool dimming: false
     property real progress: 0
@@ -30,7 +34,11 @@ Scope {
     readonly property var lockEntry: DimMath.lockEntry(GlobalConfig.general.idle.timeouts)
     readonly property int lockTimeout: root.lockEntry?.timeout ?? 0
     readonly property int leadTime: DimMath.leadSeconds(root.lockTimeout, GlobalConfig.general.idle.dimBeforeLock)
-    readonly property bool armed: root.enabled && (root.lockEntry?.enabled ?? true) && root.leadTime > 0
+    // Idle duration at which the fade starts. Never the lead itself: that
+    // would dim ten seconds into the idle period instead of ten seconds
+    // before the lock.
+    readonly property int dimTimeout: DimMath.dimTimeout(root.lockTimeout, root.leadTime)
+    readonly property bool armed: root.enabled && (root.lockEntry?.enabled ?? true) && root.dimTimeout > 0
 
     function begin(): void {
         if (root.dimming || !root.armed || root.sessionLock?.locked)
@@ -40,8 +48,12 @@ Scope {
         const monitors = Brightness.monitors;
         for (let i = 0; i < monitors.length; i++) {
             const monitor = monitors[i];
+            // A monitor without a controllable backlight reports NaN (a failed
+            // `brightnessctl g`); it must be skipped, not driven every frame.
+            if (!Number.isFinite(monitor.brightness))
+                continue;
             entries.push({
-                monitor: monitor,
+                screen: monitor.modelData,
                 value: monitor.brightness,
                 percent: Math.round(monitor.brightness * 100),
             });
@@ -65,13 +77,20 @@ Scope {
         fade.stop();
         root.dimming = false;
 
-        const entries = root.saved;
-        for (let i = 0; i < entries.length; i++)
-            entries[i].monitor.setBrightness(entries[i].value);
-
-        root.saved = [];
-        root.progress = 0;
-        Brightness.suppressOsd = false;
+        try {
+            const entries = root.saved;
+            for (let i = 0; i < entries.length; i++) {
+                const monitor = Brightness.getMonitorForScreen(entries[i].screen);
+                if (monitor)
+                    monitor.setBrightness(entries[i].value);
+            }
+        } finally {
+            // A throw here (or during the fade) must never strand the overlay
+            // or the OSD suppression for the rest of the session.
+            root.saved = [];
+            root.progress = 0;
+            Brightness.suppressOsd = false;
+        }
     }
 
     // One hardware call per whole-percent change, never one per animation frame.
@@ -79,19 +98,22 @@ Scope {
         const entries = root.saved;
         for (let i = 0; i < entries.length; i++) {
             const entry = entries[i];
+            const monitor = Brightness.getMonitorForScreen(entry.screen);
+            if (!monitor)
+                continue;
             const value = DimMath.lerp(entry.value, DimMath.dimTarget(entry.value), root.progress);
             const percent = Math.round(value * 100);
             if (percent === entry.percent)
                 continue;
             entry.percent = percent;
-            entry.monitor.setBrightness(value);
+            monitor.setBrightness(value);
         }
     }
 
     function overlayFor(screen: ShellScreen): real {
         const entries = root.saved;
         for (let i = 0; i < entries.length; i++) {
-            if (entries[i].monitor.modelData === screen)
+            if (entries[i].screen === screen)
                 return DimMath.overlayOpacity(entries[i].value, root.progress);
         }
         return 0;
@@ -107,9 +129,9 @@ Scope {
             root.end();
     }
 
-    onLeadTimeChanged: {
-        // A lead change cannot retime a running fade; restore instead of
-        // leaving a partially dimmed screen at the old level.
+    onDimTimeoutChanged: {
+        // A retimed idle threshold cannot retime a running fade; restore
+        // instead of leaving a partially dimmed screen at the old level.
         if (root.dimming)
             root.end();
     }
@@ -117,16 +139,21 @@ Scope {
     Connections {
         target: root.sessionLock
 
-        function onLockedChanged(): void {
+        // `locked` notifies through `lockStateChanged`; there is no
+        // `lockedChanged` signal on WlSessionLock.
+        function onLockStateChanged(): void {
             if (root.sessionLock?.locked)
                 root.end();
         }
     }
 
-    // The companion of the lock IdleMonitor: fires leadTime seconds before it.
+    Component.onDestruction: Brightness.suppressOsd = false;
+
+    // The companion of the lock IdleMonitor: fires dimTimeout seconds into the
+    // idle period, which is exactly leadTime before the lock.
     IdleMonitor {
         enabled: root.armed
-        timeout: root.leadTime
+        timeout: root.dimTimeout
         respectInhibitors: root.lockEntry?.respectInhibitors ?? true
         onIsIdleChanged: {
             if (isIdle)

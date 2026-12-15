@@ -12,8 +12,9 @@
 
 ## Global Constraints
 
-- Dim ratio = `0.4` of the saved brightness; overlay threshold = `0.2` absolute; overlay max opacity = `0.6`.
-- Default lead = `10` seconds, configured by `general.idle.dimBeforeLock`; `0` disables; lead is clamped to `lockTimeout - 1` and never below `1`.
+- Dim ratio = `0.4` of the saved brightness; the `0.2` overlay threshold applies to the **saved** (original) level, not the target; overlay max opacity = `0.6`.
+- Default lead = `10` seconds, configured by `general.idle.dimBeforeLock`; `0` disables; lead is clamped to `lockTimeout - 1` and the lock must exceed 1 second.
+- The fade lasts `2` seconds (capped to the lead), not the whole lead: `IdleMonitor.timeout` is an idle duration, so the companion fires at `lockTimeout - lead`. The fade must not pop the brightness OSD.
 - The saved brightness is restored **exactly** on activity and on lock.
 - Only the lock timeout entry drives the feature; no manual-lock dim, no DPMS/suspend changes.
 - Overlay windows are `WlrLayer.Overlay`, `ExclusionMode.Ignore`, empty `mask: Region {}` (never capture input).
@@ -37,7 +38,7 @@
 - Modify: `tests/run.sh:57` (register after `hyprland_config_test`)
 
 **Interfaces:**
-- Produces: `lockEntry(timeouts) -> entry|null`, `leadSeconds(lockTimeout, dimBeforeLock) -> int`, `dimTarget(saved) -> real`, `lerp(from, to, t) -> real`, `overlayOpacity(saved, t) -> real`, and constants `DIM_RATIO`, `OVERLAY_THRESHOLD`, `OVERLAY_MAX`.
+- Produces: `lockEntry(timeouts) -> entry|null`, `leadSeconds(lockTimeout, dimBeforeLock) -> int`, `dimTimeout(lockTimeout, lead) -> int`, `fadeMs(leadSeconds) -> int`, `dimTarget(saved) -> real`, `lerp(from, to, t) -> real`, `overlayOpacity(saved, t) -> real`, and constants `DIM_RATIO`, `OVERLAY_THRESHOLD`, `OVERLAY_MAX`, `FADE_MS`.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -48,11 +49,18 @@ eq(D.lockEntry([]), null, "no lock entry");
 eq(D.leadSeconds(300, 10), 10, "lead is the configured value");
 eq(D.leadSeconds(300, 0), 0, "0 disables");
 eq(D.leadSeconds(300, 400), 299, "lead is clamped below the lock timeout");
+eq(D.leadSeconds(1, 10), 0, "a one-second lock cannot dim");
 eq(D.leadSeconds(0, 10), 0, "disabled lock timeout disables the dim");
+eq(D.dimTimeout(300, 10), 290, "the companion fires ten seconds before a five-minute lock");
+eq(D.dimTimeout(300, 0), 0, "no lead means no dim timeout");
+eq(D.dimTimeout(300, 300), 0, "a lead equal to the lock never arms");
+eq(D.fadeMs(10), 2000, "the fade lasts two seconds");
+eq(D.fadeMs(1), 1000, "the fade never outlasts the lead");
 eq(D.dimTarget(0.8), 0.32, "target is 40% of the saved value");
 eq(D.lerp(0.8, 0.32, 0.5), 0.56, "lerp midpoint");
-eq(D.overlayOpacity(0.8, 1), 0, "no overlay above the threshold");
-eq(D.overlayOpacity(0.4, 0.5), 0.3, "overlay fades to 60% below the threshold");
+eq(D.overlayOpacity(0.8, 1), 0, "no overlay when the original was bright");
+eq(D.overlayOpacity(0.2, 1), 0, "an original at the threshold needs no overlay");
+eq(D.overlayOpacity(0.1, 0.5), 0.3, "overlay fades to 60% below the threshold");
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
