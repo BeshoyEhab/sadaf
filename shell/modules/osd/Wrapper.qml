@@ -72,6 +72,8 @@ Item {
 
     Connections {
         function onBrightnessChanged(): void {
+            if (Brightness.suppressOsd)
+                return;
             root.show();
             root.brightness = root.monitor?.brightness ?? 0;
         }

@@ -6,9 +6,10 @@ import qs.services
 import "PreLockDim.js" as DimMath
 
 // Warns that the idle lock is about to engage: for the last `dimBeforeLock`
-// seconds of idle time the backlight fades to 40% of whatever it was, and on
-// monitors whose target falls under 20% a click-through black overlay fades in
-// as well. Any input restores the exact saved values; so does locking.
+// seconds of idle time the backlight fades (over two seconds) to 40% of
+// whatever it was. When that original level was already under 20% a
+// click-through black overlay fades in too, so the screen still visibly
+// darkens. Any input restores the exact saved values; so does locking.
 //
 // The lock timeout entry in `general.idle.timeouts` stays the single source of
 // truth: `lockEntry` finds it and `leadSeconds` derives the dim timeout from
@@ -46,6 +47,9 @@ Scope {
             });
         }
 
+        // The fade writes brightness many times; the OSD must not pop for
+        // each step. User input cancels the dim, which lifts this again.
+        Brightness.suppressOsd = true;
         root.saved = entries;
         root.progress = 0;
         root.dimming = true;
@@ -53,8 +57,10 @@ Scope {
     }
 
     function end(): void {
-        if (!root.dimming)
+        if (!root.dimming) {
+            Brightness.suppressOsd = false;
             return;
+        }
 
         fade.stop();
         root.dimming = false;
@@ -65,6 +71,7 @@ Scope {
 
         root.saved = [];
         root.progress = 0;
+        Brightness.suppressOsd = false;
     }
 
     // One hardware call per whole-percent change, never one per animation frame.
@@ -136,7 +143,7 @@ Scope {
         property: "progress"
         from: 0
         to: 1
-        duration: root.leadTime * 1000
+        duration: DimMath.fadeMs(root.leadTime)
         easing.type: Easing.InOutQuad
     }
 

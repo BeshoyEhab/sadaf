@@ -51,11 +51,18 @@ near(D.lerp(0.8, 0.32, 0.5), 0.56, "lerp midpoint");
 near(D.lerp(0.8, 0.32, 2), 0.32, "lerp clamps above 1");
 near(D.lerp(0.8, 0.32, -1), 0.8, "lerp clamps below 0");
 
+// ── fadeMs ──────────────────────────────────────────────────────────────────
+eq(D.fadeMs(10), 2000, "the fade lasts two seconds");
+eq(D.fadeMs(2), 2000, "a two-second lead fades for two seconds");
+eq(D.fadeMs(1), 1000, "the fade never outlasts the lead");
+eq(D.fadeMs(0), 0, "no lead means no fade");
+
 // ── overlayOpacity ──────────────────────────────────────────────────────────
-eq(D.overlayOpacity(0.8, 1), 0, "no overlay above the threshold");
-eq(D.overlayOpacity(0.5, 1), 0, "a target of exactly 20% needs no overlay");
-near(D.overlayOpacity(0.4, 0.5), 0.3, "overlay fades to 60% below the threshold");
-near(D.overlayOpacity(0.4, 1), 0.6, "overlay reaches 60% at the lock");
-near(D.overlayOpacity(0.4, 0), 0, "overlay starts transparent");
+eq(D.overlayOpacity(0.8, 1), 0, "no overlay when the original was bright");
+eq(D.overlayOpacity(0.5, 1), 0, "no overlay at a normal original level");
+eq(D.overlayOpacity(0.2, 1), 0, "an original at the threshold needs no overlay");
+near(D.overlayOpacity(0.19, 1), 0.6, "overlay reaches 60% for an already-dark screen");
+near(D.overlayOpacity(0.1, 0.5), 0.3, "overlay fades to 60% below the threshold");
+near(D.overlayOpacity(0.1, 0), 0, "overlay starts transparent");
 
 console.log("\nprelock_dim_math: PASS");

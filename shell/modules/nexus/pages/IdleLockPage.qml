@@ -54,7 +54,7 @@ PageBase {
 
         StepperRow {
             label: qsTr("Dim before lock")
-            subtext: qsTr("Seconds the screen dims before the lock screen appears (0 = off)")
+            subtext: qsTr("Seconds before the lock screen appears that the screen starts dimming (0 = off)")
             value: GlobalConfig.general.idle.dimBeforeLock
             from: 0
             to: 60

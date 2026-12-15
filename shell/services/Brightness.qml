@@ -19,6 +19,9 @@ Singleton {
     }
     readonly property list<Monitor> monitors: variants.instances // qmllint disable incompatible-type
     property bool appleDisplayPresent: false
+    // A timed backlight fade (pre-lock dim) must not pop the brightness OSD on
+    // every step. Only the OSD reads this; user-driven changes clear it.
+    property bool suppressOsd: false
 
     function getMonitorForScreen(screen: ShellScreen): var {
         return monitors.find(m => m.modelData === screen); // qmllint disable missing-property

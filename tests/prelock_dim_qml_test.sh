@@ -42,13 +42,19 @@ has "$DIM" "setBrightness(entries[i].value)" && ok "saved value is restored" || 
 has "$DIM" "onLockedChanged" && ok "locking restores the saved value" || bad "locking does not restore"
 has "$DIM" "if (!root.armed)" && ok "disarming restores the saved value" || bad "disarming leaves a dim"
 
-# A fade, not a jump: progress is animated and the backlight follows it.
+# A fade, not a jump: progress is animated over two seconds and the backlight
+# follows it. The pre-lock dim must not pop the brightness OSD.
 has "$DIM" "NumberAnimation {" && ok "the fade is animated" || bad "the fade is not animated"
+has "$DIM" "DimMath.fadeMs" && ok "the fade is two seconds, capped by the lead" || bad "the fade duration is not fixed"
+has "$DIM" "Brightness.suppressOsd = true" && ok "the dim suppresses the OSD" || bad "the dim does not suppress the OSD"
+has "$REPO_DIR/shell/services/Brightness.qml" "property bool suppressOsd" && ok "Brightness exposes suppressOsd" || bad "Brightness lost suppressOsd"
+has "$REPO_DIR/shell/modules/osd/Wrapper.qml" "Brightness.suppressOsd" && ok "the OSD honours the suppression" || bad "the OSD ignores the suppression"
 has "$DIM" "property: \"progress\"" && ok "the animation drives progress" || bad "the animation does not drive progress"
 has "$DIM" "dimTarget" && ok "backlight lerps toward the ratio target" || bad "backlight target missing"
 has "$DIM" "percent === entry.percent" && ok "hardware calls are deduplicated by percent" || bad "hardware calls are not deduplicated"
 
-# Overlay: above everything and incapable of eating input.
+# Overlay: only for an already-dark original, above everything, no input.
+has "$MATH" "if (saved >= OVERLAY_THRESHOLD)" && ok "overlay is gated on the original brightness" || bad "overlay gate changed"
 has "$DIM" "WlrLayer.Overlay" && ok "overlay is on the overlay layer" || bad "overlay is not on the overlay layer"
 has "$DIM" "ExclusionMode.Ignore" && ok "overlay reserves no space" || bad "overlay reservations changed"
 has "$DIM" "mask: Region {}" && ok "overlay is click-through" || bad "overlay is not click-through"

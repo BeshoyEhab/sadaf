@@ -7,11 +7,14 @@
 
 // Dim to this fraction of the brightness that was there before the fade.
 var DIM_RATIO = 0.4
-// Below this absolute backlight level the physical dim reads as "already
-// dark", so the click-through overlay fades in as well.
+// When the backlight was already this dark *before* the fade, the physical
+// dim cannot read as "getting darker", so the click-through overlay fades in
+// as well. Above the threshold the backlight alone is the visible change.
 var OVERLAY_THRESHOLD = 0.2
 // Overlay opacity at full progress when the threshold applies.
 var OVERLAY_MAX = 0.6
+// The fade itself takes this long; the lead time only decides when it starts.
+var FADE_MS = 2000
 
 // The idle timeout entry that locks the session, or null when none exists.
 // Derived instead of stored: the settings list remains the single source of
@@ -46,11 +49,20 @@ function lerp(from, to, t) {
     return from + (to - from) * p
 }
 
-// Overlay opacity at progress t (0..1). Zero unless the dimmed level would
-// land under the threshold, which is when the backlight alone cannot read as
-// "getting darker".
+// Fade duration in milliseconds: two seconds, never longer than the lead
+// itself (a one-second lead cannot fade for two).
+function fadeMs(leadSeconds) {
+    var lead = Number(leadSeconds) || 0
+    if (lead <= 0)
+        return 0
+    return Math.min(FADE_MS, lead * 1000)
+}
+
+// Overlay opacity at progress t (0..1). Zero unless the *original* backlight
+// was already under the threshold: a screen at normal brightness darkens via
+// the backlight alone and must not get a curtain over it.
 function overlayOpacity(saved, t) {
-    if (dimTarget(saved) >= OVERLAY_THRESHOLD)
+    if (saved >= OVERLAY_THRESHOLD)
         return 0
     return OVERLAY_MAX * Math.max(0, Math.min(1, Number(t) || 0))
 }
