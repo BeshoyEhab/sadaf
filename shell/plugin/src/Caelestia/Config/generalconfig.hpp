@@ -30,7 +30,7 @@ class GeneralIdle : public ConfigObject {
 
     CONFIG_GLOBAL_PROPERTY(bool, lockBeforeSleep, true)
     CONFIG_GLOBAL_PROPERTY(bool, inhibitWhenAudio, true)
-    CONFIG_GLOBAL_PROPERTY(int, dimBeforeLock, 10)
+    CONFIG_GLOBAL_PROPERTY(int, dimAfter, 30)
     CONFIG_GLOBAL_PROPERTY(QVariantList, timeouts,
         {
             vmap({

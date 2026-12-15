@@ -36,11 +36,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        SectionHeader {
-            first: true
-            text: qsTr("Screen lock")
-        }
-
         StepperRow {
             first: true
             label: qsTr("Lock screen after")
@@ -53,13 +48,13 @@ PageBase {
         }
 
         StepperRow {
-            label: qsTr("Dim before lock")
-            subtext: qsTr("Seconds before the lock screen appears that the screen starts dimming (0 = off)")
-            value: GlobalConfig.general.idle.dimBeforeLock
+            label: qsTr("Dim screen after")
+            subtext: qsTr("Seconds of inactivity before the screen dims (0 = off)")
+            value: GlobalConfig.general.idle.dimAfter
             from: 0
-            to: 60
-            stepSize: 1
-            onMoved: v => GlobalConfig.general.idle.dimBeforeLock = Math.round(v)
+            to: 600
+            stepSize: 5
+            onMoved: v => GlobalConfig.general.idle.dimAfter = Math.round(v)
         }
 
         ToggleRow {

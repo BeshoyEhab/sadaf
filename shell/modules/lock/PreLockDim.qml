@@ -7,45 +7,57 @@ import Caelestia.Config
 import qs.services
 import "PreLockDim.js" as DimMath
 
-// Warns that the idle lock is about to engage: for the last `dimBeforeLock`
-// seconds of idle time the backlight fades (over two seconds) to 40% of
-// whatever it was. When that original level was already under 20% a
-// click-through black overlay fades in too, so the screen still visibly
-// darkens.
+// Dims the screen after `general.idle.dimAfter` seconds without input: the
+// backlight lerps to 30% of whatever it was, and when the original level was
+// already under 20% a click-through black overlay fades in too (up to 50%).
 //
-// The dim holds through the lock screen: moving the mouse or typing the
-// password resets idle, which ends the fade and restores the exact saved
-// values. Unlocking is the fallback that guarantees the restore.
+// "Input" is literal: Hyprland resets ext-idle-notification on device input
+// only (pointer motion, buttons, wheel, gestures, touch, tablet, keyboard keys
+// and modifiers). Opening windows, focus changes and IPC dispatches do not
+// reset it, so an agent working on the machine cannot keep the screen bright
+// or wake it from the dim.
 //
-// The lock timeout entry in `general.idle.timeouts` stays the single source of
-// truth: `lockEntry` finds it and `leadSeconds` derives the dim timeout from
-// it, so no second list position can drift from the real lock.
+// The dim holds through the lock screen. Input fades the saved values back
+// over half a second; unlocking is the fallback restore.
 Scope {
     id: root
 
     // The idle subsystem as a whole (inhibitors, media) is armed.
     required property bool enabled
-    // The WlSessionLock; locked restores the saved brightness.
+    // The WlSessionLock; unlocking restores the saved brightness.
     required property var sessionLock
 
-    // [{ screen, value, percent }] captured once when the fade starts. The
-    // screen, not the Brightness delegate: an unplug destroys that delegate
-    // (a Variants instance) and a stale reference would throw mid-fade.
+    // [{ screen, value, percent, written, external }] captured once when the
+    // fade starts. The screen, not the Brightness delegate: an unplug destroys
+    // that delegate (a Variants instance) and a stale reference would throw
+    // mid-fade.
     property var saved: []
     property bool dimming: false
+    property bool restoring: false
     property real progress: 0
+    // `apply()` runs on every animation frame; one hardware call per 30 ms is
+    // smooth at this fade length and avoids hundreds of process spawns.
+    property double lastWrite: 0
 
     readonly property var lockEntry: DimMath.lockEntry(GlobalConfig.general.idle.timeouts)
-    readonly property int lockTimeout: root.lockEntry?.timeout ?? 0
-    readonly property int leadTime: DimMath.leadSeconds(root.lockTimeout, GlobalConfig.general.idle.dimBeforeLock)
-    // Idle duration at which the fade starts. Never the lead itself: that
-    // would dim ten seconds into the idle period instead of ten seconds
-    // before the lock.
-    readonly property int dimTimeout: DimMath.dimTimeout(root.lockTimeout, root.leadTime)
-    readonly property bool armed: root.enabled && (root.lockEntry?.enabled ?? true) && root.dimTimeout > 0
+    // Inactivity duration that starts the dim, independent of the lock.
+    readonly property int dimAfter: DimMath.dimDelay(GlobalConfig.general.idle.dimAfter)
+    readonly property bool armed: root.enabled && root.dimAfter > 0
+
+    function setBrightnessSilently(monitor: var, value: real): void {
+        // The OSD listens to brightnessChanged synchronously. Suppress only the
+        // fade's own writes, so a brightness key pressed during the fade still
+        // shows its OSD.
+        Brightness.suppressOsd = true;
+        try {
+            monitor.setBrightness(value);
+        } finally {
+            Brightness.suppressOsd = false;
+        }
+    }
 
     function begin(): void {
-        if (root.dimming || !root.armed || root.sessionLock?.locked)
+        if (root.dimming || root.restoring || !root.armed)
             return;
 
         const entries = [];
@@ -56,61 +68,99 @@ Scope {
             // `brightnessctl g`); it must be skipped, not driven every frame.
             if (!Number.isFinite(monitor.brightness))
                 continue;
+            const value = monitor.brightness;
             entries.push({
                 screen: monitor.modelData,
-                value: monitor.brightness,
-                percent: Math.round(monitor.brightness * 100),
+                value: value,
+                percent: Math.round(value * 100),
+                written: value,
+                external: false,
             });
         }
 
-        // The fade writes brightness many times; the OSD must not pop for
-        // each step. User input cancels the dim, which lifts this again.
-        Brightness.suppressOsd = true;
         root.saved = entries;
         root.progress = 0;
+        root.restoring = false;
         root.dimming = true;
+        root.lastWrite = 0;
+        fade.stop();
+        fade.from = 0;
+        fade.to = 1;
         fade.restart();
     }
 
     function end(): void {
-        if (!root.dimming) {
-            Brightness.suppressOsd = false;
+        if (!root.dimming || root.restoring)
+            return;
+
+        root.dimming = false;
+
+        // Nothing was written yet: there is nothing to animate back.
+        if (root.progress <= 0) {
+            root.finishRestore();
             return;
         }
 
+        root.restoring = true;
+        root.lastWrite = 0;
         fade.stop();
-        root.dimming = false;
-
-        try {
-            const entries = root.saved;
-            for (let i = 0; i < entries.length; i++) {
-                const monitor = Brightness.getMonitorForScreen(entries[i].screen);
-                if (monitor)
-                    monitor.setBrightness(entries[i].value);
-            }
-        } finally {
-            // A throw here (or during the fade) must never strand the overlay
-            // or the OSD suppression for the rest of the session.
-            root.saved = [];
-            root.progress = 0;
-            Brightness.suppressOsd = false;
-        }
+        fade.from = root.progress;
+        fade.to = 0;
+        fade.restart();
     }
 
-    // One hardware call per whole-percent change, never one per animation frame.
-    function apply(): void {
+    function finishRestore(): void {
         const entries = root.saved;
         for (let i = 0; i < entries.length; i++) {
             const entry = entries[i];
-            const monitor = Brightness.getMonitorForScreen(entry.screen);
-            if (!monitor)
+            if (entry.external)
                 continue;
+            const monitor = Brightness.getMonitorForScreen(entry.screen);
+            if (!monitor || !Number.isFinite(monitor.brightness))
+                continue;
+            // A brightness change during the fade wins over the exact restore.
+            // DDC writes are queued, so `brightness` may lag; restore it anyway.
+            if (!monitor.isDdc && Math.abs(monitor.brightness - entry.written) > 0.005)
+                continue;
+            root.setBrightnessSilently(monitor, entry.value);
+        }
+
+        root.saved = [];
+        root.restoring = false;
+        root.progress = 0;
+    }
+
+    // One hardware call per whole-percent change, never one per animation frame.
+    function apply(force: bool): void {
+        const now = Date.now();
+        if (!force && now - root.lastWrite < 30)
+            return;
+        root.lastWrite = now;
+
+        const entries = root.saved;
+        for (let i = 0; i < entries.length; i++) {
+            const entry = entries[i];
+            if (entry.external)
+                continue;
+            const monitor = Brightness.getMonitorForScreen(entry.screen);
+            if (!monitor || !Number.isFinite(monitor.brightness))
+                continue;
+            // Someone else changed this backlight (brightness key, bar scroll,
+            // IPC): their value wins for the rest of the fade. DDC writes are
+            // queued, so `brightness` can lag behind the value we just asked
+            // for; only compare immediately-applied backlights.
+            if (!monitor.isDdc && Math.abs(monitor.brightness - entry.written) > 0.005) {
+                entry.external = true;
+                continue;
+            }
+
             const value = DimMath.lerp(entry.value, DimMath.dimTarget(entry.value), root.progress);
             const percent = Math.round(value * 100);
             if (percent === entry.percent)
                 continue;
             entry.percent = percent;
-            monitor.setBrightness(value);
+            entry.written = value;
+            root.setBrightnessSilently(monitor, value);
         }
     }
 
@@ -128,8 +178,8 @@ Scope {
     }
 
     onProgressChanged: {
-        if (root.dimming)
-            root.apply();
+        if (root.dimming || root.restoring)
+            root.apply(false);
     }
 
     onArmedChanged: {
@@ -137,8 +187,8 @@ Scope {
             root.end();
     }
 
-    onDimTimeoutChanged: {
-        // A retimed idle threshold cannot retime a running fade; restore
+    onDimAfterChanged: {
+        // A retimed inactivity threshold cannot retime a running fade; restore
         // instead of leaving a partially dimmed screen at the old level.
         if (root.dimming)
             root.end();
@@ -149,22 +199,29 @@ Scope {
 
         // Locking keeps the dim: the lock screen stays dark until the first
         // input (a mouse move or the password keystroke) resets idle and ends
-        // the fade. Unlocking is the fallback restore.
-        // `locked` notifies through `lockStateChanged`; there is no
-        // `lockedChanged` signal on WlSessionLock.
+        // the fade. Unlocking is the fallback restore. `locked` notifies
+        // through `lockStateChanged`; there is no `lockedChanged` signal.
         function onLockStateChanged(): void {
             if (!root.sessionLock?.locked)
                 root.end();
         }
     }
 
-    Component.onDestruction: Brightness.suppressOsd = false;
+    Component.onDestruction: {
+        // A shell reload during the fade would otherwise strand the backlight
+        // at the dimmed level: the saved values only live in this scope.
+        for (let i = 0; i < root.saved.length; i++) {
+            const monitor = Brightness.getMonitorForScreen(root.saved[i].screen);
+            if (monitor)
+                monitor.setBrightness(root.saved[i].value);
+        }
+    }
 
-    // The companion of the lock IdleMonitor: fires dimTimeout seconds into the
-    // idle period, which is exactly leadTime before the lock.
+    // The inactivity timer. IdleMonitor is reset by device input only, which
+    // is exactly the activity that must cancel the dim.
     IdleMonitor {
         enabled: root.armed
-        timeout: root.dimTimeout
+        timeout: root.dimAfter
         respectInhibitors: root.lockEntry?.respectInhibitors ?? true
         onIsIdleChanged: {
             if (isIdle)
@@ -181,8 +238,14 @@ Scope {
         property: "progress"
         from: 0
         to: 1
-        duration: DimMath.fadeMs(root.leadTime)
+        duration: DimMath.FADE_MS
         easing.type: Easing.InOutQuad
+        onFinished: {
+            if (root.restoring)
+                root.finishRestore();
+            else if (root.dimming)
+                root.apply(true);
+        }
     }
 
     // A layer-shell overlay rather than a surface of its own: it must be above
@@ -202,7 +265,7 @@ Scope {
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.exclusionMode: ExclusionMode.Ignore
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            WlrLayershell.namespace: "caelestia-pre-lock-dim"
+            WlrLayershell.namespace: "caelestia-inactivity-dim"
             mask: Region {}
 
             anchors.top: true

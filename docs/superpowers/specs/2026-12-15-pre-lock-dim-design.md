@@ -1,66 +1,69 @@
-# Pre-lock dim — design
+# Inactivity dim — design
 
 ## Intent
 
-`SUPER+/`-style warning before the idle lock: for the last N seconds of idle time the screen visibly darkens, so being locked mid-read is not a surprise. Any input cancels the dim and restores the exact brightness that was there before.
+Dim the screen after a user-chosen period without input, as a screen-saver-style hint that the session is idle. Input fades the exact previous brightness back. The dim also holds through the idle lock screen until the first input, so the lock is not a surprise and the session is dark while unattended.
 
 ## Goals
 
 - Real backlight dim through the existing `Brightness` service (`brightnessctl` / `ddcutil` / `asdbctl`).
-- Remember the brightness before dimming and restore it exactly on activity or on lock.
-- Smooth transition: every change is lerped, never a single jump.
-- When the dimmed backlight is still too bright to read as "getting darker" (ratio result under a threshold), fade a click-through black overlay on top of the screen as well.
-- Lead time editable by the user in Settings → Screen lock.
+- Remember the brightness before dimming and restore it exactly after input (or on unlock as a fallback).
+- Smooth transition in both directions: a 0.5 s lerp down, and a 0.5 s lerp back up.
+- When the original backlight was already too dark to read as "getting darker" (under 20 %), fade a click-through black overlay on top as well (up to 50 % opacity).
+- Inactivity time editable by the user in Settings → Screen lock.
+- Only *device input* counts as activity. Window opens, focus changes, IPC dispatches and agent activity must not cancel the dim.
 
 ## Non-goals
 
-- Dimming on manual lock (`SUPER+L` / `caelestia:lock`).
 - Changing the DPMS-off or suspend timeouts.
-- Per-monitor lead times or per-monitor ratios.
+- Per-monitor inactivity times or per-monitor ratios.
 - Saving power (DPMS still owns that).
 
 ## Approaches considered
 
 1. **A new entry in `general.idle.timeouts` with a brightness action.** Rejected: the list is a generic user-editable action list; injecting and reordering entries would show up in config, need migration, and can drift from the lock entry.
-2. **A companion idle monitor in `IdleMonitors.qml`, derived from the lock timeout entry.** Chosen: one source of truth (`timeouts[0]` lock entry), no new list position, inherits the existing enable/inhibitor/media gates, and the lock action and the dim are driven by the same idle state.
+2. **A companion idle monitor in `IdleMonitors.qml`, timed independently of the lock.** Chosen: one extra `IdleMonitor` with the user's inactivity duration; no new list position, and the lock entry only supplies `respectInhibitors`.
 3. **Let `hypridle` dim before lock.** Rejected: `hypridle` is only the resume re-lock fallback here; the shell owns idle timeouts.
 
 ## Behaviour
 
-- New config: `general.idle.dimBeforeLock` (int seconds, default `10`, `0` disables). Global property, like the other idle settings.
-- The dim only arms when the lock timeout entry is enabled. Effective lead is clamped to `lockTimeout − 1` seconds, and the feature turns off if the lock timeout is `0`.
-- At `lockTimeout − dimBeforeLock` seconds of idle, for each monitor in `Brightness.monitors`:
+- New config: `general.idle.dimAfter` (int seconds, default `30`, `0` disables). Global property, like the other idle settings.
+- At `dimAfter` seconds of idle, for each monitor in `Brightness.monitors`:
   - Save `brightness` once (`saved`).
-  - Target = `saved × 0.4`.
-  - Lerp the backlight from `saved` to target over **2 seconds** (or the whole lead when it is shorter), stepping at most every ~100 ms and skipping steps whose rounded percentage is unchanged (hardware calls stay cheap).
-- Overlay: when the **saved** brightness was below `0.2` absolute, fade a black overlay from `0` to `0.6` opacity over the same 2 seconds, so an already-dark monitor still visibly darkens. A screen above the threshold dims through the backlight alone and gets no overlay. The overlay is a per-screen, input-transparent `PanelWindow` in `WlrLayer.Overlay` with an empty `mask: Region {}` and `exclusionMode: Ignore`.
-- The fade must not pop the brightness OSD: the `Brightness` singleton gets a `suppressOsd` flag that the OSD checks in `onBrightnessChanged`, set while a fade is running and cleared when it ends.
-- On activity before lock: stop the lerp, restore `saved` exactly on every monitor, clear the overlay (overlay returns to `0` immediately, brightness restore is immediate too so the user never types on a dim screen).
-- On lock: the dim is kept. The lock screen stays at the dimmed backlight (the overlay is hidden while locked), and the first input — a mouse move or the password keystroke — resets idle, ending the fade and restoring the exact saved values. Unlocking is the fallback that guarantees the restore. No dim can start while locked.
-- Multi-monitor: every monitor gets its own saved value and target; the overlay covers every screen. Monitors without a controllable backlight only get the overlay path.
+  - Target = `saved × 0.3`.
+  - Lerp the backlight from `saved` to target over **0.5 s**, stepping at most every 30 ms and skipping steps whose rounded percentage is unchanged (hardware calls stay cheap).
+- Overlay: when the **saved** brightness was below `0.2` absolute, fade a black overlay from `0` to `0.5` opacity over the same 0.5 s, so an already-dark monitor still visibly darkens. A screen at or above the threshold dims through the backlight alone and gets no overlay. The overlay is a per-screen, input-transparent `PanelWindow` in `WlrLayer.Overlay` with an empty `mask: Region {}` and `exclusionMode: Ignore`.
+- The fade must not pop the brightness OSD. `Brightness.suppressOsd` is set only around the fade's own hardware writes (synchronously, so the OSD's `onBrightnessChanged` sees it), which means a brightness key pressed during the fade still shows its OSD normally.
+- On input: fade `saved` back up over 0.5 s (the overlay fades out with the same progress) and set the exact saved value at the end. A brightness change made during the fade wins over the restore.
+- On lock: the dim is kept. The lock screen stays at the dimmed backlight (the overlay is hidden while locked), and the first input — a mouse move or the password keystroke — resets idle, ending the fade and restoring the exact saved values. Unlocking is the fallback that guarantees the restore. Because the timer is independent of the lock, a `dimAfter` longer than the lock timeout dims the lock screen itself.
+- Activity definition: Hyprland resets `ext-idle-notification` on device input only (pointer motion, buttons, wheel, gestures, touch, tablet, keyboard keys and modifiers). Window opens, focus changes and IPC dispatches do not reset it, so an agent working on the machine cannot keep the screen bright or wake it from the dim.
+- A shell reload during the fade restores the saved values in `Component.onDestruction`; the saved state lives in memory only.
+- Multi-monitor: every monitor gets its own saved value and target; the overlay covers every screen. Monitors without a controllable backlight are skipped (their brightness is `NaN`).
 
 ## Files
 
 | File | Change |
 |---|---|
-| `shell/plugin/src/Caelestia/Config/generalconfig.hpp` | `CONFIG_GLOBAL_PROPERTY(int, dimBeforeLock, 10)` in `GeneralIdle` |
-| `shell/modules/nexus/pages/IdleLockPage.qml` | "Dim before lock" stepper (0–60 s) under Screen lock |
-| `shell/modules/IdleMonitors.qml` | Companion `IdleMonitor` + dim/restore state, lerp timer, per-monitor save map |
-| `shell/modules/lock/PreLockDim.qml` (new) | Per-screen click-through overlay window (or an inline `Variants` block if it stays small) |
-| `shell/README.md` | Document `dimBeforeLock` in the config example |
+| `shell/plugin/src/Caelestia/Config/generalconfig.hpp` | `CONFIG_GLOBAL_PROPERTY(int, dimAfter, 30)` in `GeneralIdle` |
+| `shell/modules/nexus/pages/IdleLockPage.qml` | "Dim screen after" stepper (0–600 s, step 5); redundant "Screen lock" section header removed (the page title already says it) |
+| `shell/modules/IdleMonitors.qml` | Instantiates `PreLockDim` with the idle gate and session lock |
+| `shell/modules/lock/PreLockDim.qml` | Idle monitor, two-way fade, saved values, OSD handling, per-screen overlay |
+| `shell/modules/lock/PreLockDim.js` | Pure ratio/threshold/duration math |
+| `shell/services/Brightness.qml` | `suppressOsd` flag read by the OSD |
+| `shell/modules/osd/Wrapper.qml` | Skips showing the OSD for the fade's own writes |
+| `shell/README.md` | Document `dimAfter` in the config example |
 
 ## Left to the builder
 
-- Exact easing of the lerp (linear is fine; `Easing.InOutQuad` if it reads better).
-- Overlay opacity step size; the value may be tuned during the user's manual test.
-- Whether the dim monitor should also respect `respectInhibitors` from the lock entry (it should).
+- Exact easing of the lerp (`Easing.InOutQuad` reads well).
+- Overlay opacity; the value may be retuned during the user's manual test.
 
 ## Verification (user-run)
 
-- Set the lock timeout to 2 minutes and `Dim before lock` to 10 s; leave the machine idle: the backlight fades over 2 s starting 10 s before the lock, then holds; the lock screen appears dimmed.
-- Move the mouse or type on the lock screen: brightness returns to the pre-dim value; no overlay remains.
+- Set the lock timeout to 2 minutes and `Dim screen after` to 10 s; leave the machine idle: the backlight fades over 0.5 s at 10 s and holds; the lock screen appears at 2 minutes dimmed.
+- Move the mouse or type on the lock screen: brightness fades back to the pre-dim value over 0.5 s; no overlay remains.
 - Unlock without moving (keyboard-only): the unlock also restores the saved brightness.
-- Break the idle with the mouse at ~5 s before lock: brightness returns to the pre-dim value and no overlay remains.
-- Start with backlight below ~20 %: the overlay fades in as well; start above it and the backlight dim is the only change.
-- `qs -c caelestia ipc call config` / shell reload keeps the saved value sane (no stuck dim after a reload).
-  Known edge: a reload during the ~10 s fade loses the saved value, because it lives in memory only.
+- Break the idle with the mouse before the lock: brightness returns to the pre-dim value and no overlay remains.
+- Start with backlight below 20 %: the overlay fades in to 50 % as well; start above it and the backlight dim is the only change.
+- Set `Dim screen after` longer than the lock timeout: the lock screen dims after that time instead of before the lock.
+- `qs -c caelestia ipc call config` / shell reload during the fade restores the saved brightness (no stuck dim after a reload).

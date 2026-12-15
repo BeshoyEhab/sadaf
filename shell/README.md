@@ -373,7 +373,7 @@ For example, to disable the bar on DP-1:
         "idle": {
             "lockBeforeSleep": true,
             "inhibitWhenAudio": true,
-            "dimBeforeLock": 10,
+            "dimAfter": 30,
             "timeouts": [
                 {
                     "timeout": 180,

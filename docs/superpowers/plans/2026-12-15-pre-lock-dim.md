@@ -1,32 +1,34 @@
-# Pre-lock dim Implementation Plan
+# Inactivity dim Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Dim the backlight (with a lerp and a click-through overlay fallback) for the last N seconds before the idle lock timeout engages, restoring the exact saved brightness on activity or lock.
+**Goal:** Dim the backlight (with a two-way 0.5 s lerp and a click-through overlay fallback) after a user-chosen period without **device input**, restoring the exact saved brightness on the next real input or on unlock.
 
-**Architecture:** A pure `PreLockDim.js` module owns the arithmetic (lock entry lookup, lead clamp, dim target, overlay opacity); a `PreLockDim.qml` scope owns state and the per-screen overlay windows; `IdleMonitors.qml` arms it from the same `general.idle.timeouts` entry that locks.
+**Architecture:** A pure `PreLockDim.js` module owns the arithmetic (lock entry lookup, inactivity duration, dim target, overlay opacity); a `PreLockDim.qml` scope owns the fade state, the saved values and the per-screen overlay windows; `IdleMonitors.qml` arms it from the same gate as the rest of the idle subsystem.
 
-**Tech Stack:** Quickshell QML singleton/scope components, the `Brightness` service (`brightnessctl`/`ddcutil`/`asdbctl`), the C++ config backend (`CONFIG_GLOBAL_PROPERTY`), Nexus settings rows, node + bash tests.
+**Tech Stack:** Quickshell QML scope components, the `Brightness` service (`brightnessctl`/`ddcutil`/`asdbctl`), the C++ config backend (`CONFIG_GLOBAL_PROPERTY`), Nexus settings rows, node + bash tests.
 
 **Spec:** `docs/superpowers/specs/2026-12-15-pre-lock-dim-design.md`
 
 ## Global Constraints
 
-- Dim ratio = `0.4` of the saved brightness; the `0.2` overlay threshold applies to the **saved** (original) level, not the target; overlay max opacity = `0.6`.
-- Default lead = `10` seconds, configured by `general.idle.dimBeforeLock`; `0` disables; lead is clamped to `lockTimeout - 1` and the lock must exceed 1 second.
-- The fade lasts `2` seconds (capped to the lead), not the whole lead: `IdleMonitor.timeout` is an idle duration, so the companion fires at `lockTimeout - lead`. The fade must not pop the brightness OSD.
-- The saved brightness is restored **exactly** on activity and on lock.
-- Only the lock timeout entry drives the feature; no manual-lock dim, no DPMS/suspend changes.
-- Overlay windows are `WlrLayer.Overlay`, `ExclusionMode.Ignore`, empty `mask: Region {}` (never capture input).
+- Dim target = `0.3 × saved` brightness; the `0.2` overlay threshold applies to the **saved** (original) level, not the target; overlay max opacity = `0.5`.
+- `general.idle.dimAfter` (int seconds, default `30`) is an **absolute inactivity duration**, not a lead before the lock. `0` disables.
+- Both directions animate for `FADE_MS = 500` ms: `progress` 0 → 1 dims, 1 → 0 restores.
+- Hardware writes happen at most every 30 ms and only when the rounded percent changes; the fade must not pop the brightness OSD.
+- The saved brightness is restored **exactly** on input; a brightness change made during the fade wins over the restore.
+- The dim holds through the lock screen until the first input; unlocking is the fallback restore.
+- Overlay windows are `WlrLayer.Overlay`, `ExclusionMode.Ignore`, empty `mask: Region {}` (never capture input), and hidden while locked.
 - The deployed copies in `~/.config/quickshell/caelestia/` change with the repo copies (AGENTS.md), and the C++ plugin must be rebuilt for the new config property.
 
 ## Review Focus
 
-- A dim armed while the lock entry is disabled or the idle subsystem is inhibited must not dim or leave a stale overlay.
+- A dim armed while the idle subsystem is inhibited must not dim or leave a stale overlay.
 - `brightnessctl`/`ddcutil` must not be called on every animation frame; only on whole-percent changes.
 - Locking during the dim keeps the lock screen dimmed; its first input (mouse or password) restores the saved brightness, and unlocking is the fallback restore.
-- A mid-dim config change (lead, enable) must not leave a saved value stuck.
+- A mid-dim config change (`dimAfter`, enable) must not leave a saved value stuck.
 - A screen hotplugged mid-dim must not break the fade or restore.
+- Only device input ends the dim: window opens, focus changes and IPC dispatches must not.
 
 ---
 
@@ -34,54 +36,48 @@
 
 **Files:**
 - Create: `shell/modules/lock/PreLockDim.js`
-- Test: `tests/prelock_dim_math_test.js`, `tests/prelock_dim_math_test.sh`
-- Modify: `tests/run.sh:57` (register after `hyprland_config_test`)
+- Test: `tests/prelock_dim_math_test.js`, wrapped by `tests/prelock_dim_math_test.sh`
+- Modify: `tests/run.sh` (register after `hyprland_config_test`)
 
 **Interfaces:**
-- Produces: `lockEntry(timeouts) -> entry|null`, `leadSeconds(lockTimeout, dimBeforeLock) -> int`, `dimTimeout(lockTimeout, lead) -> int`, `fadeMs(leadSeconds) -> int`, `dimTarget(saved) -> real`, `lerp(from, to, t) -> real`, `overlayOpacity(saved, t) -> real`, and constants `DIM_RATIO`, `OVERLAY_THRESHOLD`, `OVERLAY_MAX`, `FADE_MS`.
+- Produces: `lockEntry(timeouts) -> entry|null`, `dimDelay(dimAfter) -> int`, `dimTarget(saved) -> real`, `lerp(from, to, t) -> real`, `overlayOpacity(saved, t) -> real`, and constants `DIM_RATIO`, `OVERLAY_THRESHOLD`, `OVERLAY_MAX`, `FADE_MS`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```js
 const D = load("PreLockDim.js");
 eq(D.lockEntry([{ timeout: 180, idleAction: "dpms off" }, { timeout: 300, idleAction: "lock" }]).timeout, 300, "finds the lock entry");
 eq(D.lockEntry([]), null, "no lock entry");
-eq(D.leadSeconds(300, 10), 10, "lead is the configured value");
-eq(D.leadSeconds(300, 0), 0, "0 disables");
-eq(D.leadSeconds(300, 400), 299, "lead is clamped below the lock timeout");
-eq(D.leadSeconds(1, 10), 0, "a one-second lock cannot dim");
-eq(D.leadSeconds(0, 10), 0, "disabled lock timeout disables the dim");
-eq(D.dimTimeout(300, 10), 290, "the companion fires ten seconds before a five-minute lock");
-eq(D.dimTimeout(300, 0), 0, "no lead means no dim timeout");
-eq(D.dimTimeout(300, 300), 0, "a lead equal to the lock never arms");
-eq(D.fadeMs(10), 2000, "the fade lasts two seconds");
-eq(D.fadeMs(1), 1000, "the fade never outlasts the lead");
-eq(D.dimTarget(0.8), 0.32, "target is 40% of the saved value");
-eq(D.lerp(0.8, 0.32, 0.5), 0.56, "lerp midpoint");
+eq(D.dimDelay(30), 30, "dim starts after the configured inactivity time");
+eq(D.dimDelay(0), 0, "0 disables");
+eq(D.dimDelay(12.9), 12, "fractional seconds are floored");
+eq(D.FADE_MS, 500, "the fade lasts half a second in both directions");
+eq(D.dimTarget(0.8), 0.24, "target is 30% of the saved value");
+eq(D.lerp(0.8, 0.24, 0.5), 0.52, "lerp midpoint");
 eq(D.overlayOpacity(0.8, 1), 0, "no overlay when the original was bright");
 eq(D.overlayOpacity(0.2, 1), 0, "an original at the threshold needs no overlay");
-eq(D.overlayOpacity(0.1, 0.5), 0.3, "overlay fades to 60% below the threshold");
+eq(D.overlayOpacity(0.1, 1), 0.5, "overlay reaches 50% below the threshold");
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `node tests/prelock_dim_math_test.js`
 Expected: FAIL (`PreLockDim.js` missing).
 
-- [ ] **Step 3: Implement `shell/modules/lock/PreLockDim.js`**
+- [x] **Step 3: Implement `shell/modules/lock/PreLockDim.js`**
 
-`.pragma library`; pure functions, no QML imports. `lockEntry` picks the first entry whose `idleAction === "lock"`; `leadSeconds` returns `Math.min(n, Math.max(1, lockTimeout - 1))` for positive `n` and `lockTimeout > 0`; `dimTarget` = `saved * 0.4`; `overlayOpacity(saved, t)` = `t * 0.6` when `dimTarget(saved) < 0.2`, else `0`.
+`.pragma library`; pure functions, no QML imports. `lockEntry` picks the first entry whose `idleAction === "lock"` (only `respectInhibitors` is consumed). `dimDelay` floors the value and treats anything `<= 0` as disabled. `dimTarget` = `saved * 0.3`. `overlayOpacity(saved, t)` = `t * 0.5` when `saved < 0.2`, else `0`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `node tests/prelock_dim_math_test.js`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add shell/modules/lock/PreLockDim.js tests/prelock_dim_math_test.js tests/prelock_dim_math_test.sh tests/run.sh
-git commit -m "feat(lock): pre-lock dim math"
+git commit -m "feat(lock): inactivity dim math"
 ```
 
 ---
@@ -89,40 +85,38 @@ git commit -m "feat(lock): pre-lock dim math"
 ### Task 2: Config property and settings row
 
 **Files:**
-- Modify: `shell/plugin/src/Caelestia/Config/generalconfig.hpp:31-32`
-- Modify: `shell/modules/nexus/pages/IdleLockPage.qml:44-53`
-- Modify: `shell/README.md:373-375`
+- Modify: `shell/plugin/src/Caelestia/Config/generalconfig.hpp` (`GeneralIdle`)
+- Modify: `shell/modules/nexus/pages/IdleLockPage.qml`
+- Modify: `shell/README.md` (config example)
 
 **Interfaces:**
-- Produces: `GlobalConfig.general.idle.dimBeforeLock` (`int`, seconds, default `10`).
+- Produces: `GlobalConfig.general.idle.dimAfter` (`int`, seconds, default `30`).
 - Consumes: nothing.
 
-- [ ] **Step 1: Add the config property**
-
-In `GeneralIdle`, next to `inhibitWhenAudio`:
+- [x] **Step 1: Add the config property**
 
 ```cpp
-CONFIG_GLOBAL_PROPERTY(int, dimBeforeLock, 10)
+CONFIG_GLOBAL_PROPERTY(int, dimAfter, 30)
 ```
 
-- [ ] **Step 2: Add the settings row**
+- [x] **Step 2: Add the settings row**
 
-In `IdleLockPage.qml`, after the "Lock screen after" `StepperRow`, add a non-first `StepperRow` labelled `qsTr("Dim before lock")` with subtext `qsTr("Seconds the screen dims before the lock screen appears (0 = off)")`, `value: GlobalConfig.general.idle.dimBeforeLock`, `from: 0`, `to: 60`, `stepSize: 1`, `onMoved: v => GlobalConfig.general.idle.dimBeforeLock = Math.round(v)`. The lock row keeps `first: true`; the added row takes no `first`/`last`.
+In `IdleLockPage.qml`, after the "Lock screen after" `StepperRow`, add a `StepperRow` labelled `qsTr("Dim screen after")`, subtext `qsTr("Seconds of inactivity before the screen dims (0 = off)")`, `from: 0`, `to: 600`, `stepSize: 5`. Drop the redundant "Screen lock" `SectionHeader`: the page title already reads "Screen lock".
 
-- [ ] **Step 3: Document the default**
+- [x] **Step 3: Document the default**
 
-Add `"dimBeforeLock": 10,` to the `general.idle` block of the config example in `shell/README.md`.
+Add `"dimAfter": 30,` to the `general.idle` block of the config example in `shell/README.md`.
 
-- [ ] **Step 4: Check the property is referenced everywhere it should be**
+- [x] **Step 4: Check the property is referenced everywhere it should be**
 
-Run: `grep -rn "dimBeforeLock" shell/ | wc -l`
-Expected: `3` or more (header, page, README).
+Run: `grep -rn "dimAfter" shell/ | wc -l`
+Expected: `4` or more (header, page, README, PreLockDim.qml).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add shell/plugin/src/Caelestia/Config/generalconfig.hpp shell/modules/nexus/pages/IdleLockPage.qml shell/README.md
-git commit -m "feat(config): dimBeforeLock idle setting"
+git commit -m "feat(config): dimAfter inactivity setting"
 ```
 
 ---
@@ -131,43 +125,49 @@ git commit -m "feat(config): dimBeforeLock idle setting"
 
 **Files:**
 - Create: `shell/modules/lock/PreLockDim.qml`
-- Modify: `shell/modules/IdleMonitors.qml:39-50`
+- Modify: `shell/modules/IdleMonitors.qml`
 - Test: `tests/prelock_dim_qml_test.sh`, register in `tests/run.sh`
 
 **Interfaces:**
-- Consumes: `GlobalConfig.general.idle.{timeouts,dimBeforeLock}`, `Brightness.monitors`, `Brightness.getMonitorForScreen(screen)`, `Quickshell.screens`, the `lock` object's `locked` property.
-- Produces: `PreLockDim { enabled: bool; lock: var }` scope with `begin()`, `end()`, `active`, `progress`, and an internal companion `IdleMonitor`.
+- Consumes: `GlobalConfig.general.idle.{timeouts,dimAfter}`, `Brightness.monitors`, `Brightness.getMonitorForScreen(screen)`, `Brightness.suppressOsd`, `Quickshell.screens`, the `WlSessionLock`'s `locked`/`lockStateChanged`.
+- Produces: `PreLockDim { enabled: bool; sessionLock: var }` scope with `begin()`, `end()`, `dimming`, `restoring`, `progress`, and an internal `IdleMonitor`.
 
-- [ ] **Step 1: Write the failing structural test**
+- [x] **Step 1: Write the failing structural test**
 
-Assertions against `shell/modules/IdleMonitors.qml` and `shell/modules/lock/PreLockDim.qml`: the helper is imported, `PreLockDim` is instantiated with `enabled`/`lock`, a companion `IdleMonitor` exists with `timeout: root.leadTime`, `begin`/`end` are called from `onIsIdleChanged`, `Brightness.monitors` is iterated, `WlrLayer.Overlay`, `ExclusionMode.Ignore` and `mask: Region {}` appear, and `lock.locked` triggers `end()`.
+Assertions against `shell/modules/IdleMonitors.qml` and `shell/modules/lock/PreLockDim.qml`: `DimMath.dimDelay` derives the duration, the companion `IdleMonitor` uses `timeout: root.dimAfter`, `onIsIdleChanged` drives `begin`/`end`, both fade directions exist, `Brightness.monitors` is iterated with a NaN guard, the restore resolves the monitor by screen, OSD suppression is set and cleared, `WlrLayer.Overlay`/`ExclusionMode.Ignore`/`mask: Region {}` appear, and the lock holds the dim until unlock.
 
-- [ ] **Step 2: Run it to verify it fails**
+- [x] **Step 2: Run it to verify it fails**
 
 Run: `bash tests/prelock_dim_qml_test.sh`
 Expected: FAIL (files missing).
 
-- [ ] **Step 3: Implement `PreLockDim.qml`**
+- [x] **Step 3: Implement `PreLockDim.qml`**
 
-A `Scope` with `required property bool enabled`, `required property var lock`, `property bool active`, `property real progress`, `property var saved` (array of `{ monitor, value, percent }`).
-`begin()` captures `Brightness.monitors` values and restarts a `NumberAnimation` on `progress` from `0` to `1` over `leadTime * 1000` ms; `onProgressChanged` applies `saved[i].value` → `dimTarget` via `lerp`, calling `monitor.setBrightness` only when the rounded percent differs from `saved[i].percent`. `end()` stops the animation, restores every saved value, clears `saved`, and resets `progress`/`active`.
-The companion `IdleMonitor` uses `enabled: root.armed`, `timeout: root.leadTime`, `respectInhibitors` copied from the lock entry, and `onIsIdleChanged: isIdle ? begin() : end()`. `armed` = `enabled && lockEntry && (lockEntry.enabled ?? true) && leadSeconds(...) > 0`. `Connections` on `lock` restore on `locked`; `onEnabledChanged`/`onArmedChanged` restore when either drops.
-Overlay: `Variants { model: Quickshell.screens }` of `PanelWindow`s, each with `screen: modelData`, `visible: overlay > 0.001`, `color: "transparent"`, `WlrLayershell.layer: WlrLayer.Overlay`, `WlrLayershell.exclusionMode: ExclusionMode.Ignore`, `WlrLayershell.keyboardFocus: WlrKeyboardFocus.None`, `mask: Region {}`, all four anchors, and a black `Rectangle` at `opacity: overlayOpacity(savedValueFor(modelData), progress)`.
+A `Scope` with `required property bool enabled`, `required property var sessionLock`, `property var saved` (array of `{ screen, value, percent, written, external }`), `property bool dimming`, `property bool restoring`, `property real progress`, `property double lastWrite`.
 
-- [ ] **Step 4: Wire it into `IdleMonitors.qml`**
+- `begin()` re-checks `armed`, captures each finite `Brightness.monitors[i].brightness` keyed by screen, resets `progress` and starts the `NumberAnimation` from 0 to 1.
+- `end()` flips `dimming` off; when nothing was written it finishes immediately, otherwise it reverses the animation from the current `progress` to 0.
+- `finishRestore()` writes `entry.value` back for every entry that was not taken over by an external change, then clears `saved`.
+- `apply(force)` throttles to 30 ms, skips entries whose rounded percent is unchanged, and marks an entry `external` when its backlight no longer matches what the fade last wrote (non-DDC only — DDC writes are queued and lag).
+- `overlayFor(screen)` returns 0 while locked, else `overlayOpacity(savedValue, progress)`.
+- `Connections` on `sessionLock` restore only when the lock is released; `onArmedChanged`/`onDimAfterChanged` restore when the feature loses its timer.
+- `Component.onDestruction` restores the saved values so a shell reload cannot strand the dim.
+- Overlay: `Variants { model: Quickshell.screens }` of `PanelWindow`s, each with `screen: modelData`, `visible: opacity > 0.001`, `color: "transparent"`, `WlrLayershell.layer: WlrLayer.Overlay`, `WlrLayershell.exclusionMode: ExclusionMode.Ignore`, `WlrLayershell.keyboardFocus: WlrKeyboardFocus.None`, `mask: Region {}`, all four anchors, and a black `Rectangle` at the computed opacity.
 
-Add `PreLockDim { enabled: root.enabled; lock: root.lock }` after the `LogindManager` block.
+- [x] **Step 4: Wire it into `IdleMonitors.qml`**
 
-- [ ] **Step 5: Run the structural test**
+Add `PreLockDim { enabled: root.enabled; sessionLock: root.lock.lock }` after the `LogindManager` block.
+
+- [x] **Step 5: Run the structural test**
 
 Run: `bash tests/prelock_dim_qml_test.sh`
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add shell/modules/lock/PreLockDim.qml shell/modules/IdleMonitors.qml tests/prelock_dim_qml_test.sh tests/run.sh
-git commit -m "feat(lock): dim before the idle lock"
+git commit -m "feat(lock): inactivity dim with a two-way fade"
 ```
 
 ---
@@ -175,8 +175,8 @@ git commit -m "feat(lock): dim before the idle lock"
 ### Task 4: Deploy and build
 
 **Files:**
-- Copy: `shell/modules/IdleMonitors.qml`, `shell/modules/lock/PreLockDim.qml`, `shell/modules/lock/PreLockDim.js`, `shell/modules/nexus/pages/IdleLockPage.qml` to `~/.config/quickshell/caelestia/` (same relative paths).
-- Build: C++ plugin (new config property).
+- Copy: `shell/modules/lock/PreLockDim.qml`, `shell/modules/lock/PreLockDim.js`, `shell/modules/nexus/pages/IdleLockPage.qml`, `shell/services/Brightness.qml`, `shell/modules/osd/Wrapper.qml` to `~/.config/quickshell/caelestia/` (same relative paths).
+- Build: C++ plugin (renamed config property).
 
 - [ ] **Step 1: Copy the changed QML/JS into the running config**
 
@@ -187,13 +187,16 @@ Expected: plugin builds and installs; no compile errors.
 
 - [ ] **Step 3: Restart the shell so the new property exists**
 
-Tell the user to restart (`qs -c caelestia` is daemonized; a full logout/`pkill qs` then restart is needed). Do not restart it for them.
+Tell the user to restart (`caelestia shell -r`). Do not restart it for them.
 
 ## Verification (user-run; do not run the live idle test yourself)
 
-- Settings → Screen lock shows "Dim before lock"; with lock at 5 min and lead 10 s, the backlight fades from 4:50 over 2 s and the lock screen appears at 5:00 dimmed.
-- Move the mouse or type the password on the lock screen: brightness returns to the pre-dim value.
-- Move the mouse at ~4:55: brightness returns to the exact pre-dim value, no dark overlay remains.
-- Set brightness below 20 % first: the overlay fades in as well; above 20 % the backlight dim is the only change.
-- Press SUPER+L during the fade (input): the fade ends, so the manual lock appears at the restored brightness. An idle lock with no input keeps the dim until you touch the lock screen.
-- `~/.config/caelestia/shell.json` gains `"dimBeforeLock": 10` under `general.idle`.
+- Settings → Screen lock shows "Dim screen after"; the redundant "Screen lock" heading is gone.
+- Set `Dim screen after` to 10 s and leave the machine idle: the backlight fades down over half a second after 10 s and holds.
+- Move the mouse or type: the backlight fades back up over half a second to the exact pre-dim value.
+- With the lock timeout at 1 minute, the lock screen appears dimmed; the first mouse move or password keystroke fades the brightness back up.
+- Unlock without moving (keyboard-only): the unlock also restores the saved brightness.
+- Start below 20 % brightness: the overlay fades in to 50 % as well; start above it and the backlight dim is the only change.
+- Open a window / run a command from another machine (no real input): the dim must stay.
+- Press a brightness key during the fade: the OSD appears normally and that brightness wins.
+- `caelestia shell -r` during the fade: the saved brightness comes back (no stuck dim).
