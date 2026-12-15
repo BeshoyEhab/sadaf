@@ -32,7 +32,7 @@ Scope {
     readonly property bool armed: root.enabled && (root.lockEntry?.enabled ?? true) && root.leadTime > 0
 
     function begin(): void {
-        if (root.dimming || !root.armed)
+        if (root.dimming || !root.armed || root.sessionLock?.locked)
             return;
 
         const entries = [];
@@ -57,13 +57,14 @@ Scope {
             return;
 
         fade.stop();
+        root.dimming = false;
+
         const entries = root.saved;
         for (let i = 0; i < entries.length; i++)
             entries[i].monitor.setBrightness(entries[i].value);
 
-        root.progress = 0;
         root.saved = [];
-        root.dimming = false;
+        root.progress = 0;
     }
 
     // One hardware call per whole-percent change, never one per animation frame.
