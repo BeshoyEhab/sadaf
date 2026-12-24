@@ -270,7 +270,8 @@ _sys_stub_bin() { # $1 = bin dir
     printf '#!/usr/bin/env bash\nexec "$@"\n' > "$1/sudo"
     printf '#!/usr/bin/env bash\n[[ -n "${SYSTEMCTL_MARKER:-}" ]] && printf "%%s\\n" "$*" >> "$SYSTEMCTL_MARKER"\nexit 0\n' > "$1/systemctl"
     printf '#!/usr/bin/env bash\nexit 0\n' > "$1/busctl"
-    chmod +x "$1/sudo" "$1/systemctl" "$1/busctl"
+    printf '#!/usr/bin/env bash\n[[ -n "${NMCLI_MARKER:-}" ]] && printf "%%s\\n" "$*" >> "$NMCLI_MARKER"\nexit 0\n' > "$1/nmcli"
+    chmod +x "$1/sudo" "$1/systemctl" "$1/busctl" "$1/nmcli"
 }
 
 t_update_after_install() {
@@ -320,6 +321,7 @@ t_deploy_system_config_hermetic() {
         CI_TEST=false DRY_RUN=false NO_INSTALL_USER=false
         SYSTEM_CONFIG_ROOT="$tmp/etc" PATH="$tmp/bin:$PATH"
         export SYSTEM_CONFIG_ROOT SYSTEMCTL_MARKER="$tmp/systemctl-calls"
+        export NMCLI_MARKER="$tmp/nmcli-calls"
         sudo() { "$@"; }
         deploy_system_config
     )
@@ -333,18 +335,25 @@ t_deploy_system_config_hermetic() {
     grep -q '^enabled=true$' "$nm_dst" 2>/dev/null \
         && ok "deploy_system_config NM drop-in has enabled=true" \
         || bad "deploy_system_config NM drop-in has enabled=true"
+    grep -q '^uri=https://' "$nm_dst" 2>/dev/null \
+        && ok "deploy_system_config NM drop-in checks over https" \
+        || bad "deploy_system_config NM drop-in checks over https"
     grep -q 'restart systemd-resolved' "$tmp/systemctl-calls" 2>/dev/null \
         && ok "deploy_system_config restarts systemd-resolved on change" \
         || bad "deploy_system_config restarts systemd-resolved on change"
+    grep -qE '^general reload conf$' "$tmp/nmcli-calls" 2>/dev/null \
+        && ok "deploy_system_config reloads NetworkManager config on change" \
+        || bad "deploy_system_config reloads NetworkManager config on change"
 
     # Idempotency: a second call writes nothing, restarts nothing, stays quiet.
     before=$(stat -c '%i %y' "$resolved_dst" "$nm_dst" 2>/dev/null)
-    rm -f "$tmp/systemctl-calls"
+    rm -f "$tmp/systemctl-calls" "$tmp/nmcli-calls"
     out=$(
         source_scripts
         CI_TEST=false DRY_RUN=false NO_INSTALL_USER=false
         SYSTEM_CONFIG_ROOT="$tmp/etc" PATH="$tmp/bin:$PATH"
         export SYSTEM_CONFIG_ROOT SYSTEMCTL_MARKER="$tmp/systemctl-calls"
+        export NMCLI_MARKER="$tmp/nmcli-calls"
         sudo() { "$@"; }
         deploy_system_config
     )
@@ -355,6 +364,9 @@ t_deploy_system_config_hermetic() {
     [[ ! -e "$tmp/systemctl-calls" ]] \
         && ok "deploy_system_config second call does not restart systemd-resolved" \
         || bad "deploy_system_config second call does not restart systemd-resolved"
+    [[ ! -e "$tmp/nmcli-calls" ]] \
+        && ok "deploy_system_config second call does not reload NetworkManager" \
+        || bad "deploy_system_config second call does not reload NetworkManager"
     ! grep -qE '\[!\]|\[x\]' <<<"$out" \
         && ok "deploy_system_config second call prints nothing alarming" \
         || bad "deploy_system_config second call prints nothing alarming"

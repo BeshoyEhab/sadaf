@@ -910,6 +910,7 @@ deploy_system_config() {
         warn "  sudo install -D -m 644 $src_resolved $dst_resolved"
         warn "  sudo install -D -m 644 $src_nm $dst_nm"
         warn "  sudo systemctl restart systemd-resolved"
+        warn "  sudo nmcli general reload conf"
         return 0
     fi
 
@@ -928,6 +929,7 @@ deploy_system_config() {
         fi
         if [[ "$nm_differs" == true ]]; then
             echo -e "  ${BLUE}[dry-run]${NC} Would install: $dst_nm"
+            echo -e "  ${BLUE}[dry-run]${NC} Would reload NetworkManager config: nmcli general reload conf"
         fi
         # The runtime half of the NetworkManager layer: applied right after the
         # drop-ins, unprivileged, without restarting NM.
@@ -937,7 +939,7 @@ deploy_system_config() {
         return 0
     fi
 
-    local resolved_changed=false
+    local resolved_changed=false nm_changed=false
     if [[ "$resolved_differs" == true ]]; then
         if sudo install -D -m 644 "$src_resolved" "$dst_resolved"; then
             resolved_changed=true
@@ -948,6 +950,7 @@ deploy_system_config() {
     fi
     if [[ "$nm_differs" == true ]]; then
         if sudo install -D -m 644 "$src_nm" "$dst_nm"; then
+            nm_changed=true
             log "Installed: $dst_nm"
         else
             warn "Could not install $dst_nm (needs sudo?); skipping."
@@ -957,6 +960,13 @@ deploy_system_config() {
     if [[ "$resolved_changed" == true ]] && command -v systemctl &>/dev/null; then
         sudo systemctl restart systemd-resolved \
             || warn "Could not restart systemd-resolved; run: sudo systemctl restart systemd-resolved"
+    fi
+
+    # The connectivity uri is only read from NetworkManager.conf, so the new
+    # https check needs a config reload (a signal, not a connection restart).
+    if [[ "$nm_changed" == true ]] && command -v nmcli &>/dev/null; then
+        sudo nmcli general reload conf \
+            || warn "Could not reload NetworkManager config; run: sudo nmcli general reload conf"
     fi
 
     # Take effect immediately without restarting NM. No sudo, never fatal.

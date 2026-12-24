@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hermetic fake portal server for tests/captive_portal_probe_test.sh.
 
-Usage: fake_portal_server.py <online|no-content|redirect|redirect-no-location|html|error500>
+Usage: fake_portal_server.py <online|no-content|redirect|redirect-no-location|html|error500> [--tls <cert> <key>]
 
 Binds 127.0.0.1:0 and prints the chosen port on its first stdout line, then
 serves canned responses. No external network access, no sudo.
@@ -9,7 +9,13 @@ serves canned responses. No external network access, no sudo.
 `redirect-no-location` is the 3xx-without-Location classifier branch (the
 probe must fall back to the probed URL); `error500` is a hard HTTP error
 (must classify `unknown <url> 500`).
+
+`--tls <cert> <key>` serves the same canned responses over HTTPS, so the
+probe's https-first path can be tested hermetically (the test trusts the
+fixture's self-signed cert through CURL_CA_BUNDLE). Without it the server
+speaks plain HTTP, which also exercises the TLS-failure fallback.
 """
+import ssl
 import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -18,11 +24,21 @@ HTML_BODY = b"<html><body>Please sign in</body></html>"
 ERROR_BODY = b"Internal server error\n"
 REDIRECT_LOCATION = "http://portal.example.test/login"
 
-if len(sys.argv) != 2:
+if len(sys.argv) < 2:
     print("usage: fake_portal_server.py <online|no-content|redirect|"
-          "redirect-no-location|html|error500>", file=sys.stderr)
+          "redirect-no-location|html|error500> [--tls <cert> <key>]",
+          file=sys.stderr)
     sys.exit(2)
 MODE = sys.argv[1]
+TLS_CERT = None
+TLS_KEY = None
+if len(sys.argv) >= 5 and sys.argv[2] == "--tls":
+    TLS_CERT = sys.argv[3]
+    TLS_KEY = sys.argv[4]
+elif len(sys.argv) != 2:
+    print("usage: fake_portal_server.py <mode> [--tls <cert> <key>]",
+          file=sys.stderr)
+    sys.exit(2)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -60,5 +76,9 @@ class Handler(BaseHTTPRequestHandler):
 
 
 server = HTTPServer(("127.0.0.1", 0), Handler)
+if TLS_CERT:
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(TLS_CERT, TLS_KEY)
+    server.socket = context.wrap_socket(server.socket, server_side=True)
 print(server.server_address[1], flush=True)
 server.serve_forever()

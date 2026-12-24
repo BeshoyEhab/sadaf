@@ -34,12 +34,27 @@ check "CaptivePortal seen by loader" "$S/modules/ServiceLoader.qml" 'CaptivePort
 check "active covers unknown"       "$S/services/CaptivePortal.qml" 'connectivity === "unknown"'
 check "auto-open requires portal"   "$S/services/CaptivePortal.qml" 'lastProbe === "portal"'
 check "uses probe script"           "$S/services/CaptivePortal.qml" 'captive_portal_probe.sh'
+
+# HTTPS-first: an ISP that rewrites every plain-HTTP request kept NM (and the
+# old http probe) at "portal" forever after the user paid. The check URI must
+# be https, the probe verdict must outrank NM's plain-HTTP one, and the next
+# gate must still be noticed even though NM's verdict never changes.
+check "checkUri is https"            "$S/services/CaptivePortal.qml" 'checkUri: "https://ping.archlinux.org/nm-check.txt"'
+check "probe verdict outranks nmcli" "$S/services/CaptivePortal.qml" 'readonly property bool active: root.connected && (root.lastProbe'
+check "nmcli verdict is a tie-breaker" "$S/services/CaptivePortal.qml" 'readonly property bool nmcliClaimsProblem'
+check "slow re-detect timer"         "$S/services/CaptivePortal.qml" 'running: root.connected && !root.active && root.nmcliClaimsProblem'
+check "episode ends on online probe" "$S/services/CaptivePortal.qml" 'root.endEpisode(!root.openWhenProbed)'
 # The launch itself lives in the deployed open_portal_browser.sh (refuses
 # non-http(s), preferred Brave app-window with the throwaway profile).
 check "throwaway brave profile"     "$LAUNCH" 'user-data-dir'
 check "xdg-open fallback"           "$LAUNCH" 'xdg-open'
 check "toasts once per episode"     "$S/services/CaptivePortal.qml" 'Toaster.toast'
 check "cooldown guard"              "$S/services/CaptivePortal.qml" 'lastOpenTime'
+# Auto-open must be once per portal STATE, not once per portal URL: portals
+# commonly mint a fresh redirect URL (session/token) on every probe, and a
+# URL-keyed episode reopened a window every cooldown. endEpisode() still
+# clears the marker when the network proves online.
+check "episode key is portal state"  "$S/services/CaptivePortal.qml" 'return "portal"'
 check "IPC target"                  "$S/services/CaptivePortal.qml" 'target: "captivePortal"'
 check "re-probe timer"              "$S/services/CaptivePortal.qml" 'interval: 15000'
 check "candidateUrl for click"      "$S/services/CaptivePortal.qml" 'property string candidateUrl'

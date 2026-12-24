@@ -23,7 +23,11 @@ Singleton {
     readonly property string ssid: Nmcli.active?.ssid ?? ""
     readonly property string probeScript: `${Paths.home}/.config/hypr/hyprland/scripts/captive_portal_probe.sh`
     readonly property string launchScript: `${Paths.home}/.config/hypr/hyprland/scripts/open_portal_browser.sh`
-    readonly property string checkUri: "http://ping.archlinux.org/nm-check.txt"
+    // https, not http: an ISP redirection page rewrites every plain-HTTP
+    // request (paid or not), which made an http probe report "portal"
+    // forever on a network that was actually online. The probe script falls
+    // back to http only when TLS cannot complete (a real captive portal).
+    readonly property string checkUri: "https://ping.archlinux.org/nm-check.txt"
 
     // Last probe classification: "" | "online" | "portal" | "unknown".
     property string lastProbe: ""
@@ -36,18 +40,29 @@ Singleton {
     // button; kept separate from portalUrl (which stays portal-only).
     property string candidateUrl: ""
     // Episode bookkeeping for the automatic open path. openedFor is the
-    // episode key of the last opened sign-in: the PORTAL URL ALONE. The SSID
-    // is deliberately not part of the key — ssid comes from the async
-    // getNetworks() refresh, so the first auto-open can land before
-    // `networks` reflects the AP and an ssid-dependent key would change
-    // mid-episode, letting a second window open once the 60 s floor expires.
-    // ssid stays in the IPC `state` output, for display only.
+    // episode key of the last opened sign-in: the portal STATE, not the
+    // portal URL. Portals commonly mint a fresh redirect URL (session/token)
+    // per probe; keying on the URL let the guard miss and reopened a window
+    // every cooldown. The state key stays stable until endEpisode() clears
+    // it once the network proves online (or NetworkManager reports full),
+    // which is what lets the next gate — even one that redirects to the same
+    // constant URL — auto-open once. ssid stays in the IPC `state` output,
+    // for display only.
     property real lastOpenTime: 0
     property string openedFor: ""
 
+    // NetworkManager's verdict comes from a plain-HTTP check, so an ISP that
+    // rewrites every HTTP request keeps it at "portal" forever — even once
+    // the network is paid for and HTTPS works. Kept separate so it is only a
+    // tie-breaker: a completed https-first probe outranks it (see `active`).
+    readonly property bool nmcliClaimsProblem: Nmcli.connectivity === "portal" || Nmcli.connectivity === "limited" || Nmcli.connectivity === "unknown"
+
     // Row visibility: show whenever the network cannot be proven healthy,
     // including "unknown", so the user always has the manual escape hatch.
-    readonly property bool active: root.connected && (Nmcli.connectivity === "portal" || Nmcli.connectivity === "limited" || Nmcli.connectivity === "unknown" || root.lastProbe === "portal")
+    // The probe's verdict outranks NM's plain-HTTP one: on this ISP NM says
+    // "portal" permanently, and honouring it would keep the row (and the
+    // sign-in window) up after the user has paid.
+    readonly property bool active: root.connected && (root.lastProbe === "portal" || root.lastProbe === "unknown" || (root.lastProbe === "" && root.nmcliClaimsProblem))
 
     // One probe chain at a time (15 s timer and connectivity changes can
     // otherwise overlap).
@@ -56,8 +71,9 @@ Singleton {
     property bool openWhenProbed: false
 
     function episodeKey(): string {
-        // Portal URL only: see the episode-bookkeeping comment above.
-        return root.portalUrl;
+        // One episode for the whole "can't reach the internet" state: see the
+        // episode-bookkeeping comment above.
+        return "portal";
     }
 
     // ── Probe chain ────────────────────────────────────────────────────────
@@ -131,6 +147,15 @@ Singleton {
         root.portalUrl = cls === "portal" ? url : "";
         root.candidateUrl = candidate || "";
 
+        // The probe is authoritative: it is https-first, so "online" means
+        // the network really is reachable even when NetworkManager's
+        // plain-HTTP check still says "portal". Ending the episode here (not
+        // only on NM "full") is what retires the sign-in row after the user
+        // pays on such an ISP, and what lets the NEXT gate auto-open when it
+        // redirects to the same constant URL.
+        if (cls === "online")
+            root.endEpisode(!root.openWhenProbed);
+
         if (root.openWhenProbed) {
             root.openWhenProbed = false;
             // Explicit user action: always respond. portalUrl is only set for
@@ -179,6 +204,16 @@ Singleton {
         root.openedFor = root.episodeKey();
     }
 
+    // The gate lifted: the next portal — even one that redirects to the same
+    // constant URL, as TE Data's does — is a new episode. lastOpenTime is
+    // deliberately kept so the 60 s floor still applies if the gate flaps.
+    function endEpisode(announce: bool): void {
+        const hadEpisode = root.openedFor.length > 0;
+        root.openedFor = "";
+        if (hadEpisode && announce)
+            Toaster.toast(qsTr("Online"), qsTr("Connected to the internet"), "wifi", Toast.Success);
+    }
+
     function launchBrowser(url: string): void {
         if (!url || url.length === 0)
             return;
@@ -209,8 +244,7 @@ Singleton {
     }
 
     // Internal automatic path: only on a positive portal probe, once per
-    // episode (the portal URL — see episodeKey()), and at most one auto-open
-    // per 60 s.
+    // portal episode (see episodeKey()), and at most one auto-open per 60 s.
     function maybeAutoOpen(): void {
         if (root.lastProbe !== "portal" || root.portalUrl.length === 0)
             return;
@@ -233,13 +267,10 @@ Singleton {
                 // The network is healthy again: a later portal on the same
                 // SSID is a new episode. Toast only when an episode that
                 // actually opened a window just ended.
-                const hadEpisode = root.openedFor.length > 0;
                 root.lastProbe = "";
                 root.portalUrl = "";
                 root.candidateUrl = "";
-                root.openedFor = "";
-                if (hadEpisode)
-                    Toaster.toast(qsTr("Online"), qsTr("Connected to the internet"), "wifi", Toast.Success);
+                root.endEpisode(true);
             } else if (root.connected) {
                 root.probeNow();
             }
@@ -251,6 +282,19 @@ Singleton {
         interval: 15000
         repeat: true
         running: root.active
+        onTriggered: root.probeNow()
+    }
+
+    // Re-detection for a NetworkManager verdict that can never change: an ISP
+    // that rewrites every plain-HTTP request keeps NM at "portal" forever, so
+    // no connectivity event will announce that the gate came back. The 15 s
+    // active loop stops once the probe says online, so this slow probe is the
+    // only way to notice the next gate. It stays off on a genuinely healthy
+    // network (NM "full").
+    Timer {
+        interval: 60000
+        repeat: true
+        running: root.connected && !root.active && root.nmcliClaimsProblem
         onTriggered: root.probeNow()
     }
 
