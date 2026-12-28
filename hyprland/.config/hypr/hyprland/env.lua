@@ -32,3 +32,8 @@ hl.env("MOZ_ENABLE_WAYLAND", "1")
 
 -- Java AWT override
 hl.env("JAVA_TOOL_OPTIONS", "-Xmx2g")
+
+-- Quickshell's allocator (jemalloc) keeps freed memory until its threads are
+-- busy again. A background thread hands it back: about 55 MB less after a
+-- wallpaper change. It is read at process start, so shell.qml cannot set it.
+hl.env("MALLOC_CONF", "background_thread:true")
