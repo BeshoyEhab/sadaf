@@ -387,7 +387,7 @@ Install sections:
   (user-modified files are kept and warned about)
 
 ### Installer rules that must not regress
-1. **Your edit survives unless the repo version of that file changed too.** The manifest hash is the baseline: repo file == baseline means only the user edited it → kept silently, in every mode. A kept conflict records the repo version it was decided against, so it is asked once per repo change.
+1. **Your edit survives unless the repo version of that file changed too.** The manifest hash is the baseline: repo file == baseline means only the user edited it → kept silently, in every mode. When both changed, `--non-interactive` also keeps the user's file. A kept conflict records the repo version it was decided against, so it is asked once per repo change.
 2. **Nothing deploys from a tree that did not merge cleanly.** `git_pull_latest` aborts the merge and exits non-zero; conflict markers must never reach a live config.
 3. **Plugin before QML.** A failed plugin build stops before any config is written.
 4. **Unknown options exit 2.** They used to fall through to a real update (`--dry-rnu`).

@@ -48,7 +48,7 @@ Unlike traditional dotfile setups that overwrite personal modifications, **custo
 *   **Global Defaults** (Tracked in Git): Found in `./hyprland/.config/hypr/` and `./shell/`. These are the core templates updated by the community.
 *   **User Customizations** (Ignored by Git): Kept locally in `~/.config/hypr/custom/` and `~/.config/caelestia/shell.json`. This is where you put your keyboard layouts, screen scales, custom startups, or hardware-specific scripts (e.g., custom `lights`, `mic`, or `camera` scripts).
 
-During an update, a file you edited is kept unless the repo version of that same file changed too. Then you are asked, or, with `--non-interactive`, the repo version is used and yours is saved next to it as `<file>.bak-<timestamp>`. Files listed in `.updateignore` are never touched.
+During an update, a file you edited is kept unless the repo version of that same file changed too. Then you are asked, or, with `--non-interactive` (what the Settings app uses), yours is kept. If you choose the repo version, yours is saved next to it as `<file>.bak-<timestamp>`. Files listed in `.updateignore` are never touched.
 
 You can skip files from updates via `.updateignore`. The script reads from:
 - `$REPO/.updateignore` — project-wide ignores
@@ -133,7 +133,7 @@ Each deploy records the files it wrote, their mtime and their sha256 in `.deploy
 
 The Nexus settings app drives the same scripts headlessly:
 - `./install.sh --check` — read-only status (`BEHIND`, `PLUGINS_STALE`, …), exit 0 = up to date
-- `./install.sh --update --non-interactive` — full update, conflicts resolved as `replace`, no prompts
+- `./install.sh --update --non-interactive` — full update, files you edited are kept, no prompts (add `--on-conflict replace` to take the repo version, with a backup)
 - `./install.sh --non-interactive --no-install` — redeploy config files only (no packages, no plugin build, no sudo), always tty-free
 
 ---

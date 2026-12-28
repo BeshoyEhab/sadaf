@@ -42,7 +42,7 @@ Options:
   ${CYAN}--force-rebuild${NC}    Clean-build the plugin (wipes build dir)
   ${CYAN}--no-prune${NC}         Never delete stale deployed files
   ${CYAN}--no-install${NC}       Skip packages + plugin build (configs only)
-  ${CYAN}--non-interactive${NC}  No prompts; implies --on-conflict replace
+  ${CYAN}--non-interactive${NC}  No prompts; implies --on-conflict keep
   ${CYAN}--rebuild-quickshell${NC} Rebuild Quickshell for the current Qt (alone: only that;
                        with a command: after it)
   ${CYAN}-v, --verbose${NC}      Show real command output
@@ -93,8 +93,9 @@ parse_args() {
             MODE="menu"
         fi
     fi
+    # Nobody to ask (e.g. the Settings app): never replace a file you edited.
     if [[ "$NON_INTERACTIVE" == true && "$ON_CONFLICT_USER" == false ]]; then
-        ON_CONFLICT="replace"
+        ON_CONFLICT="keep"
     fi
     case "$ON_CONFLICT" in
         ask|replace|keep|backup|new) ;;
