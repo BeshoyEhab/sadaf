@@ -69,11 +69,11 @@ StyledRect {
                 onLinkOpened: root.visibilities.sidebar = false
             }
 
-            // The time gives way to the close button, in the same place
+            // The time gives way to the close button, in the same place. One line shows no
+            // time but keeps the place free, so that hovering does not move the text
             Item {
                 Layout.alignment: Qt.AlignTop
-                visible: !root.compact || root.hovered
-                implicitWidth: Math.max(time.implicitWidth, close.implicitWidth)
+                implicitWidth: root.compact ? close.implicitWidth : Math.max(time.implicitWidth, close.implicitWidth)
                 implicitHeight: root.compact ? time.implicitHeight : Math.max(time.implicitHeight, close.implicitHeight)
 
                 StyledText {
@@ -81,7 +81,7 @@ StyledRect {
 
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    opacity: root.hovered ? 0 : 1
+                    opacity: root.hovered || root.compact ? 0 : 1
                     text: root.modelData?.timeStr ?? ""
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
@@ -108,6 +108,7 @@ StyledRect {
             id: text
 
             Layout.fillWidth: true
+            Layout.rightMargin: Tokens.padding.extraLarge
             visible: !root.compact && message !== ""
             notif: root.modelData
             maximumLineCount: root.expanded ? 40 : 2
