@@ -58,7 +58,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
   - [ ] Long descriptions are cut off and cannot be read in full
   - [ ] Status icons: the delete button sits next to the on/off switch
   - [ ] Moving the taskbar to another edge needs a restart
-- [ ] **D8** Names under the quick toggles
 - [ ] **D9** Smaller windows
   - [ ] Arrange mode: widget and region names are cut
   - [ ] Displays: the bottom row covers the main-screen button
@@ -102,6 +101,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Panels → Keyboard shortcuts
 
 ## Done recently
+- [x] **D8** Names under the quick toggles
 - [x] **D7** Bar popouts: same headings, plainer words, "Open settings" wherever there is a page
 - [x] **D6** Dashboard: names on the usage rings, uptime that fits, "No media" once
 - [x] Settings sorted anew, with plainer words

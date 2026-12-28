@@ -50,6 +50,18 @@ StyledRect {
             });
         return shown;
     }
+    readonly property var names: ({
+            wifi: qsTr("Wi-Fi"),
+            bluetooth: qsTr("Bluetooth"),
+            mic: qsTr("Microphone"),
+            settings: qsTr("Settings"),
+            gameMode: qsTr("Game mode"),
+            eco: qsTr("Eco mode"),
+            nightLight: qsTr("Night light"),
+            dnd: qsTr("Do not disturb"),
+            keepAwake: qsTr("Keep awake"),
+            vpn: qsTr("VPN")
+        })
     // Up to four in a row, spread evenly: seven become 4 + 3, five 3 + 2
     readonly property var rows: {
         const all = quickToggles;
@@ -127,122 +139,156 @@ StyledRect {
         }
     }
 
-    component QuickToggleRow: ButtonRow {
-        property alias model: repeater.model
+    component QuickToggleRow: ColumnLayout {
+        id: toggleRow
+
+        property var model: []
 
         Layout.fillWidth: true
-        spacing: Tokens.spacing.small
+        spacing: Tokens.spacing.extraSmall
 
-        Repeater {
-            id: repeater
+        ButtonRow {
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.small
 
-            delegate: DelegateChooser {
-                role: "id"
+            Repeater {
+                model: toggleRow.model
 
-                DelegateChoice {
-                    roleValue: "wifi"
-                    delegate: Toggle {
-                        icon: "wifi"
-                        tooltip: qsTr("Wi-Fi")
-                        checked: Nmcli.wifiEnabled
-                        onClicked: Nmcli.toggleWifi()
+                delegate: DelegateChooser {
+                    role: "id"
+
+                    DelegateChoice {
+                        roleValue: "wifi"
+                        delegate: Toggle {
+                            icon: "wifi"
+                            tooltip: root.names.wifi
+                            checked: Nmcli.wifiEnabled
+                            onClicked: Nmcli.toggleWifi()
+                        }
                     }
-                }
-                DelegateChoice {
-                    roleValue: "bluetooth"
-                    delegate: Toggle {
-                        icon: "bluetooth"
-                        tooltip: qsTr("Bluetooth")
-                        checked: Bluetooth.defaultAdapter?.enabled ?? false // qmllint disable unresolved-type
-                        onClicked: {
-                            const adapter = Bluetooth.defaultAdapter; // qmllint disable unresolved-type
-                            if (adapter)
-                                adapter.enabled = !adapter.enabled;
+                    DelegateChoice {
+                        roleValue: "bluetooth"
+                        delegate: Toggle {
+                            icon: "bluetooth"
+                            tooltip: root.names.bluetooth
+                            checked: Bluetooth.defaultAdapter?.enabled ?? false // qmllint disable unresolved-type
+                            onClicked: {
+                                const adapter = Bluetooth.defaultAdapter; // qmllint disable unresolved-type
+                                if (adapter)
+                                    adapter.enabled = !adapter.enabled;
+                            }
+                        }
+                    }
+                    DelegateChoice {
+                        roleValue: "mic"
+                        delegate: Toggle {
+                            icon: "mic"
+                            tooltip: root.names.mic
+                            checked: !Audio.sourceMuted
+                            onClicked: {
+                                const audio = Audio.source?.audio;
+                                if (audio)
+                                    audio.muted = !audio.muted;
+                            }
+                        }
+                    }
+                    DelegateChoice {
+                        roleValue: "settings"
+                        delegate: Toggle {
+                            icon: "settings"
+                            tooltip: root.names.settings
+                            inactiveOnColour: Colours.palette.m3onSurfaceVariant
+                            isToggle: false
+                            onClicked: {
+                                root.visibilities.utilities = false;
+                                WindowFactory.create();
+                            }
+                        }
+                    }
+                    DelegateChoice {
+                        roleValue: "gameMode"
+                        delegate: Toggle {
+                            icon: "gamepad"
+                            tooltip: root.names.gameMode
+                            checked: GameMode.enabled
+                            onClicked: GameMode.enabled = !GameMode.enabled
+                        }
+                    }
+                    DelegateChoice {
+                        roleValue: "eco"
+                        delegate: Toggle {
+                            icon: "energy_savings_leaf"
+                            tooltip: root.names.eco
+                            checked: PowerSaver.ecoActive
+                            onClicked: PowerSaver.ecoActive ? PowerSaver.disable() : PowerSaver.enable()
+                        }
+                    }
+                    DelegateChoice {
+                        roleValue: "nightLight"
+                        delegate: Toggle {
+                            icon: "nightlight"
+                            tooltip: root.names.nightLight
+                            checked: NightLight.active
+                            onClicked: NightLight.toggle()
+                        }
+                    }
+                    DelegateChoice {
+                        roleValue: "dnd"
+                        delegate: Toggle {
+                            icon: "notifications_off"
+                            tooltip: root.names.dnd
+                            checked: Notifs.dnd
+                            onClicked: Notifs.dnd = !Notifs.dnd
+                        }
+                    }
+                    DelegateChoice {
+                        roleValue: "keepAwake"
+                        delegate: Toggle {
+                            icon: "coffee"
+                            tooltip: IdleInhibitor.enabled ? qsTr("Keep awake, active since %1").arg(Qt.formatTime(IdleInhibitor.enabledSince, GlobalConfig.services.useTwelveHourClock ? "hh:mm a" : "hh:mm")) : root.names.keepAwake
+                            checked: IdleInhibitor.enabled
+                            onClicked: IdleInhibitor.enabled = !IdleInhibitor.enabled
+                        }
+                    }
+                    DelegateChoice {
+                        roleValue: "vpn"
+                        delegate: Toggle {
+                            icon: "vpn_key"
+                            tooltip: root.names.vpn
+                            checked: VPN.connected && VPN.status.state !== "needs-auth" && VPN.status.state !== "error"
+                            enabled: !VPN.connecting
+                            isToggle: VPN.status.state !== "needs-auth" && VPN.status.state !== "error"
+                            inactiveOnColour: Colours.palette.m3onSurfaceVariant
+                            onClicked: VPN.toggle()
                         }
                     }
                 }
-                DelegateChoice {
-                    roleValue: "mic"
-                    delegate: Toggle {
-                        icon: "mic"
-                        tooltip: qsTr("Microphone")
-                        checked: !Audio.sourceMuted
-                        onClicked: {
-                            const audio = Audio.source?.audio;
-                            if (audio)
-                                audio.muted = !audio.muted;
-                        }
-                    }
-                }
-                DelegateChoice {
-                    roleValue: "settings"
-                    delegate: Toggle {
-                        icon: "settings"
-                        tooltip: qsTr("Settings")
-                        inactiveOnColour: Colours.palette.m3onSurfaceVariant
-                        isToggle: false
-                        onClicked: {
-                            root.visibilities.utilities = false;
-                            WindowFactory.create();
-                        }
-                    }
-                }
-                DelegateChoice {
-                    roleValue: "gameMode"
-                    delegate: Toggle {
-                        icon: "gamepad"
-                        tooltip: qsTr("Game mode")
-                        checked: GameMode.enabled
-                        onClicked: GameMode.enabled = !GameMode.enabled
-                    }
-                }
-                DelegateChoice {
-                    roleValue: "eco"
-                    delegate: Toggle {
-                        icon: "energy_savings_leaf"
-                        tooltip: qsTr("Eco mode")
-                        checked: PowerSaver.ecoActive
-                        onClicked: PowerSaver.ecoActive ? PowerSaver.disable() : PowerSaver.enable()
-                    }
-                }
-                DelegateChoice {
-                    roleValue: "nightLight"
-                    delegate: Toggle {
-                        icon: "nightlight"
-                        tooltip: qsTr("Night light")
-                        checked: NightLight.active
-                        onClicked: NightLight.toggle()
-                    }
-                }
-                DelegateChoice {
-                    roleValue: "dnd"
-                    delegate: Toggle {
-                        icon: "notifications_off"
-                        tooltip: qsTr("Do not disturb")
-                        checked: Notifs.dnd
-                        onClicked: Notifs.dnd = !Notifs.dnd
-                    }
-                }
-                DelegateChoice {
-                    roleValue: "keepAwake"
-                    delegate: Toggle {
-                        icon: "coffee"
-                        tooltip: IdleInhibitor.enabled ? qsTr("Keep awake, active since %1").arg(Qt.formatTime(IdleInhibitor.enabledSince, GlobalConfig.services.useTwelveHourClock ? "hh:mm a" : "hh:mm")) : qsTr("Keep awake")
-                        checked: IdleInhibitor.enabled
-                        onClicked: IdleInhibitor.enabled = !IdleInhibitor.enabled
-                    }
-                }
-                DelegateChoice {
-                    roleValue: "vpn"
-                    delegate: Toggle {
-                        icon: "vpn_key"
-                        tooltip: qsTr("VPN")
-                        checked: VPN.connected && VPN.status.state !== "needs-auth" && VPN.status.state !== "error"
-                        enabled: !VPN.connecting
-                        isToggle: VPN.status.state !== "needs-auth" && VPN.status.state !== "error"
-                        inactiveOnColour: Colours.palette.m3onSurfaceVariant
-                        onClicked: VPN.toggle()
-                    }
+            }
+        }
+
+        // Each name may use half of the gap on both sides of its button
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.leftMargin: -Tokens.spacing.small / 2
+            Layout.rightMargin: -Tokens.spacing.small / 2
+            spacing: 0
+
+            Repeater {
+                model: toggleRow.model.length
+
+                StyledText {
+                    required property int index
+
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1 // All the same, like the buttons above
+                    horizontalAlignment: Text.AlignHCenter
+                    text: root.names[toggleRow.model[index]?.id] ?? ""
+                    color: Colours.palette.m3onSurfaceVariant
+                    font: Tokens.font.label.small
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPointSize: font.pointSize * 0.8
+                    elide: Text.ElideRight
+                    Accessible.ignored: true // The button has the same name
                 }
             }
         }

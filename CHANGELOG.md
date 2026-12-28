@@ -30,6 +30,7 @@ started from Caelestia Shell 2.0.3.
   The list of keyboard shortcuts can be opened from Settings → Panels.
 
 ### Changed
+- **Quick toggles** in the utilities panel have their names below them.
 - **Popouts of the bar** share one look: name and switch on top, "Open settings" at the bottom,
   which leads to the right page. Sound shows the volume first.
 - **Dashboard:** the rings say what they measure and how much is used, the time since the start
