@@ -14,12 +14,12 @@ Item {
 
     required property HyprlandMonitor monitor
 
-    readonly property int activeSpecialId: monitor?.lastIpcObject.specialWorkspace?.id ?? 0
-    readonly property var wsIds: {
+    readonly property string activeSpecialKey: Hypr.specialNameFor(monitor)
+    readonly property var wsKeys: {
         const allMonitors = false; // per-monitor filtering is now unconditional
-        return Hypr.workspaces.values.filter(w => w.name.startsWith("special:") && (allMonitors || w.monitor === root.monitor)).map(w => w.id);
+        return Hypr.workspaces.values.filter(w => Hypr.isSpecialWorkspace(w) && (allMonitors || w.monitor === root.monitor)).map(w => Hypr.wsKey(w));
     }
-    readonly property int activeIdx: wsIds.indexOf(activeSpecialId)
+    readonly property int activeIdx: wsKeys.indexOf(activeSpecialKey)
     readonly property real maxViewY: Math.max(0, view.contentHeight - height)
 
     // Overlay box = the delegate circle; fallback pitch matches a compact
@@ -209,11 +209,11 @@ Item {
         onContentHeightChanged: root.ensureVisible()
 
         model: ScriptModel {
-            values: root.wsIds
+            values: root.wsKeys
         }
 
         delegate: Workspace {
-            activeWsId: root.activeSpecialId
+            activeWsId: root.activeSpecialKey
             ws: modelData
             monitor: root.monitor
             offMonitorColour: Colours.palette.m3outline
@@ -242,7 +242,7 @@ Item {
         z: 2
 
         Repeater {
-            model: root.wsIds.length
+            model: root.wsKeys.length
 
                 Item {
                     required property int index
@@ -251,12 +251,12 @@ Item {
                     // window rows), fixed pitch fallback (matches normal
                     // list rhythm when delegates are absent mid-transition).
                     readonly property var delegate: view.itemAtIndex(index)
-                    readonly property int ws: root.wsIds[index]
+                    readonly property string ws: root.wsKeys[index]
                 readonly property bool occupied: {
-                    const w = Hypr.workspaces.values.find(w => w.id === ws);
-                    return ((w?.lastIpcObject?.windows ?? 0) > 0) || root.activeSpecialId === ws;
+                    const w = Hypr.workspaceByKey(ws);
+                    return ((w?.lastIpcObject?.windows ?? 0) > 0) || root.activeSpecialKey === ws;
                 }
-                readonly property bool focused: root.activeSpecialId === ws
+                readonly property bool focused: root.activeSpecialKey === ws
 
                     x: view.x
                     width: view.width
@@ -307,7 +307,7 @@ Item {
 
             const ws = view.itemAt(event.x, event.y - view.y) as Workspace;
             if (ws) {
-                const match = Hypr.workspaces.values.find(w => w.id === ws.ws);
+                const match = Hypr.workspaceByKey(ws.ws);
                 if (match)
                     root.toggleSpecialByName(match.name);
             } else {

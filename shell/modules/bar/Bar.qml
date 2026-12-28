@@ -122,7 +122,7 @@ Item {
         const ch = findEntry(pos);
         if (ch?.entryId === "workspaces" && Config.bar.scrollActions.workspaces) {
             const mon = Hypr.monitorFor(screen);
-            const specialWs = mon?.lastIpcObject.specialWorkspace.name;
+            const specialWs = Hypr.specialNameFor(mon);
             if (specialWs?.length > 0)
                 Hypr.dispatch(Hypr.usingLua ? `hl.dsp.workspace.toggle_special("${specialWs.slice(8)}")` : `togglespecialworkspace ${specialWs.slice(8)}`);
             else if (angleDelta.y < 0 || mon.activeWorkspace?.id > 1)

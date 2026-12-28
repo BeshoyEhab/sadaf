@@ -16,7 +16,7 @@ ClipRect {
     property var bar
 
     readonly property HyprlandMonitor monitor: Hypr.monitorFor(screen)
-    readonly property bool onSpecial: monitor?.lastIpcObject.specialWorkspace?.name !== ""
+    readonly property bool onSpecial: Hypr.specialNameFor(monitor) !== ""
     readonly property int activeWsId: monitor.activeWorkspace?.id ?? 1
     readonly property int activeWsIdx: workspaceIndex(activeWsId)
     // Active-pill target: starts on the active workspace immediately, no

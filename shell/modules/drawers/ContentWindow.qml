@@ -21,7 +21,7 @@ StyledWindow {
     readonly property alias interactionWrapper: interactions
 
     readonly property HyprlandMonitor monitor: Hypr.monitorFor(screen)
-    readonly property bool hasSpecialWorkspace: (monitor?.lastIpcObject.specialWorkspace?.name.length ?? 0) > 0
+    readonly property bool hasSpecialWorkspace: Hypr.specialNameFor(monitor) !== ""
     readonly property bool hasFullscreenOnNormalWs: monitor?.activeWorkspace?.toplevels.values.some(t => (t.lastIpcObject?.fullscreen ?? 0) > 1) ?? false
     readonly property bool hasFullscreen: Hypr.isFullscreenOn(screen)
 
@@ -46,7 +46,7 @@ StyledWindow {
         if (focusGrab.active || panels.popouts.isDetached)
             return 0;
 
-        if (monitor?.lastIpcObject.specialWorkspace?.name || monitor?.activeWorkspace?.toplevels.values.length > 0)
+        if (hasSpecialWorkspace || monitor?.activeWorkspace?.toplevels.values.length > 0)
             return 0;
 
         const thresholds = [];

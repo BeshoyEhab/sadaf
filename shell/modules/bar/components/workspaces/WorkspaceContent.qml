@@ -13,7 +13,7 @@ import qs.services
 Item {
     id: root
 
-    required property int ws
+    required property var ws // Workspace key (Hypr.wsKey)
     required property bool occupied
     required property bool focused
     required property int displayType
@@ -89,7 +89,7 @@ Item {
         if (label && label.trim())
             return label;
 
-        const w = Hypr.workspaces.values.find(w => w.id === ws);
+        const w = Hypr.workspaceByKey(ws);
         let wsName = (!w || w.name == ws) ? String(ws) : String(w.name).replace(/^special:/, "")[0] ?? String(ws);
 
         const cap = capitalisation;

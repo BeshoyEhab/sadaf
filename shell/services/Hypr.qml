@@ -8,6 +8,7 @@ import Caelestia
 import Caelestia.Config
 import Caelestia.Internal
 import qs.components.misc
+import "WorkspaceKeys.js" as WsKeys
 
 Singleton {
     id: root
@@ -87,24 +88,37 @@ Singleton {
         return displayType === BarWorkspaceDisplay.Icons && showAppIcon && (!focused || (GlobalConfig.bar.workspaces.showAppIconOnActive ?? false));
     }
 
+    // Keys identify workspaces everywhere specials can appear: special ones
+    // have no usable id since Hyprland 0.57 (see WorkspaceKeys.js).
+    function isSpecialWorkspace(ws: var): bool {
+        return WsKeys.isSpecial(ws);
+    }
+
+    function wsKey(ws: var): var {
+        return WsKeys.keyOf(ws);
+    }
+
+    function workspaceByKey(key: var): var {
+        return WsKeys.findByKey(Hyprland.workspaces.values, key);
+    }
+
+    function specialNameFor(monitor: var): string {
+        return WsKeys.specialNameOf(monitor?.lastIpcObject);
+    }
+
     function wsKeyForToplevel(t: var): var {
         const addr = t?.lastIpcObject?.address;
         if (addr) {
             for (const w of (Hyprland.workspaces.values ?? [])) {
-                if (typeof w.name !== "string" || !w.name.startsWith("special:"))
+                if (!WsKeys.isSpecial(w))
                     continue;
                 for (const st of (w.toplevels?.values ?? [])) {
                     if (st?.lastIpcObject?.address === addr)
-                        return w.id;
+                        return w.name;
                 }
             }
         }
-        const nm = t?.workspace?.name;
-        if (typeof nm === "string" && nm.startsWith("special:")) {
-            const match = (Hyprland.workspaces.values ?? []).find(w => w.name === nm);
-            return match ? match.id : undefined;
-        }
-        return t?.workspace?.id;
+        return WsKeys.keyOf(t?.workspace);
     }
 
     function updateAppIcons() {
@@ -127,10 +141,10 @@ Singleton {
         const newIcons = {};
         const toplevels = Hyprland.toplevels?.values ?? [];
         const lastActive = root.lastActivePerWorkspace;
-        for (const wsIdStr of Object.keys(lastActive)) {
-            const wsId = Number(wsIdStr);
+        for (const wsId of Object.keys(lastActive)) {
+            // Object keys are strings, workspace keys may be numbers.
             const lastToplevel = lastActive[wsId];
-            if (lastToplevel && wsKeyForToplevel(lastToplevel) === wsId) {
+            if (lastToplevel && String(wsKeyForToplevel(lastToplevel)) === wsId) {
                 const cls = lastToplevel.lastIpcObject?.class ?? "";
                 newIcons[wsId] = lookupAppIcon(cls);
             }
@@ -197,7 +211,7 @@ Singleton {
         if (openSpecials.length === 0)
             return;
 
-        const activeSpecial = focusedMonitor.lastIpcObject.specialWorkspace.name ?? "";
+        const activeSpecial = specialNameFor(focusedMonitor);
 
         if (!activeSpecial) {
             if (lastSpecialWorkspace) {
@@ -237,8 +251,8 @@ Singleton {
     // special workspace's own windows are fullscreen, not the ones underneath.
     function isFullscreenOn(screen: ShellScreen): bool {
         const monitor = Hyprland.monitorFor(screen);
-        const specialName = monitor?.lastIpcObject.specialWorkspace?.name;
-        if (specialName && specialName.length > 0) {
+        const specialName = specialNameFor(monitor);
+        if (specialName) {
             const special = Hyprland.workspaces.values.find(ws => ws.name === specialName);
             return special?.toplevels.values.some(t => (t.lastIpcObject?.fullscreen ?? 0) > 1) ?? false;
         }
@@ -247,7 +261,10 @@ Singleton {
 
     function reloadDynamicConfs(): void {
         if (usingLua) {
-            extras.batchMessage(['eval hl.bind("Caps_Lock", hl.dsp.global("caelestia:refreshDevices"), { locked = true, non_consuming = true, ignore_mods = true, release = true })', 'eval hl.bind("Num_Lock", hl.dsp.global("caelestia:refreshDevices"), { locked = true, non_consuming = true, ignore_mods = true, release = true })', 'eval hl.bind("code:66", hl.dsp.global("caelestia:refreshDevices"), { locked = true, non_consuming = true, ignore_mods = true, release = true })']);
+            // transparent + submap_universal: user binds on these keys and
+            // active submaps must not shadow the lock-state refresh.
+            const flags = "{ locked = true, non_consuming = true, ignore_mods = true, release = true, transparent = true, submap_universal = true }";
+            extras.batchMessage(["Caps_Lock", "Num_Lock", "code:66"].map(key => `eval hl.bind("${key}", hl.dsp.global("caelestia:refreshDevices"), ${flags})`));
         } else {
             extras.batchMessage(["keyword bindlni ,Caps_Lock,global,caelestia:refreshDevices", "keyword bindlni ,Num_Lock,global,caelestia:refreshDevices", "keyword bindlni ,code:66,global,caelestia:refreshDevices"]);
         }
@@ -324,9 +341,9 @@ Singleton {
 
     Connections {
         function onLastIpcObjectChanged(): void {
-            const specialName = root.focusedMonitor.lastIpcObject.specialWorkspace.name;
+            const specialName = root.specialNameFor(root.focusedMonitor);
 
-            if (specialName && specialName.startsWith("special:")) {
+            if (specialName) {
                 root.lastSpecialWorkspace = specialName;
             }
         }

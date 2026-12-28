@@ -75,9 +75,9 @@ Item {
             const h = hyprVals[i];
             const wsId = h.workspace?.id ?? 0;
             const ipc = h.lastIpcObject;
-            // Special workspaces (negative ids) have no cell; keep every
+            // Special workspaces have no cell; keep every
             // numbered workspace so search can find windows on other pages.
-            if (wsId <= 0) continue;
+            if (wsId <= 0 || Hypr.isSpecialWorkspace(h.workspace)) continue;
             if (!ipc) continue;
 
             newList.push({

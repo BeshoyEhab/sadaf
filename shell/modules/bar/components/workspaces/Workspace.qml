@@ -13,10 +13,11 @@ import qs.utils
 Item {
     id: root
 
-    required property int modelData
+    // Workspace keys (Hypr.wsKey): a number, or the name for specials.
+    required property var modelData
     required property int index
-    required property int activeWsId
-    required property int ws
+    required property var activeWsId
+    required property var ws
     required property HyprlandMonitor monitor
 
     required property bool showWindows
@@ -95,7 +96,7 @@ Item {
 
     property color offMonitorColour: Colours.palette.m3outlineVariant
     readonly property bool onOtherMonitor: {
-        const mon = Hypr.workspaces.values.find(w => w.id === ws)?.monitor;
+        const mon = Hypr.workspaceByKey(ws)?.monitor;
         return !!(mon && mon !== monitor);
     }
 

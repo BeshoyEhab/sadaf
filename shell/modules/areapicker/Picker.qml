@@ -39,10 +39,14 @@ MouseArea {
         if (!mon)
             return [];
 
-        const special = mon.lastIpcObject.specialWorkspace;
-        const wsId = special.name ? special.id : mon.activeWorkspace.id;
+        const wsKey = Hypr.specialNameFor(mon) || Hypr.wsKey(mon.activeWorkspace);
+        if (!wsKey)
+            return [];
 
-        return Hypr.toplevels.values.filter(c => c.workspace?.id === wsId).sort((a, b) => {
+        // A window that just opened has no geometry until the next IPC refresh.
+        const hasGeometry = c => c.lastIpcObject?.at?.length === 2 && c.lastIpcObject?.size?.length === 2;
+
+        return Hypr.toplevels.values.filter(c => Hypr.wsKeyForToplevel(c) === wsKey && hasGeometry(c)).sort((a, b) => {
             // Pinned first, then fullscreen, then floating, then any other
             const ac = a.lastIpcObject;
             const bc = b.lastIpcObject;
@@ -52,7 +56,8 @@ MouseArea {
 
     function checkClientRects(x: real, y: real): void {
         for (const client of clients) {
-            if (!client)
+            // Frozen clients can close while the picker is open
+            if (!client?.lastIpcObject?.at || !client.lastIpcObject.size)
                 continue;
 
             let {
