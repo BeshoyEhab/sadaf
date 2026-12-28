@@ -120,7 +120,7 @@ jobs:
         run: echo "version=$(pacman -Q qt6-base qt6-declarative qt6-wayland | tr ' \n' '--')" >> "$GITHUB_OUTPUT"
 
       - id: quickshell
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             /usr/lib/qt6/qml/Quickshell
@@ -137,6 +137,16 @@ jobs:
             -DINSTALL_QML_PREFIX=lib/qt6/qml -DDISTRIBUTOR=custom-caelestia-ci
           cmake --build build
           cmake --install build
+
+      # Right away, so that a failing test does not mean building it again
+      - name: Keep Quickshell
+        if: steps.quickshell.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            /usr/lib/qt6/qml/Quickshell
+            /usr/bin/quickshell
+          key: ${{ steps.quickshell.outputs.cache-primary-key }}
 
       - name: Lint QML
         run: QML_LINT_REQUIRED=1 bash tests/qml_lint_test.sh

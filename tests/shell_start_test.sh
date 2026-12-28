@@ -64,8 +64,10 @@ X
 dbus-daemon --config-file="$T/bus.conf" --nofork >"$T/bus.log" 2>&1 & PIDS+=($!)
 export DBUS_SESSION_BUS_ADDRESS="unix:path=$T/run/bus"
 
+# A copy: the installed one asks for a permission that containers refuse
+cp "$(command -v sway)" "$T/bin/sway"
 printf 'xwayland disable\noutput * mode 1280x720\n' > "$T/sway.conf"
-WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman sway -c "$T/sway.conf" >"$T/sway.log" 2>&1 & PIDS+=($!)
+WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman "$T/bin/sway" -c "$T/sway.conf" >"$T/sway.log" 2>&1 & PIDS+=($!)
 wait_for test -S "$T/run/wayland-1" || { echo "  FAIL no invisible screen"; tail -n 5 "$T/sway.log"; exit 1; }
 export WAYLAND_DISPLAY=wayland-1 HYPRLAND_INSTANCE_SIGNATURE=test LIBGL_ALWAYS_SOFTWARE=1 PATH="$T/bin:$PATH"
 python3 "$DIR/tests/shell_start/fake_hyprland.py" "$T/run/hypr/test" "$TEST_SCREEN" "$T/asked" & PIDS+=($!)
