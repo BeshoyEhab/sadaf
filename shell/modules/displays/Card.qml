@@ -74,8 +74,10 @@ FocusScope {
 
         Item {
             Layout.fillWidth: true
+            // Gives up height when a row appears: an open window cannot grow
+            Layout.fillHeight: true
             Layout.preferredHeight: 280
-            Layout.minimumHeight: 280
+            Layout.minimumHeight: 100
 
             LayoutPreview {
                 anchors.fill: parent
@@ -209,22 +211,22 @@ FocusScope {
                 font: Tokens.font.body.small
             }
 
-            ListView {
-                id: mainList
+            Flow {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.max(46, contentHeight)
-                orientation: ListView.Horizontal
                 spacing: Tokens.spacing.small
-                clip: true
-                model: Displays.activeMonitors
 
-                delegate: ToggleButton {
-                    required property var modelData
+                Repeater {
+                    model: Displays.activeMonitors.length
 
-                    toggled: modelData.name === Displays.mainName
-                    icon: modelData.name === Displays.mainName ? "star" : "monitor"
-                    label: modelData.name
-                    onClicked: Displays.setMain(modelData.name)
+                    ToggleButton {
+                        required property int index
+                        readonly property var modelData: Displays.activeMonitors[index]
+
+                        toggled: modelData?.name === Displays.mainName
+                        icon: toggled ? "star" : "monitor"
+                        label: modelData?.name ?? ""
+                        onClicked: Displays.setMain(modelData.name)
+                    }
                 }
             }
         }
@@ -240,22 +242,22 @@ FocusScope {
                 font: Tokens.font.body.small
             }
 
-            ListView {
-                id: secondList
+            Flow {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.max(46, contentHeight)
-                orientation: ListView.Horizontal
                 spacing: Tokens.spacing.small
-                clip: true
-                model: root.otherMonitors
 
-                delegate: ToggleButton {
-                    required property var modelData
+                Repeater {
+                    model: root.otherMonitors.length
 
-                    toggled: modelData.name === Displays.secondaryName
-                    icon: "tv"
-                    label: modelData.name
-                    onClicked: Displays.setSecondary(modelData.name)
+                    ToggleButton {
+                        required property int index
+                        readonly property var modelData: root.otherMonitors[index]
+
+                        toggled: modelData?.name === Displays.secondaryName
+                        icon: "tv"
+                        label: modelData?.name ?? ""
+                        onClicked: Displays.setSecondary(modelData.name)
+                    }
                 }
             }
         }

@@ -50,7 +50,7 @@ Singleton {
     // so a widget can never be stranded outside the card. The chip size and the
     // grid metrics live here so the card (drop chrome), the canvas and the row
     // count cannot disagree.
-    readonly property int paletteChipWidth: 92
+    readonly property int paletteChipWidth: 104
     readonly property int paletteChipHeight: 52
     readonly property int paletteColumns: Math.max(1, Math.floor(
         (Math.min(screenWidth * 0.6, 720) - Tokens.padding.medium * 2 + Tokens.spacing.small)
@@ -183,8 +183,11 @@ Singleton {
         SurfaceLayout.popover("", "");
 
         root.screenName = monitor.name;
-        root.screenWidth = monitor.width;
-        root.screenHeight = monitor.height;
+        // Hyprland gives real pixels, before scaling and turning the screen
+        const scale = monitor.scale > 0 ? monitor.scale : 1;
+        const turned = (monitor.lastIpcObject?.transform ?? 0) % 2 === 1;
+        root.screenWidth = (turned ? monitor.height : monitor.width) / scale;
+        root.screenHeight = (turned ? monitor.width : monitor.height) / scale;
         root.active = true;
         root.refreshTargets();
         root.entered();

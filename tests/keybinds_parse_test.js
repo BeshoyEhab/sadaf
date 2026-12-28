@@ -54,7 +54,7 @@ assert(ctx.parseBinds("not json").length === 0, "invalid json yields an empty li
 
 const withUnlabeled = ctx.parseBinds(raw, true);
 assert(withUnlabeled.length === 8, "opt-in keeps undescribed binds");
-assert(withUnlabeled.filter(b => b.category === "Unlabeled").length === 2, "undescribed binds get their own group");
+assert(withUnlabeled.filter(b => b.category === "Without a description").length === 2, "undescribed binds get their own group");
 assert(withUnlabeled.every(b => b.combo.length > 0), "binds without a key are always skipped");
 
 // Workspace 1-10 are bound with `code:<n>` and Hyprland reports an empty key.

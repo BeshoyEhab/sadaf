@@ -7,7 +7,7 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
   M (several files), L (needs its own plan in `docs/superpowers/plans/`).
 - "Unconfirmed" means it was reported or suspected, but nobody has reproduced it.
 
-**Suggested order:** D9 (small faults), D10, D5 and A1 to A4.
+**Suggested order:** D10 (movable cards), D5 and A1 to A4.
 U1 has a date: 2027-01-11.
 
 ## Overview
@@ -39,7 +39,6 @@ U1 has a date: 2027-01-11.
 | **F17** | Phone link | Medium | L |
 | **D1** | Settings pages: retry buttons, loading and empty states | Medium | S |
 | **D2** | Settings: the rest of the layout | Medium | M |
-| **D9** | Small layout faults in the other windows | Medium | S |
 | **D10** | Movable cards in the dashboard and utilities | High | L |
 | **D3** | Screenshots in the README | High for visitors | S |
 | **D5** | Names for screen readers | Medium | M |
@@ -214,7 +213,7 @@ keyboard layout and lock keys have no link, because Settings has no page for the
 
 **D8. Quick toggles. Done.** The names are in `names` in `utilities/cards/Toggles.qml`.
 
-**D9. Small faults** seen in the review of 2026-12-28, listed in `TODO.md`.
+**D9. Small faults** seen in the review of 2026-12-28. **Done.**
 
 **D10. Movable cards.** The bar's widgets can already be arranged with `SUPER+SHIFT+E`.
 The same for the cards of the dashboard and utilities panel, and the order of the quick

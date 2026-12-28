@@ -30,6 +30,7 @@ started from Caelestia Shell 2.0.3.
   The list of keyboard shortcuts can be opened from Settings → Panels.
 
 ### Changed
+- **Shortcut list:** "Show all" replaces "Unlabeled". The session menu's picture is above the buttons.
 - **Quick toggles** in the utilities panel have their names below them.
 - **Popouts of the bar** share one look: name and switch on top, "Open settings" at the bottom,
   which leads to the right page. Sound shows the volume first.
@@ -67,6 +68,10 @@ started from Caelestia Shell 2.0.3.
 
 ### Fixed
 - **Open settings** did nothing in popouts of widgets outside the bar. It opens the window now.
+- **Screen recorder:** the time stood still when the clock showed no seconds.
+- **Displays window:** the button of the main screen was cut off at the bottom.
+- **Arrange mode:** names of widgets and places were cut off, and on a scaled or turned screen
+  the list of widgets and the bin were in the wrong place.
 - **Battery popout:** the time left was wrong when it was more than a day.
 - **Weather:** a place that cannot be found no longer makes the shell ask for it without end.
 - **Search in Settings** finds every setting and page, not only those on the open page, and

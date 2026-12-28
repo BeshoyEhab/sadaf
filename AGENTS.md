@@ -166,7 +166,7 @@ Rules that must not regress:
 6. `hyprctl monitors all -j` reports `mirrorOf` as the target monitor **ID string**, so mode detection compares both id and name.
 7. `setMode("main")` must work with a single display (it writes the file and prunes workspace pins for missing outputs). Workspace pins are only kept for outputs the new layout leaves enabled.
 8. **Never read a derived binding inside its source's change handler.** In `LayoutPreview.rebuild()`, `onMonitorsChanged` fires before QML has invalidated the bindings that depend on `monitors`, so a bound `activeMonitors` still returns the previous (empty) list and the preview stays blank until the next refresh. Filter `monitors` inline there; the same pattern caused the "no screen until I press reload" report.
-9. The main/second monitor button rows are horizontal `ListView`s: size them with `Math.max(46, contentHeight)`, not a fixed 46, or the `ToggleButton` (≈50px) is clipped at the bottom.
+9. The main/second monitor buttons are a `Flow` with an integer model: a horizontal `ListView` does not know the height of its buttons and cut them off. The window cannot grow while it is open, so the preview gives up height when a row appears.
 10. `DisplaySwitcher` retries `Displays.refresh()` every 600ms while `monitors` is empty (the first `hyprctl` after login can beat Hyprland), capped at 20 tries, and `Displays.refresh()` queues a run if `hyprctl` is already in flight.
 
 ## Cheat sheet (SUPER+/)
@@ -181,7 +181,7 @@ Dynamic sheet built from `hyprctl binds -j` (the OSD moved to SUPER+Shift+/).
 | `shell/modules/cheatsheet/Content.qml` | Search field, category headers, keycap rows |
 | `tests/keybinds_parse_test.js` | Node suite (wrapped by `tests/keybinds_parse_test.sh`) |
 
-- Description prefix before `": "` is the category; binds without one go to `Unlabeled` and are **hidden by default** (toggle in the header).
+- Description prefix before `": "` is the category; binds without one go to `Without a description` and are **hidden by default** ("Show all" in the header).
 - Repetitive binds collapse: workspace 1-10 → `<Number>`, keeping only the first. Directions are **not** merged: "focus left" and "focus right" are different actions, and merging produced eight-combo rows.
 - Binds with the same description (case-insensitive) are the same action: they share one row, with one keycap line per combo (a nested `ListView` over `combos`).
 - Hyprland reports `key: ""` for binds written as `code:<n>` (the loop-generated workspace binds); the parser recovers them from a trailing number in the description.

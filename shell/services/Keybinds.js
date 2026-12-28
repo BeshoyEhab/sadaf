@@ -209,7 +209,7 @@ function parseBinds(json, includeUnlabeled) {
         if (!description && !includeUnlabeled)
             continue;
 
-        const split = description ? splitDescription(description) : { category: "Unlabeled", action: "No description in config" };
+        const split = description ? splitDescription(description) : { category: "Without a description", action: "No description" };
         binds.push({
             combo: comboFor({ modmask: bind.modmask, key: key }, false),
             keys: keysFor({ modmask: bind.modmask, key: key }),

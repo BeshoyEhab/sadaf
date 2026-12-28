@@ -52,7 +52,7 @@ FocusScope {
 
             StyledText {
                 Layout.fillWidth: true
-                text: `${KeybindsModel.bindCount} shortcuts in ${KeybindsModel.groups.length} groups`
+                text: qsTr("%1 in total").arg(KeybindsModel.bindCount)
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.small
                 elide: Text.ElideRight
@@ -60,9 +60,9 @@ FocusScope {
 
             ToggleButton {
                 toggled: KeybindsModel.includeUnlabeled
-                icon: "help"
-                label: qsTr("Unlabeled")
-                tooltip: qsTr("Show binds that have no description in the config")
+                icon: "visibility"
+                label: qsTr("Show all")
+                tooltip: qsTr("Also show shortcuts that have no description")
                 onClicked: KeybindsModel.includeUnlabeled = !KeybindsModel.includeUnlabeled
             }
 

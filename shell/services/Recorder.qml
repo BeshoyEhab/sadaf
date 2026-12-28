@@ -84,12 +84,20 @@ Singleton {
         onTriggered: checkProc.running = true
     }
 
-    Connections {
-        function onSecondsChanged(): void {
-            props.elapsed++;
-        }
+    // Its own clock: the seconds in Time only run while a clock shows them.
+    // Adds the real time that passed, because a timer drifts.
+    Timer {
+        property real last
 
-        enabled: props.running && !props.paused
-        target: Time // qmllint disable incompatible-type
+        interval: 500
+        running: props.running && !props.paused
+        repeat: true
+        onRunningChanged: last = Date.now()
+        onTriggered: {
+            const now = Date.now();
+            props.elapsed += Math.max(0, now - last) / 1000;
+            last = now;
+        }
+        Component.onCompleted: last = Date.now()
     }
 }

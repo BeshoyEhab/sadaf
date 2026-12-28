@@ -60,6 +60,18 @@ Item {
         return type || qsTr("Widget");
     }
 
+    function regionLabel(region: string, horizontal: bool): string {
+        switch (region) {
+        case "start":
+            return horizontal ? qsTr("Left") : qsTr("Top");
+        case "center":
+            return qsTr("Middle");
+        case "end":
+            return horizontal ? qsTr("Right") : qsTr("Bottom");
+        }
+        return region;
+    }
+
     function dragName(): string {
         if (LayoutEditor.drag.ref)
             return root.nameFor(LayoutEditor.drag.ref.type);
@@ -143,13 +155,30 @@ Item {
                 }
             }
 
-            StyledText {
-                visible: (outline.target.region || "").length > 0
-                x: 2
-                y: 2
-                text: outline.target.region
-                font: Tokens.font.label.small
-                color: Colours.palette.m3primary
+            // Beside the region, where there is room: inside it, the name was
+            // cut off and covered the first widget.
+            StyledRect {
+                id: regionTag
+
+                readonly property bool horizontal: outline.target.orientation === "horizontal"
+                readonly property real gap: Tokens.spacing.medium
+
+                visible: regionName.text.length > 0
+                x: horizontal ? 0 : outline.target.x < root.width / 2 ? outline.width + gap : -width - gap
+                y: !horizontal ? 0 : outline.target.y < root.height / 2 ? outline.height + gap : -height - gap
+                width: regionName.implicitWidth + Tokens.padding.medium * 2
+                height: regionName.implicitHeight + Tokens.padding.extraSmall * 2
+                radius: Tokens.rounding.full
+                color: Colours.palette.m3primaryContainer
+
+                StyledText {
+                    id: regionName
+
+                    anchors.centerIn: parent
+                    text: root.regionLabel(outline.target.region || "", regionTag.horizontal)
+                    font: Tokens.font.label.medium
+                    color: Colours.palette.m3onPrimaryContainer
+                }
             }
         }
     }
@@ -262,8 +291,10 @@ Item {
 
                         StyledText {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            width: chip.width - Tokens.padding.small * 2
+                            width: chip.width - Tokens.padding.extraSmall * 2
                             horizontalAlignment: Text.AlignHCenter
+                            fontSizeMode: Text.HorizontalFit
+                            minimumPointSize: font.pointSize * 0.8
                             elide: Text.ElideRight
                             text: chip.meta.name || chip.meta.id
                             color: Colours.palette.m3onSurfaceVariant

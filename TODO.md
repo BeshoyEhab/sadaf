@@ -58,12 +58,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
   - [ ] Long descriptions are cut off and cannot be read in full
   - [ ] Status icons: the delete button sits next to the on/off switch
   - [ ] Moving the taskbar to another edge needs a restart
-- [ ] **D9** Smaller windows
-  - [ ] Arrange mode: widget and region names are cut
-  - [ ] Displays: the bottom row covers the main-screen button
-  - [ ] Session menu: the picture sits between the buttons
-  - [ ] Screen recorder: the time stands still when clock seconds are off
-  - [ ] Shortcut list: say something clearer than "Unlabeled"
 - [ ] **D10** Move the cards in the dashboard and utilities, and choose the order of quick toggles
 - [ ] **D3** Screenshots in the README
 
@@ -101,6 +95,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Panels → Keyboard shortcuts
 
 ## Done recently
+- [x] **D9** Small faults in the arrange mode, displays, session, recorder and shortcut windows
 - [x] **D8** Names under the quick toggles
 - [x] **D7** Bar popouts: same headings, plainer words, "Open settings" wherever there is a page
 - [x] **D6** Dashboard: names on the usage rings, uptime that fits, "No media" once
