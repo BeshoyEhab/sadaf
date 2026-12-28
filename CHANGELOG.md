@@ -13,6 +13,11 @@ started from Caelestia Shell 2.0.3.
 
 ## [Unreleased]
 
+### Fixed
+- **Visualiser:** with "React to microphone" on, the noise of a silent room moved the bars
+  all day and kept the processor busy. A quiet room now counts as silence.
+- The display switcher, shortcut sheet and weather tab can now be translated.
+
 ## [2.2.0] - 2026-12-28
 
 ### Added

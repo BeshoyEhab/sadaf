@@ -69,14 +69,6 @@ QtObject {
                 Component {
                     SavedNetworksPage {}
                 }
-                // Custom fallback: legacy pages kept (were indices 1-2 before
-                // the upstream sync). Nothing navigates here yet.
-                Component {
-                    NetworkDetails {}
-                }
-                Component {
-                    AddNetwork {}
-                }
             }
         },
         Component {

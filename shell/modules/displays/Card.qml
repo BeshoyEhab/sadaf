@@ -47,7 +47,7 @@ FocusScope {
             }
 
             StyledText {
-                text: "Displays"
+                text: qsTr("Displays")
                 color: Colours.palette.m3onSurface
                 font: Tokens.font.title.medium
             }
@@ -83,7 +83,7 @@ FocusScope {
             StyledText {
                 anchors.centerIn: parent
                 visible: Displays.monitors.length === 0
-                text: "Looking for displays…"
+                text: qsTr("Looking for displays…")
                 color: Colours.palette.m3outline
                 font: Tokens.font.body.medium
             }
@@ -94,7 +94,7 @@ FocusScope {
             Layout.topMargin: Tokens.spacing.small
             visible: !root.hasSecond
             wrapMode: Text.WordWrap
-            text: "Only one display is connected. Plug in a second screen to duplicate it, extend the desktop, or move this screen's output to the other one."
+            text: qsTr("Only one display is connected. Plug in a second screen to duplicate it, extend the desktop, or move this screen's output to the other one.")
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.medium
         }
@@ -106,7 +106,7 @@ FocusScope {
             ToggleButton {
                 toggled: Displays.mode === "main"
                 icon: "monitor"
-                label: "Main only"
+                label: qsTr("Main only")
                 enabled: root.hasSecond
                 opacity: enabled ? 1 : 0.5
                 onClicked: {
@@ -118,7 +118,7 @@ FocusScope {
             ToggleButton {
                 toggled: Displays.mode === "duplicate"
                 icon: "content_copy"
-                label: "Duplicate"
+                label: qsTr("Duplicate")
                 enabled: root.hasSecond
                 opacity: enabled ? 1 : 0.5
                 onClicked: {
@@ -130,7 +130,7 @@ FocusScope {
             ToggleButton {
                 toggled: Displays.mode === "extend"
                 icon: "desktop_windows"
-                label: "Extend"
+                label: qsTr("Extend")
                 enabled: root.hasSecond
                 opacity: enabled ? 1 : 0.5
                 onClicked: {
@@ -142,7 +142,7 @@ FocusScope {
             ToggleButton {
                 toggled: Displays.mode === "second"
                 icon: "tv"
-                label: "Second only"
+                label: qsTr("Second only")
                 enabled: root.hasSecond
                 opacity: enabled ? 1 : 0.5
                 onClicked: {
@@ -158,7 +158,7 @@ FocusScope {
             visible: Displays.mode === "extend"
 
             StyledText {
-                text: "Second screen position"
+                text: qsTr("Second screen position")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.small
             }
@@ -169,28 +169,28 @@ FocusScope {
                 ToggleButton {
                     toggled: Displays.placement === "left"
                     icon: "arrow_back"
-                    label: "Left"
+                    label: qsTr("Left")
                     onClicked: Displays.setPlacement("left")
                 }
 
                 ToggleButton {
                     toggled: Displays.placement === "top"
                     icon: "arrow_upward"
-                    label: "Top"
+                    label: qsTr("Top")
                     onClicked: Displays.setPlacement("top")
                 }
 
                 ToggleButton {
                     toggled: Displays.placement === "right"
                     icon: "arrow_forward"
-                    label: "Right"
+                    label: qsTr("Right")
                     onClicked: Displays.setPlacement("right")
                 }
 
                 ToggleButton {
                     toggled: Displays.placement === "bottom"
                     icon: "arrow_downward"
-                    label: "Bottom"
+                    label: qsTr("Bottom")
                     onClicked: Displays.setPlacement("bottom")
                 }
             }
@@ -201,7 +201,7 @@ FocusScope {
             spacing: Tokens.spacing.small
 
             StyledText {
-                text: "Main screen"
+                text: qsTr("Main screen")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.small
             }
@@ -232,7 +232,7 @@ FocusScope {
             visible: root.otherMonitors.length > 1
 
             StyledText {
-                text: "Second screen"
+                text: qsTr("Second screen")
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.small
             }
@@ -271,7 +271,7 @@ FocusScope {
 
             StyledText {
                 Layout.fillWidth: true
-                text: "Second screen opens workspace"
+                text: qsTr("Second screen opens workspace")
                 color: Colours.palette.m3onSurface
                 font: Tokens.font.body.medium
             }

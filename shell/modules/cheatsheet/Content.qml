@@ -44,7 +44,7 @@ FocusScope {
             }
 
             StyledText {
-                text: "Keyboard shortcuts"
+                text: qsTr("Keyboard shortcuts")
                 color: Colours.palette.m3onSurface
                 font: Tokens.font.title.medium
             }
@@ -60,7 +60,7 @@ FocusScope {
             ToggleButton {
                 toggled: KeybindsModel.includeUnlabeled
                 icon: "help"
-                label: "Unlabeled"
+                label: qsTr("Unlabeled")
                 tooltip: "Show binds that have no description in the config"
                 onClicked: KeybindsModel.includeUnlabeled = !KeybindsModel.includeUnlabeled
             }
@@ -94,7 +94,7 @@ FocusScope {
                     id: search
 
                     Layout.fillWidth: true
-                    placeholderText: "Search by action, key or group…"
+                    placeholderText: qsTr("Search by action, key or group…")
                     focus: true
                     onTextChanged: KeybindsModel.query = text
                 }
@@ -263,7 +263,7 @@ FocusScope {
             spacing: Tokens.spacing.small
 
             StyledText {
-                text: "Type to search"
+                text: qsTr("Type to search")
                 color: Colours.palette.m3outline
                 font: Tokens.font.body.small
             }
@@ -273,7 +273,7 @@ FocusScope {
             }
 
             StyledText {
-                text: "Esc to close"
+                text: qsTr("Esc to close")
                 color: Colours.palette.m3outline
                 font: Tokens.font.body.small
             }

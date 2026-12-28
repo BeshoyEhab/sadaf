@@ -21,7 +21,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 
 ## Lighter
 - [ ] **P2** Video thumbnails without starting a player
-- [ ] **P3** Visualiser: off on battery, or stop in silence
 - [ ] **P4** `tests/perf.sh` to catch slowdowns
 - [ ] **P5** Find where the remaining memory goes
 
@@ -75,6 +74,7 @@ Built, but never confirmed on a real desktop:
 - [ ] `Ctrl+Alt+Delete` opens the session menu
 
 ## Done recently
+- [x] **P3** Visualiser: stop in a silent room
 - [x] **F13** Focus timer
 - [x] **R6** Automatic undo when the shell does not start after an update
 - [x] **F8** Battery charge limit

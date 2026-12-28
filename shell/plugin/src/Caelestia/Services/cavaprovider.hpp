@@ -1,6 +1,7 @@
 #pragma once
 
 #include "audioprovider.hpp"
+#include "noisegate.hpp"
 #include <cava/cavacore.h>
 #include <qqmlintegration.h>
 
@@ -26,6 +27,7 @@ private:
     double* m_in;
     double* m_micIn;
     double* m_out;
+    NoiseGate m_micGate;
 
     int m_bars;
     QVector<double> m_values;

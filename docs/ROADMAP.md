@@ -18,7 +18,6 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 | **S3** | Make shell-script warnings fail the tests | Low | S |
 | **S4** | Confirm or close the old crash reports | Medium | M |
 | **P2** | Video thumbnails without starting a player | Medium | M |
-| **P3** | Visualiser power choices | High on battery | S |
 | **P4** | Performance check that catches slowdowns | Medium | M |
 | **P5** | Find where the remaining memory goes | Medium | M |
 | **U1** | Keep up with upstream every 14 days | High | S each time |
@@ -73,10 +72,10 @@ therefore nearly all of the idle cost, and other idle CPU work gains very little
 **P2. Video thumbnails without a player.** Upstream `c0451ad8`: the wallpaper
 picker makes thumbnails without loading a video player for each one.
 
-**P3. Visualiser power choices.** Possible options: off on battery, a lower frame
-rate, or stopping when nothing plays. With the microphone option on, the bars
-probably keep moving in a silent room (unconfirmed). Pausing it behind windows
-was considered and dropped; the existing auto-hide option covers that.
+**P3. Visualiser in a silent room. Done.** With the microphone option on, the analyser
+turned quiet noise up until the bars reached the top, so the screen was redrawn all day.
+A noise gate (`noisegate.hpp`) now counts a quiet room as silence. Eco mode switches the
+visualiser off completely.
 
 **P4. Performance check.** Save the measuring script used for the visualiser as
 `tests/perf.sh`: frames per second and CPU, compared with a stored result. The
@@ -201,13 +200,11 @@ first thing a visitor looks for.
 working there anyway. `install.sh` replaces itself during updates, so splitting it
 needs care.
 
-**C2. Leftovers.** Unused QML that does not load or work: `DialogRowButton.qml` and
-`DialogSelectButton.qml` (need a module this fork does not have), `AddVpnPage.qml`
-(needs upstream's newer VPN service) and `ShellState.qml`'s find helpers. Also: `task-7-report.md`, `task-8-report.md` and
-`.superpowers/sdd/2026-11-20-widget-surfaces/progress.md` are work notes tracked in
-git. Unmerged branches to review before deleting: `colourselect-rework`,
-`feat/bar-container-slice`, `fix/anchor-consistent-numbers-ui`,
-`origin/feature/hover-fixes`.
+**C2. Leftovers.** The unused pages, controls and second network service are gone and old
+work notes are in `docs/archive`. Left: `AddVpnPage.qml` (needs upstream's newer VPN
+service), `ShellState.qml`'s find helpers, and unmerged branches to review before
+deleting: `colourselect-rework`, `feat/bar-container-slice`,
+`fix/anchor-consistent-numbers-ui`, `origin/feature/hover-fixes`.
 
 **C3. License.** `shell/LICENSE` exists, but the top of the repo has none, so
 GitHub does not show one. Add one that fits the upstream projects used here.

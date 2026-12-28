@@ -43,9 +43,11 @@ void CavaProcessor::process() {
         const int micCount = static_cast<int>(
             AudioCollector::instance().readMicChunk(m_micIn, static_cast<quint32>(std::max(count, 0))));
         const int n = std::min(count, micCount);
-        for (int i = 0; i < n; ++i)
-            if (std::fabs(m_micIn[i]) > std::fabs(m_in[i]))
-                m_in[i] = m_micIn[i];
+        if (m_micGate.pass(m_micIn, static_cast<size_t>(std::max(n, 0)))) {
+            for (int i = 0; i < n; ++i)
+                if (std::fabs(m_micIn[i]) > std::fabs(m_in[i]))
+                    m_in[i] = m_micIn[i];
+        }
     }
 
     // Process in data via cava
