@@ -6,7 +6,6 @@ import Caelestia.Config
 import qs.components
 import qs.components.controls
 import qs.services
-import qs.modules.launcher.services
 
 Item {
     id: root
@@ -85,26 +84,17 @@ Item {
             onTextChanged: root.visibilities.launcherHasText = text.length > 0
 
             onAccepted: {
+                if (!list.showWallpapers) {
+                    list.currentList?.openSelected();
+                    return;
+                }
+
                 const currentItem = list.currentList?.currentItem;
                 if (currentItem) {
-                    if (list.showWallpapers) {
-                        if (Colours.scheme === "dynamic" && currentItem.modelData.path !== Wallpapers.actualCurrent)
-                            Wallpapers.previewColourLock = true;
-                        Wallpapers.setWallpaper(currentItem.modelData.path);
-                        root.visibilities.launcher = false;
-                    } else if (text.startsWith(GlobalConfig.launcher.actionPrefix)) {
-                        if (text.startsWith(`${GlobalConfig.launcher.actionPrefix}calc `))
-                            currentItem.onClicked();
-                        else
-                            currentItem.modelData.onClicked(list.currentList);
-                    } else if (list.currentList?.state === "calc" && typeof currentItem.onClicked === "function") {
-                        // Auto-detected math (no `>calc` prefix): copy result
-                        // instead of treating modelData (0) as an app.
-                        currentItem.onClicked();
-                    } else {
-                        Extras.open(currentItem.modelData);
-                        root.visibilities.launcher = false;
-                    }
+                    if (Colours.scheme === "dynamic" && currentItem.modelData.path !== Wallpapers.actualCurrent)
+                        Wallpapers.previewColourLock = true;
+                    Wallpapers.setWallpaper(currentItem.modelData.path);
+                    root.visibilities.launcher = false;
                 }
             }
 

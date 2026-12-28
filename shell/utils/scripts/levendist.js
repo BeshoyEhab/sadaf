@@ -18,6 +18,56 @@ function max2(a, b) {
     return a > b ? a : b;
 }
 
+// Which places of `pattern` hold each character, one bit per place. The launcher
+// compares one text with hundreds of others, so the last answer is kept.
+let bitsFor = null;
+let bits = {};
+
+function patternBits(pattern) {
+    if (bitsFor !== pattern) {
+        bits = {};
+        for (let i = 0; i < pattern.length; i++)
+            bits[pattern[i]] = (bits[pattern[i]] || 0) | (1 << i);
+        bitsFor = pattern;
+    }
+    return bits;
+}
+
+function textMasks(pattern, text) {
+    const places = patternBits(pattern);
+    const masks = new Array(text.length);
+    for (let i = 0; i < text.length; i++)
+        masks[i] = places[text[i]] || 0;
+    return masks;
+}
+
+// Myers' algorithm: a whole row of the distance table in one step, for patterns
+// of 1 to 31 characters. Distance to the text behind masks[from..to).
+function bitDistance(len, masks, from, to) {
+    const last = 1 << (len - 1);
+    let up = -1;
+    let down = 0;
+    let dist = len;
+
+    for (let i = from; i < to; i++) {
+        const eq = masks[i];
+        const xv = eq | down;
+        const xh = (((eq & up) + up) ^ up) | eq;
+        let ph = down | ~(xh | up);
+        let mh = up & xh;
+        if (ph & last)
+            dist++;
+        else if (mh & last)
+            dist--;
+        ph = (ph << 1) | 1;
+        mh = mh << 1;
+        up = mh | ~(xv | ph);
+        down = ph & xv;
+    }
+
+    return dist;
+}
+
 function levenshteinDistance(s1, s2) {
     let len1 = s1.length;
     let len2 = s2.length;
@@ -25,10 +75,8 @@ function levenshteinDistance(s1, s2) {
     if (len1 === 0) return len2;
     if (len2 === 0) return len1;
 
-    if (len2 > len1) {
-        [s1, s2] = [s2, s1];
-        [len1, len2] = [len2, len1];
-    }
+    if (len1 <= 31) return bitDistance(len1, textMasks(s1, s2), 0, len2);
+    if (len2 <= 31) return bitDistance(len2, textMasks(s2, s1), 0, len1);
 
     let prev = new Array(len2 + 1);
     let curr = new Array(len2 + 1);
@@ -52,18 +100,29 @@ function levenshteinDistance(s1, s2) {
 function partialRatio(shortS, longS) {
     let lenS = shortS.length;
     let lenL = longS.length;
-    let best = 0.0;
 
     if (lenS === 0) return 1.0;
 
-    for (let i = 0; i <= lenL - lenS; i++) {
-        let sub = longS.slice(i, i + lenS);
-        let dist = levenshteinDistance(shortS, sub);
-        let score = 1.0 - (dist / lenS);
-        if (score > best) best = score;
+    let best = lenS;
+
+    if (lenS <= 31) {
+        const masks = textMasks(shortS, longS);
+        // Characters of the current part that shortS lacks: each costs at least
+        // one edit, so most parts need no closer look.
+        let missing = 0;
+        for (let i = 0; i < lenL && best > 0; i++) {
+            if (masks[i] === 0) missing++;
+            const from = i - lenS + 1;
+            if (from < 0) continue;
+            if (from > 0 && masks[from - 1] === 0) missing--;
+            if (missing < best) best = min2(best, bitDistance(lenS, masks, from, i + 1));
+        }
+    } else {
+        for (let i = 0; i <= lenL - lenS; i++)
+            best = min2(best, levenshteinDistance(shortS, longS.slice(i, i + lenS)));
     }
 
-    return best;
+    return 1.0 - best / lenS;
 }
 
 function computeScore(s1, s2) {

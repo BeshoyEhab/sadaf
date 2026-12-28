@@ -67,6 +67,8 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- **Launcher:** typing an app name quickly no longer freezes it. Results appear sooner, and
+  Enter right after typing opens the top result for the whole text, not for part of it.
 - **Open settings** did nothing in popouts of widgets outside the bar. It opens the window now.
 - **Screen recorder:** the time stood still when the clock showed no seconds.
 - **Displays window:** the button of the main screen was cut off at the bottom.

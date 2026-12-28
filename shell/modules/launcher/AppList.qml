@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Caelestia
 import Caelestia.Config
 import qs.components
 import qs.components.containers
@@ -16,8 +17,8 @@ StyledListView {
     required property StyledTextField search
     required property DrawerVisibilities visibilities
 
-    // Coalesce fast typing: Apps.search hits SQLite (learned aliases) and
-    // re-sorts hundreds of entries per evaluation.
+    // The text the results are for. It follows the search box after a very short
+    // pause, so keys pressed together cause one search.
     property string debouncedText: ""
     property string selectedFor: ""
     readonly property real highlightRadius: Tokens.rounding.large
@@ -33,8 +34,72 @@ StyledListView {
     // after the app DB had settled.
     property var openPreviewIds: []
 
-    function appValues(text: string): var {
-        return text ? Extras.mix(Apps.search(text), text) : root.openResults;
+    // The app search is the slow part. On its own here, it runs once per text and
+    // not again when files arrive or a window changes its title.
+    readonly property var found: {
+        const text = root.debouncedText;
+        const search = text && !text.startsWith(GlobalConfig.launcher.actionPrefix);
+        return { text: text, apps: search ? Apps.search(text) : [] };
+    }
+
+    function valuesFor(state: string): var {
+        if (state === "actions")
+            return Actions.query(root.debouncedText);
+        if (state === "scheme")
+            return Schemes.query(root.debouncedText);
+        if (state === "variant")
+            return M3Variants.query(root.debouncedText);
+        if (state === "calc")
+            return [0];
+        return root.found.text ? Extras.mix(root.found.apps, root.found.text) : root.openResults;
+    }
+
+    readonly property string math: {
+        const text = root.search.text.trim();
+        const prefix = `${GlobalConfig.launcher.actionPrefix}calc `;
+        // Without the prefix it was recognised as math by itself
+        return text.startsWith(prefix) ? text.slice(prefix.length) : text;
+    }
+
+    // Enter can come before the timer: show the results for what is typed now, so
+    // that it never opens one for the text before.
+    function searchNow(): void {
+        if (!debounceTimer.running)
+            return;
+        debounceTimer.stop();
+        root.debouncedText = root.search.text;
+    }
+
+    // Not from the rows or the model: when the text changes from apps to a command
+    // or a calculation, both keep the previous results until the animation starts.
+    function selected(): var {
+        return valuesFor(root.state)[root.selectedFor === root.debouncedText ? root.currentIndex : 0];
+    }
+
+    function openSelected(): void {
+        searchNow();
+        if (root.state === "calc") {
+            copyResult();
+            return;
+        }
+
+        const result = selected();
+        if (!result)
+            return;
+        if (root.state === "apps") {
+            Extras.open(result);
+            root.visibilities.launcher = false;
+        } else {
+            result.onClicked(root);
+        }
+    }
+
+    // Worked out again here: the result on screen can still be the previous one.
+    function copyResult(): void {
+        if (!root.math)
+            return;
+        Quickshell.execDetached(["wl-copy", Qalculator.eval(root.math, false)]);
+        root.visibilities.launcher = false;
     }
 
     // Before the DB settles only the cached rows exist; show them right away
@@ -68,18 +133,22 @@ StyledListView {
 
     Timer {
         id: debounceTimer
+        interval: 30
+        onTriggered: root.debouncedText = root.search.text
+    }
+
+    // Each file search starts a program, so it waits for a longer pause.
+    Timer {
+        id: filesTimer
         interval: 120
-        repeat: false
-        onTriggered: {
-            Extras.findFiles(root.search.text);
-            root.debouncedText = root.search.text;
-        }
+        onTriggered: Extras.findFiles(root.search.text)
     }
 
     Connections {
         target: root.search
         function onTextChanged() {
             debounceTimer.restart();
+            filesTimer.restart();
         }
     }
 
@@ -153,7 +222,7 @@ StyledListView {
             name: "apps"
 
             PropertyChanges {
-                model.values: root.appValues(debouncedText)
+                model.values: root.valuesFor("apps")
                 root.delegate: appItem
             }
         },
@@ -161,7 +230,7 @@ StyledListView {
             name: "actions"
 
             PropertyChanges {
-                model.values: Actions.query(debouncedText)
+                model.values: root.valuesFor("actions")
                 root.delegate: actionItem
             }
         },
@@ -169,7 +238,7 @@ StyledListView {
             name: "calc"
 
             PropertyChanges {
-                model.values: [0]
+                model.values: root.valuesFor("calc")
                 root.delegate: calcItem
             }
         },
@@ -177,7 +246,7 @@ StyledListView {
             name: "scheme"
 
             PropertyChanges {
-                model.values: Schemes.query(debouncedText)
+                model.values: root.valuesFor("scheme")
                 root.delegate: schemeItem
             }
         },
@@ -185,7 +254,7 @@ StyledListView {
             name: "variant"
 
             PropertyChanges {
-                model.values: M3Variants.query(debouncedText)
+                model.values: root.valuesFor("variant")
                 root.delegate: variantItem
             }
         }

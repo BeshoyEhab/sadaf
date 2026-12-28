@@ -73,40 +73,36 @@ Searcher {
         root.lastQuery = activeQuery(search);
 
         const prefix = GlobalConfig.launcher.specialPrefix;
+        const special = search.startsWith(prefix) && search[prefix.length + 1] === " " ? search[prefix.length] : "";
+        const field = ({
+                i: "id",
+                c: "categories",
+                d: "comment",
+                e: "execString",
+                w: "startupClass",
+                g: "genericName",
+                k: "keywords"
+            })[special];
 
-        if (search.startsWith(`${prefix}i `)) {
-            keys = ["id", "name"];
-            weights = [0.9, 0.1];
-        } else if (search.startsWith(`${prefix}c `)) {
-            keys = ["categories", "name"];
-            weights = [0.9, 0.1];
-        } else if (search.startsWith(`${prefix}d `)) {
-            keys = ["comment", "name"];
-            weights = [0.9, 0.1];
-        } else if (search.startsWith(`${prefix}e `)) {
-            keys = ["execString", "name"];
-            weights = [0.9, 0.1];
-        } else if (search.startsWith(`${prefix}w `)) {
-            keys = ["startupClass", "name"];
-            weights = [0.9, 0.1];
-        } else if (search.startsWith(`${prefix}g `)) {
-            keys = ["genericName", "name"];
-            weights = [0.9, 0.1];
-        } else if (search.startsWith(`${prefix}k `)) {
-            keys = ["keywords", "name"];
-            weights = [0.9, 0.1];
-        } else {
-            keys = ["name", "genericName", "keywords", "comment"];
-            weights = [0.5, 0.2, 0.2, 0.1];
+        if (field)
+            searchIn([field, "name"], [0.9, 0.1]);
+        else
+            searchIn(["name", "genericName", "keywords", "comment"], [0.5, 0.2, 0.2, 0.1]);
 
-            if (!search.startsWith(`${prefix}t `))
-                return query(search).map(e => e.entry);
-        }
+        if (!field && special !== "t")
+            return query(search).map(e => e.entry);
 
         const results = query(search.slice(prefix.length + 2)).map(e => e.entry);
-        if (search.startsWith(`${prefix}t `))
-            return results.filter(a => a.runInTerminal);
-        return results;
+        return special === "t" ? results.filter(a => a.runInTerminal) : results;
+    }
+
+    // Whoever shows the results depends on `keys`: writing the same fields again
+    // would make it search again.
+    function searchIn(fields: var, fieldWeights: var): void {
+        if (fields.join() === Array.from(keys).join())
+            return;
+        keys = fields;
+        weights = fieldWeights;
     }
 
     function selector(item: var): string {

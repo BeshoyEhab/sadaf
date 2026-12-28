@@ -19,7 +19,7 @@ Singleton {
     function mix(apps: var, text: string): var {
         if (text.startsWith(GlobalConfig.launcher.specialPrefix))
             return apps;
-        return Found.mix(apps, windows(text), filesFor === text ? files : [], text, Apps.aliasScores(Apps.lastQuery));
+        return Found.mix(apps, windows(text), filesFor === text ? files : [], text, Apps.aliasScores(Apps.activeQuery(text)));
     }
 
     function windows(text: string): var {

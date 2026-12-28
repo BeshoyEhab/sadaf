@@ -10,18 +10,10 @@ Item {
     id: root
 
     required property var list
-    readonly property string math: {
-        const text = list.search.text.trim();
-        const prefix = `${GlobalConfig.launcher.actionPrefix}calc `;
-        if (text.startsWith(prefix))
-            return text.slice(prefix.length);
-        // Auto-detected math expression (no prefix)
-        return text;
-    }
+    readonly property string math: list.math
 
     function onClicked(): void {
-        Quickshell.execDetached(["wl-copy", Qalculator.rawResult]);
-        root.list.visibilities.launcher = false;
+        list.copyResult();
     }
 
     onMathChanged: {

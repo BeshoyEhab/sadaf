@@ -20,9 +20,6 @@ modules/bar/components/workspaces/Workspace.qml	missing-property	Member "topleve
 modules/bar/components/workspaces/Workspace.qml	missing-property	Member "trimWsName" not found on type "Hypr"
 modules/bar/components/workspaces/Workspace.qml	missing-property	Member "trimWsName" not found on type "Hypr"
 modules/bar/popouts/Content.qml	incompatible-type	Cannot assign binding of type qs::dbus::dbusmenu::DBusMenuHandle to qs::menu::QsMenuHandle
-modules/launcher/AppList.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
-modules/launcher/AppList.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
-modules/launcher/AppList.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
 modules/launcher/WallpaperList.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
 modules/lock/NotifGroup.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
 modules/lock/NotifGroup.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
