@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Io
 import Caelestia
 import Caelestia.Config
@@ -14,6 +15,7 @@ PageBase {
     // Plugin support is not wired up yet; always 0 for now
     readonly property int pluginCount: 0
 
+    property string shellVersion
     property string quickshellVersion
     property string cliVersion
 
@@ -24,6 +26,12 @@ PageBase {
         anchors.top: parent.top
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
+
+        // A file and not the plugin's version, so a release needs no rebuild
+        FileView {
+            path: `${Quickshell.shellDir}/VERSION`
+            onLoaded: root.shellVersion = text().trim()
+        }
 
         // e.g. "Quickshell 0.3.0 (revision ...)"
         Process {
@@ -76,7 +84,7 @@ PageBase {
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: CUtils.version ? `v${CUtils.version}` : "…"
+                    text: root.shellVersion ? `v${root.shellVersion}` : "…"
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.medium
                 }
@@ -123,7 +131,7 @@ PageBase {
         InfoRow {
             first: true
             label: qsTr("Shell")
-            value: CUtils.version || "…"
+            value: root.shellVersion || "…"
         }
 
         InfoRow {

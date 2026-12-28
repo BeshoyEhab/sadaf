@@ -109,6 +109,7 @@ test_suite_sandboxed "setup_scripts_test" "tests/setup_scripts_test.sh"
 test_suite_sandboxed "e2e_deploy_test" "tests/e2e_deploy_test.sh"
 test_suite_sandboxed "rollback_test" "tests/rollback_test.sh"
 test_suite_sandboxed "doctor_test" "tests/doctor_test.sh"
+test_suite "release_test" "tests/release_test.sh"
 test_suite "qml_lint_test" "tests/qml_lint_test.sh"
 test_suite "plugin_load_test" "tests/plugin_load_test.sh"
 

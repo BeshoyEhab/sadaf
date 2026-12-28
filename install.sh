@@ -7,7 +7,7 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ORIG_ARGS=("$@")       # replayed when an update pulls a newer installer
 
 # ── Options ───────────────────────────────────────────────────────────────────
-MODE=""                # install | update | check | build | rollback | doctor | menu ("" → resolve later)
+MODE=""                # install | update | check | build | rollback | doctor | version | menu ("" → resolve later)
 ON_CONFLICT="ask"
 ON_CONFLICT_USER=false # true when --on-conflict was passed
 BACKUP=false
@@ -33,6 +33,7 @@ Commands (default with no command + no flags: interactive menu):
   ${CYAN}--check${NC}     Read-only status (prints REPO_DIR/BRANCH/AHEAD/BEHIND/DIRTY/PLUGINS_STALE;
                  exit 0 = up to date, 1 = updates, 2 = error)
   ${CYAN}--build${NC}     Rebuild + install the C++ plugin only
+  ${CYAN}--version${NC}   Show the version in this folder
   ${CYAN}--doctor${NC}    Look for problems and say how to fix them; changes nothing
   ${CYAN}--rollback${NC}  Undo the last update (the last 3 are kept); files you edited
                  since then are left alone
@@ -65,6 +66,7 @@ parse_args() {
             --update)            MODE="update"; cmd_seen=true; shift ;;
             --check)             MODE="check"; cmd_seen=true; shift ;;
             --build)             BUILD_CMD=true; if [[ "$cmd_seen" == false ]]; then MODE="build"; fi; cmd_seen=true; shift ;;
+            --version)           MODE="version"; cmd_seen=true; shift ;;
             --doctor)            MODE="doctor"; cmd_seen=true; shift ;;
             --rollback)          MODE="rollback"; cmd_seen=true; shift ;;
             --on-conflict)       [[ $# -ge 2 ]] || usage_err "--on-conflict needs a value: ask|replace|keep|backup|new"
@@ -1584,6 +1586,17 @@ cmd_build() {
 # ── Read-only status check for GUI integration ───────────────────────────────
 # Machine-readable output, no side effects (no fetch, no file changes).
 # Exit: 0 = up to date, 1 = updates available, 2 = error.
+# "2.1.0", or "2.1.0 (+3 changes, 1a2b3c4)" between releases.
+repo_version() {
+    local version described extra=""
+    version=$(cat "$REPO_DIR/shell/VERSION" 2>/dev/null || echo unknown)
+    described=$(git -C "$REPO_DIR" describe --tags --long --match "v$version" 2>/dev/null || true)
+    if [[ "$described" =~ -([0-9]+)-g([0-9a-f]+)$ && "${BASH_REMATCH[1]}" != 0 ]]; then
+        extra=" (+${BASH_REMATCH[1]} changes, ${BASH_REMATCH[2]})"
+    fi
+    echo "$version$extra"
+}
+
 cmd_check() {
     git -C "$REPO_DIR" rev-parse --git-dir >/dev/null 2>&1 || {
         echo "REPO_DIR=$REPO_DIR"
@@ -1633,6 +1646,7 @@ cmd_check() {
     fi
 
     echo "REPO_DIR=$REPO_DIR"
+    echo "VERSION=$(repo_version)"
     echo "BRANCH=$branch"
     echo "AHEAD=$ahead"
     echo "BEHIND=$behind"
@@ -2143,6 +2157,7 @@ case "$MODE" in
     update)  cmd_update ;;
     build)   cmd_build ;;
     # (an if-condition is exempt from set -e, so a failing probe cannot abort)
+    version) echo "custom-caelestia $(repo_version)"; exit 0 ;;
     doctor)  if cmd_doctor; then exit 0; else exit 1; fi ;;
     rollback) cmd_rollback; exit $? ;;
     quickshell) rebuild_quickshell ;;

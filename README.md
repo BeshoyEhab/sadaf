@@ -48,6 +48,8 @@ Unlike traditional dotfile setups that overwrite personal modifications, **custo
 *   **Global Defaults** (Tracked in Git): Found in `./hyprland/.config/hypr/` and `./shell/`. These are the core templates updated by the community.
 *   **User Customizations** (Ignored by Git): Kept locally in `~/.config/hypr/custom/` and `~/.config/caelestia/shell.json`. This is where you put your keyboard layouts, screen scales, custom startups, or hardware-specific scripts (e.g., custom `lights`, `mic`, or `camera` scripts).
 
+What changed in each version is in [`CHANGELOG.md`](CHANGELOG.md); `./install.sh --version` shows yours. To use an older one, run `git checkout v2.1.0 && ./install.sh --update`, and `git checkout master` to follow updates again.
+
 `./install.sh --doctor` looks for common problems (a second Quickshell, an old plugin, missing packages or files, broken settings, errors in the log) and prints the fix for each. It changes nothing.
 
 `./install.sh --rollback` undoes the last update: configs and the C++ plugin go back, files you edited since then are left alone, and the last 3 updates can be undone one after another. It does not touch installed packages, files in `/etc`, or the repo itself, so the next `--update` applies the new version again.

@@ -1,0 +1,48 @@
+# Changelog
+
+What changed in each version, newest first. Versions are git tags (`v2.1.0`).
+To go back to one:
+
+```
+git checkout v2.1.0 && ./install.sh --update    # git checkout master to return
+```
+
+The first number changes when an update needs something from you, the second for
+new features, the third for fixes only. The numbers are this project's own; it
+started from Caelestia Shell 2.0.3.
+
+## [Unreleased]
+
+The first tagged version. It covers the work since the project began in June 2026.
+
+### Added
+- **Widgets anywhere:** bar widgets can also live in windows, panels and slots around
+  the screen edge. Arrange them by dragging with `SUPER+SHIFT+E`, with undo and redo.
+- **Display switcher** (`SUPER+P`): main only, duplicate, extend, second only.
+- **Keybind sheet** (`SUPER+/`), searchable and built from your real keybinds.
+- **Desktop clock:** digital, cookie and analog styles, dragging, automatic placement,
+  a quote, and its own settings page.
+- **Workspace overview** (`SUPER+TAB`): search, keyboard selection and paging.
+- **Video wallpapers**, and wallpaper rotation.
+- **Power saver mode** that calms animations, the visualiser and polling on battery.
+- **Screen dimming before the lock.**
+- **Public Wi-Fi sign-in:** finds the login page and opens it.
+- **Presentation mode**, which silences popups and hover panels.
+- **Settings search** that jumps to the matching row.
+- **Installer:** one script for everything, with `--check`, `--doctor`, `--rollback`,
+  `--dry-run` and `--build`.
+- GitHub builds the C++ plugin and checks the QML on every push.
+
+### Changed
+- The visualiser is drawn by the GPU, and the clock no longer doubles every redraw.
+- The shell returns unused memory to the system.
+- The launcher opens at once and its rows no longer jump while apps load.
+- Updates keep files you edited, and ask only when the project changed the same file.
+- One password prompt per update.
+
+### Fixed
+- Special workspaces on Hyprland 0.57.
+- The Wi-Fi password window in the bar never received the chosen network.
+- The Updates page in Settings now reports what the update really did.
+- The launcher switches for calculator detection and sorting by use had no effect.
+- `qt6-multimedia` was not installed, so the wallpaper could fail on a new system.

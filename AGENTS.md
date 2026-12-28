@@ -354,6 +354,12 @@ PageBase {
 - **Nix** packages everything (`shell/nix/default.nix`)
 - Run with `qs -c caelestia` from `~/.config/quickshell/caelestia/`
 
+## Versions
+
+- Every user-visible change adds a line under `[Unreleased]` in `CHANGELOG.md`, written for users.
+- `./release.sh X.Y.Z` (on a clean `master`) moves those notes under the version, writes `shell/VERSION`, commits and tags. It does not push. Release only when CI is green.
+- `shell/VERSION` is what Settings → About and `install.sh --version` show. The `2.0.3` in `CMakeLists.txt` is the upstream base; leave it, changing it rebuilds the plugin.
+
 ## CI and QML lint
 
 `.github/workflows/ci.yml` runs three jobs: shell syntax, the test suites, and `build` (C++ plugin, plugin libraries load, QML lint).

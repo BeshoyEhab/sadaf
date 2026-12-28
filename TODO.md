@@ -5,7 +5,6 @@ Tick a box when the change is merged, and add new ideas to both files.
 The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-06.md).
 
 ## Do next
-- [ ] **R1** Version tags and `CHANGELOG.md`
 - [ ] **P1** Pause video wallpapers when covered
 - [ ] **U1** Next upstream sync plan, **due by 2027-01-11**
 - [ ] **F1** Plugins page: start/stop, start at login, install
@@ -74,6 +73,7 @@ Built, but never confirmed on a real desktop:
 - [ ] `Ctrl+Alt+Delete` opens the session menu
 
 ## Done recently
+- [x] **R1** Version tags, `CHANGELOG.md` and `release.sh`
 - [x] **S1** GitHub builds the C++ plugin and lints the QML
 - [x] Bugs the lint found: Wi-Fi password window in the bar, presentation-mode shortcut,
       two launcher switches that did nothing, a missing `qt6-multimedia` package

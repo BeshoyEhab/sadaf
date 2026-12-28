@@ -7,13 +7,12 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
   M (several files), L (needs its own plan in `docs/superpowers/plans/`).
 - "Unconfirmed" means it was reported or suspected, but nobody has reproduced it.
 
-**Suggested order:** R1, P1, U1, F1, then whatever you feel like.
+**Suggested order:** P1, U1, F1, then whatever you feel like.
 
 ## Overview
 
 | ID | What | Value | Size |
 |---|---|---|---|
-| **R1** | Version tags and a changelog | High | S |
 | **R2** | Show what an update contains before installing it | High | S |
 | **R3** | "Undo last update" and "Check for problems" buttons in Settings | High | M |
 | **R4** | Live progress on the Updates page | Medium | S |
@@ -45,10 +44,6 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 | **C3** | License file at the top of the repo | Medium | S |
 
 ## Updates and releases
-
-**R1. Version tags and a changelog.** The repo has no tags. Tagging good states
-(`v2.1.0`) and keeping a `CHANGELOG.md` gives you a known-good version to return
-to and gives other users something to refer to.
 
 **R2. Show what an update contains.** `--check` reports only a count (`BEHIND=2`).
 Listing the commit subjects, in the terminal and on the Updates page, lets you
