@@ -4,7 +4,8 @@
 #   pattern tests tail's exit code, always 0: broken builds deploy silently).
 # - restart.sh must not die on unguarded $1 (set -u) and needs strict mode.
 # - tests/run.sh must complete ALL suites (the ((PASS++)) + set -e bug kills
-#   the runner after the first suite: qml/widget tests never run).
+#   the runner after the first suite: qml/widget tests never run), and every
+#   tests/*_test.sh must be registered there or listed in OPT_IN_SUITES.
 # Fails before the fix, passes after.
 set -uo pipefail
 
@@ -36,15 +37,60 @@ else
 fi
 
 echo "-- run.sh must complete all suites --"
-OUT=$(bash "$REPO_DIR/tests/run.sh" 2>&1)
-for suite in install_test qml_test widget_test; do
-    if echo "$OUT" | grep -q "PASS.*$suite"; then
-        echo "  PASS run.sh completes $suite"
-    else
-        echo "  FAIL run.sh never completes $suite"
+# A copy of the runner over stub suites: running the real one would recurse.
+FIXTURE=$(mktemp -d)
+trap 'rm -rf "$FIXTURE"' EXIT
+mkdir -p "$FIXTURE/tests"
+cp "$REPO_DIR/tests/run.sh" "$FIXTURE/tests/run.sh"
+mapfile -t SUITES < <(grep -oE '^test_suite(_sandboxed)? +"[^"]+" +"[^"]+"' "$REPO_DIR/tests/run.sh" | awk '{gsub(/"/, "", $3); print $3}')
+
+stub_suites() { # $1 = index of the failing suite, -1 for none
+    local i status
+    for i in "${!SUITES[@]}"; do
+        status=0
+        [[ $i -eq $1 ]] && status=1
+        printf 'echo "%s" >> "%s/ran"\nexit %s\n' "${SUITES[$i]}" "$FIXTURE" "$status" > "$FIXTURE/${SUITES[$i]}"
+    done
+    rm -f "$FIXTURE/ran"
+}
+
+# Failing suite in the middle: passing suites run before and after it.
+stub_suites 1
+bash "$FIXTURE/tests/run.sh" > "$FIXTURE/out" 2>&1
+rc=$?
+if [[ ${#SUITES[@]} -ge 3 && "$(cat "$FIXTURE/ran")" == "$(printf '%s\n' "${SUITES[@]}")" ]]; then
+    echo "  PASS run.sh continues past passing and failing suites (${#SUITES[@]} run)"
+else
+    echo "  FAIL run.sh stopped early"
+    FAIL=1
+fi
+if [[ $rc -ne 0 ]] && grep -q "$((${#SUITES[@]} - 1)) passed, 1 failed" "$FIXTURE/out"; then
+    echo "  PASS run.sh exits non-zero and counts the failure"
+else
+    echo "  FAIL run.sh exit status or counts wrong on failure (rc=$rc)"
+    FAIL=1
+fi
+
+stub_suites -1
+if bash "$FIXTURE/tests/run.sh" > "$FIXTURE/out" 2>&1; then
+    echo "  PASS run.sh exits 0 when every suite passes"
+else
+    echo "  FAIL run.sh exits non-zero with no failing suite"
+    FAIL=1
+fi
+
+echo "-- every test is registered or explicitly opt-in --"
+OPT_IN=$(sed -n '/^OPT_IN_SUITES=(/,/^)/p' "$REPO_DIR/tests/run.sh" | awk 'NR > 1 && $1 != ")" {print "tests/" $1}')
+missing=0
+for path in "$REPO_DIR"/tests/*_test.sh; do
+    rel="tests/${path##*/}"
+    if ! printf '%s\n' "${SUITES[@]}" "$OPT_IN" | grep -xF "$rel" >/dev/null; then
+        echo "  FAIL $rel is not in tests/run.sh (register it or add it to OPT_IN_SUITES)"
+        missing=1
         FAIL=1
     fi
 done
+[[ $missing -eq 0 ]] && echo "  PASS no unregistered tests"
 
 for s in deploy.sh restart.sh tests/run.sh tests/script_safety_test.sh; do
     if bash -n "$REPO_DIR/$s"; then

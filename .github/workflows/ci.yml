@@ -31,17 +31,22 @@ jobs:
       run:
         shell: bash -e {0}
     steps:
-      - uses: actions/checkout@v4
-
       - name: Initialize pacman
         run: |
           pacman-key --init
           pacman-key --populate archlinux
 
+      # Before checkout, so checkout makes a real git repo (install.sh --check needs one).
       - name: Install test dependencies
         run: |
           pacman -Syu --noconfirm
-          pacman -S --noconfirm --needed base-devel git
+          pacman -S --noconfirm --needed base-devel git diffutils perl curl openssl \
+            nodejs lua qt6-declarative python python-pytest python-numpy python-pillow
+
+      - uses: actions/checkout@v4
+
+      - name: Trust the workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Shell syntax (Arch)
         run: |
@@ -49,17 +54,5 @@ jobs:
             bash -n "$s" && echo "  OK: $s"
           done
 
-      - name: Install logic tests
-        run: bash tests/install_test.sh
-
-      - name: QML structure tests
-        run: bash tests/qml_test.sh
-
-      - name: Widget structure tests
-        run: bash tests/widget_test.sh
-
-      - name: Keyboard layout popout tests
-        run: bash tests/qml_kblayout_test.sh
-
-      - name: End-to-end deploy dry-run
-        run: bash tests/e2e_deploy_test.sh
+      - name: Test suites
+        run: bash tests/run.sh

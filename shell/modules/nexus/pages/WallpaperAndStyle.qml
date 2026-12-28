@@ -8,6 +8,7 @@ import qs.components
 import qs.components.controls
 import qs.components.images
 import qs.services
+import qs.utils
 import qs.modules.nexus.common
 
 PageBase {
@@ -465,7 +466,7 @@ PageBase {
             subtext: qsTr("Empty space between the left and right halves")
             // 0.8 is the useful ceiling: the gap takes the middle of the width
             // and each half shrinks to (1 - gap) / 2, so 1.0 would leave no bars.
-            valueLabel: `${Math.round(Config.background.visualiser.centerGap * 100)}%`
+            valueLabel: Strings.percent(Config.background.visualiser.centerGap)
             value: Math.min(Config.background.visualiser.centerGap, 0.8) / 0.8
             enabled: Config.background.visualiser.enabled
             onMoved: v => GlobalConfig.background.visualiser.centerGap = v * 0.8

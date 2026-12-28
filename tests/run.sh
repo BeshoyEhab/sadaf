@@ -21,6 +21,40 @@ test_suite() {
     fi
 }
 
+# Opt-in LIVE tests: they drive the running shell and compositor, so they are
+# never run from here (script_safety_test.sh fails on any other omission).
+OPT_IN_SUITES=(
+    displays_e2e_test.sh   # DISPLAYS_E2E=1 bash tests/displays_e2e_test.sh
+    layout_editor_e2e.sh   # LAYOUT_E2E=1 bash tests/layout_editor_e2e.sh
+)
+
+# Suites that run install.sh for real against a scratch HOME. Keep it away from
+# the live session (hyprctl reload, systemctl --user), from this checkout's git
+# state (--update stashes and pulls) and from a plugin build (cmake).
+test_suite_sandboxed() {
+    local name="$1" script="$2" shim
+    shim="$(mktemp -d)"
+    cat > "$shim/git" <<SHIM
+#!/usr/bin/env bash
+for a in "\$@"; do
+    case "\$a" in fetch|pull|stash) exit 0 ;; esac
+done
+exec "$(command -v git)" "\$@"
+SHIM
+    printf '#!/usr/bin/env bash\nexit 1\n' > "$shim/cmake"
+    chmod +x "$shim/git" "$shim/cmake"
+    echo ""
+    echo "═══ $name ═══"
+    if env -u HYPRLAND_INSTANCE_SIGNATURE -u XDG_RUNTIME_DIR -u DBUS_SESSION_BUS_ADDRESS \
+        -u XDG_CONFIG_HOME -u XDG_STATE_HOME -u XDG_DATA_HOME \
+        PATH="$shim:$PATH" bash "$script"; then
+        pass "$name"
+    else
+        fail "$name"
+    fi
+    rm -rf "$shim"
+}
+
 cd "$REPO_DIR"
 
 test_suite "install_test" "tests/install_test.sh"
@@ -57,6 +91,20 @@ test_suite "upstream_ports_test" "tests/upstream_ports_test.sh"
 test_suite "hyprland_config_test" "tests/hyprland_config_test.sh"
 test_suite "prelock_dim_math_test" "tests/prelock_dim_math_test.sh"
 test_suite "prelock_dim_qml_test" "tests/prelock_dim_qml_test.sh"
+test_suite "cpp_gpu_cache_test" "tests/cpp_gpu_cache_test.sh"
+test_suite "cpp_lyrics_notify_test" "tests/cpp_lyrics_notify_test.sh"
+test_suite "cpp_proc_parsing_test" "tests/cpp_proc_parsing_test.sh"
+test_suite "qml_alpha_cleanup_test" "tests/qml_alpha_cleanup_test.sh"
+test_suite "qml_duration_helper_test" "tests/qml_duration_helper_test.sh"
+test_suite "qml_percent_helper_test" "tests/qml_percent_helper_test.sh"
+test_suite "qml_eco_powersaver_test" "tests/qml_eco_powersaver_test.sh"
+test_suite "qml_idle_timers_test" "tests/qml_idle_timers_test.sh"
+test_suite "remaining_batch_test" "tests/remaining_batch_test.sh"
+test_suite "script_safety_test" "tests/script_safety_test.sh"
+test_suite "workspace_keys_test" "tests/workspace_keys_test.sh"
+test_suite "qml_log_errors_test" "tests/qml_log_errors_test.sh"
+test_suite_sandboxed "setup_scripts_test" "tests/setup_scripts_test.sh"
+test_suite_sandboxed "e2e_deploy_test" "tests/e2e_deploy_test.sh"
 
 echo ""
 echo "═══════════════════════════════════════════"

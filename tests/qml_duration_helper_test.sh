@@ -18,13 +18,22 @@ else
     FAIL=1
 fi
 
-# hand-rolled h:mm:ss logic: padStart(2, "0") clock math outside the helper
-DUPES=$(grep -rn --exclude-dir=upstream 'padStart(2, "0")' "$REPO_DIR/shell" --include="*.qml" | grep -v "shell/utils/Strings.qml" || true)
+# Hand-rolled duration formatting = a file that both splits seconds into
+# minutes/hours (/ 60, % 60, / 3600, % 3600) and zero-pads by hand. Padding
+# alone is fine: clock faces pad wall-clock digits (Time.qml, CookieClock.qml).
+SPLIT='[/%][[:space:]]*(60|3600)([^0-9.]|$)'
+PAD="padStart\(2,|<[[:space:]]*10[[:space:]]*\?[[:space:]]*[\"']0"
+DUPES=""
+while IFS= read -r -d '' f; do
+    if grep -qE "$SPLIT" "$f" && grep -qE "$PAD" "$f"; then
+        DUPES+="${f#"$REPO_DIR"/}"$'\n'
+    fi
+done < <(find "$REPO_DIR/shell" -name upstream -prune -o \( -name '*.qml' -o -name '*.js' \) ! -path "$REPO_DIR/shell/utils/Strings.qml" -print0)
 if [[ -z "$DUPES" ]]; then
-    echo "  PASS no hand-rolled clock formatting outside Strings.qml"
+    echo "  PASS no hand-rolled duration formatting outside Strings.qml"
 else
-    echo "  FAIL hand-rolled clock formatting remains:"
-    echo "$DUPES" | head -10
+    echo "  FAIL hand-rolled duration formatting remains:"
+    printf '%s' "$DUPES" | head -10
     FAIL=1
 fi
 

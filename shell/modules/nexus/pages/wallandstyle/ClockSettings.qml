@@ -6,6 +6,7 @@ import Caelestia.Config
 import qs.components
 import qs.components.controls
 import qs.services
+import qs.utils
 import qs.modules.nexus.common
 
 PageBase {
@@ -169,7 +170,7 @@ PageBase {
             visible: root.plateAvailable
             Layout.topMargin: -root.rowGap
             label: qsTr("Plate opacity")
-            valueLabel: `${Math.round(GlobalConfig.background.desktopClock.background.opacity * 100)}%`
+            valueLabel: Strings.percent(GlobalConfig.background.desktopClock.background.opacity)
             value: GlobalConfig.background.desktopClock.background.opacity
             enabled: GlobalConfig.background.desktopClock.background.enabled
             onMoved: v => GlobalConfig.background.desktopClock.background.opacity = v
@@ -200,7 +201,7 @@ PageBase {
             visible: root.isDigital || root.isCookie
             Layout.topMargin: -root.rowGap
             label: qsTr("Shadow opacity")
-            valueLabel: `${Math.round(GlobalConfig.background.desktopClock.shadow.opacity * 100)}%`
+            valueLabel: Strings.percent(GlobalConfig.background.desktopClock.shadow.opacity)
             value: GlobalConfig.background.desktopClock.shadow.opacity
             enabled: GlobalConfig.background.desktopClock.shadow.enabled
             onMoved: v => GlobalConfig.background.desktopClock.shadow.opacity = v
@@ -211,7 +212,7 @@ PageBase {
             Layout.topMargin: -root.rowGap
             last: true
             label: qsTr("Shadow blur")
-            valueLabel: `${Math.round(GlobalConfig.background.desktopClock.shadow.blur * 100)}%`
+            valueLabel: Strings.percent(GlobalConfig.background.desktopClock.shadow.blur)
             value: GlobalConfig.background.desktopClock.shadow.blur
             enabled: GlobalConfig.background.desktopClock.shadow.enabled
             onMoved: v => GlobalConfig.background.desktopClock.shadow.blur = v
