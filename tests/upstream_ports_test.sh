@@ -173,3 +173,24 @@ grep -qF 'centerGap: Config.background.visualiser.centerGap' "$VIS" \
 grep -qF 'Config.background.visualiser.centerGap = v * 0.8' "$SHELL_DIR/modules/nexus/pages/WallpaperAndStyle.qml" \
     && pass "Nexus exposes the visualiser centre gap" \
     || fail "the centre gap is config-only, with no setting in Nexus"
+
+# ── 466aaaf5: battery popout text wraps ────────────────────────────────────
+BATTERY="$SHELL_DIR/modules/bar/popouts/Battery.qml"
+perl -0777 -ne 'exit(/StyledText \{\s*width: parent\.width\s*wrapMode: Text\.WordWrap\s*function formatSeconds/?0:1)' "$BATTERY" \
+    && pass "the battery popout wraps its time/profile line" \
+    || fail "the battery popout text overflows the popout (upstream 466aaaf5)"
+
+# ── 872554e6: a disabled sidebar does not drive the utilities panel ────────
+grep -qF 'shouldBeActive: sidebar.shouldBeActive || showUtils' "$UTIL_WRAPPER" \
+    && pass "utilities follow the sidebar's shouldBeActive" \
+    || fail "utilities open for a disabled sidebar (upstream 872554e6)"
+grep -qF 'when: root.sidebar.shouldBeActive' "$UTIL_WRAPPER" \
+    && pass "utilities attach to the sidebar only when it is shown" \
+    || fail "utilities attach to a disabled sidebar (upstream 872554e6)"
+grep -qF 'if (panels.utilities.shouldBeActive && panels.utilities.implicitWidth > outerMargins)' "$SHELL_DIR/modules/launcher/WallpaperList.qml" \
+    && pass "the wallpaper list only reserves space for a shown utilities panel" \
+    || fail "the wallpaper list reserves space for a hidden panel (upstream 872554e6)"
+
+echo ""
+echo "upstream_ports_test: $PASS passed, $FAIL failed"
+[[ $FAIL -eq 0 ]]

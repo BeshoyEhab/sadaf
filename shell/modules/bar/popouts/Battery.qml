@@ -18,6 +18,9 @@ Column {
     }
 
     StyledText {
+        width: parent.width
+        wrapMode: Text.WordWrap
+
         function formatSeconds(s: int, fallback: string): string {
             const day = Math.floor(s / 86400);
             const hr = Math.floor(s / 3600) % 60;
