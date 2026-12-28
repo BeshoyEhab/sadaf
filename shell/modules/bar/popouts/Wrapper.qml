@@ -7,7 +7,6 @@ import Quickshell.Wayland
 import Caelestia.Config
 import qs.components
 import qs.services
-import qs.modules.nexus
 import qs.modules.windowinfo
 import qs.modules.surfaces
 
@@ -173,14 +172,29 @@ Item {
             implicitWidth: nexusInner.implicitWidth
             implicitHeight: nexusInner.implicitHeight
 
-            Nexus {
+            // By name, so that the settings are not read before they are needed
+            Loader {
                 id: nexusInner
 
                 anchors.fill: parent
-                nState.screen: root.screen
-                nState.animatingContainer: nexus.opacity < 1
-                nState.currentPageIdx: ["appearance", "network", "bluetooth", "audio"].indexOf(root.queuedMode)
-                onClose: root.close()
+                Component.onCompleted: setSource(Qt.resolvedUrl("../../nexus/NexusPopout.qml"), {
+                    screen: root.screen,
+                    page: ["appearance", "network", "bluetooth", "audio"].indexOf(root.queuedMode)
+                })
+
+                Binding {
+                    target: nexusInner.item
+                    property: "animating"
+                    value: nexus.opacity < 1
+                }
+
+                Connections {
+                    function onClose(): void {
+                        root.close();
+                    }
+
+                    target: nexusInner.item
+                }
             }
         }
     }

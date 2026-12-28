@@ -2,10 +2,6 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Caelestia.Config
-import qs.components
-import qs.services
-import qs.modules.nexus
 
 Singleton {
     id: root
@@ -15,8 +11,20 @@ Singleton {
     // close every one of them.
     property var windows: []
 
+    // The settings are a fifth of the shell's files, so they are read when the
+    // window first opens and not at every start. Naming NexusWindow as a type
+    // here (or Nexus anywhere outside this folder) would undo that.
+    property Component windowComp: null
+
     function create(parent: Item, props: var): void {
-        const win = nexusComp.createObject(parent ?? dummy, props);
+        if (!windowComp)
+            windowComp = Qt.createComponent("NexusWindow.qml");
+        if (windowComp.status === Component.Error) {
+            console.error(windowComp.errorString());
+            windowComp = null;
+            return;
+        }
+        const win = windowComp.createObject(parent ?? dummy, props ?? {});
         if (!win)
             return;
         const next = root.windows.slice();
@@ -39,49 +47,5 @@ Singleton {
 
     QtObject {
         id: dummy
-    }
-
-    Component {
-        id: nexusComp
-
-        FloatingWindow {
-            id: win
-
-            color: Colours.tPalette.m3surface
-            surfaceFormat.opaque: false
-
-            // The factory tracks live windows so the editor can close them all;
-            // a window closed by its own close button must leave the list too.
-            Component.onDestruction: root.forget(win)
-
-            onVisibleChanged: {
-                if (!visible)
-                    destroy();
-            }
-
-            implicitWidth: nexus.implicitWidth
-            implicitHeight: nexus.implicitHeight
-
-            minimumSize.width: contentItem.Tokens.sizes.nexus.minWidth
-            minimumSize.height: contentItem.Tokens.sizes.nexus.minHeight
-
-            contentItem.Config.screen: screen.name
-            contentItem.Tokens.screen: screen.name
-
-            title: qsTr("Nexus — %1").arg(PageRegistry.pages[nexus.nState.currentPageIdx]?.label ?? "")
-
-            Nexus {
-                id: nexus
-
-                anchors.fill: parent
-                nState.screen: win.screen
-                nState.isWindow: true
-                onClose: win.destroy()
-            }
-
-            Behavior on color {
-                CAnim {}
-            }
-        }
     }
 }

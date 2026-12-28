@@ -17,13 +17,29 @@ started from Caelestia Shell 2.0.3.
 - **Hints:** rest the mouse on any button that only shows an icon to read what it does.
 - **Launcher:** typing also finds open windows and files. Enter jumps to the window or
   opens the file. Both can be switched off in Settings → Panels → Launcher.
+- **Notifications in common situations:** a button to copy a verification code, join a meeting,
+  open the link, or show a saved file in its folder. Calls and urgent notifications stay until
+  you dismiss them, a download shows its progress, and only the current song is kept.
 
 ### Changed
+- **Notifications:** the title, two lines of text and the buttons are visible without
+  expanding. A line shows the time left and stops while the mouse is on the card. Clicking a
+  card opens it when the app supports that.
+- **Sidebar:** notifications are under Today and Earlier, each app can be cleared on its own,
+  and Do not disturb is at the top.
+- **Lighter notifications:** saved ones are loaded per app when you look at them and released
+  afterwards. The newest 500 are kept, and pictures no notification uses are deleted.
+- **Slightly faster start:** the settings are read when you open them, not at every start.
 - **Utilities panel:** about half as tall. The quick toggles are on top, Keep Awake is one of
   them, and the focus timer and screen recorder share a card. The recordings open from the
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- **Links in notifications** work without expanding, and hovering shows the real address. Only
+  web and mail links open; the sidebar used to open any kind.
+- **Clear all** in the sidebar left older notifications that came back after a restart.
+- Urgent notifications were not highlighted in the sidebar.
+- Arabic and Hebrew text is aligned to the right.
 - **Default wallpaper:** it stayed empty on computers without webp support. The installer now
   adds it.
 - **Visualiser:** with "React to microphone" on, the noise of a silent room moved the bars

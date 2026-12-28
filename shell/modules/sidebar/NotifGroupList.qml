@@ -60,7 +60,9 @@ LazyListView {
             required property int index
             required property NotifData modelData
 
+            property real startX
             property int startY
+            property bool dragged
 
             Component.onCompleted: modelData?.lock(this)
             Component.onDestruction: modelData?.unlock(this)
@@ -73,7 +75,7 @@ LazyListView {
             scale: LazyListView.removing || LazyListView.adding ? 0.7 : 1
 
             hoverEnabled: true
-            cursorShape: notifInner.body?.hoveredLink ? Qt.PointingHandCursor : pressed ? Qt.ClosedHandCursor : undefined
+            cursorShape: notifInner.body.hoveredLink ? Qt.PointingHandCursor : pressed ? Qt.ClosedHandCursor : undefined
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             preventStealing: !root.expanded
             enabled: !(modelData?.closed ?? true)
@@ -82,13 +84,17 @@ LazyListView {
             drag.axis: Drag.XAxis
 
             onPressed: event => {
+                startX = x + event.x;
                 startY = event.y;
+                dragged = false;
                 if (event.button === Qt.RightButton)
                     root.requestToggleExpand(!root.expanded);
                 else if (event.button === Qt.MiddleButton)
                     modelData?.close();
             }
             onPositionChanged: event => {
+                if (pressed && (Math.abs(event.y - startY) > 6 || Math.abs(x + event.x - startX) > 6))
+                    dragged = true;
                 if (pressed && !root.expanded) {
                     const diffY = event.y - startY;
                     if (Math.abs(diffY) > Config.notifs.expandThreshold)
@@ -100,6 +106,11 @@ LazyListView {
                     x = 0;
                 else
                     modelData?.close();
+            }
+
+            onClicked: event => {
+                if (event.button === Qt.LeftButton && !dragged && modelData && Notifs.activate(modelData))
+                    root.visibilities.sidebar = false;
             }
 
             ParallelAnimation {
@@ -126,6 +137,7 @@ LazyListView {
                 modelData: notif.modelData
                 props: root.props
                 expanded: root.expanded
+                hovered: notif.containsMouse
                 visibilities: root.visibilities
             }
 

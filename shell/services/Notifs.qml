@@ -10,6 +10,8 @@ import Caelestia.Config
 import qs.components.misc
 import qs.services
 import qs.utils
+import "NotifHistory.js" as NotifHistory
+import "NotifRules.js" as NotifRules
 
 Singleton {
     id: root
@@ -20,22 +22,51 @@ Singleton {
     property alias dnd: props.dnd
     property bool quietChange
 
+    // Saved notifications that are not on screen: plain records, newest first.
+    // load() turns some into objects, and they turn back once nobody looks.
+    property var older: []
     property bool loaded
-    property var rawNotifications: []
-    property int loadedCount: 0
-    readonly property bool hasMore: loadedCount < rawNotifications.length
-    property int batchSize: 20
+    property string saved
+    readonly property int count: notClosed.length + older.length
 
-    function loadMore(): bool {
-        if (!hasMore)
-            return false;
+    // Sidebars and lock screens that show the list right now
+    property int viewers
 
-        const end = Math.min(loadedCount + batchSize, rawNotifications.length);
-        for (let i = loadedCount; i < end; i++)
-            root.list.push(notifComp.createObject(root, rawNotifications[i]));
-        root.list.sort((a, b) => b.time - a.time);
-        loadedCount = end;
-        return hasMore;
+    // For "5m" and the like; one clock instead of one per notification
+    property real now: Date.now()
+
+    // The newest `count` saved ones, of one app if given
+    function load(count: int, app: var): void {
+        const found = NotifHistory.take(older, count, app);
+        if (found.taken.length === 0)
+            return;
+        older = found.rest;
+        const added = found.taken.map(r => notifComp.createObject(root, Object.assign({}, r, {
+                time: new Date(r.time)
+            })));
+        list = NotifHistory.merge(list, added);
+    }
+
+    function unload(): void {
+        // Those of this session stay: their buttons still work
+        const idle = list.filter(n => !n.notification && !n.popup && !n.closed && n.locks.size === 0);
+        if (idle.length === 0)
+            return;
+        older = NotifHistory.merge(older, idle.map(NotifHistory.toRecord));
+        list = list.filter(n => !idle.includes(n));
+        idle.forEach(n => n.destroy());
+    }
+
+    function clearApp(app: string): void {
+        older = older.filter(r => (r.appName ?? "") !== app);
+        for (const n of notClosed.filter(n => n.appName === app))
+            n.close();
+    }
+
+    function clearAll(): void {
+        older = [];
+        for (const n of list.slice())
+            n.close();
     }
 
     // Without the message, for whoever shows one of its own
@@ -61,6 +92,56 @@ Singleton {
         return true;
     }
 
+    // The newest popup stands for the older ones with the same title; they stay in the sidebar.
+    // Of a player's songs only the current one is kept.
+    function replaceOlder(notif: NotifData): void {
+        for (const n of list.slice()) {
+            if (n === notif || n.closed || n.appName !== notif.appName)
+                continue;
+            if (notif.rule.kind === "music" && n.rule.kind === "music")
+                n.close();
+            else if (n.popup && n.summary === notif.summary && (!n.rule.sticky || notif.rule.sticky))
+                n.popup = false;
+        }
+    }
+
+    // Any app or website can send a link: only web and mail addresses are opened
+    function openLink(url: string): bool {
+        const kind = NotifRules.linkKind(url);
+        if (kind === "web")
+            Quickshell.execDetached(["app2unit", "-O", "--", url]);
+        else if (kind === "mail")
+            Qt.openUrlExternally(url);
+        return kind !== "";
+    }
+
+    // What a click on the notification does. False when the app offers nothing.
+    function activate(notif: NotifData): bool {
+        const usable = notif.actions.filter(a => typeof a.invoke === "function");
+        const action = usable.find(a => a.identifier === "default") ?? (GlobalConfig.notifs.actionOnClick && usable.length === 1 ? usable[0] : null);
+        if (!action)
+            return false;
+        action.invoke();
+        return true;
+    }
+
+    // A button from NotifRules.buttons(). False when the notification should stay on screen.
+    function press(notif: NotifData, button: var): bool {
+        switch (button.kind) {
+        case "action":
+            notif.actions.find(a => a.identifier === button.value)?.invoke();
+            return true;
+        case "code":
+            Quickshell.clipboardText = button.value;
+            return false;
+        case "folder":
+            Quickshell.execDetached(["app2unit", "--", ...GlobalConfig.general.apps.explorer, button.value.slice(0, button.value.lastIndexOf("/"))]);
+            return true;
+        default:
+            return openLink(button.value);
+        }
+    }
+
     onDndChanged: {
         if (quietChange || !GlobalConfig.utilities.toasts.dndChanged)
             return;
@@ -76,22 +157,43 @@ Singleton {
             saveTimer.restart();
     }
 
+    onOlderChanged: {
+        if (loaded)
+            saveTimer.restart();
+    }
+
+    Timer {
+        running: root.viewers > 0 || root.popups.length > 0
+        repeat: true
+        triggeredOnStart: true
+        interval: 15000
+        onTriggered: root.now = Date.now()
+    }
+
+    Timer {
+        running: root.loaded && root.viewers === 0
+        interval: 5000
+        onTriggered: root.unload()
+    }
+
+    // Long after the start, so that it is in nobody's way
+    Timer {
+        running: root.loaded
+        interval: 120000
+        onTriggered: Quickshell.execDetached(["nice", "-n", "19", `${Quickshell.shellDir}/scripts/prune_notif_images.sh`, Paths.notifimagecache, storage.path])
+    }
+
     Timer {
         id: saveTimer
 
         interval: 4000
         onTriggered: {
-            const loadedNotifs = root.notClosed.map(n => ({
-                time: n.time, id: n.id, summary: n.summary,
-                // Truncated: full markup bodies bloat every persisted snapshot.
-                body: (n.body ?? "").slice(0, 500),
-                appIcon: n.appIcon, appName: n.appName, image: n.image,
-                expireTimeout: n.expireTimeout, urgency: n.urgency,
-                resident: n.resident, hasActionIcons: n.hasActionIcons, actions: n.actions
-            }));
-            const loadedIds = new Set(loadedNotifs.map(n => n.id));
-            const unloaded = root.rawNotifications.slice(root.loadedCount).filter(n => !loadedIds.has(n.id));
-            storage.setText(JSON.stringify([...loadedNotifs, ...unloaded]));
+            const text = NotifHistory.stringify(root.notClosed.filter(n => !n.rule.transient), root.older);
+            // Loading and unloading change nothing worth writing
+            if (text === root.saved)
+                return;
+            root.saved = text;
+            storage.setText(text);
         }
     }
 
@@ -121,14 +223,8 @@ Singleton {
                 popup: root.shouldShowPopup(),
                 notification: notif
             });
-            root.rawNotifications.unshift({
-                time: Date.now(), id: notif.id, summary: comp.summary, body: comp.body,
-                appIcon: comp.appIcon, appName: comp.appName, image: comp.image,
-                expireTimeout: comp.expireTimeout, urgency: comp.urgency,
-                resident: comp.resident, hasActionIcons: comp.hasActionIcons, actions: comp.actions
-            });
-            root.loadedCount++;
             root.list = [comp, ...root.list];
+            root.replaceOlder(comp);
         }
     }
 
@@ -138,13 +234,8 @@ Singleton {
         printErrors: false
         path: `${Paths.state}/notifs.json`
         onLoaded: {
-            const data = JSON.parse(text());
-            root.rawNotifications = data;
-            const end = Math.min(root.batchSize, data.length);
-            for (let i = 0; i < end; i++)
-                root.list.push(notifComp.createObject(root, data[i]));
-            root.list.sort((a, b) => b.time - a.time);
-            root.loadedCount = end;
+            root.saved = text();
+            root.older = NotifHistory.parse(root.saved);
             root.loaded = true;
         }
         onLoadFailed: err => {
@@ -160,12 +251,7 @@ Singleton {
         // qmllint enable unresolved-type
         name: "clearNotifs"
         description: "Clear all notifications"
-        onPressed: {
-            for (const notif of root.list.slice())
-                notif.close();
-            root.rawNotifications = [];
-            root.loadedCount = 0;
-        }
+        onPressed: root.clearAll()
     }
 
     // qmllint disable unresolved-type
@@ -178,10 +264,7 @@ Singleton {
 
     IpcHandler {
         function clear(): void {
-            for (const notif of root.list.slice())
-                notif.close();
-            root.rawNotifications = [];
-            root.loadedCount = 0;
+            root.clearAll();
         }
 
         function isDndEnabled(): bool {

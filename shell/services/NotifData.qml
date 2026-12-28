@@ -7,6 +7,7 @@ import Caelestia
 import Caelestia.Config
 import qs.services
 import qs.utils
+import "NotifRules.js" as NotifRules
 
 QtObject {
     id: notif
@@ -16,13 +17,13 @@ QtObject {
     property var locks: new Set()
 
     property date time: new Date()
-    property string timeStr: qsTr("now")
-
-    readonly property Timer timeStrTimer: Timer {
-        running: !notif.closed
-        repeat: true
-        interval: 5000
-        onTriggered: notif.updateTimeStr()
+    readonly property string timeStr: {
+        const m = Math.floor((Notifs.now - time.getTime()) / 60000);
+        if (m < 1)
+            return qsTr("now");
+        const h = Math.floor(m / 60);
+        const d = Math.floor(h / 24);
+        return d > 0 ? `${d}d` : h > 0 ? `${h}h` : `${m}m`;
     }
 
     property Notification notification
@@ -39,7 +40,10 @@ QtObject {
     property bool hasActionIcons
     property list<var> actions
 
+    // Only matters while the popup counts down
     readonly property bool hasFullscreen: {
+        if (!popup)
+            return false;
         const monitor = Hypr.focusedMonitor;
         const specialName = Hypr.specialNameFor(monitor);
         if (specialName) {
@@ -49,15 +53,44 @@ QtObject {
         return monitor?.activeWorkspace?.toplevels.values.some(t => t.lastIpcObject.fullscreen > 1) ?? false;
     }
 
+    // What this notification is about, and what follows from it (NotifRules.js)
+    readonly property var rule: NotifRules.classify({
+        appName: appName,
+        summary: summary,
+        body: body,
+        hints: hints,
+        critical: urgency === NotificationUrgency.Critical
+    })
+    readonly property var buttons: NotifRules.buttons(rule, actions)
+    readonly property string icon: rule.icon || Icons.getNotifIcon(summary, urgency)
+    readonly property string bodyMarkup: NotifRules.render(body)
+    readonly property string bodyText: NotifRules.plain(body)
+
+    // Always expire if the active workspace has a fullscreen window
+    readonly property bool expires: !rule.sticky && (GlobalConfig.notifs.expire || hasFullscreen)
+    readonly property int showTime: {
+        const time = expireTimeout > 0 ? expireTimeout : hasFullscreen ? GlobalConfig.notifs.fullscreenExpireTimeout : GlobalConfig.notifs.defaultExpireTimeout;
+        return Math.max(time, rule.minTime);
+    }
+    property real timeLeft // ms, as of the last pause or start
+    property real startedAt
+    readonly property bool counting: timer.running
+    property bool held // The pointer is on the popup
+
     readonly property Timer timer: Timer {
-        running: true
-        interval: notif.expireTimeout > 0 ? notif.expireTimeout : notif.hasFullscreen ? GlobalConfig.notifs.fullscreenExpireTimeout : GlobalConfig.notifs.defaultExpireTimeout
         onTriggered: {
-            // Always expire if the active workspace has a fullscreen window
-            if (GlobalConfig.notifs.expire || notif.hasFullscreen)
+            if (notif.expires)
                 notif.popup = false;
         }
     }
+
+    onPopupChanged: {
+        if (popup)
+            restart();
+        else if (rule.transient)
+            close();
+    }
+    onExpiresChanged: restart()
 
     readonly property LazyLoader dummyImageLoader: LazyLoader {
         active: false
@@ -116,10 +149,12 @@ QtObject {
 
         function onSummaryChanged(): void {
             notif.summary = notif.notification.summary;
+            notif.restart();
         }
 
         function onBodyChanged(): void {
             notif.body = notif.notification.body;
+            notif.restart();
         }
 
         function onAppIconChanged(): void {
@@ -137,6 +172,7 @@ QtObject {
 
         function onExpireTimeoutChanged(): void {
             notif.expireTimeout = notif.notification.expireTimeout;
+            notif.restart();
         }
 
         function onUrgencyChanged(): void {
@@ -163,33 +199,36 @@ QtObject {
 
         function onHintsChanged(): void {
             notif.hints = notif.notification.hints;
+            notif.restart();
         }
 
         target: notif.notification
     }
 
-    function updateTimeStr(): void {
-        const diff = Date.now() - time.getTime();
-        const m = Math.floor(diff / 60000);
+    function restart(): void {
+        timer.stop();
+        timeLeft = showTime;
+        if (!held)
+            resume();
+    }
 
-        if (m < 1) {
-            timeStr = qsTr("now");
-            timeStrTimer.interval = 5000;
-        } else {
-            const h = Math.floor(m / 60);
-            const d = Math.floor(h / 24);
+    function pause(): void {
+        held = true;
+        if (!timer.running)
+            return;
+        timeLeft = Math.max(0, timeLeft - (Date.now() - startedAt));
+        timer.stop();
+    }
 
-            if (d > 0) {
-                timeStr = `${d}d`;
-                timeStrTimer.interval = 3600000;
-            } else if (h > 0) {
-                timeStr = `${h}h`;
-                timeStrTimer.interval = 300000;
-            } else {
-                timeStr = `${m}m`;
-                timeStrTimer.interval = m < 10 ? 30000 : 60000;
-            }
-        }
+    function resume(): void {
+        held = false;
+        if (!popup || !expires || timer.running)
+            return;
+        // Not gone the moment the pointer leaves
+        timeLeft = Math.min(showTime, Math.max(timeLeft, 1500));
+        startedAt = Date.now();
+        timer.interval = timeLeft;
+        timer.start();
     }
 
     function maybeTriggerDummyImageLoader(): void {
@@ -241,5 +280,6 @@ QtObject {
                     text: a.text,
                     invoke: () => a.invoke()
                 }));
+        restart();
     }
 }

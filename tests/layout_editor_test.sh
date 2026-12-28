@@ -355,7 +355,7 @@ grep -q 'WindowFactory.closeAll()' "$SHORTCUTS" 2>/dev/null \
     && pass "entering the editor closes Nexus" \
     || fail "Nexus stays open over the editor"
 grep -q 'function closeAll' "$FACTORY" 2>/dev/null \
-    && grep -q 'Component.onDestruction: root.forget' "$FACTORY" 2>/dev/null \
+    && grep -q 'Component.onDestruction: WindowFactory.forget' "${FACTORY%/*}/NexusWindow.qml" 2>/dev/null \
     && pass "WindowFactory tracks and closes its windows" \
     || fail "WindowFactory cannot close all Nexus windows"
 grep -q 'LayoutEditor.toggle' "$PANELS_PAGE" 2>/dev/null \

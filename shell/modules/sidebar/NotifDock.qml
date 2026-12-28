@@ -17,60 +17,59 @@ Item {
 
     required property Props props
     required property DrawerVisibilities visibilities
-    readonly property int notifCount: Notifs.list.reduce((acc, n) => n.closed ? acc : acc + 1, 0)
+    readonly property int notifCount: Notifs.count
     property string clearPhase: "idle"
     property int clearAnimatedRemaining: 3
 
     anchors.fill: parent
     anchors.margins: Tokens.padding.medium
 
-    Component.onCompleted: Notifs.list.forEach(n => n.popup = false)
+    Component.onCompleted: {
+        Notifs.viewers++;
+        for (const n of Notifs.popups.slice())
+            n.popup = false;
+    }
+    Component.onDestruction: Notifs.viewers--
 
-    Item {
+    RowLayout {
         id: title
 
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: Tokens.padding.extraSmall
-
-        implicitHeight: Math.max(count.implicitHeight, titleText.implicitHeight)
+        spacing: Tokens.spacing.small
 
         StyledText {
-            id: count
-
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.left: parent.left
-            anchors.leftMargin: root.notifCount > 0 ? 0 : -width - titleText.anchors.leftMargin
-            opacity: root.notifCount > 0 ? 1 : 0
-
-            text: root.notifCount
-            color: Colours.palette.m3outline
-            font: Tokens.font.label.large
-
-            Behavior on anchors.leftMargin {
-                Anim {}
-            }
-
-            Behavior on opacity {
-                Anim {
-                    type: Anim.DefaultEffects
-                }
-            }
+            text: qsTr("Notifications")
+            font: Tokens.font.title.medium
         }
 
         StyledText {
-            id: titleText
-
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.left: count.right
-            anchors.right: parent.right
-            anchors.leftMargin: Tokens.spacing.extraSmall
-
-            text: root.notifCount > 0 ? qsTr("notification%1").arg(root.notifCount === 1 ? "" : "s") : qsTr("Notifications")
+            Layout.fillWidth: true
+            text: root.notifCount > 0 ? root.notifCount : ""
             color: Colours.palette.m3outline
             font: Tokens.font.label.large
-            elide: Text.ElideRight
+        }
+
+        IconButton {
+            isToggle: true
+            isRound: true
+            checked: Notifs.dnd
+            icon: Notifs.dnd ? "notifications_off" : "notifications"
+            tooltip: Notifs.dnd ? qsTr("Do not disturb is on") : qsTr("Turn on do not disturb")
+            font: Tokens.font.icon.small
+            onClicked: Notifs.dnd = !Notifs.dnd
+        }
+
+        IconButton {
+            isRound: true
+            type: IconButton.Tonal
+            disabled: root.notifCount === 0
+            icon: "clear_all"
+            tooltip: qsTr("Clear all notifications")
+            font: Tokens.font.icon.small
+            onClicked: clearTimer.start()
         }
     }
 
@@ -110,7 +109,7 @@ Item {
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: qsTr("All up to date!")
+                    text: qsTr("No notifications")
                     color: Colours.palette.m3outlineVariant
                     font: Tokens.font.headline.builders.small.width(90).build()
                 }
@@ -130,12 +129,7 @@ Item {
 
             flickableDirection: Flickable.VerticalFlick
             contentWidth: width
-            contentHeight: notifList.implicitHeight + (Notifs.hasMore ? loadIndicator.height + Tokens.spacing.small : 0)
-
-            onContentYChanged: {
-                if (Notifs.hasMore && contentHeight - contentY - height < 200)
-                    Notifs.loadMore();
-            }
+            contentHeight: notifList.implicitHeight
 
             StyledScrollBar.vertical: StyledScrollBar {
                 flickable: view
@@ -149,45 +143,6 @@ Item {
                 container: view
                 clearPhase: root.clearPhase
             }
-
-            Loader {
-                id: loadIndicator
-
-                anchors.top: notifList.bottom
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.topMargin: Tokens.spacing.small
-
-                active: Notifs.hasMore
-                asynchronous: true
-
-                sourceComponent: RowLayout {
-                    spacing: Tokens.spacing.extraSmall
-
-                    MaterialIcon {
-                        Layout.preferredWidth: Tokens.sizes.bar.innerWidth
-                        Layout.preferredHeight: Tokens.sizes.bar.innerWidth
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        grade: 0
-                        text: "hourglass_top"
-                        color: Colours.palette.m3outlineVariant
-
-                        RotationAnimation on rotation {
-                            running: Notifs.hasMore
-                            from: 0
-                            to: 360
-                            duration: 1000
-                            loops: Animation.Infinite
-                        }
-                    }
-
-                    StyledText {
-                        text: qsTr("Loading more...")
-                        color: Colours.palette.m3outlineVariant
-                        font: Tokens.font.label.medium
-                    }
-                }
-            }
         }
     }
 
@@ -199,6 +154,7 @@ Item {
         interval: root.clearPhase === "instant" ? 5 : Math.max(15, Math.min(80, 69.8 - 12.3 * Math.log(Notifs.notClosed.length)))
         onTriggered: {
             if (Notifs.notClosed.length === 0) {
+                Notifs.clearAll();
                 root.clearPhase = "idle";
                 stop();
                 return;
@@ -212,8 +168,7 @@ Item {
             // After animated batch, close ALL remaining instantly
             if (root.clearPhase === "animated" && root.clearAnimatedRemaining <= 0) {
                 root.clearPhase = "instant";
-                for (const n of Notifs.notClosed.slice())
-                    n.close();
+                Notifs.clearAll();
                 root.clearPhase = "idle";
                 stop();
                 return;
@@ -228,48 +183,7 @@ Item {
                 stop();
                 return;
             }
-            const appName = first.appName;
-            for (const n of Notifs.notClosed.filter(n => n.appName === appName))
-                n.close();
-        }
-    }
-
-    Loader {
-        asynchronous: true
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.margins: Tokens.padding.medium
-
-        scale: root.notifCount > 0 ? 1 : 0.5
-        opacity: root.notifCount > 0 ? 1 : 0
-        active: opacity > 0
-
-        sourceComponent: IconButton {
-            id: clearBtn
-
-            icon: "clear_all"
-            tooltip: qsTr("Clear all notifications")
-            font: Tokens.font.icon.large
-            onClicked: clearTimer.start()
-
-            Elevation {
-                anchors.fill: parent
-                radius: parent.radius
-                z: -1
-                level: clearBtn.stateLayer.containsMouse ? 4 : 3
-            }
-        }
-
-        Behavior on scale {
-            Anim {
-                type: Anim.FastSpatial
-            }
-        }
-
-        Behavior on opacity {
-            Anim {
-                type: Anim.DefaultEffects
-            }
+            Notifs.clearApp(first.appName);
         }
     }
 }

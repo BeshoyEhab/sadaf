@@ -39,8 +39,6 @@ modules/nexus/pages/network/AddVpnPage.qml	missing-property	Member "providers" n
 modules/nexus/pages/network/AddVpnPage.qml	missing-property	Member "selectedProvider" not found on type "VPN"
 modules/nexus/pages/network/AddVpnPage.qml	missing-property	Member "selectedProvider" not found on type "VPN"
 modules/nexus/pages/network/AddVpnPage.qml	missing-property	Member "updateProvider" not found on type "VPN"
-modules/sidebar/NotifActionList.qml	missing-property	Member "text" not found on type QQuickLoader::item with type QObject
-modules/sidebar/NotifActionList.qml	missing-property	Member "text" not found on type QQuickLoader::item with type QObject
 modules/sidebar/NotifGroupList.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
 modules/sidebar/NotifGroupList.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
 modules/surfaces/FrameSlot.qml	missing-property	Member "frames" not found on type "QQuickLinearLayout"
@@ -60,16 +58,6 @@ modules/workspaceoverview/Wrapper.qml	missing-property	Member "screen" not found
 modules/workspaceoverview/Wrapper.qml	missing-property	Member "width" not found on type "QObject"
 services/NotifData.qml	missing-property	Member "map" not found on type "QList<qs::service::notifications::NotificationAction*>"
 services/NotifData.qml	missing-property	Member "map" not found on type "QList<qs::service::notifications::NotificationAction*>"
-services/Notifs.qml	missing-property	Member "actions" not found on type "QObject"
-services/Notifs.qml	missing-property	Member "appIcon" not found on type "QObject"
-services/Notifs.qml	missing-property	Member "appName" not found on type "QObject"
-services/Notifs.qml	missing-property	Member "body" not found on type "QObject"
-services/Notifs.qml	missing-property	Member "expireTimeout" not found on type "QObject"
-services/Notifs.qml	missing-property	Member "hasActionIcons" not found on type "QObject"
-services/Notifs.qml	missing-property	Member "image" not found on type "QObject"
-services/Notifs.qml	missing-property	Member "resident" not found on type "QObject"
-services/Notifs.qml	missing-property	Member "summary" not found on type "QObject"
-services/Notifs.qml	missing-property	Member "urgency" not found on type "QObject"
 services/ShellState.qml	missing-property	Member "findChild" not found on type "caelestia::CUtils"
 services/ShellState.qml	missing-property	Member "findChildren" not found on type "caelestia::CUtils"
 services/ShellState.qml	missing-property	Member "findChildrenMatching" not found on type "caelestia::CUtils"

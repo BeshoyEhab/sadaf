@@ -7,6 +7,10 @@ import qs.modules.nexus.common
 Item {
     id: root
 
+    PageCompRegistry {
+        id: pageRegistry
+    }
+
     required property NexusState nState
 
     property int lastPageIdx
@@ -34,8 +38,8 @@ Item {
 
         // Clamp: a stale index (e.g. from a list in transition) must land on
         // a real page, never on the under-construction fallback.
-        const safeIdx = (idx >= 0 && idx < PageCompRegistry.pageComps.length) ? idx : 0;
-        const comp = PageCompRegistry.pageComps[safeIdx] ?? PageCompRegistry.placeholderComp;
+        const safeIdx = (idx >= 0 && idx < pageRegistry.pageComps.length) ? idx : 0;
+        const comp = pageRegistry.pageComps[safeIdx] ?? pageRegistry.placeholderComp;
         const incubator = comp.incubateObject(container, {
             nState
         });

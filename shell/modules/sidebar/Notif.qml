@@ -2,9 +2,11 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
+import Quickshell.Services.Notifications
 import Caelestia.Config
 import qs.components
+import qs.components.controls
+import qs.modules.notifications
 import qs.services
 import qs.utils
 
@@ -14,193 +16,98 @@ StyledRect {
     required property NotifData modelData
     required property Props props
     required property bool expanded
+    required property bool hovered
     required property DrawerVisibilities visibilities
 
-    readonly property StyledText body: (expandedContent.item as ExpandedBody)?.body ?? null
-    readonly property real nonAnimHeight: expanded ? summary.implicitHeight + expandedContent.implicitHeight + expandedContent.anchors.topMargin + Tokens.padding.medium * 2 : summaryHeightMetrics.height
+    readonly property alias body: body
+    readonly property bool critical: modelData?.urgency === NotificationUrgency.Critical
+    readonly property real nonAnimHeight: content.implicitHeight + content.anchors.margins * 2
 
     implicitHeight: nonAnimHeight
 
     radius: Tokens.rounding.medium
-    color: {
-        const c = root.modelData?.urgency === "critical" ? Colours.palette.m3secondaryContainer : Colours.layer(Colours.palette.m3surfaceContainerHigh, 2);
-        return expanded ? c : Qt.alpha(c, 0);
-    }
+    color: Qt.alpha(Colours.layer(Colours.palette.m3surfaceContainerHigh, 2), expanded || hovered ? 1 : 0)
+    border.width: critical ? 1 : 0
+    border.color: Colours.palette.m3error
 
-    state: expanded ? "expanded" : ""
+    ColumnLayout {
+        id: content
 
-    states: State {
-        name: "expanded"
-
-        PropertyChanges {
-            summary.anchors.margins: root.Tokens.padding.medium
-            dummySummary.anchors.margins: root.Tokens.padding.medium
-            compactBody.anchors.margins: root.Tokens.padding.medium
-            timeStr.anchors.margins: root.Tokens.padding.medium
-            expandedContent.anchors.margins: root.Tokens.padding.medium
-            summary.width: root.width - root.Tokens.padding.medium * 2 - timeStr.implicitWidth - root.Tokens.spacing.small
-            summary.maximumLineCount: Number.MAX_SAFE_INTEGER
-        }
-    }
-
-    transitions: Transition {
-        Anim {
-            properties: "margins,width,maximumLineCount"
-        }
-    }
-
-    TextMetrics {
-        id: summaryHeightMetrics
-
-        font: summary.font
-        text: " " // Use this height to prevent weird characters from changing the line height
-    }
-
-    StyledText {
-        id: summary
-
-        anchors.top: parent.top
-        anchors.left: parent.left
-
-        width: parent.width
-        text: Strings.directionalText(root.modelData?.summary ?? "")
-        color: root.modelData?.urgency === "critical" ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
-        elide: Text.ElideRight
-        wrapMode: Text.WordWrap
-        maximumLineCount: 1
-        horizontalAlignment: Strings.textDirection(root.modelData?.summary ?? "") === Qt.RightToLeft ? Text.AlignRight : Text.AlignLeft
-    }
-
-    StyledText {
-        id: dummySummary
-
-        anchors.top: parent.top
-        anchors.left: parent.left
-
-        visible: false
-        text: root.modelData?.summary ?? ""
-    }
-
-    WrappedLoader {
-        id: compactBody
-
-        shouldBeActive: !root.expanded
-        anchors.top: parent.top
-        anchors.left: dummySummary.right
-        anchors.right: parent.right
-        anchors.leftMargin: Tokens.spacing.small
-
-        sourceComponent: StyledText {
-            text: Strings.directionalText(String(root.modelData?.body ?? "").replace(/\n/g, " "))
-            color: root.modelData?.urgency === "critical" ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3outline
-            elide: Text.ElideRight
-        }
-    }
-
-    WrappedLoader {
-        id: timeStr
-
-        shouldBeActive: root.expanded
-        anchors.top: parent.top
-        anchors.right: parent.right
-
-        sourceComponent: StyledText {
-            animate: true
-            text: root.modelData?.timeStr ?? ""
-            color: Colours.palette.m3outline
-            font: Tokens.font.body.small
-        }
-    }
-
-    WrappedLoader {
-        id: expandedContent
-
-        shouldBeActive: root.expanded
-        anchors.top: summary.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.topMargin: Tokens.spacing.extraSmall
+        anchors.top: parent.top
+        anchors.margins: Tokens.padding.small
+        spacing: Tokens.spacing.extraSmall / 2
 
-        sourceComponent: ExpandedBody {}
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.small
+
+            // Over a link, its real address
+            StyledText {
+                Layout.fillWidth: true
+                text: body.hoveredLink || Strings.directionalText(root.modelData?.summary || root.modelData?.appName || "")
+                color: body.hoveredLink ? Colours.palette.m3primary : root.critical ? Colours.palette.m3error : Colours.palette.m3onSurface
+                font: Tokens.font.title.small
+                wrapMode: root.expanded && !body.hoveredLink ? Text.WrapAtWordBoundaryOrAnywhere : Text.NoWrap
+                maximumLineCount: root.expanded && !body.hoveredLink ? 4 : 1
+                elide: Text.ElideRight
+                horizontalAlignment: !body.hoveredLink && Strings.textDirection(root.modelData?.summary ?? "") === Qt.RightToLeft ? Text.AlignRight : Text.AlignLeft
+            }
+
+            // The time gives way to the close button, in the same place
+            Item {
+                Layout.alignment: Qt.AlignTop
+                implicitWidth: Math.max(time.implicitWidth, close.implicitWidth)
+                implicitHeight: Math.max(time.implicitHeight, close.implicitHeight)
+
+                StyledText {
+                    id: time
+
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    opacity: root.hovered ? 0 : 1
+                    text: root.modelData?.timeStr ?? ""
+                    color: Colours.palette.m3outline
+                    font: Tokens.font.body.small
+                }
+
+                IconButton {
+                    id: close
+
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    opacity: root.hovered ? 1 : 0
+                    type: IconButton.Text
+                    isRound: true
+                    padding: 0
+                    font: Tokens.font.icon.small
+                    icon: "close"
+                    tooltip: qsTr("Dismiss")
+                    onClicked: root.modelData?.close()
+                }
+            }
+        }
+
+        NotifBody {
+            id: body
+
+            Layout.fillWidth: true
+            notif: root.modelData
+            maximumLineCount: root.expanded ? 40 : 2
+            onLinkOpened: root.visibilities.sidebar = false
+        }
+
+        NotifButtons {
+            Layout.fillWidth: true
+            Layout.topMargin: Tokens.spacing.extraSmall
+            notif: root.modelData
+            showCopy: root.expanded
+            onFinished: root.visibilities.sidebar = false
+        }
     }
 
     Behavior on implicitHeight {
         Anim {}
-    }
-
-    component ExpandedBody: ColumnLayout {
-        readonly property alias body: bodyText
-
-        spacing: Tokens.spacing.medium
-
-        StyledText {
-            id: bodyText
-
-            Layout.fillWidth: true
-            textFormat: Text.MarkdownText
-            text: Strings.directionalText(String(root.modelData?.body ?? "").replace(/(.)\n(?!\n)/g, "$1\n\n") || qsTr("No body here! :/"))
-            color: root.modelData?.urgency === "critical" ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3outline
-            wrapMode: Text.WordWrap
-
-            onLinkActivated: link => {
-                Quickshell.execDetached(["app2unit", "-O", "--", link]);
-                root.visibilities.sidebar = false;
-            }
-        }
-
-        NotifActionList {
-            notif: root.modelData
-        }
-    }
-
-    component WrappedLoader: Loader {
-        id: comp
-
-        required property bool shouldBeActive
-
-        active: false
-        opacity: 0
-
-        // Makes the loader load on the same frame shouldBeActive becomes true, which ensures size is set
-        states: State {
-            name: "active"
-            when: comp.shouldBeActive
-
-            PropertyChanges {
-                comp.opacity: 1
-                comp.active: true
-            }
-        }
-
-        transitions: [
-            Transition {
-                from: ""
-                to: "active"
-
-                SequentialAnimation {
-                    PropertyAction {
-                        property: "active"
-                    }
-                    Anim {
-                        type: Anim.DefaultEffects
-                        property: "opacity"
-                    }
-                }
-            },
-            Transition {
-                from: "active"
-                to: ""
-
-                SequentialAnimation {
-                    Anim {
-                        type: Anim.DefaultEffects
-                        property: "opacity"
-                    }
-                    PropertyAction {
-                        property: "active"
-                    }
-                }
-            }
-        ]
     }
 }

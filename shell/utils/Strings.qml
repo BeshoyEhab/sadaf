@@ -29,16 +29,10 @@ Singleton {
     function textDirection(text: string): var {
         if (!text || text.length === 0)
             return Qt.LeftToRight;
-        for (let i = 0; i < text.length; i++) {
-            const code = text.charCodeAt(i);
-            if (code < 0x0590 || code > 0x08FF) {
-                if ((code >= 0x0600 && code <= 0x06FF) || (code >= 0x0750 && code <= 0x077F) || (code >= 0x08A0 && code <= 0x08FF) || (code >= 0xFB50 && code <= 0xFDFF) || (code >= 0xFE70 && code <= 0xFEFF))
-                    return Qt.RightToLeft;
-                if ((code >= 0x0590 && code <= 0x05FF) || (code >= 0xFB1D && code <= 0xFB4F))
-                    return Qt.RightToLeft;
-                return Qt.LeftToRight;
-            }
-        }
+        // The first letter decides; digits, spaces and punctuation have no direction
+        const letter = text.match(/[A-Za-z\u00C0-\u024F\u0370-\u08FF\u3040-\u9FFF\uAC00-\uD7AF\uFB1D-\uFDFF\uFE70-\uFEFF]/);
+        if (letter && /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(letter[0]) && !/[\u0660-\u0669]/.test(letter[0]))
+            return Qt.RightToLeft;
         return Qt.LeftToRight;
     }
 

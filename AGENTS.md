@@ -107,7 +107,7 @@ Any widget can live in any container. A **surface** is a placement; a **widget**
 2. **A popover must not outlive its host** — `BarWrapper` closes on hide, `Interactions` closes on surface leave, and `ClipWrapper` freezes the last live anchor centre while the close animation runs.
 3. **`SurfaceLayout` is the only item accessor** (`itemsFor`) and the only writer (`commit`), which validates the whole layout and the widget list before writing `GlobalConfig.layout.surfaces`.
 4. **The frame is never removed or re-enabled by IPC** — `remove("shell")` normalizes instead of deleting; the dock is the fallback surface.
-5. **New popover renderers keep the `ClipRect` count in `tests/qml_cliprect_test.sh` in sync** (currently 19 call sites).
+5. **New popover renderers keep the `ClipRect` count in `tests/qml_cliprect_test.sh` in sync** (currently 17 call sites).
 
 ### Layout editor (SUPER+SHIFT+E)
 
@@ -273,7 +273,23 @@ Special workspaces have no numeric `id` since Hyprland 0.57: they all look like 
 - `ListModel` with `required property` causes "Unable to assign [undefined]" errors that break the entire component
 - `model: root.windowDataList.length` with `root.windowDataList[index]` access also causes assignment errors
 
+## Notifications
+
+| File | Purpose |
+|---|---|
+| `shell/services/NotifRules.js` | Pure rules: cleaning the body, which links may open, situations (code, call, meeting, ...), buttons |
+| `shell/services/NotifHistory.js` | Pure rules for the saved list: records, per-app groups, limit of 500 |
+| `shell/services/Notifs.qml`, `NotifData.qml` | Server, loading/unloading, countdown (`pause`/`resume`/`restart`) |
+| `shell/modules/notifications/Notif{Icon,Body,Buttons}.qml` | Parts shared by popup, sidebar and lock screen |
+
+- Bodies come from any app or website. Show them only through `NotifData.bodyMarkup`/`bodyText`, open links only through `Notifs.openLink`.
+- Saved notifications are plain records in `Notifs.older`. A sidebar group loads its own (`Notifs.load(n, app)`); 5 s after the last viewer (`Notifs.viewers`) is gone they become records again. Use `Notifs.count`, not `list.length`, for "how many".
+- Do not add an inline `component` to an existing QML file: Qt does not find it when the running shell reloads, so a live update fails with "X is not a type" although a fresh start works. Use a new file.
+- Qt's JavaScript lacks `matchAll`, `replaceAll`, `flat`, `Object.fromEntries`; the node tests delete them so that using one fails.
+
 ## Settings App ("Nexus")
+
+The settings are compiled when first opened. Importing a module compiles all of its singletons, so `PageCompRegistry` must not be one, and nothing outside `modules/nexus/` may name `Nexus` as a type (`tests/lazy_settings_test.sh`). `WindowFactory` creates `NexusWindow.qml`, the bar's popout loads `NexusPopout.qml`, both by file name.
 
 The settings app lives at `shell/modules/nexus/`. Key files:
 

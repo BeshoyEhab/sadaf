@@ -7,9 +7,9 @@ import Quickshell.Widgets
 import Quickshell.Services.Notifications
 import Caelestia.Config
 import qs.components
-import qs.components.effects
+import qs.modules.notifications
 import qs.services
-import qs.utils
+import "../../services/NotifRules.js" as NotifRules
 
 StyledRect {
     id: root
@@ -50,7 +50,9 @@ StyledRect {
 
     clip: true
     radius: Tokens.rounding.large
-    color: root.urgency === "critical" ? Colours.palette.m3secondaryContainer : Colours.layer(Colours.palette.m3surfaceContainerHigh, 2)
+    color: Colours.layer(Colours.palette.m3surfaceContainerHigh, 2)
+    border.width: root.urgency === "critical" ? 2 : 0
+    border.color: Colours.palette.m3error
 
     RowLayout {
         id: content
@@ -62,83 +64,12 @@ StyledRect {
 
         spacing: Tokens.spacing.medium
 
-        Item {
+        NotifIcon {
             Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-            implicitWidth: TokenConfig.sizes.notifs.image
-            implicitHeight: TokenConfig.sizes.notifs.image
-
-            Component {
-                id: imageComp
-
-                Image {
-                    source: Qt.resolvedUrl(root.image)
-                    fillMode: Image.PreserveAspectCrop
-                    sourceSize: {
-                        const size = TokenConfig.sizes.notifs.image * ((QsWindow.window as QsWindow)?.devicePixelRatio ?? 1);
-                        return Qt.size(size, size);
-                    }
-                    cache: false
-                    asynchronous: true
-                    width: TokenConfig.sizes.notifs.image
-                    height: TokenConfig.sizes.notifs.image
-                }
-            }
-
-            Component {
-                id: appIconComp
-
-                ColouredIcon {
-                    implicitSize: Math.round(TokenConfig.sizes.notifs.image * 0.6)
-                    source: Quickshell.iconPath(root.appIcon)
-                    colour: root.urgency === "critical" ? Colours.palette.m3onError : root.urgency === "low" ? Colours.palette.m3onSurface : Colours.palette.m3onSecondaryContainer
-                    layer.enabled: root.appIcon.endsWith("symbolic")
-                }
-            }
-
-            Component {
-                id: materialIconComp
-
-                MaterialIcon {
-                    text: Icons.getNotifIcon(root.notifs[0]?.summary, root.urgency)
-                    color: root.urgency === "critical" ? Colours.palette.m3onError : root.urgency === "low" ? Colours.palette.m3onSurface : Colours.palette.m3onSecondaryContainer
-                    fontStyle: Tokens.font.icon.large
-                }
-            }
-
-            ClipRect {
-                anchors.fill: parent
-                color: root.urgency === "critical" ? Colours.palette.m3error : root.urgency === "low" ? Colours.layer(Colours.palette.m3surfaceContainerHighest, 3) : Colours.palette.m3secondaryContainer
-                radius: Tokens.rounding.full
-
-                Loader {
-                    asynchronous: true
-                    anchors.centerIn: parent
-                    sourceComponent: root.image ? imageComp : root.appIcon ? appIconComp : materialIconComp
-                }
-            }
-
-            Loader {
-                asynchronous: true
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                active: root.appIcon && root.image
-
-                sourceComponent: StyledRect {
-                    implicitWidth: Tokens.sizes.notifs.badge
-                    implicitHeight: Tokens.sizes.notifs.badge
-
-                    color: root.urgency === "critical" ? Colours.palette.m3error : root.urgency === "low" ? Colours.palette.m3surfaceContainerHighest : Colours.palette.m3secondaryContainer
-                    radius: Tokens.rounding.full
-
-                    ColouredIcon {
-                        anchors.centerIn: parent
-                        implicitSize: Math.round(Tokens.sizes.notifs.badge * 0.6)
-                        source: Quickshell.iconPath(root.appIcon)
-                        colour: root.urgency === "critical" ? Colours.palette.m3onError : root.urgency === "low" ? Colours.palette.m3onSurface : Colours.palette.m3onSecondaryContainer
-                        layer.enabled: root.appIcon.endsWith("symbolic")
-                    }
-                }
-            }
+            image: root.image
+            appIcon: root.appIcon
+            fallback: root.notifs[0]?.icon ?? "chat"
+            urgency: root.urgency === "critical" ? NotificationUrgency.Critical : root.urgency === "low" ? NotificationUrgency.Low : NotificationUrgency.Normal
         }
 
         ColumnLayout {
@@ -311,33 +242,13 @@ StyledRect {
         required property NotifData modelData
 
         Layout.fillWidth: true
-        textFormat: Text.MarkdownText
-        text: {
-            const summary = modelData.summary.replace(/\n/g, " ");
-            const body = modelData.body.replace(/\n/g, " ");
-            const colour = root.urgency === "critical" ? Colours.palette.m3secondary : Colours.palette.m3outline;
-
-            if (metrics.text === metrics.elidedText)
-                return `${summary} <span style='color:${colour}'>${body}</span>`;
-
-            const t = metrics.elidedText.length - 3;
-            if (t < summary.length)
-                return `${summary.slice(0, t)}...`;
-
-            return `${summary} <span style='color:${colour}'>${body.slice(0, t - summary.length)}...</span>`;
-        }
-        color: root.urgency === "critical" ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+        textFormat: Text.StyledText
+        text: `<b>${NotifRules.escape(modelData.summary.replace(/\n/g, " "))}</b> <font color="${Colours.palette.m3onSurfaceVariant}">${NotifRules.escape(modelData.bodyText.replace(/\n/g, " "))}</font>`
+        elide: Text.ElideRight
+        maximumLineCount: 1
+        color: modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3error : Colours.palette.m3onSurface
 
         Component.onCompleted: modelData.lock(this)
         Component.onDestruction: modelData.unlock(this)
-
-        TextMetrics {
-            id: metrics
-
-            text: `${notifLine.modelData.summary} ${notifLine.modelData.body}`.replace(/\n/g, " ")
-            font: notifLine.font
-            elideWidth: notifLine.width
-            elide: Text.ElideRight
-        }
     }
 }

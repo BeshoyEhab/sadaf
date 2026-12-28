@@ -1,4 +1,5 @@
-pragma Singleton
+// Not a singleton: importing a module compiles all of its singletons, and with
+// this one every settings page, at each start of the shell.
 
 import QtQuick
 import QtQuick.Layouts
