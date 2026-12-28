@@ -37,7 +37,7 @@ test_suite_sandboxed() {
     cat > "$shim/git" <<SHIM
 #!/usr/bin/env bash
 for a in "\$@"; do
-    case "\$a" in fetch|pull|stash) exit 0 ;; esac
+    case "\$a" in fetch|pull|stash|ls-remote) exit 0 ;; esac
 done
 exec "$(command -v git)" "\$@"
 SHIM
@@ -95,6 +95,7 @@ test_suite "prelock_dim_qml_test" "tests/prelock_dim_qml_test.sh"
 test_suite "cpp_gpu_cache_test" "tests/cpp_gpu_cache_test.sh"
 test_suite "cpp_lyrics_notify_test" "tests/cpp_lyrics_notify_test.sh"
 test_suite "cpp_proc_parsing_test" "tests/cpp_proc_parsing_test.sh"
+test_suite "cpp_visualiser_gpu_test" "tests/cpp_visualiser_gpu_test.sh"
 test_suite "qml_alpha_cleanup_test" "tests/qml_alpha_cleanup_test.sh"
 test_suite "qml_duration_helper_test" "tests/qml_duration_helper_test.sh"
 test_suite "qml_percent_helper_test" "tests/qml_percent_helper_test.sh"

@@ -35,6 +35,18 @@ t_check_shape() {
     ok "--check prints all KEY=value lines"
 }
 
+t_check_survives_stalled_network() {
+    local tmp rc=0 out; tmp=$(mktemp -d)
+    printf '#!/usr/bin/env bash\nfor a in "$@"; do [[ "$a" == ls-remote ]] && exec sleep 30; done\nexec "%s" "$@"\n' \
+        "$(command -v git)" > "$tmp/git"
+    chmod +x "$tmp/git"
+    out=$(PATH="$tmp:$PATH" CHECK_TIMEOUT=1 timeout 10 "$SCRIPTS_DIR/install.sh" --check 2>&1) || rc=$?
+    [[ "$rc" -eq 2 && "$out" == *"ERROR=could not reach origin"* ]] \
+        && ok "--check gives up on a stalled network" \
+        || bad "--check gives up on a stalled network (rc=$rc)"
+    rm -rf "$tmp"
+}
+
 t_check_exit() {
     "$SCRIPTS_DIR/install.sh" --check >/dev/null 2>&1
     local rc=$?
@@ -829,7 +841,7 @@ t_deploy_summary_counts() {
 }
 
 main() {
-    t_syntax; t_help; t_check_shape; t_check_exit; t_stub_parity; t_bare_defaults_update
+    t_syntax; t_help; t_check_shape; t_check_exit; t_check_survives_stalled_network; t_stub_parity; t_bare_defaults_update
     t_deploy_new_and_update; t_conflict_keep_and_replace; t_dry_run_touches_nothing; t_excludes_respected
     t_prune_removes_deleted_source; t_prune_keeps_user_modified; t_no_prune_flag; t_unlisted_never_pruned
     t_prune_keeps_file_edited_before_redeploy

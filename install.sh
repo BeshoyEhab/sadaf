@@ -1345,36 +1345,22 @@ build_plugin() {
 
     log "Installing plugin..."
     local install_dir="/usr/lib/qt6/qml"
-    sudo cmake --install "$build_dir" --prefix / || {
-        warn "cmake --install failed, falling back to manual copy..."
-        if [[ -d "$build_dir/qml/Caelestia" ]]; then
-            sudo mkdir -p "$install_dir/Caelestia"
-            sudo cp -r "$build_dir/qml/Caelestia/"* "$install_dir/Caelestia/"
-            sudo chmod -R a+rX "$install_dir/Caelestia/"
-        else
-            warn "No built plugin found at $build_dir/qml/Caelestia"
-            return 1
-        fi
+    # One root command, so the desktop asks for the password once, and
+    # cancelling it stops here. The plugin loader searches ../lib, so the tree
+    # must stay readable for the user; cmake --install can leave 750 dirs.
+    # shellcheck disable=SC2016  # expanded by the root shell
+    sudo sh -c '
+        set -e
+        cmake --install "$1" --prefix /
+        chmod -R a+rX "$3/Caelestia"
+        if [ -d "$2" ]; then
+            cmake --install "$2" --prefix /
+            chmod -R a+rX "$3/M3Shapes"
+        fi' sh "$build_dir" "$build_dir/_deps/m3shapes_external-build" "$install_dir" || {
+        warn "Plugin install failed or was cancelled."
+        return 1
     }
-    # The plugin loader searches ../lib, so the tree must stay traversable for
-    # the user running quickshell; cmake --install can leave 750 dirs behind.
-    sudo chmod -R a+rX "$install_dir/Caelestia"
     prune_shadowed_backing_libs "$install_dir"
-    local m3shapes_build="$build_dir/_deps/m3shapes_external-build"
-    if [[ -d "$m3shapes_build" ]]; then
-        log "Installing M3Shapes module from FetchContent build dir..."
-        sudo cmake --install "$m3shapes_build" --prefix / || {
-            warn "M3Shapes cmake --install failed, falling back to manual copy..."
-            if [[ -d "$build_dir/qml/M3Shapes" ]]; then
-                sudo mkdir -p "$install_dir/M3Shapes"
-                sudo cp -r "$build_dir/qml/M3Shapes/"* "$install_dir/M3Shapes/"
-                sudo chmod -R a+rX "$install_dir/M3Shapes/"
-            else
-                warn "M3Shapes build output not found at $build_dir/qml/M3Shapes"
-            fi
-        }
-        sudo chmod -R a+rX "$install_dir/M3Shapes/" 2>/dev/null || true
-    fi
     touch "$build_dir/.plugin_build_stamp"
     log "Plugin installed."
 }
@@ -1428,7 +1414,8 @@ cmd_check() {
 
     if [[ -z "$branch" ]]; then
         error="not on a branch"
-    elif ! remote_sha=$(GIT_TERMINAL_PROMPT=0 git -C "$REPO_DIR" ls-remote origin "refs/heads/$branch" 2>/dev/null); then
+    # Time limits: a stalled connection must not leave "Checking…" up forever.
+    elif ! remote_sha=$(GIT_TERMINAL_PROMPT=0 timeout "${CHECK_TIMEOUT:-15}" git -C "$REPO_DIR" ls-remote origin "refs/heads/$branch" 2>/dev/null); then
         error="could not reach origin"
     fi
     remote_sha="${remote_sha%%[[:space:]]*}"
@@ -1438,7 +1425,7 @@ cmd_check() {
         # Commits we do not have cannot be counted. Get the objects only: no
         # ref moves and FETCH_HEAD stays, so this is still read-only.
         if ! git -C "$REPO_DIR" cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
-            GIT_TERMINAL_PROMPT=0 git -C "$REPO_DIR" fetch --quiet --no-tags --no-write-fetch-head \
+            GIT_TERMINAL_PROMPT=0 timeout 60 git -C "$REPO_DIR" fetch --quiet --no-tags --no-write-fetch-head \
                 --refmap= origin "refs/heads/$branch" 2>/dev/null || true
         fi
     elif git -C "$REPO_DIR" rev-parse -q --verify '@{u}' >/dev/null 2>&1; then
