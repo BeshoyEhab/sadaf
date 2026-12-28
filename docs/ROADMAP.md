@@ -39,9 +39,13 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 | **D1** | Settings pages: retry buttons, loading and empty states | Medium | S |
 | **D2** | Settings pages: matching spacing and headers | Low | S |
 | **D3** | Screenshots in the README | High for visitors | S |
+| **D4** | Hints on buttons that only show an icon | High | S |
+| **D5** | Names for screen readers | Medium | M |
 | **C1** | Split the two biggest files | Low | L |
 | **C2** | Remove leftovers from the repo | Low | S |
 | **C3** | License file at the top of the repo | Medium | S |
+| **C4** | Smaller download | Low | S |
+| **C5** | One meaning per component name | Low | M |
 
 ## Updates and releases
 
@@ -192,6 +196,13 @@ retry when scanning fails.
 **D3. Screenshots.** The README has no pictures. For a desktop project that is the
 first thing a visitor looks for.
 
+**D4. Hints on icon buttons.** 20 files use icon-only buttons (42 places) and only the
+session menu and toggle buttons explain themselves on hover. Give `IconButton` a hint
+text once, then fill it in everywhere.
+
+**D5. Screen readers.** No component sets an accessible name or role. Start with the
+shared buttons, switches and text fields, which covers most screens at once.
+
 ## Code and repo upkeep
 
 **C1. Split the biggest files.** `install.sh` (about 2,200 lines) and
@@ -207,6 +218,13 @@ deleting: `colourselect-rework`, `feat/bar-container-slice`,
 
 **C3. License.** `shell/LICENSE` exists, but the top of the repo has none, so
 GitHub does not show one. Add one that fits the upstream projects used here.
+
+**C4. Smaller download.** `shell/upstream` is 14 MB and the default wallpaper 5.4 MB.
+The upstream copy is needed for syncing, but could live on its own branch.
+
+**C5. Component names.** 12 file names exist in more than one folder, so the import decides which
+one a page gets. That already caused a bug (`Network` in the bar popout). Rename the
+custom ones; leave upstream's alone to keep syncing easy.
 
 ## Decided against
 
