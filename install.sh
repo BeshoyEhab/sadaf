@@ -4,10 +4,12 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ORIG_ARGS=("$@")       # replayed when an update pulls a newer installer
 
 # ── Options ───────────────────────────────────────────────────────────────────
 MODE=""                # install | update | check | build | menu ("" → resolve later)
 ON_CONFLICT="ask"
+ON_CONFLICT_USER=false # true when --on-conflict was passed
 BACKUP=false
 DRY_RUN=false
 FORCE=false
@@ -41,7 +43,8 @@ Options:
   ${CYAN}--no-prune${NC}         Never delete stale deployed files
   ${CYAN}--no-install${NC}       Skip packages + plugin build (configs only)
   ${CYAN}--non-interactive${NC}  No prompts; implies --on-conflict replace
-  ${CYAN}--rebuild-quickshell${NC} Force Quickshell source rebuild (screencopy)
+  ${CYAN}--rebuild-quickshell${NC} Rebuild Quickshell for the current Qt (alone: only that;
+                       with a command: after it)
   ${CYAN}-v, --verbose${NC}      Show real command output
   ${CYAN}-h, --help${NC}         Show this help
 
@@ -59,19 +62,20 @@ parse_args() {
             --update)            MODE="update"; cmd_seen=true; shift ;;
             --check)             MODE="check"; cmd_seen=true; shift ;;
             --build)             BUILD_CMD=true; if [[ "$cmd_seen" == false ]]; then MODE="build"; fi; cmd_seen=true; shift ;;
-            --on-conflict)       ON_CONFLICT="${2:-ask}"; flag_seen=true; shift 2 ;;
-            --on-conflict=*)     ON_CONFLICT="${1#*=}"; flag_seen=true; shift ;;
+            --on-conflict)       [[ $# -ge 2 ]] || usage_err "--on-conflict needs a value: ask|replace|keep|backup|new"
+                                 ON_CONFLICT="$2"; ON_CONFLICT_USER=true; flag_seen=true; shift 2 ;;
+            --on-conflict=*)     ON_CONFLICT="${1#*=}"; ON_CONFLICT_USER=true; flag_seen=true; shift ;;
             --backup)            BACKUP=true; flag_seen=true; shift ;;
             --dry-run)           DRY_RUN=true; flag_seen=true; shift ;;
             --force)             FORCE=true; flag_seen=true; shift ;;
             --force-rebuild)     FORCE_REBUILD=true; flag_seen=true; shift ;;
             --no-prune)          NO_PRUNE=true; flag_seen=true; shift ;;
             --no-install)        NO_INSTALL=true; NO_INSTALL_USER=true; flag_seen=true; shift ;;
-            --non-interactive)   NON_INTERACTIVE=true; ON_CONFLICT="replace"; flag_seen=true; shift ;;
-            --rebuild-quickshell) REBUILD_QS=true; flag_seen=true; shift ;;
+            --non-interactive)   NON_INTERACTIVE=true; flag_seen=true; shift ;;
+            --rebuild-quickshell) REBUILD_QS=true; shift ;;
             -v|--verbose)        VERBOSE=true; flag_seen=true; shift ;;
             -h|--help)           show_usage ;;
-            *)                   warn "Unknown option: $1"; flag_seen=true; shift ;;
+            *)                   usage_err "Unknown option: $1 (see --help)" ;;
         esac
     done
     # Bare flags (old update.sh dialect) default to update mode — except
@@ -81,15 +85,20 @@ parse_args() {
             MODE="menu"   # unreachable; cmd_seen implies MODE set
         elif [[ "$NO_INSTALL_USER" == true ]]; then
             MODE="install"
+        elif [[ "$REBUILD_QS" == true && "$BACKUP$FORCE$NO_PRUNE$ON_CONFLICT_USER" != *true* ]]; then
+            MODE="quickshell"
         elif [[ "$flag_seen" == true ]]; then
             MODE="update"
         else
             MODE="menu"
         fi
     fi
+    if [[ "$NON_INTERACTIVE" == true && "$ON_CONFLICT_USER" == false ]]; then
+        ON_CONFLICT="replace"
+    fi
     case "$ON_CONFLICT" in
         ask|replace|keep|backup|new) ;;
-        *) err "Invalid --on-conflict: $ON_CONFLICT" ;;
+        *) usage_err "Invalid --on-conflict: $ON_CONFLICT" ;;
     esac
 }
 
@@ -102,6 +111,9 @@ fi
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
 BLUE='\033[0;34m'; CYAN='\033[0;36m'; BOLD='\033[1m'; NC='\033[0m'
+if [[ "$HAS_COLOR" == false ]]; then
+    RED=""; GREEN=""; YELLOW=""; BLUE=""; CYAN=""; BOLD=""; NC=""
+fi
 
 c_red()    { $HAS_COLOR && echo -e "${RED}$*${NC}" || echo "$*"; }
 c_green()  { $HAS_COLOR && echo -e "${GREEN}$*${NC}" || echo "$*"; }
@@ -114,21 +126,30 @@ c_bold()   { $HAS_COLOR && echo -e "${BOLD}$*${NC}" || echo "$*"; }
 log()   { echo -e "${GREEN}[+]${NC} $1"; }
 warn()  { echo -e "${YELLOW}[!]${NC} $1"; }
 err()   { echo -e "${RED}[x]${NC} $1"; exit 1; }
+usage_err() { echo -e "${RED}[x]${NC} $1" >&2; exit 2; }
+has_tty() { { : </dev/tty; } 2>/dev/null; }
 vlog()  { if [[ "$VERBOSE" == true ]]; then echo -e "${CYAN}    $1${NC}"; fi; }
 # Divert a stream to /dev/null when NOT verbose; otherwise keep it live.
 vfd()   { [[ "$VERBOSE" == false ]] && echo "/dev/null" || echo "/dev/stderr"; }
 
 # ── Progress indicator: keeps non-verbose installs from feeling dead ──────────
-spin() {
-    local pid="$1" label="$2" i=0
+spin() { # $1=pid $2=label → returns the process's exit status
+    local pid="$1" label="$2" i=0 rc=0
     local frames=('⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏')
-    local n=${#frames[@]}
-    while kill -0 "$pid" 2>/dev/null; do
-        i=$(( (i + 1) % n ))
-        printf "  \e[0;36m%s\e[0m %s\r" "${frames[$i]}" "$label" >&2
-        sleep 0.1
-    done
-    printf "  \e[0;32m✓\e[0m %s   \n" "$label" >&2
+    if [[ -t 2 ]]; then
+        while kill -0 "$pid" 2>/dev/null; do
+            i=$(( (i + 1) % ${#frames[@]} ))
+            printf '  %b%s%b %s\r' "$CYAN" "${frames[$i]}" "$NC" "$label" >&2
+            sleep 0.1
+        done
+    fi
+    wait "$pid" || rc=$?
+    if [[ "$rc" -eq 0 ]]; then
+        printf '  %b✓%b %s   \n' "$GREEN" "$NC" "$label" >&2
+    else
+        printf '  %b✗%b %s   \n' "$RED" "$NC" "$label" >&2
+    fi
+    return "$rc"
 }
 
 # ── Sudo wrapper: show command, ask for confirmation ONCE ────────────────────
@@ -139,6 +160,19 @@ spin() {
 # this once, [n] skip. Later invocations only echo the command and run it.
 SUDO_APPROVED=false
 sudo() {
+    # No terminal (Nexus runs us from the shell): sudo cannot ask for a
+    # password, so let the desktop's polkit agent do it.
+    if ! has_tty; then
+        if command sudo -n true 2>/dev/null; then
+            command sudo -n "$@"
+        elif command -v pkexec &>/dev/null && [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]]; then
+            pkexec "$@"
+        else
+            warn "Needs root, but there is no terminal to ask on: $*"
+            return 1
+        fi
+        return
+    fi
     if [[ "$NON_INTERACTIVE" == true || "$SUDO_APPROVED" == true ]]; then
         command sudo "$@"
         return
@@ -155,53 +189,75 @@ sudo() {
 }
 
 # ── Package installation ─────────────────────────────────────────────────────
-# Verbose (-v): run the command live so real output streams to the terminal.
-# Otherwise: background + spinner so nothing feels dead; failures dump the log.
+# install_pkg only queues; install_queued_pkgs does the work: one pacman
+# transaction for the repo packages, then the AUR ones. A package that fails is
+# reported at the end instead of aborting the run.
+PKG_QUEUE=()
+AUR_QUEUE=()
+FAILED_PKGS=()
+
 install_pkg() {
-    local pkg="$1" is_aur="${2:-false}" logfile ok
-    if [[ "$NO_INSTALL" == true && "$UPDATE_QUIET" == true ]]; then
+    local pkg="$1" is_aur="${2:-false}"
+    if [[ "$NO_INSTALL" == true ]]; then
+        [[ "$UPDATE_QUIET" == true ]] || log "Skipped (no-install): $pkg"
         return 0
     fi
-    if [[ "$NO_INSTALL" == true ]]; then
-        log "Skipped (no-install): $pkg"
-        return 0
+    if [[ "$is_aur" == true ]]; then AUR_QUEUE+=("$pkg"); else PKG_QUEUE+=("$pkg"); fi
+}
+
+# Verbose: live output. Otherwise a spinner, and the log only on failure.
+_run_logged() { # $1=label, rest=command
+    local label="$1" logfile rc=0; shift
+    if [[ "$VERBOSE" == true ]]; then
+        vlog "Running: $*"
+        "$@"
+        return
     fi
     logfile="$(mktemp "${TMPDIR:-/tmp}/caelestia-pkg-XXXXXX.log")"
-    ok=0
-
-    _run() {
-        if [[ "$VERBOSE" == true ]]; then
-            vlog "Running: $*"
-            if ! "$@"; then
-                warn "Failed: $*"
-                return 1
-            fi
-        else
-            "$@" >"$logfile" 2>&1 & local pid=$!
-            spin "$pid" "$pkg"
-            wait "$pid" || { warn "Failed: $*"; return 1; }
-        fi
-        ok=1
-    }
-
-    if [[ "$is_aur" == "true" ]]; then
-        if command -v yay &>/dev/null; then
-            _run yay -S --noconfirm --needed "$pkg"
-        elif command -v paru &>/dev/null; then
-            _run paru -S --noconfirm --needed "$pkg"
-        else
-            warn "No AUR helper found. Install manually: yay -S $pkg"
-            ok=1
-        fi
-    else
-        _run sudo pacman -S --noconfirm --needed "$pkg"
-    fi
-
-    if [[ "$ok" != 1 ]]; then
-        warn "Failed to install $pkg"
-        [[ "$VERBOSE" == false ]] && cat "$logfile" >&2
-    fi
+    "$@" >"$logfile" 2>&1 &
+    spin $! "$label" || rc=$?
+    [[ "$rc" -eq 0 ]] || tail -n 30 "$logfile" >&2
     rm -f "$logfile"
+    return "$rc"
+}
+
+install_queued_pkgs() {
+    local pkg helper=""
+    if [[ "$DRY_RUN" == true ]]; then
+        for pkg in ${PKG_QUEUE[@]+"${PKG_QUEUE[@]}"} ${AUR_QUEUE[@]+"${AUR_QUEUE[@]}"}; do
+            echo -e "  ${BLUE}[dry-run]${NC} Would install package: $pkg"
+        done
+        PKG_QUEUE=(); AUR_QUEUE=()
+        return 0
+    fi
+    if [[ "${#PKG_QUEUE[@]}" -gt 0 ]]; then
+        if ! _run_logged "${#PKG_QUEUE[@]} repo packages" sudo pacman -S --noconfirm --needed "${PKG_QUEUE[@]}"; then
+            # pacman is all-or-nothing: find out which ones are the problem.
+            warn "Batch install failed; trying the packages one by one."
+            for pkg in "${PKG_QUEUE[@]}"; do
+                _run_logged "$pkg" sudo pacman -S --noconfirm --needed "$pkg" || FAILED_PKGS+=("$pkg")
+            done
+        fi
+    fi
+    if [[ "${#AUR_QUEUE[@]}" -gt 0 ]]; then
+        helper=$(aur_helper)
+        if [[ -z "$helper" ]]; then
+            warn "No AUR helper (yay/paru) found. Install manually: ${AUR_QUEUE[*]}"
+            FAILED_PKGS+=("${AUR_QUEUE[@]}")
+        else
+            for pkg in "${AUR_QUEUE[@]}"; do
+                _run_logged "$pkg" "$helper" -S --noconfirm --needed "$pkg" || FAILED_PKGS+=("$pkg")
+            done
+        fi
+    fi
+    PKG_QUEUE=(); AUR_QUEUE=()
+}
+
+aur_helper() {
+    local h
+    for h in yay paru; do
+        if command -v "$h" &>/dev/null; then echo "$h"; return 0; fi
+    done
 }
 
 # ── .updateignore ─────────────────────────────────────────────────────────────
@@ -220,7 +276,8 @@ load_ignore_patterns() {
     for f in "${ignore_files[@]}"; do
         if [[ -f "$f" ]]; then
             while IFS= read -r line || [[ -n "$line" ]]; do
-                line=$(echo "$line" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+                line="${line#"${line%%[![:space:]]*}"}"
+                line="${line%"${line##*[![:space:]]}"}"
                 [[ -z "$line" || "$line" =~ ^# ]] && continue
                 IGNORE_PATTERNS+=("$line")
             done < "$f"
@@ -256,45 +313,26 @@ should_ignore() {
 match_gitignore() {
     local path="$1" pattern="$2"
 
-    if [[ "$pattern" == $'\*\*' ]]; then
-        return 0
+    # dir/ and dir/** → everything below dir
+    pattern="${pattern%'**'}"
+    [[ -z "$pattern" ]] && return 0
+    if [[ "$pattern" == */ ]]; then
+        pattern="${pattern%/}"
+        if [[ "$pattern" == '**/'* ]]; then
+            pattern="${pattern#'**/'}"
+            [[ "/$path" == */$pattern/* ]] && return 0
+        fi
+        [[ "$path" == $pattern || "$path" == $pattern/* ]]
+        return
     fi
 
-    if [[ "$pattern" == $'\*\*'/* ]]; then
-        local rest="${pattern#'**/'}"
-        [[ "$path" == "$rest" || "$path" == */"$rest" || "$path" == */"$rest"/* ]] && return 0
-        return 1
+    # **/x → x at any depth, including the top
+    pattern="${pattern#'**/'}"
+    # a/**/b → b anywhere below a, including directly
+    if [[ "$pattern" == *'/**/'* ]]; then
+        [[ "$path" == ${pattern%%'/**/'*}/${pattern#*'/**/'} ]] && return 0
     fi
-
-    if [[ "$pattern" == */$'\*\*' ]]; then
-        local prefix="${pattern%'/**'}"
-        [[ "$path" == "$prefix"/* || "$path" == "$prefix" ]] && return 0
-        return 1
-    fi
-
-    if [[ "$pattern" == */$'\*\*'/* ]]; then
-        local prefix="${pattern%'/**/*'}"
-        local suffix="${pattern##*'/\*\*/'}"
-        [[ "$path" == "$prefix"/"$suffix" || "$path" == "$prefix"/*"$suffix" || "$path" == "$prefix"/*/*"$suffix" ]] && return 0
-        return 1
-    fi
-
-    [[ "$pattern" == */ ]] && {
-        local dir="${pattern%/}"
-        [[ "$path" == "$dir" || "$path" == "$dir"/* ]] && return 0
-        return 1
-    }
-
-    [[ "$path" == $pattern ]] && return 0
-    [[ "$path" == */"$pattern" ]] && return 0
-
-    local base
-    base=$(basename "$pattern")
-    [[ "$base" == $pattern ]] && {
-        [[ "$(basename "$path")" == $pattern ]] && return 0
-    }
-
-    return 1
+    [[ "$path" == $pattern || "$path" == */$pattern ]]
 }
 
 # ── Conflict handling ────────────────────────────────────────────────────────
@@ -325,7 +363,7 @@ _conflict_read() {
     if [[ -z "$CONFLICT_FD" ]]; then
         if [[ -n "$CONFLICT_INPUT" && -r "$CONFLICT_INPUT" ]]; then
             exec {CONFLICT_FD}<"$CONFLICT_INPUT"
-        elif [[ -r /dev/tty ]]; then
+        elif has_tty; then
             exec {CONFLICT_FD}</dev/tty
         else
             CONFLICT_FD=0
@@ -432,6 +470,7 @@ handle_conflict() {
 # NOTE: uses process substitution (not a pipe) so DEPLOYED_RELS survives.
 DEPLOYED_RELS=()       # rel-paths written/confirmed by the last deploy_tree call
 DEPLOYED_WRITTEN=()    # subset of those we actually (over)wrote THIS run
+declare -gA SETTLED_HASH=()  # rel → repo hash the target was compared with and needs no asking about again
 DEPLOY_EXCLUDES=(-not -path "*/build/*" -not -path "*/upstream/*" -not -path "*/plugin/*" -not -path "*/.git*")
 
 # ── Baseline: "did the user touch this file since we deployed it?" ──────────
@@ -479,6 +518,39 @@ _untouched_since_deploy() { # $1=rel $2=target $3=repo_file
     [[ "$tm" -le "$rm" ]]
 }
 
+# Is this exactly some version of a file this repo has shipped? Then nobody
+# edited it, even if we have no baseline for it.
+_is_shipped_version() { # $1 = path
+    local blob
+    blob=$(git hash-object --no-filters "$1" 2>/dev/null) || return 1
+    [[ -n "$blob" ]] && git -C "$REPO_DIR" cat-file -e "$blob" 2>/dev/null
+}
+
+# What to do with one file: new | same | update | replace | keep | conflict.
+#   keep    = only you changed it; the repo version is the one you already had
+#   replace = older file of unknown origin; updated, but backed up first
+_classify() { # $1=rel $2=target $3=repo_file → CLASS
+    local rel="$1" target="$2" repo_file="$3"
+    if [[ ! -f "$target" ]]; then
+        CLASS=new
+    elif cmp -s "$repo_file" "$target" 2>/dev/null; then
+        CLASS=same
+    elif [[ "$FORCE" == true ]]; then
+        CLASS=update
+    elif _untouched_since_deploy "$rel" "$target" "$repo_file"; then
+        CLASS=update
+        if [[ -z "${BASE_HASH[$rel]:-}${BASE_MTIME[$rel]:-}" ]] && ! _is_shipped_version "$target"; then
+            CLASS=replace
+        fi
+    elif [[ -n "${BASE_HASH[$rel]:-}" && "$(_file_hash "$repo_file")" == "${BASE_HASH[$rel]}" ]]; then
+        CLASS=keep
+    elif [[ -z "${BASE_HASH[$rel]:-}${BASE_MTIME[$rel]:-}" ]] && _is_shipped_version "$target"; then
+        CLASS=update
+    else
+        CLASS=conflict
+    fi
+}
+
 report_update_summary() {
     local parts=()
     [[ "$STAT_ADDED" -gt 0 ]] && parts+=("$STAT_ADDED added")
@@ -494,30 +566,41 @@ report_update_summary() {
 deploy_tree() {
     local src="$1" dst="$2"
     shift 2
-    local find_excludes=("$@")
+    local rels=() f
+    while IFS= read -r f; do
+        rels+=("${f#"$src"/}")
+    done < <(find "$src" -type f "$@" 2>/dev/null)
+    deploy_files "$src" "$dst" ${rels[@]+"${rels[@]}"}
+}
+
+# Same decisions for an explicit list of files (relative to src and dst).
+deploy_files() {
+    local src="$1" dst="$2"
+    shift 2
     DEPLOYED_RELS=()
     DEPLOYED_WRITTEN=()
+    SETTLED_HASH=()
     [[ "$DRY_RUN" != true ]] && mkdir -p "$dst"
 
     _load_baselines "$dst"
 
-    local repo_file rel target
+    local rel target bak CLASS
     local -a new_rels=() upd_rels=() conf_rels=()
-    while IFS= read -r repo_file; do
-        rel="${repo_file#"$src"/}"
+    local -A backup_first=()
+    for rel in "$@"; do
         target="$dst/$rel"
         should_ignore "$rel" "$target" && continue
         DEPLOYED_RELS+=("$rel")
-        if [[ ! -f "$target" ]]; then
-            new_rels+=("$rel")
-        elif cmp -s "$repo_file" "$target" 2>/dev/null; then
-            : # identical — the manifest carries the existing baseline forward
-        elif [[ "$FORCE" == true ]] || _untouched_since_deploy "$rel" "$target" "$repo_file"; then
-            upd_rels+=("$rel")
-        else
-            conf_rels+=("$rel")
-        fi
-    done < <(find "$src" -type f "${find_excludes[@]}" 2>/dev/null)
+        _classify "$rel" "$target" "$src/$rel"
+        case "$CLASS" in
+            new)      new_rels+=("$rel") ;;
+            same)     SETTLED_HASH["$rel"]=$(_file_hash "$target") ;;
+            update)   upd_rels+=("$rel") ;;
+            replace)  upd_rels+=("$rel"); backup_first["$rel"]=1 ;;
+            keep)     STAT_KEPT=$((STAT_KEPT + 1)) ;;
+            conflict) conf_rels+=("$rel") ;;
+        esac
+    done
 
     # Say what is about to happen before asking anything.
     if [[ "$ON_CONFLICT" == "ask" && "$DRY_RUN" != true && "${#conf_rels[@]}" -gt 0 ]]; then
@@ -553,6 +636,11 @@ deploy_tree() {
             continue
         fi
         mkdir -p "$(dirname "$target")"
+        if [[ -n "${backup_first[$rel]:-}" ]]; then
+            bak=$(_backup_path "$target")
+            cp -p "$target" "$bak"
+            log "Replaced: $target (backup: $(basename "$bak"))"
+        fi
         cp -p "$src/$rel" "$target"
         DEPLOYED_WRITTEN+=("$rel")
         STAT_UPDATED=$((STAT_UPDATED + 1))
@@ -570,6 +658,8 @@ deploy_tree() {
         handle_conflict "$src/$rel" "$target"
         [[ "$CONFLICT_WROTE" == true ]] && DEPLOYED_WRITTEN+=("$rel")
         [[ "$CONFLICT_QUIT" == true ]] && break
+        # You decided about this repo version; ask again only when it changes.
+        SETTLED_HASH["$rel"]=$(_file_hash "$src/$rel")
     done
     return 0
 }
@@ -619,24 +709,29 @@ manifest_finish() {
         done < "$MANIFEST_PRIOR"
     fi
 
-    local rel target w written mtime h
+    local rel target mtime h
+    local -A written=()
+    for rel in ${DEPLOYED_WRITTEN[@]+"${DEPLOYED_WRITTEN[@]}"}; do written["$rel"]=1; done
     for rel in ${DEPLOYED_RELS[@]+"${DEPLOYED_RELS[@]}"}; do
         target="$dst/$rel"
         [[ -f "$target" ]] || continue
         should_ignore "$rel" "$target" && continue
-        written=false
-        for w in ${DEPLOYED_WRITTEN[@]+"${DEPLOYED_WRITTEN[@]}"}; do
-            [[ "$w" == "$rel" ]] && { written=true; break; }
-        done
         h=""
-        if [[ "$written" == true ]]; then
+        if [[ -n "${written[$rel]:-}" ]]; then
             mtime=$(stat -c %y "$target" 2>/dev/null || echo 0)
             h=$(_file_hash "$target")
         elif [[ -n "${prior_map[$rel]+x}" ]]; then
             mtime="${prior_map[$rel]}"
             # Never re-bless an untouched-by-us file with a hash of the user's
             # edit: carry the prior hash, or keep the legacy mtime-only line.
-            h="${prior_hash[$rel]:-}"
+            # A settled file records the repo version it was compared with; the
+            # mtime stays the deploy-time one, so prune still sees your edit.
+            h="${SETTLED_HASH[$rel]:-${prior_hash[$rel]:-}}"
+        elif [[ -n "${SETTLED_HASH[$rel]:-}" && "$(_file_hash "$target")" == "${SETTLED_HASH[$rel]}" ]]; then
+            # Already identical to the repo before we ever wrote it: remember
+            # the content, but "-" never matches an mtime, so never prune it.
+            mtime="-"
+            h="${SETTLED_HASH[$rel]}"
         else
             continue
         fi
@@ -658,23 +753,16 @@ prune_stale() {
     [[ "$NO_PRUNE" == true ]] && return 0
     [[ -f "$prior" ]] || return 0
 
-    local p_rel p_mtime p_hash target c_rel c_dummy c_rest c_found now_mtime
+    local p_rel p_mtime p_hash target c_rel c_rest now_mtime
+    local -A still=()
+    if [[ -n "$current" && -f "$current" ]]; then
+        while IFS=$'\t' read -r c_rel c_rest; do still["$c_rel"]=1; done < "$current"
+    else
+        # No current-manifest file (dry-run): use this run's deploy list.
+        for c_rel in ${DEPLOYED_RELS[@]+"${DEPLOYED_RELS[@]}"}; do still["$c_rel"]=1; done
+    fi
     while IFS=$'\t' read -r p_rel p_mtime p_hash; do
-        [[ -z "$p_rel" ]] && continue
-        # Still produced by this run's deploy? Then nothing to do.
-        c_found=false
-        if [[ -n "$current" && -f "$current" ]]; then
-            while IFS=$'\t' read -r c_rel c_dummy c_rest; do
-                [[ "$c_rel" == "$p_rel" ]] && { c_found=true; break; }
-            done < "$current"
-        else
-            # No current-manifest file (dry-run): DEPLOYED_RELS is still
-            # populated by deploy_tree (and manual section loops).
-            for c_rel in ${DEPLOYED_RELS[@]+"${DEPLOYED_RELS[@]}"}; do
-                [[ "$c_rel" == "$p_rel" ]] && { c_found=true; break; }
-            done
-        fi
-        [[ "$c_found" == true ]] && continue
+        [[ -z "$p_rel" || -n "${still[$p_rel]:-}" ]] && continue
         target="$dst/$p_rel"
         [[ -f "$target" ]] || continue
         should_ignore "$p_rel" "$target" && continue
@@ -854,6 +942,7 @@ deploy_core() {
     install_pkg cli11
     install_pkg jemalloc
 
+    install_queued_pkgs
     enable_pipewire
 }
 
@@ -861,7 +950,7 @@ deploy_core() {
 # Packages alone don't produce sound: PipeWire runs as per-user systemd units.
 # Skipped with --no-install so headless GUI deploys stay side-effect free.
 enable_pipewire() {
-    if [[ "$NO_INSTALL" == true ]]; then
+    if [[ "$NO_INSTALL" == true || "$DRY_RUN" == true ]]; then
         return 0
     fi
     if [[ $EUID -eq 0 ]]; then
@@ -993,49 +1082,9 @@ deploy_hyprland() {
     if [[ -d "$REPO_DIR/hyprland/.config/caelestia" ]]; then
         local csrc="$REPO_DIR/hyprland/.config/caelestia"
         local cdst="$HOME/.config/caelestia"
-        [[ "$DRY_RUN" != true ]] && mkdir -p "$cdst"
         manifest_begin "$cdst"
-        DEPLOYED_RELS=()
-        DEPLOYED_WRITTEN=()
-        local f rel target
-        while IFS= read -r f; do
-            rel="${f#"$csrc"/}"
-            target="$cdst/$rel"
-            # Never overwrite shell.json — it's user-specific
-            [[ "$rel" == "shell.json" || "$rel" == "shell.json.bak" ]] && continue
-            if should_ignore "$rel" "$target"; then continue; fi
-            if [[ ! -f "$target" ]]; then
-                if [[ "$DRY_RUN" == true ]]; then
-                    echo -e "  ${BLUE}[dry-run]${NC} Would create: $target"
-                else
-                    mkdir -p "$(dirname "$target")"
-                    cp -p "$f" "$target"
-                    DEPLOYED_WRITTEN+=("$rel")
-                fi
-            elif ! cmp -s "$f" "$target" 2>/dev/null; then
-                # Existing + differs: copy when safe, else conflict modes
-                # (same decision as deploy_tree — old update.sh did this too).
-                if [[ "$FORCE" == true ]] || \
-                   [[ "$(stat -c %Y "$target" 2>/dev/null || echo 0)" -le "$(stat -c %Y "$f" 2>/dev/null || echo 0)" ]]; then
-                    if [[ "$DRY_RUN" == true ]]; then
-                        echo -e "  ${BLUE}[dry-run]${NC} Would update: $target"
-                    else
-                        cp -p "$f" "$target"
-                        DEPLOYED_WRITTEN+=("$rel")
-                    fi
-                else
-                    if [[ "$DRY_RUN" == true ]]; then
-                        echo -e "  ${YELLOW}[dry-run]${NC} Would conflict: $target"
-                    else
-                        handle_conflict "$f" "$target"
-                        if [[ "$CONFLICT_WROTE" == true ]]; then
-                            DEPLOYED_WRITTEN+=("$rel")
-                        fi
-                    fi
-                fi
-            fi
-            DEPLOYED_RELS+=("$rel")
-        done < <(find "$csrc" -type f 2>/dev/null)
+        # shell.json is yours, never deployed over.
+        deploy_tree "$csrc" "$cdst" -not -name "shell.json" -not -name "shell.json.bak"
         manifest_finish "$cdst"
     fi
 
@@ -1057,10 +1106,19 @@ deploy_hyprland() {
     fi
 
     # Set permissions
-    chmod +x "$HOME/.config/hypr/hyprland/scripts/"* &>/dev/null || true
-    chmod +x "$HOME/.config/hypr/hyprland/scripts/ai/"* &>/dev/null || true
+    if [[ "$DRY_RUN" != true ]]; then
+        chmod +x "$HOME/.config/hypr/hyprland/scripts/"* &>/dev/null || true
+        chmod +x "$HOME/.config/hypr/hyprland/scripts/ai/"* &>/dev/null || true
+    fi
 
     log "Hyprland config deployed."
+}
+
+deploy_single() { # $1=src dir $2=dst dir $3=file name
+    [[ -f "$1/$3" ]] || return 0
+    manifest_begin "$2"
+    deploy_files "$1" "$2" "$3"
+    manifest_finish "$2"
 }
 
 deploy_shell_extras() {
@@ -1074,6 +1132,7 @@ deploy_shell_extras() {
     install_pkg foot
     install_pkg fuzzel
     install_pkg wlogout
+    install_queued_pkgs
 
     log "Deploying shell extras configs..."
 
@@ -1085,49 +1144,9 @@ deploy_shell_extras() {
         manifest_finish "$HOME/.config/fish"
     fi
 
-    # Starship prompt — single-file dst: the manifest in ~/.config records
-    # only starship.toml, so pruning can never touch anything else there.
-    manifest_begin "$HOME/.config"
-    DEPLOYED_RELS=()
-    DEPLOYED_WRITTEN=()
-    if [[ -f "$REPO_DIR/configs/.config/starship.toml" ]]; then
-        local starship_src="$REPO_DIR/configs/.config/starship.toml"
-        local starship_target="$HOME/.config/starship.toml"
-        if [[ ! -f "$starship_target" ]]; then
-            if [[ "$DRY_RUN" == true ]]; then
-                echo -e "  ${BLUE}[dry-run]${NC} Would create: $starship_target"
-            else
-                mkdir -p "$HOME/.config"
-                cp -p "$starship_src" "$starship_target"
-                DEPLOYED_WRITTEN+=("starship.toml")
-                log "  Starship config deployed."
-            fi
-        elif should_ignore "starship.toml" "$starship_target"; then
-            :
-        elif ! cmp -s "$starship_src" "$starship_target" 2>/dev/null; then
-            if [[ "$FORCE" == true ]] || \
-               [[ "$(stat -c %Y "$starship_target" 2>/dev/null || echo 0)" -le "$(stat -c %Y "$starship_src" 2>/dev/null || echo 0)" ]]; then
-                if [[ "$DRY_RUN" == true ]]; then
-                    echo -e "  ${BLUE}[dry-run]${NC} Would update: $starship_target"
-                else
-                    cp -p "$starship_src" "$starship_target"
-                    DEPLOYED_WRITTEN+=("starship.toml")
-                    log "  Starship config updated."
-                fi
-            else
-                if [[ "$DRY_RUN" == true ]]; then
-                    echo -e "  ${YELLOW}[dry-run]${NC} Would conflict: $starship_target"
-                else
-                    handle_conflict "$starship_src" "$starship_target"
-                    if [[ "$CONFLICT_WROTE" == true ]]; then
-                        DEPLOYED_WRITTEN+=("starship.toml")
-                    fi
-                fi
-            fi
-        fi
-        DEPLOYED_RELS=("starship.toml")
-    fi
-    manifest_finish "$HOME/.config"
+    # Single files in shared directories: the manifest there lists only them,
+    # so pruning can never touch anything else.
+    deploy_single "$REPO_DIR/configs/.config" "$HOME/.config" starship.toml
 
     # App configs: btop, cava, kitty, foot, fuzzel, wlogout, fontconfig
     local app_configs=(btop cava kitty foot fuzzel wlogout fontconfig nvim)
@@ -1139,50 +1158,10 @@ deploy_shell_extras() {
         fi
     done
 
-    # Fish-guide binary — single-file dst: manifest records only fish-guide.
-    manifest_begin "$HOME/.local/share/bin"
-    DEPLOYED_RELS=()
-    DEPLOYED_WRITTEN=()
-    if [[ -f "$REPO_DIR/configs/.local/share/bin/fish-guide" ]]; then
-        local fish_guide_src="$REPO_DIR/configs/.local/share/bin/fish-guide"
-        local fish_guide_target="$HOME/.local/share/bin/fish-guide"
-        if [[ ! -f "$fish_guide_target" ]]; then
-            if [[ "$DRY_RUN" == true ]]; then
-                echo -e "  ${BLUE}[dry-run]${NC} Would create: $fish_guide_target"
-            else
-                mkdir -p "$HOME/.local/share/bin"
-                cp -p "$fish_guide_src" "$fish_guide_target"
-                DEPLOYED_WRITTEN+=("fish-guide")
-                chmod +x "$fish_guide_target"
-                log "  fish-guide installed."
-            fi
-        elif should_ignore "fish-guide" "$fish_guide_target"; then
-            :
-        elif ! cmp -s "$fish_guide_src" "$fish_guide_target" 2>/dev/null; then
-            if [[ "$FORCE" == true ]] || \
-               [[ "$(stat -c %Y "$fish_guide_target" 2>/dev/null || echo 0)" -le "$(stat -c %Y "$fish_guide_src" 2>/dev/null || echo 0)" ]]; then
-                if [[ "$DRY_RUN" == true ]]; then
-                    echo -e "  ${BLUE}[dry-run]${NC} Would update: $fish_guide_target"
-                else
-                    cp -p "$fish_guide_src" "$fish_guide_target"
-                    chmod +x "$fish_guide_target"
-                    DEPLOYED_WRITTEN+=("fish-guide")
-                    log "  fish-guide updated."
-                fi
-            else
-                if [[ "$DRY_RUN" == true ]]; then
-                    echo -e "  ${YELLOW}[dry-run]${NC} Would conflict: $fish_guide_target"
-                else
-                    handle_conflict "$fish_guide_src" "$fish_guide_target"
-                    if [[ "$CONFLICT_WROTE" == true ]]; then
-                        DEPLOYED_WRITTEN+=("fish-guide")
-                    fi
-                fi
-            fi
-        fi
-        DEPLOYED_RELS=("fish-guide")
+    deploy_single "$REPO_DIR/configs/.local/share/bin" "$HOME/.local/share/bin" fish-guide
+    if [[ "$DRY_RUN" != true && -f "$HOME/.local/share/bin/fish-guide" ]]; then
+        chmod +x "$HOME/.local/share/bin/fish-guide"
     fi
-    manifest_finish "$HOME/.local/share/bin"
 
     log "Shell extras deployed."
 }
@@ -1239,7 +1218,7 @@ qs_screencopy_present() {
     return 1
 }
 
-rebuild_quickshell() {
+build_quickshell_from_source() {
     log "Rebuilding Quickshell from source (screencopy enabled)..."
     local src="${QUICKSHELL_SRC:-$HOME/quickshell}"
     if [[ ! -d "$src" ]]; then
@@ -1272,6 +1251,39 @@ rebuild_quickshell() {
         warn "Screencopy module still missing after rebuild."
         return 1
     fi
+}
+
+# A quickshell in /usr/local/bin (from an old source build) wins over the
+# packaged one on PATH and silently stays on the Qt it was built for.
+check_shadowed_quickshell() {
+    local active
+    active=$(command -v quickshell 2>/dev/null || true)
+    [[ "$active" == /usr/local/bin/quickshell && -x /usr/bin/quickshell ]] || return 0
+    warn "An old source build hides the packaged Quickshell: $active"
+    warn "  sudo mv /usr/local/bin/quickshell /usr/local/bin/quickshell.old"
+    warn "  sudo rm /usr/local/bin/qs    # link to the same old build"
+    warn "Then restart the shell. The packaged one is /usr/bin/quickshell."
+}
+
+# Prefer rebuilding the package: a source build lands in /usr/local, where no
+# package manager updates it.
+rebuild_quickshell() {
+    local helper
+    helper=$(aur_helper)
+    if [[ "$DRY_RUN" == true ]]; then
+        echo -e "  ${BLUE}[dry-run]${NC} Would rebuild Quickshell"
+        return 0
+    fi
+    if [[ -n "$helper" ]]; then
+        log "Rebuilding the quickshell-git package with $helper..."
+        "$helper" -S --rebuild --noconfirm quickshell-git || {
+            warn "Rebuilding quickshell-git failed."
+            return 1
+        }
+    else
+        build_quickshell_from_source || return 1
+    fi
+    check_shadowed_quickshell
 }
 
 # ── C++ plugin build (one flow for install/update/build) ─────────────────────
@@ -1408,11 +1420,9 @@ cmd_build() {
         warn "Running as root. Run as a normal user instead."
         exit 1
     fi
-    if [[ "$DRY_RUN" != true ]]; then
-        log "Checking sudo access... (you may be prompted)"
-        sudo -v || err "sudo required."
-    fi
+    ensure_sudo
     build_plugin
+    if [[ "$REBUILD_QS" == true ]]; then rebuild_quickshell; fi
 }
 
 # ── Read-only status check for GUI integration ───────────────────────────────
@@ -1425,18 +1435,31 @@ cmd_check() {
         return 2
     }
 
-    local branch remote_sha ahead behind dirty stale
-    branch=$(git -C "$REPO_DIR" branch --show-current 2>/dev/null || echo "unknown")
+    local branch remote_sha="" ahead=0 behind=0 dirty stale base="" error=""
+    branch=$(git -C "$REPO_DIR" branch --show-current 2>/dev/null || true)
 
-    # Remote tip without fetching (read-only). Fall back to the last-fetched
-    # remote-tracking ref when offline or when the branch has no upstream.
-    remote_sha=$(git -C "$REPO_DIR" ls-remote origin "$branch" 2>/dev/null | awk '{print $1}')
+    if [[ -z "$branch" ]]; then
+        error="not on a branch"
+    elif ! remote_sha=$(GIT_TERMINAL_PROMPT=0 git -C "$REPO_DIR" ls-remote origin "refs/heads/$branch" 2>/dev/null); then
+        error="could not reach origin"
+    fi
+    remote_sha="${remote_sha%%[[:space:]]*}"
+
     if [[ -n "$remote_sha" ]]; then
-        ahead=$(git -C "$REPO_DIR" rev-list --count "$remote_sha"..HEAD 2>/dev/null || echo 0)
-        behind=$(git -C "$REPO_DIR" rev-list --count HEAD.."$remote_sha" 2>/dev/null || echo 0)
-    else
-        ahead=$(git -C "$REPO_DIR" rev-list --count '@{u}'..HEAD 2>/dev/null || echo 0)
-        behind=$(git -C "$REPO_DIR" rev-list --count HEAD..'@{u}' 2>/dev/null || echo 0)
+        base="$remote_sha"
+        # Commits we do not have cannot be counted. Get the objects only: no
+        # ref moves and FETCH_HEAD stays, so this is still read-only.
+        if ! git -C "$REPO_DIR" cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+            GIT_TERMINAL_PROMPT=0 git -C "$REPO_DIR" fetch --quiet --no-tags --no-write-fetch-head \
+                --refmap= origin "refs/heads/$branch" 2>/dev/null || true
+        fi
+    elif git -C "$REPO_DIR" rev-parse -q --verify '@{u}' >/dev/null 2>&1; then
+        base='@{u}'   # offline: the last fetched state is the best we have
+    fi
+    if [[ -n "$base" ]]; then
+        ahead=$(git -C "$REPO_DIR" rev-list --count "$base"..HEAD 2>/dev/null || echo 0)
+        # Still unknown? Then there is at least one commit we are missing.
+        behind=$(git -C "$REPO_DIR" rev-list --count HEAD.."$base" 2>/dev/null || echo 1)
     fi
 
     if [[ -n "$(git -C "$REPO_DIR" status --porcelain 2>/dev/null)" ]]; then
@@ -1458,6 +1481,10 @@ cmd_check() {
     echo "BEHIND=$behind"
     echo "DIRTY=$dirty"
     echo "PLUGINS_STALE=$stale"
+    if [[ -n "$error" ]]; then
+        echo "ERROR=$error"
+        return 2
+    fi
 
     if [[ "$behind" != "0" || "$stale" == "true" ]]; then
         return 1
@@ -1474,36 +1501,57 @@ detect_sections() {
 
     [[ -d "$HOME/.config/hypr/hyprland" ]] && SECTION_HYPRLAND=true
     [[ -d "$HOME/.config/quickshell/caelestia" && ! -L "$HOME/.config/quickshell/caelestia" ]] && SECTION_QUICKSHELL=true
-    [[ -d "$HOME/.config/fish" ]] && SECTION_SHELL_EXTRAS=true
+    # Not just "fish exists": plenty of people have their own fish config, and
+    # this section also deploys kitty, btop, nvim and others.
+    [[ -f "$HOME/.config/fish/.deploy-manifest" ]] && SECTION_SHELL_EXTRAS=true
     # explicit 0: an empty HOME must not abort the caller under `set -e`
     return 0
 }
 
 # ── Git pull (ported from update.sh) ─────────────────────────────────────────
 git_pull_latest() {
-    if [[ -d "$REPO_DIR/.git" ]]; then
-        cd "$REPO_DIR"
-        log "Fetching latest changes..."
-        git fetch origin 2>/dev/null || warn "Failed to fetch from origin."
+    git -C "$REPO_DIR" rev-parse --git-dir &>/dev/null || return 0
+    # Set when this process was started by the installer that just pulled.
+    [[ -z "${CAELESTIA_PULLED:-}" ]] || return 0
 
-        local stash=false
-        if ! git diff --quiet || ! git diff --cached --quiet; then
-            log "Stashing local changes..."
-            git stash push -m "auto-stash before update" &>/dev/null
-            stash=true
-        fi
-
-        local current_branch
-        current_branch=$(git branch --show-current)
-        log "Pulling latest on '$current_branch'..."
-        git pull origin "$current_branch" --no-rebase 2>/dev/null || warn "Failed to pull automatically."
-
-        if [[ "$stash" == "true" ]]; then
-            log "Restoring stashed changes..."
-            git stash pop &>/dev/null || warn "Failed to pop stash"
-        fi
-        echo ""
+    if [[ -n "$(git -C "$REPO_DIR" ls-files --unmerged)" ]]; then
+        err "$REPO_DIR has unresolved merge conflicts. Resolve them, then update again."
     fi
+    local branch before out
+    branch=$(git -C "$REPO_DIR" branch --show-current)
+    if [[ -z "$branch" ]]; then
+        warn "The repo is not on a branch; deploying the current checkout."
+        return 0
+    fi
+
+    log "Fetching latest changes..."
+    if ! out=$(git -C "$REPO_DIR" fetch origin "$branch" 2>&1); then
+        warn "Could not fetch '$branch' from origin; deploying the current checkout."
+        echo "$out" | tail -n 3
+        return 0
+    fi
+    before=$(git -C "$REPO_DIR" rev-parse HEAD)
+    if git -C "$REPO_DIR" merge-base --is-ancestor FETCH_HEAD HEAD; then
+        log "Repository already up to date."
+        return 0
+    fi
+
+    log "Merging the latest '$branch'..."
+    # Nothing is deployed from a tree that did not merge cleanly: conflict
+    # markers in a live config break the desktop.
+    if ! out=$(git -C "$REPO_DIR" merge --no-edit FETCH_HEAD 2>&1); then
+        echo "$out" | tail -n 12
+        git -C "$REPO_DIR" merge --abort &>/dev/null || true
+        err "Could not merge the update with your changes in $REPO_DIR; nothing was deployed. Commit or resolve them there, then update again."
+    fi
+
+    if ! git -C "$REPO_DIR" diff --quiet "$before" HEAD -- install.sh; then
+        log "The installer itself was updated; continuing with the new one."
+        local args=(${ORIG_ARGS[@]+"${ORIG_ARGS[@]}"})
+        [[ "${#args[@]}" -gt 0 ]] || args=(--update)
+        CAELESTIA_PULLED=1 exec bash "$REPO_DIR/install.sh" "${args[@]}"
+    fi
+    echo ""
 }
 
 # ── Safety backup (ported from update.sh) ────────────────────────────────────
@@ -1536,25 +1584,48 @@ cmd_install() {
             warn "Running as root. Run as a normal user — the script will ask for sudo when needed."
             exit 1
         fi
-        log "Checking sudo access... (you may be prompted)"
-        sudo -v || err "sudo required."
+        ensure_sudo
         deploy_core
     fi
-
-    deploy_hyprland
-    deploy_shell_extras
-    deploy_quickshell
-
-    if [[ "$NO_INSTALL" != true ]]; then
-        build_plugin
-        if [[ "$REBUILD_QS" == true ]]; then
-            rebuild_quickshell
-        elif ! qs_screencopy_present; then
-            warn "Quickshell screencopy module not found (overview/picker will be broken)."
-            warn "Re-run with --rebuild-quickshell to rebuild it from source."
-        fi
-    fi
+    install_sections
     log "Deployment complete!"
+    report_failed_pkgs
+}
+
+ensure_sudo() {
+    [[ "$DRY_RUN" != true ]] && has_tty || return 0
+    log "Checking sudo access... (you may be prompted)"
+    command sudo -v || err "sudo required."
+}
+
+# Everything after the core packages, for the sections that are switched on.
+install_sections() {
+    [[ "${SEL[hyprland]}" == 1 ]] && deploy_hyprland
+    [[ "${SEL[shell_extras]}" == 1 ]] && deploy_shell_extras
+    if [[ "${SEL[quickshell]}" == 1 ]]; then
+        # Plugin first: QML that uses a type the installed plugin lacks breaks
+        # the running shell, so a failed build must stop before the QML lands.
+        if [[ "$NO_INSTALL" != true ]]; then
+            build_plugin || err "Plugin build failed; the shell config was left as it was."
+        fi
+        deploy_quickshell
+    fi
+    if [[ "$NO_INSTALL" != true ]]; then
+        if [[ "$REBUILD_QS" == true ]]; then
+            rebuild_quickshell || warn "Quickshell was not rebuilt."
+        elif [[ "$DRY_RUN" != true ]] && ! qs_screencopy_present; then
+            warn "Quickshell screencopy module not found (overview/picker will be broken)."
+            warn "Fix it with: ./install.sh --rebuild-quickshell"
+        fi
+        check_shadowed_quickshell
+    fi
+    return 0
+}
+
+report_failed_pkgs() {
+    [[ "${#FAILED_PKGS[@]}" -eq 0 ]] && return 0
+    warn "These packages could not be installed: ${FAILED_PKGS[*]}"
+    return 1
 }
 
 cmd_update() {
@@ -1569,12 +1640,21 @@ cmd_update() {
     detect_sections
     [[ "$SECTION_HYPRLAND" == true ]] && log "Detected: Hyprland config" || warn "Not found: Hyprland config (~/.config/hypr/hyprland) — skipping"
     [[ "$SECTION_QUICKSHELL" == true ]] && log "Detected: Quickshell config" || warn "Not found: Quickshell config (~/.config/quickshell/caelestia) — skipping"
-    [[ "$SECTION_SHELL_EXTRAS" == true ]] && log "Detected: Shell extras (fish)" || warn "Not found: Shell extras (~/.config/fish) — skipping"
+    [[ "$SECTION_SHELL_EXTRAS" == true ]] && log "Detected: Shell extras (fish)" || warn "Shell extras were not installed by this repo — skipping (add them with --install)"
     echo ""
 
     # --dry-run promises "change nothing": never touch the host repo's git state.
-    [[ "$DRY_RUN" != true && -d "$REPO_DIR/.git" ]] && git_pull_latest
+    [[ "$DRY_RUN" != true ]] && git_pull_latest
     [[ "$BACKUP" == true ]] && backup_targets
+
+    # User-passed --no-install also skips the plugin build (show_usage's
+    # "skip packages + plugin build" contract); otherwise rebuild-if-changed.
+    # Before any config is written: see install_sections.
+    local stamp="$REPO_DIR/build/.plugin_build_stamp" stamp_before
+    stamp_before=$(stat -c %y "$stamp" 2>/dev/null || true)
+    if [[ "$SECTION_QUICKSHELL" == true && "$NO_INSTALL_USER" != true ]]; then
+        build_plugin_if_changed || err "Plugin build failed; no configs were changed."
+    fi
 
     # Update never installs packages: force NO_INSTALL for the deployers only.
     # UPDATE_QUIET silences install_pkg's skip-log wording, which would blame a
@@ -1589,10 +1669,10 @@ cmd_update() {
     NO_INSTALL=$saved_no_install
     UPDATE_QUIET=$saved_update_quiet
 
-    # User-passed --no-install also skips the plugin build (show_usage's
-    # "skip packages + plugin build" contract); otherwise rebuild-if-changed.
-    if [[ "$SECTION_QUICKSHELL" == true && "$NO_INSTALL_USER" != true ]]; then
-        build_plugin_if_changed
+    if [[ "$REBUILD_QS" == true ]]; then
+        rebuild_quickshell || warn "Quickshell was not rebuilt."
+    else
+        check_shadowed_quickshell
     fi
 
     if [[ "$DRY_RUN" != true ]] && command -v hyprctl &>/dev/null && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
@@ -1600,6 +1680,9 @@ cmd_update() {
         hyprctl reload &>/dev/null || true
     fi
     report_update_summary
+    if [[ "$(stat -c %y "$stamp" 2>/dev/null || true)" != "$stamp_before" ]]; then
+        log "The plugin was rebuilt: restart the shell to load it (./restart.sh)."
+    fi
     log "Update complete!"
 }
 
@@ -1635,19 +1718,8 @@ cmd_install_interactive() {
                     echo ""
 
                     deploy_core
-                    if [[ "$REBUILD_QS" == true ]]; then
-                        rebuild_quickshell
-                    elif ! qs_screencopy_present; then
-                        warn "Quickshell screencopy module not found (overview/picker will be broken)."
-                        read -r -p "Rebuild Quickshell from source now? [Y/n]: " _rb
-                        if [[ "${_rb,,}" != "n" ]]; then rebuild_quickshell; fi
-                    fi
-                    [[ "${SEL[hyprland]}" == "1" ]] && deploy_hyprland
-                    [[ "${SEL[shell_extras]}" == "1" ]] && deploy_shell_extras
-                    [[ "${SEL[quickshell]}" == "1" ]] && deploy_quickshell
-
-                    # Build C++ plugin (required for the Caelestia QML module)
-                    build_plugin
+                    install_sections
+                    report_failed_pkgs || true
 
                     echo ""
                     c_green "═══════════════════════════════════════════════"
@@ -1718,15 +1790,16 @@ case "$MODE" in
         if cmd_check; then exit 0; else exit $?; fi
         ;;
     install)
-        if [[ "$NON_INTERACTIVE" == true ]]; then cmd_install; else
+        if [[ "$NON_INTERACTIVE" == true || "$DRY_RUN" == true ]]; then cmd_install; else
             # interactive: root/sudo check then section menu
             [[ $EUID -eq 0 ]] && { warn "Run as a normal user."; exit 1; }
-            sudo -v || err "sudo required."
+            ensure_sudo
             cmd_install_interactive
         fi
         ;;
     update)  cmd_update ;;
     build)   cmd_build ;;
+    quickshell) rebuild_quickshell ;;
 esac
 exit 0
 fi

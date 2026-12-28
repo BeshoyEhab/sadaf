@@ -71,9 +71,9 @@ for s in deploy.sh restart.sh merge-upstream.sh test-notifs.sh; do
         && echo "  PASS CI covers $s" \
         || { echo "  FAIL CI omits $s"; FAIL=1; }
 done
-grep -q 'ENABLE_MODULES="plugin;m3shapes"' "$REPO_DIR/build-plugin.sh" \
-    && echo "  PASS build-plugin.sh builds full module set" \
-    || { echo "  FAIL build-plugin.sh ships incomplete plugin"; FAIL=1; }
+grep -q 'ENABLE_MODULES="plugin;m3shapes"' "$REPO_DIR/install.sh" \
+    && echo "  PASS plugin build ships full module set" \
+    || { echo "  FAIL plugin build ships incomplete plugin"; FAIL=1; }
 
 if [[ $FAIL -ne 0 ]]; then
     echo "RESULT: FAIL (red - remaining items open)"

@@ -3,7 +3,8 @@
 # Usage: ./deploy.sh          — deploy QML only, restart shell
 #        ./deploy.sh --build  — also rebuild C++ plugin (for barconfig.hpp changes)
 #
-# Syncs every *.qml under shell/ (except shell/plugin/) into the running
+# Syncs every QML/JS file under shell/ (except shell/plugin/ and the vendored
+# shell/upstream/) into the running
 # config, so newly added/renamed files are deployed and files deleted from
 # the repo are removed from the running config. No manual file list to drift.
 
@@ -28,7 +29,8 @@ while IFS= read -r src_file; do
     mkdir -p "$(dirname "$dst_file")"
     cp "$src_file" "$dst_file"
     deployed=$((deployed + 1))
-done < <(find "$SRC" -name "*.qml" -not -path "$SRC/plugin/*")
+done < <(find "$SRC" -type f \( -name "*.qml" -o -name "*.js" -o -name "qmldir" \) \
+    -not -path "$SRC/plugin/*" -not -path "$SRC/upstream/*" -not -path "$SRC/build/*")
 echo "Deployed $deployed files."
 
 echo "Removing stale files..."

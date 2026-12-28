@@ -3,7 +3,7 @@
 [![OS](https://img.shields.io/badge/OS-Arch%20Linux-blue?logo=arch-linux&logoColor=white)](https://archlinux.org/)
 [![WM](https://img.shields.io/badge/WM-Hyprland%20%28v0.55%2B%29-ff69b4?logo=wayland&logoColor=white)](https://github.com/hyprwm/Hyprland)
 [![Shell](https://img.shields.io/badge/Shell-Quickshell-9c27b0?logo=qt&logoColor=white)](https://github.com/outfoxxed/quickshell)
-[![License](https://img.shields.io/badge/License-GPL--3.0-green)](LICENSE)
+[![License](https://img.shields.io/badge/License-GPL--3.0-green)](shell/LICENSE)
 
 Welcome to **custom-caelestia**, a unified, high-performance, and visually gorgeous desktop environment. This configuration merges the beauty, theming, and animations of the **Caelestia Shell** with the extreme speed, productivity utilities, and keybindings of **End-4's illogical-impulse**.
 
@@ -48,7 +48,7 @@ Unlike traditional dotfile setups that overwrite personal modifications, **custo
 *   **Global Defaults** (Tracked in Git): Found in `./hyprland/.config/hypr/` and `./shell/`. These are the core templates updated by the community.
 *   **User Customizations** (Ignored by Git): Kept locally in `~/.config/hypr/custom/` and `~/.config/caelestia/shell.json`. This is where you put your keyboard layouts, screen scales, custom startups, or hardware-specific scripts (e.g., custom `lights`, `mic`, or `camera` scripts).
 
-During updates and installation, the installer **automatically stashes** your user customizations to `/tmp`, deploys the latest global templates, and then **safely restores** your private files.
+During an update, a file you edited is kept unless the repo version of that same file changed too. Then you are asked, or, with `--non-interactive`, the repo version is used and yours is saved next to it as `<file>.bak-<timestamp>`. Files listed in `.updateignore` are never touched.
 
 You can skip files from updates via `.updateignore`. The script reads from:
 - `$REPO/.updateignore` — project-wide ignores
@@ -81,15 +81,15 @@ The workspace overview, area picker, and lock-screen capture use Quickshell's
 `ScreencopyView` (`Quickshell/Wayland/_Screencopy` QML module), which is compiled
 into Quickshell itself — not into this repo's C++ plugin. If your installed
 `quickshell-git` lacks that module (overview shows nothing), the installer
-detects it and offers a source rebuild. To force it non-interactively:
+detects it and offers a source rebuild. To rebuild only Quickshell:
 
 ```bash
 ./install.sh --rebuild-quickshell
 ```
 
-This clones/updates `~/quickshell` (override with `QUICKSHELL_SRC`), configures
-with `-DDISTRIBUTOR="custom-caelestia"` (screencopy defaults ON), builds, and
-installs. Quickshell must also be rebuilt after every Qt minor release (ABI).
+With `yay` or `paru` this rebuilds the `quickshell-git` package. Without them it
+builds `~/quickshell` (override with `QUICKSHELL_SRC`) from source into
+`/usr/local`, where it takes priority over the packaged one. Quickshell must also be rebuilt after every Qt minor release (ABI).
 
 ### Installation
 ```bash

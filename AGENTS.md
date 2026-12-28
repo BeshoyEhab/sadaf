@@ -207,6 +207,10 @@ Rules that keep it from flickering again:
 - Order: preview rows keep their order, the rest follow AppDb. A preview id that no longer exists is skipped by the merge; a newly installed app is appended.
 - The preview order therefore equals the first rows of the previous session; it converges to the live order on the next settle, and nothing moves mid-open.
 
+## Workspace identity (Hyprland 0.57)
+
+Special workspaces have no numeric `id` since Hyprland 0.57: they all look like 0 or -1. Identify workspaces with `Hypr.wsKey(ws)`, `Hypr.workspaceByKey(key)`, `Hypr.wsKeyForToplevel(t)` and `Hypr.specialNameFor(monitor)` (pure logic in `shell/services/WorkspaceKeys.js`, tests in `tests/workspace_keys_test.js`). A key is the id for a normal workspace and the full name (`special:music`) for a special one, so properties that hold one are `var`, not `int`. Never read `specialWorkspace.id`.
+
 ## Captive portal / portal Wi-Fi
 
 **Symptom:** On cafe/hotel Wi-Fi the sign-in page never loads, NetworkManager never reports `PORTAL`, and the bar/Nexus offer no way to reach the login page.
@@ -361,8 +365,9 @@ symlinks and the Nexus Updates page keep working unchanged.
 | `./install.sh` | Interactive menu (bare flags with no command → `--update`) |
 | `./install.sh --install` | Full install: packages + configs + plugin |
 | `./install.sh --update` | Update deployed configs (auto-detects installed sections) |
-| `./install.sh --check` | Read-only status (`REPO_DIR`/`BRANCH`/`AHEAD`/`BEHIND`/`DIRTY`/`PLUGINS_STALE`); exit 0 = up to date, 1 = updates, 2 = error |
+| `./install.sh --check` | Read-only status (`REPO_DIR`/`BRANCH`/`AHEAD`/`BEHIND`/`DIRTY`/`PLUGINS_STALE`); exit 0 = up to date, 1 = updates, 2 = could not tell (offline, detached HEAD; prints `ERROR=`) |
 | `./install.sh --build` | Rebuild + install the C++ plugin only |
+| `./install.sh --rebuild-quickshell` | Rebuild Quickshell only (the AUR package when a helper exists, else from source) |
 
 Shared flags (apply to any command): `--on-conflict ask|replace|keep|backup|new`,
 `--backup`, `--dry-run`, `--force`, `--force-rebuild`, `--no-prune`, `--no-install`,
@@ -380,6 +385,16 @@ Install sections:
 - **Manifest pruning**: each deploy records `rel<TAB>mtime<TAB>sha256` in `.deploy-manifest`
   inside the target; update deletes files removed from the repo unless `--no-prune`
   (user-modified files are kept and warned about)
+
+### Installer rules that must not regress
+1. **Your edit survives unless the repo version of that file changed too.** The manifest hash is the baseline: repo file == baseline means only the user edited it → kept silently, in every mode. A kept conflict records the repo version it was decided against, so it is asked once per repo change.
+2. **Nothing deploys from a tree that did not merge cleanly.** `git_pull_latest` aborts the merge and exits non-zero; conflict markers must never reach a live config.
+3. **Plugin before QML.** A failed plugin build stops before any config is written.
+4. **Unknown options exit 2.** They used to fall through to a real update (`--dry-rnu`).
+5. **`--dry-run` runs no package, sudo or systemctl command**, for every command.
+6. **Shell extras update only if `~/.config/fish/.deploy-manifest` exists.** A fish directory alone proves nothing, and the section also covers kitty, btop and nvim.
+7. **`/usr/local/bin/quickshell` shadows the packaged binary** and stays on the Qt it was built for; `check_shadowed_quickshell` warns about it.
+8. After a pull that changed `install.sh`, the new script takes over (`CAELESTIA_PULLED`).
 
 ### .updateignore
 File patterns to skip during updates. Read from repo root + user config dirs.

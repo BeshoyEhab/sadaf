@@ -279,12 +279,14 @@ t_update_after_install() {
     # The real (non-dry, non-no-install) update below reaches
     # deploy_system_config: redirect its /etc writes at a temp root and stub
     # sudo/systemctl/busctl so the host is never touched.
+    # A fake repo, because a real update pulls and compiles the plugin.
     _sys_stub_bin "$tmp/bin"
+    _mk_fake_repo "$tmp/repo"; _git_stub "$tmp/bin" "$tmp/git-was-called"
     HOME="$tmp" SYSTEM_CONFIG_ROOT="$tmp/etc" PATH="$tmp/bin:$PATH" \
-        "$SCRIPTS_DIR/install.sh" --install --non-interactive --no-install >/dev/null 2>&1
+        "$tmp/repo/install.sh" --install --non-interactive --no-install >/dev/null 2>&1
     echo "local edit" > "$tmp/.config/hypr/hyprland/CUSTOM_EDIT_MARKER"
     HOME="$tmp" SYSTEM_CONFIG_ROOT="$tmp/etc" PATH="$tmp/bin:$PATH" \
-        "$SCRIPTS_DIR/install.sh" --update --non-interactive >/dev/null 2>&1
+        "$tmp/repo/install.sh" --update --non-interactive >/dev/null 2>&1
     [[ -f "$tmp/.config/hypr/hyprland/CUSTOM_EDIT_MARKER" ]] \
         && ok "update preserves user-created files" || bad "update preserves user-created files"
     rm -rf "$tmp"
@@ -494,7 +496,8 @@ _mk_fake_repo() { # $1 = repo dir
         "$repo/hyprland/.config/caelestia" \
         "$repo/configs/.config/fish" \
         "$repo/configs/.local/share/bin" \
-        "$repo/shell/modules"
+        "$repo/shell/modules" "$repo/shell/plugin/src" "$repo/build"
+    touch "$repo/build/.plugin_build_stamp"   # plugin counts as built
     cp "$SCRIPTS_DIR/install.sh" "$repo/install.sh"
     cp "$SCRIPTS_DIR/update.sh" "$repo/update.sh"
     echo "hypr-v2"     > "$repo/hyprland/.config/hypr/hyprland/hyprland.conf"
@@ -506,6 +509,8 @@ _mk_fake_repo() { # $1 = repo dir
 }
 _seed_sections() { # $1 = HOME dir (creates all three section dirs)
     mkdir -p "$1/.config/hypr/hyprland" "$1/.config/quickshell/caelestia" "$1/.config/fish"
+    # Extras count as installed only when this repo deployed them.
+    touch "$1/.config/fish/.deploy-manifest"
 }
 _git_stub() { # $1 = bin dir; fake git that records every invocation in $2
     mkdir -p "$1"
