@@ -17,6 +17,13 @@ started from Caelestia Shell 2.0.3.
 - **Settings → Plugins** can start and stop each tool, start it at login, and install or
   reinstall it. It also notices a tool that is installed but cannot run, and says why a
   tool did not start.
+- **Settings → Updates** lists what an update contains, shows progress while it runs, and
+  has "Check for problems" and "Undo last update".
+
+### Fixed
+- **Updating from Settings could stop halfway,** leaving a mix of old and new files: the
+  shell reloads when its files change, and that ended the installer. It now runs on its own
+  and reports the result after the reload.
 
 ## [2.1.1] - 2026-12-28
 

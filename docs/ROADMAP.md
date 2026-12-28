@@ -7,15 +7,12 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
   M (several files), L (needs its own plan in `docs/superpowers/plans/`).
 - "Unconfirmed" means it was reported or suspected, but nobody has reproduced it.
 
-**Suggested order:** U1, R2, R3, then whatever you feel like.
+**Suggested order:** U1, S2, then whatever you feel like.
 
 ## Overview
 
 | ID | What | Value | Size |
 |---|---|---|---|
-| **R2** | Show what an update contains before installing it | High | S |
-| **R3** | "Undo last update" and "Check for problems" buttons in Settings | High | M |
-| **R4** | Live progress on the Updates page | Medium | S |
 | **R5** | Uninstall command | Medium | M |
 | **S2** | Start the whole shell in a hidden window as a test | High | M |
 | **S3** | Make shell-script warnings fail the tests | Low | S |
@@ -42,17 +39,6 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 | **C3** | License file at the top of the repo | Medium | S |
 
 ## Updates and releases
-
-**R2. Show what an update contains.** `--check` reports only a count (`BEHIND=2`).
-Listing the commit subjects, in the terminal and on the Updates page, lets you
-decide before installing.
-
-**R3. Undo and doctor buttons.** `./install.sh --rollback` and `--doctor` exist
-only in the terminal. Both belong on Settings → Updates. If the shell will not
-start, the terminal is still the way in, so keep both.
-
-**R4. Live progress.** The Updates page shows the script's result when it ends.
-Plugin builds take a while, so stream the last output line while it runs.
 
 **R5. Uninstall.** The manifests already list every installed file, so an
 uninstaller can remove exactly those, keep files you edited, and put back backups.

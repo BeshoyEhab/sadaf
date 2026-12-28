@@ -8,9 +8,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 - [ ] **U1** Next upstream sync plan, **due by 2027-01-11**
 
 ## Updates and releases
-- [ ] **R2** List what an update contains before installing it
-- [ ] **R3** Settings → Updates: "Undo last update" and "Check for problems"
-- [ ] **R4** Live progress on the Updates page
 - [ ] **R5** `./install.sh --uninstall`
 
 ## Stability
@@ -71,6 +68,8 @@ Built, but never confirmed on a real desktop:
 - [ ] `Ctrl+Alt+Delete` opens the session menu
 
 ## Done recently
+- [x] **R2, R3, R4** Updates page: what is new, live progress, undo, check for problems
+- [x] Updating from Settings no longer stops when the shell reloads
 - [x] **F1** Plugins page: start/stop, start at login, install
 - [x] **P1** Video wallpapers pause when covered, locked or in eco mode
 - [x] Wi-Fi: asks for the password, and shows which network you chose

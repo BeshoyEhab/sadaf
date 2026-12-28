@@ -136,6 +136,19 @@ warn()  { echo -e "${YELLOW}[!]${NC} $1"; }
 err()   { echo -e "${RED}[x]${NC} $1"; exit 1; }
 usage_err() { echo -e "${RED}[x]${NC} $1" >&2; exit 2; }
 has_tty() { { : </dev/tty; } 2>/dev/null; }
+
+# Started by a program (Settings) that reads our output: deploying the shell
+# makes it reload and drop the pipe. Under set -e the next echo would then stop
+# the update halfway, so let a helper that does not mind own the pipe.
+survive_lost_output() {
+    [[ -z "${CAELESTIA_RELAY:-}" && -p /dev/stdout ]] && ! has_tty || return 0
+    export CAELESTIA_RELAY=1
+    local same=false
+    [[ /proc/self/fd/1 -ef /proc/self/fd/2 ]] && same=true
+    # shellcheck disable=SC2261
+    exec > >(trap '' PIPE; while IFS= read -r l || [[ -n "$l" ]]; do printf '%s\n' "$l" 2>/dev/null || :; done)
+    if [[ "$same" == true ]]; then exec 2>&1; fi
+}
 vlog()  { if [[ "$VERBOSE" == true ]]; then echo -e "${CYAN}    $1${NC}"; fi; }
 # Divert a stream to /dev/null when NOT verbose; otherwise keep it live.
 vfd()   { [[ "$VERBOSE" == false ]] && echo "/dev/null" || echo "/dev/stderr"; }
@@ -1652,6 +1665,7 @@ cmd_check() {
     echo "BEHIND=$behind"
     echo "DIRTY=$dirty"
     echo "PLUGINS_STALE=$stale"
+    [[ "$behind" == 0 || -z "$base" ]] || incoming_commits "$base" 30 | sed 's/^/COMMIT=/'
     if [[ -n "$error" ]]; then
         echo "ERROR=$error"
         return 2
@@ -1680,6 +1694,11 @@ detect_sections() {
 }
 
 # ── Git pull (ported from update.sh) ─────────────────────────────────────────
+# Subjects of the commits an update would bring, newest first.
+incoming_commits() { # $1=upstream commit, $2=how many at most
+    git -C "$REPO_DIR" log --no-merges --format='%s' -n "$2" HEAD.."$1" 2>/dev/null || true
+}
+
 git_pull_latest() {
     git -C "$REPO_DIR" rev-parse --git-dir &>/dev/null || return 0
     # Set when this process was started by the installer that just pulled.
@@ -1707,6 +1726,8 @@ git_pull_latest() {
         return 0
     fi
 
+    log "What is new:"
+    incoming_commits FETCH_HEAD 15 | sed 's/^/    /'
     log "Merging the latest '$branch'..."
     # Nothing is deployed from a tree that did not merge cleanly: conflict
     # markers in a live config break the desktop.
@@ -2140,6 +2161,7 @@ load_ignore_patterns
 if [[ "$MODE" == "menu" ]]; then
     show_top_menu
 fi
+survive_lost_output
 
 case "$MODE" in
     check)

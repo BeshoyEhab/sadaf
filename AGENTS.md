@@ -417,6 +417,8 @@ Install sections:
 7. **`/usr/local/bin/quickshell` shadows the packaged binary** and stays on the Qt it was built for; `check_shadowed_quickshell` warns about it.
 8. After a pull that changed `install.sh`, the new script takes over (`CAELESTIA_PULLED`).
 
+9. **Settings never runs a file-changing command through a `Process`.** Deploying makes the shell reload, which drops the output pipe. `shell/services/Updates.qml` runs it in its own session and reads the state from `$XDG_RUNTIME_DIR/caelestia-update`; `survive_lost_output` in `install.sh` covers other callers. `tests/settings_update_test.sh` reproduces the reload.
+
 ### .updateignore
 File patterns to skip during updates. Read from repo root + user config dirs.
 Defaults: `custom/`, `monitors.lua`, `monitors.conf`, `shell.json`, `shell.json.bak`
