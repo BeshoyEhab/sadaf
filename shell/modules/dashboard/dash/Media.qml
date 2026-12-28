@@ -91,13 +91,15 @@ Item {
     StyledText {
         id: album
 
+        visible: Players.active !== null
+
         anchors.top: title.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.topMargin: Tokens.spacing.small
 
         animate: true
         horizontalAlignment: Text.AlignHCenter
-        text: (Players.active?.trackAlbum ?? qsTr("No media")) || qsTr("Unknown album")
+        text: Players.active ? Players.active.trackAlbum || qsTr("Unknown album") : ""
         color: Colours.palette.m3onSurfaceVariant
         font: Tokens.font.body.small
 
@@ -108,13 +110,15 @@ Item {
     StyledText {
         id: artist
 
+        visible: Players.active !== null
+
         anchors.top: album.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.topMargin: Tokens.spacing.small
 
         animate: true
         horizontalAlignment: Text.AlignHCenter
-        text: (Players.active?.trackArtist ?? qsTr("No media")) || qsTr("Unknown artist")
+        text: Players.active ? Players.active.trackArtist || qsTr("Unknown artist") : ""
         color: Colours.palette.m3secondary
 
         width: parent.implicitWidth - Tokens.padding.extraLargeIncreased * 2
@@ -124,7 +128,7 @@ Item {
     ButtonRow {
         id: controls
 
-        anchors.top: artist.bottom
+        anchors.top: Players.active ? artist.bottom : title.bottom
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.topMargin: Tokens.spacing.medium

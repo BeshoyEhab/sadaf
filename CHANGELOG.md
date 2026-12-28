@@ -30,6 +30,8 @@ started from Caelestia Shell 2.0.3.
   The list of keyboard shortcuts can be opened from Settings → Panels.
 
 ### Changed
+- **Dashboard:** the rings say what they measure and how much is used, the time since the start
+  is no longer cut off, and "No media" is shown once.
 - **Settings are sorted anew.** The "Services" page is gone: night light is under Displays, volume
   steps, player and lyrics under Sound, battery and eco mode under Power & lock (was Screen lock),
   and refresh times under Advanced. Notifications have their own page. The desktop clock, music

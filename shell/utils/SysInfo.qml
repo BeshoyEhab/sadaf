@@ -19,6 +19,7 @@ Singleton {
     property bool isDefaultLogo // Only with general.logo set to "caelestia"
 
     property string uptime
+    property string uptimeShort // The two largest units, for narrow places
     readonly property string user: Quickshell.env("USER")
     readonly property string wm: Quickshell.env("XDG_CURRENT_DESKTOP") || Quickshell.env("XDG_SESSION_DESKTOP")
     readonly property string shell: (Quickshell.env("SHELL") || "").split("/").pop()
@@ -135,6 +136,13 @@ Singleton {
             if (minutes > 0 || !str)
                 str += `${str ? ", " : ""}${minutes} minute${minutes === 1 ? "" : "s"}`;
             root.uptime = str;
+
+            if (days > 0)
+                root.uptimeShort = qsTr("%1 d %2 h").arg(days).arg(hours);
+            else if (hours > 0)
+                root.uptimeShort = qsTr("%1 h %2 min").arg(hours).arg(minutes);
+            else
+                root.uptimeShort = qsTr("%1 min").arg(minutes);
         }
     }
 }

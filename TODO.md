@@ -58,10 +58,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
   - [ ] Long descriptions are cut off and cannot be read in full
   - [ ] Status icons: the delete button sits next to the on/off switch
   - [ ] Moving the taskbar to another edge needs a restart
-- [ ] **D6** Dashboard
-  - [ ] "No media" is shown three times
-  - [ ] Uptime and desktop name are cut off
-  - [ ] The usage rings have no names
 - [ ] **D7** Bar popouts
   - [ ] "Open settings" in all of them
   - [ ] The same style of headings, and one name for each thing ("Wireless" or "Wi-Fi")
@@ -109,6 +105,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Panels → Keyboard shortcuts
 
 ## Done recently
+- [x] **D6** Dashboard: names on the usage rings, uptime that fits, "No media" once
 - [x] Settings sorted anew, with plainer words
 - [x] Name and logo: Sadaf
 - [x] Settings: search finds every row, keyboard control, readable greys, visible text boxes

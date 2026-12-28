@@ -7,7 +7,7 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
   M (several files), L (needs its own plan in `docs/superpowers/plans/`).
 - "Unconfirmed" means it was reported or suspected, but nobody has reproduced it.
 
-**Suggested order:** D6 to D9 (small things you see every day), D10, D5 and A1 to A4.
+**Suggested order:** D7 to D9 (small things you see every day), D10, D5 and A1 to A4.
 U1 has a date: 2027-01-11.
 
 ## Overview
@@ -39,7 +39,6 @@ U1 has a date: 2027-01-11.
 | **F17** | Phone link | Medium | L |
 | **D1** | Settings pages: retry buttons, loading and empty states | Medium | S |
 | **D2** | Settings: the rest of the layout | Medium | M |
-| **D6** | Dashboard: repeated, cut-off and unnamed parts | High | S |
 | **D7** | Bar popouts: same headings and a settings link | Medium | S |
 | **D8** | Names under the quick toggles | High | S |
 | **D9** | Small layout faults in the other windows | Medium | S |
@@ -209,8 +208,8 @@ the texts on the Notifications page, headings on the Network page, a few wrong c
 (set by hand with `first`/`last`; working them out in one place would end these mistakes),
 calmer choice rows, long descriptions, and changing the taskbar's edge without a restart.
 
-**D6. Dashboard.** Say "No media" once, show the whole uptime and desktop name, and name
-the usage rings.
+**D6. Dashboard. Done.** The rings have names and numbers (`dash/Resources.qml`), and the
+uptime uses short units (`SysInfo.uptimeShort`).
 
 **D7. Bar popouts.** Give each the same heading style and an "Open settings" link that
 leads to its own page (`PageRegistry` ids).
