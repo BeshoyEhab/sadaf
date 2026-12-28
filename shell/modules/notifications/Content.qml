@@ -53,7 +53,8 @@ Item {
                 height = h;
         }
 
-        return Math.min(((QsWindow.window as QsWindow)?.screen?.height ?? 0) + padding - clampedPadding * 2 - Config.border.thickness, height + padding + clampedPadding);
+        // With the margin above, or the last card loses its bottom edge
+        return Math.min(((QsWindow.window as QsWindow)?.screen?.height ?? 0) + padding - clampedPadding * 2 - Config.border.thickness, height + padding + clampedPadding + anchors.topMargin);
     }
 
     ClippingWrapperRectangle {

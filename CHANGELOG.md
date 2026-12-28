@@ -74,6 +74,7 @@ started from Caelestia Shell 2.0.3.
   web and mail links open; the sidebar used to open any kind.
 - **Clear all** in the sidebar left older notifications that came back after a restart.
 - Urgent notifications were not highlighted in the sidebar.
+- The bottom edge of the last notification popup was cut off.
 - Arabic and Hebrew text is aligned to the right.
 - **Default wallpaper:** it stayed empty on computers without webp support. The installer now
   adds it.
