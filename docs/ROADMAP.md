@@ -34,7 +34,6 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 | **F10** | Translate text from the screen | High | M |
 | **F11** | Files and open windows in the launcher | High | M |
 | **F12** | Task manager in the dashboard | Medium | M |
-| **F13** | Focus timer | Medium | S |
 | **F14** | Calendar events in the dashboard | Medium | M |
 | **F15** | Looks you can save and share | Medium | M |
 | **F16** | Dim windows that are suddenly bright | Medium | M |
@@ -164,8 +163,9 @@ a fast search such as `fd`, limited to the home folder. *DankMaterialShell* does
 **F12. Task manager.** Search running programs, sort by CPU or memory, and close one.
 Belongs next to the performance tab. Ask before force-closing. *DankMaterialShell*.
 
-**F13. Focus timer.** Work and break periods, with "do not disturb" on during work.
-Must restore the previous "do not disturb" state. *iNiR* has a focus panel.
+**F13. Focus timer. Done.** `services/FocusTimer.qml`, rules in `FocusTimer.js`. It only
+switches off the "do not disturb" that it switched on itself. IPC target `focusTimer`
+(`toggle`, `stop`, `skip`, `state`) for a key of your own. *iNiR* has a focus panel.
 
 **F14. Calendar events.** Show appointments in the dashboard calendar. Reading local
 calendar files (as `khal` does) avoids handling account passwords here.

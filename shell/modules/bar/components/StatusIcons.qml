@@ -46,6 +46,30 @@ StyledRect {
 
         spacing: Tokens.spacing.medium / 2
 
+        // Focus timer, only while it is used
+        WrappedLoader {
+            name: "focustimer"
+            active: FocusTimer.active
+
+            sourceComponent: ColumnLayout {
+                spacing: 0
+
+                MaterialIcon {
+                    Layout.alignment: Qt.AlignHCenter
+                    animate: true
+                    text: FocusTimer.paused ? "timer_pause" : FocusTimer.icon
+                    color: root.colour
+                }
+
+                StyledText {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: FocusTimer.minutesLeft
+                    color: root.colour
+                    font: Tokens.font.mono.small
+                }
+            }
+        }
+
         // Lock keys status
         WrappedLoader {
             name: "lockstatus"

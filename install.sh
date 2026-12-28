@@ -1142,6 +1142,8 @@ deploy_core() {
     install_pkg hyprpicker
     # Night light
     install_pkg hyprsunset
+    # Focus timer sound
+    install_pkg sound-theme-freedesktop
     install_pkg hyprshot
     install_pkg tesseract
     install_pkg gpu-screen-recorder

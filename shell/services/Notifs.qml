@@ -18,6 +18,7 @@ Singleton {
     readonly property list<NotifData> notClosed: list.filter(n => !n.closed)
     readonly property list<NotifData> popups: list.filter(n => n.popup)
     property alias dnd: props.dnd
+    property bool quietChange
 
     property bool loaded
     property var rawNotifications: []
@@ -37,6 +38,13 @@ Singleton {
         return hasMore;
     }
 
+    // Without the message, for whoever shows one of its own
+    function setDndQuietly(on: bool): void {
+        quietChange = true;
+        dnd = on;
+        quietChange = false;
+    }
+
     function hasFullscreen(): bool {
         for (const monitor of Hypr.monitors.values) {
             if (monitor?.activeWorkspace?.toplevels.values.some(t => t.lastIpcObject.fullscreen > 1))
@@ -54,7 +62,7 @@ Singleton {
     }
 
     onDndChanged: {
-        if (!GlobalConfig.utilities.toasts.dndChanged)
+        if (quietChange || !GlobalConfig.utilities.toasts.dndChanged)
             return;
 
         if (dnd)

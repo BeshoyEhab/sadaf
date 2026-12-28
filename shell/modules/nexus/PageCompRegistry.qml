@@ -199,6 +199,9 @@ QtObject {
                 Component {
                     BatteryPage {}
                 }
+                Component {
+                    FocusTimerPage {}
+                }
             }
         },
         Component {

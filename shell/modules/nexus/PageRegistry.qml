@@ -89,7 +89,7 @@ QtObject {
             icon: "build",
             description: qsTr("Poll intervals, lyrics backend"),
             category: "shell",
-            keywords: "poll interval lyrics gpu battery notification"
+            keywords: "poll interval lyrics gpu battery charge limit notification night light focus timer pomodoro break"
         },
         {
             label: qsTr("Language & region"),

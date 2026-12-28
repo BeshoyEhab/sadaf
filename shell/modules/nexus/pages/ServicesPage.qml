@@ -110,11 +110,18 @@ PageBase {
         }
 
         NavRow {
-            last: true
             icon: "battery_std"
             label: qsTr("Battery")
             status: qsTr("Charge limit, warning levels, auto hibernate")
             onClicked: root.nState.openSubPage(2)
+        }
+
+        NavRow {
+            last: true
+            icon: "timer"
+            label: qsTr("Focus timer")
+            status: qsTr("Work and break lengths, silence")
+            onClicked: root.nState.openSubPage(3)
         }
 
         // Night light

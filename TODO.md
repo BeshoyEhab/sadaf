@@ -46,7 +46,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 - [ ] **F10** Translate text from the screen
 - [ ] **F11** Files and open windows in the launcher
 - [ ] **F12** Task manager in the dashboard
-- [ ] **F13** Focus timer
 - [ ] **F14** Calendar events in the dashboard
 - [ ] **F15** Looks you can save and share (with F5)
 - [ ] **F16** Dim windows that are suddenly bright
@@ -76,6 +75,7 @@ Built, but never confirmed on a real desktop:
 - [ ] `Ctrl+Alt+Delete` opens the session menu
 
 ## Done recently
+- [x] **F13** Focus timer
 - [x] **R6** Automatic undo when the shell does not start after an update
 - [x] **F8** Battery charge limit
 - [x] **F9** Night light

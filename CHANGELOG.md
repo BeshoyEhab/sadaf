@@ -22,6 +22,9 @@ started from Caelestia Shell 2.0.3.
 - **Automatic undo**: when the shell does not start after an update, the version before
   comes back by itself and a message says why. The broken version is not installed again
   unless you confirm it in a terminal.
+- **Focus timer**: work and break periods, with notifications silenced while you work.
+  Start it from the utilities panel; the bar shows the minutes left. Lengths are in
+  Settings → Services → Focus timer.
 - **Battery charge limit** (Settings → Services → Battery): stop charging at 60 to 90% so
   the battery lasts more years. Only on laptops that support it.
 - **Night light** (Settings → Services): warmer colours from sunset to sunrise, at chosen
