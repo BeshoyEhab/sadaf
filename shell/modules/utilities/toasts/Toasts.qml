@@ -71,7 +71,9 @@ Item {
         readonly property bool previewHidden: {
             let extraHidden = 0;
             for (let i = 0; i < index; i++)
-                if (Toaster.toasts[i].closed)
+                // index counts the filtered model, which can briefly outrun
+                // Toaster.toasts while toasts are being removed.
+                if (Toaster.toasts[i]?.closed)
                     extraHidden++;
             return index >= Config.utilities.maxToasts + extraHidden;
         }

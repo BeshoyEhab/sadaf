@@ -41,7 +41,7 @@ QtObject {
 
     readonly property bool hasFullscreen: {
         const monitor = Hypr.focusedMonitor;
-        const specialName = monitor?.lastIpcObject.specialWorkspace?.name;
+        const specialName = Hypr.specialNameFor(monitor);
         if (specialName) {
             const specialWs = Hypr.workspaces.values.find(ws => ws.name === specialName);
             return specialWs?.toplevels.values.some(t => t.lastIpcObject.fullscreen > 1) ?? false;
@@ -212,7 +212,9 @@ QtObject {
         if (locks.size === 0 && Notifs.list.includes(this)) {
             Notifs.list = Notifs.list.filter(n => n !== this);
             notification?.dismiss();
-            destroy();
+            // Deferred: the delegate calls this from its own destruction, and
+            // its bindings still read this object until that has finished.
+            Qt.callLater(() => notif.destroy());
         }
     }
 

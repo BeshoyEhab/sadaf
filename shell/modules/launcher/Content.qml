@@ -21,14 +21,6 @@ Item {
     implicitWidth: listWrapper.width + padding * 2
     implicitHeight: searchWrapper.height + listWrapper.height + padding + searchWrapper.anchors.bottomMargin
 
-    // Clear search when launcher opens
-    Connections {
-        function onLauncherChanged() {
-            if (root.visibilities.launcher)
-                search.text = "";
-        }
-    }
-
     Item {
         id: listWrapper
 
@@ -166,9 +158,10 @@ Item {
             Component.onCompleted: forceActiveFocus()
 
             Connections {
+                // Both directions: clears on close, and on a reopen that
+                // reuses this content before the close animation finished.
                 function onLauncherChanged(): void {
-                    if (!root.visibilities.launcher)
-                        search.text = "";
+                    search.text = "";
                 }
 
                 function onSessionChanged(): void {
