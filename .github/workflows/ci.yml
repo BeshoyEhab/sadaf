@@ -45,14 +45,15 @@ jobs:
 
       - uses: actions/checkout@v4
 
-      - name: Trust the workspace
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-
       - name: Shell syntax (Arch)
         run: |
           for s in install.sh update.sh deploy.sh restart.sh build-plugin.sh merge-upstream.sh test-notifs.sh tests/*.sh; do
             bash -n "$s" && echo "  OK: $s"
           done
 
+      # install.sh refuses to run as root, so the suites need a normal user.
       - name: Test suites
-        run: bash tests/run.sh
+        run: |
+          useradd -m tester
+          chown -R tester: "$GITHUB_WORKSPACE"
+          runuser -u tester -- env HOME=/home/tester bash tests/run.sh
