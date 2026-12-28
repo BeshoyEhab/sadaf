@@ -7,7 +7,7 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ORIG_ARGS=("$@")       # replayed when an update pulls a newer installer
 
 # ── Options ───────────────────────────────────────────────────────────────────
-MODE=""                # install | update | check | build | rollback | menu ("" → resolve later)
+MODE=""                # install | update | check | build | rollback | doctor | menu ("" → resolve later)
 ON_CONFLICT="ask"
 ON_CONFLICT_USER=false # true when --on-conflict was passed
 BACKUP=false
@@ -33,6 +33,7 @@ Commands (default with no command + no flags: interactive menu):
   ${CYAN}--check${NC}     Read-only status (prints REPO_DIR/BRANCH/AHEAD/BEHIND/DIRTY/PLUGINS_STALE;
                  exit 0 = up to date, 1 = updates, 2 = error)
   ${CYAN}--build${NC}     Rebuild + install the C++ plugin only
+  ${CYAN}--doctor${NC}    Look for problems and say how to fix them; changes nothing
   ${CYAN}--rollback${NC}  Undo the last update (the last 3 are kept); files you edited
                  since then are left alone
 
@@ -64,6 +65,7 @@ parse_args() {
             --update)            MODE="update"; cmd_seen=true; shift ;;
             --check)             MODE="check"; cmd_seen=true; shift ;;
             --build)             BUILD_CMD=true; if [[ "$cmd_seen" == false ]]; then MODE="build"; fi; cmd_seen=true; shift ;;
+            --doctor)            MODE="doctor"; cmd_seen=true; shift ;;
             --rollback)          MODE="rollback"; cmd_seen=true; shift ;;
             --on-conflict)       [[ $# -ge 2 ]] || usage_err "--on-conflict needs a value: ask|replace|keep|backup|new"
                                  ON_CONFLICT="$2"; ON_CONFLICT_USER=true; flag_seen=true; shift 2 ;;
@@ -1907,6 +1909,181 @@ cmd_install_interactive() {
     done
 }
 
+# ── Doctor ───────────────────────────────────────────────────────────────────
+# Read-only health check. "problem" lines decide the exit code (1); "note"
+# lines are worth knowing but nothing is broken.
+DOCTOR_PROBLEMS=0
+DOCTOR_NOTES=0
+_doc_ok()      { echo -e "  ${GREEN}✓${NC} $1"; }
+_doc_note()    { echo -e "  ${YELLOW}!${NC} $1"; [[ -n "${2:-}" ]] && echo "      → $2"; DOCTOR_NOTES=$((DOCTOR_NOTES + 1)); }
+_doc_problem() { echo -e "  ${RED}✗${NC} $1"; [[ -n "${2:-}" ]] && echo "      → $2"; DOCTOR_PROBLEMS=$((DOCTOR_PROBLEMS + 1)); }
+_doc_missing_libs() { ldd "$@" 2>/dev/null | awk '/not found/ {print $1}' | sort -u | paste -sd' '; }
+
+# The package list lives in deploy_core; ask it instead of keeping a copy.
+_core_packages() {
+    (
+        # shellcheck disable=SC2329  # called by deploy_core
+        install_pkg() { echo "pkg:$1"; }
+        # shellcheck disable=SC2329
+        install_queued_pkgs() { :; }
+        # shellcheck disable=SC2329
+        enable_pipewire() { :; }
+        deploy_core
+    ) | sed -n 's/^pkg://p'
+}
+
+_doctor_quickshell() {
+    echo "Quickshell"
+    local bin missing out
+    bin=$(command -v quickshell 2>/dev/null || true)
+    if [[ -z "$bin" ]]; then
+        _doc_problem "Quickshell is not installed." "./install.sh --install"
+        return
+    fi
+    if [[ "$bin" == /usr/local/bin/quickshell && -x /usr/bin/quickshell ]]; then
+        _doc_problem "An old build in /usr/local hides the packaged Quickshell." \
+            "sudo mv $bin $bin.old; sudo rm /usr/local/bin/qs"
+    fi
+    missing=$(_doc_missing_libs "$bin")
+    if [[ -n "$missing" ]]; then
+        _doc_problem "Quickshell cannot start, libraries are missing: $missing" "./install.sh --rebuild-quickshell"
+    elif ! out=$(timeout 10 "$bin" --version 2>&1); then
+        _doc_problem "Quickshell does not run: $(tail -n 1 <<<"$out")" "./install.sh --rebuild-quickshell"
+    elif grep -qi 'built against qt' <<<"$out"; then
+        _doc_problem "Quickshell was built for another Qt version." "./install.sh --rebuild-quickshell"
+    else
+        _doc_ok "$(head -n 1 <<<"$out")"
+    fi
+    qs_screencopy_present || _doc_problem "Screen capture is missing; the overview and region picker will not work." "./install.sh --rebuild-quickshell"
+}
+
+_doctor_plugin() {
+    echo "Plugin"
+    if [[ ! -d "$PLUGIN_DIR/Caelestia" ]]; then
+        _doc_problem "The Caelestia plugin is not installed." "./install.sh --build"
+        return
+    fi
+    local libs=() missing lib shadowed="" stamp="$REPO_DIR/build/.plugin_build_stamp"
+    while IFS= read -r lib; do libs+=("$lib"); done < <(find "$PLUGIN_DIR/Caelestia" "$PLUGIN_DIR/M3Shapes" -name '*.so' 2>/dev/null)
+    missing=""
+    [[ "${#libs[@]}" -gt 0 ]] && missing=$(_doc_missing_libs "${libs[@]}")
+    for lib in ${libs[@]+"${libs[@]}"}; do
+        [[ "$lib" == */lib/* || "$lib" == *plugin.so ]] && continue
+        [[ -e "$PLUGIN_DIR/Caelestia/lib/$(basename "$lib")" && "$lib" == */Caelestia/*/* ]] && shadowed+=" $lib"
+    done
+    if [[ -n "$missing" ]]; then
+        _doc_problem "The plugin cannot load, libraries are missing: $missing" "./install.sh --build"
+    elif [[ -n "$shadowed" ]]; then
+        _doc_problem "Old plugin files hide the new ones:$shadowed" "./install.sh --build"
+    elif [[ ! -f "$stamp" ]]; then
+        _doc_note "Cannot tell whether the plugin is current: it was not built from this folder." "./install.sh --build"
+    elif plugin_sources_newer_than "$stamp"; then
+        _doc_problem "The plugin is older than its source." "./install.sh --update"
+    else
+        _doc_ok "Installed and up to date"
+    fi
+}
+
+_doctor_packages() {
+    echo "Packages"
+    command -v pacman &>/dev/null || { _doc_note "Not an Arch system; packages were not checked."; return; }
+    local pkgs missing
+    mapfile -t pkgs < <(_core_packages)
+    # -T prints what is not satisfied and knows about "provides".
+    missing=$(pacman -T "${pkgs[@]}" 2>/dev/null | paste -sd' ' || true)
+    if [[ -n "$missing" ]]; then
+        _doc_problem "Missing: $missing" "./install.sh --install"
+    else
+        _doc_ok "All ${#pkgs[@]} required packages are installed"
+    fi
+}
+
+_doctor_config() {
+    echo "Configuration"
+    local before=$((DOCTOR_PROBLEMS + DOCTOR_NOTES)) mf dst rel rest gone=0 first="" conflicted="" json out
+    while IFS= read -r mf; do
+        dst=$(dirname "$mf")
+        while IFS=$'\t' read -r rel rest; do
+            [[ -n "$rel" ]] || continue
+            if [[ ! -e "$dst/$rel" ]]; then
+                should_ignore "$rel" "$dst/$rel" && continue
+                gone=$((gone + 1)); first="${first:-$dst/$rel}"
+            elif [[ -f "$dst/$rel" ]] && grep -qE '^(<<<<<<<|>>>>>>>) ' "$dst/$rel" 2>/dev/null; then
+                conflicted="$dst/$rel"
+            fi
+        done < "$mf"
+    done < <(find "$HOME/.config" "$HOME/.local/share/bin" -maxdepth 4 -name .deploy-manifest 2>/dev/null)
+    [[ "$gone" -gt 0 ]] && _doc_problem "$gone installed files are missing, e.g. $first" "./install.sh --update"
+    [[ -n "$conflicted" ]] && _doc_problem "Merge conflict markers in $conflicted" "fix that file, or: ./install.sh --rollback"
+
+    while IFS= read -r rel; do
+        _doc_problem "Broken link: $rel" "./install.sh --update, or delete it"
+    done < <(find "$HOME/.config/hypr" "$HOME/.config/quickshell/caelestia" -xtype l 2>/dev/null | head -n 5)
+
+    json="$HOME/.config/caelestia/shell.json"
+    if [[ -f "$json" ]] && command -v jq &>/dev/null && ! out=$(jq empty "$json" 2>&1); then
+        _doc_problem "Your settings file is not valid JSON: $json" "$(head -n 1 <<<"$out")"
+    fi
+    if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl &>/dev/null; then
+        out=$(timeout 5 hyprctl configerrors 2>/dev/null | grep -vE '^[[:space:]]*(no errors)?[[:space:]]*$' || true)
+        [[ -n "$out" ]] && _doc_problem "Hyprland reports config errors:" "$(head -n 3 <<<"$out")"
+    fi
+    [[ "$before" -eq $((DOCTOR_PROBLEMS + DOCTOR_NOTES)) ]] && _doc_ok "Files, links and settings look right"
+    return 0
+}
+
+_doctor_session() {
+    echo "Running shell"
+    local pids=() pid log errors
+    while IFS= read -r pid; do pids+=("$pid"); done < <(pgrep -u "$(id -u)" -f '^([^ ]*/)?(qs|quickshell) .*caelestia' 2>/dev/null)
+    if [[ "${#pids[@]}" -eq 0 ]]; then
+        _doc_note "The shell is not running." "./restart.sh"
+    else
+        if [[ "${#pids[@]}" -gt 1 ]]; then
+            _doc_problem "${#pids[@]} shells are running at the same time." "./restart.sh"
+        elif grep -qE '(Caelestia|M3Shapes)/.*\(deleted\)' "/proc/${pids[0]}/maps" 2>/dev/null; then
+            _doc_note "The shell still uses the plugin from before the last update." "./restart.sh"
+        else
+            _doc_ok "Running with the installed plugin"
+        fi
+        log=$(timeout 10 quickshell -c caelestia log 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' || true)
+        errors=$(grep -cE '^ *([0-9:. -]+)?ERROR' <<<"$log" || true)
+        if [[ "$errors" -gt 0 ]]; then
+            _doc_problem "$errors errors in the shell log, the last one:" "$(grep -E '^ *([0-9:. -]+)?ERROR' <<<"$log" | tail -n 1 | cut -c1-160)"
+        else
+            _doc_ok "No errors in the log"
+        fi
+    fi
+
+    local svc
+    for svc in pipewire wireplumber; do
+        systemctl --user is-active --quiet "$svc" 2>/dev/null || _doc_problem "$svc is not running; there will be no sound." "systemctl --user enable --now $svc"
+    done
+    pgrep -u "$(id -u)" -f 'polkit.*agent|polkit-(gnome|kde|mate)' &>/dev/null \
+        || _doc_note "No password-window agent is running; Settings cannot install updates." "install and start hyprpolkitagent"
+}
+
+cmd_doctor() {
+    DOCTOR_PROBLEMS=0; DOCTOR_NOTES=0
+    detect_sections
+    if [[ -n "$(git -C "$REPO_DIR" ls-files --unmerged 2>/dev/null)" ]]; then
+        echo "Project folder"
+        _doc_problem "$REPO_DIR has an unfinished merge; updates will refuse to run." "resolve it, or: git -C $REPO_DIR merge --abort"
+    fi
+    _doctor_quickshell
+    _doctor_plugin
+    _doctor_packages
+    _doctor_config
+    _doctor_session
+    echo ""
+    if [[ "$DOCTOR_PROBLEMS" -eq 0 ]]; then
+        echo "No problems found ($DOCTOR_NOTES notes)."
+        return 0
+    fi
+    echo "$DOCTOR_PROBLEMS problems, $DOCTOR_NOTES notes. Nothing was changed."
+    return 1
+}
+
 show_top_menu() {
     while true; do
         clear 2>/dev/null || true
@@ -1919,7 +2096,8 @@ show_top_menu() {
         c_yellow "  [3] Check    - read-only repo status"
         c_yellow "  [4] Build    - rebuild the C++ plugin"
         c_yellow "  [5] Rollback - undo the last update"
-        c_yellow "  [6] Quit"
+        c_yellow "  [6] Doctor   - look for problems"
+        c_yellow "  [7] Quit"
         echo ""
         local choice
         read -r -p "  → " choice || exit 0
@@ -1929,7 +2107,8 @@ show_top_menu() {
             3|c|C) MODE="check"; return 0 ;;
             4|b|B) MODE="build"; return 0 ;;
             5|r|R) MODE="rollback"; return 0 ;;
-            6|q|Q) c_yellow "Cancelled."; exit 0 ;;
+            6|d|D) MODE="doctor"; return 0 ;;
+            7|q|Q) c_yellow "Cancelled."; exit 0 ;;
             *) warn "Invalid choice: $choice" ;;
         esac
     done
@@ -1960,6 +2139,8 @@ case "$MODE" in
         ;;
     update)  cmd_update ;;
     build)   cmd_build ;;
+    # (an if-condition is exempt from set -e, so a failing probe cannot abort)
+    doctor)  if cmd_doctor; then exit 0; else exit 1; fi ;;
     rollback) cmd_rollback; exit $? ;;
     quickshell) rebuild_quickshell ;;
 esac

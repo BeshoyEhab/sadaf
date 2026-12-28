@@ -367,6 +367,7 @@ symlinks and the Nexus Updates page keep working unchanged.
 | `./install.sh --update` | Update deployed configs (auto-detects installed sections) |
 | `./install.sh --check` | Read-only status (`REPO_DIR`/`BRANCH`/`AHEAD`/`BEHIND`/`DIRTY`/`PLUGINS_STALE`); exit 0 = up to date, 1 = updates, 2 = could not tell (offline, detached HEAD; prints `ERROR=`) |
 | `./install.sh --build` | Rebuild + install the C++ plugin only |
+| `./install.sh --doctor` | Read-only health check (Quickshell, plugin, packages, config, running shell); exit 1 = problems found |
 | `./install.sh --rollback` | Undo the last update from its journal in `~/.local/state/caelestia/rollback/` (last 3 kept). **Every new write or delete of a user file in `install.sh` must call `journal_file` first**, or rollback misses it |
 | `./install.sh --rebuild-quickshell` | Rebuild Quickshell only (the AUR package when a helper exists, else from source) |
 
@@ -427,4 +428,5 @@ Defaults: `custom/`, `monitors.lua`, `monitors.conf`, `shell.json`, `shell.json.
 | `install.sh` | Unified setup script: menu / `--install` / `--update` / `--check` / `--build` |
 | `update.sh` | Compat stub — `exec`s `install.sh` |
 | `.updateignore` | Files to skip during updates |
+| `TODO.md` / `docs/ROADMAP.md` | Open tasks as a checklist / what each one means. Same IDs in both; update both together |
 | `CMakeLists.txt` | Top-level CMake (project: caelestia-shell v2.0.3-custom) |
