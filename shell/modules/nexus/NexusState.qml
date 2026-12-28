@@ -20,6 +20,8 @@ QtObject {
     // for the legacy NetworkDetails fallback page.
     property int editingVpnIndex: -1
     property string selectedNetworkSsid
+    // Set when the "Add network" page opens to ask for this network's password
+    property string passwordSsid
     property string selectedEthernetInterface
     property bool networkDetailsFromSaved
     property DesktopEntry selectedApp

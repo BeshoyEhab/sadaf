@@ -15,6 +15,9 @@ PageBase {
 
     // Security model: index 0 = none, 1 = WPA/WPA2/WPA3 personal.
     readonly property bool secured: securitySelect.active !== noneItem
+    // Opened from the network list, only to ask for a password
+    property string knownSsid
+    property bool attempted: false
     property bool connecting: false
     property bool failed: false
     property bool success: false
@@ -34,8 +37,9 @@ PageBase {
 
         root.failed = false;
         root.connecting = true;
+        root.attempted = true;
 
-        Nmcli.addHiddenNetwork(ssid, root.secured ? passwordField.text : "", root.secured ? "wpa" : "none", hiddenToggle.checked, result => {
+        Nmcli.addHiddenNetwork(ssid, root.secured ? passwordField.text : "", root.secured ? "wpa" : "none", !root.knownSsid && hiddenToggle.checked, result => {
             root.connecting = false;
             if (result && result.success) {
                 root.success = true;
@@ -50,8 +54,17 @@ PageBase {
         });
     }
 
-    title: qsTr("Add network")
+    title: root.knownSsid ? qsTr("Connect to network") : qsTr("Add network")
     isSubPage: true
+
+    Component.onCompleted: {
+        if (!nState.passwordSsid)
+            return;
+        knownSsid = nState.passwordSsid;
+        nState.passwordSsid = "";
+        ssidField.text = knownSsid;
+        passwordField.forceActiveFocus();
+    }
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -61,7 +74,8 @@ PageBase {
 
         Connections {
             function onSubPageClosed(): void {
-                if (root.success)
+                // Nothing was tried: leave any saved profile alone
+                if (root.success || !root.attempted)
                     return;
 
                 const ssid = ssidField.text.trim();
@@ -75,7 +89,7 @@ PageBase {
         StyledText {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.extraSmall
-            text: qsTr("Enter the details below to manually connect to a network.")
+            text: root.knownSsid ? qsTr("Enter the password for %1.").arg(root.knownSsid) : qsTr("Enter the details below to manually connect to a network.")
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.small
             wrapMode: Text.WordWrap
@@ -84,6 +98,7 @@ PageBase {
         StyledTextField {
             id: ssidField
 
+            enabled: !root.knownSsid
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.extraSmall
             // TRANSLATORS: SSID is a protocol term, leave it untranslated
@@ -100,6 +115,7 @@ PageBase {
         ToggleRow {
             id: hiddenToggle
 
+            visible: !root.knownSsid
             first: true
             text: qsTr("Hidden network")
             subtext: qsTr("Actively probe for a network that doesn't broadcast its name")

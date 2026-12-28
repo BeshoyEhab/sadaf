@@ -61,9 +61,12 @@ ItemList {
 
         onClicked: {
             if (!modelData.active) {
-                NetworkConnection.handleConnect(modelData);
                 currentSelected = true;
                 root.networkSelected(modelData);
+                NetworkConnection.handleConnect(modelData, null, ap => {
+                    root.nState.passwordSsid = ap.ssid;
+                    root.nState.openSubPage(2);
+                });
             } else {
                 // Active network: open its detail/settings sub-page.
                 root.nState.selectedNetworkSsid = modelData.ssid;
@@ -85,6 +88,15 @@ ItemList {
             }
 
             target: network.modelData
+        }
+
+        Connections {
+            function onFinished(ssid: string): void {
+                if (ssid === network.modelData.ssid)
+                    network.currentSelected = false;
+            }
+
+            target: NetworkConnection
         }
 
         Connections {

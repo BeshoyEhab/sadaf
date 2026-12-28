@@ -13,6 +13,11 @@ started from Caelestia Shell 2.0.3.
 
 ## [Unreleased]
 
+### Fixed
+- **Wi-Fi:** choosing a network that needs a password now asks for it, in the bar and in
+  Settings. Before, it could drop your connection, fail silently and reconnect to the old
+  network. Your current connection now stays up while you type the password.
+
 ## [2.1.0] - 2026-12-28
 
 The first tagged version. It covers the work since the project began in June 2026.

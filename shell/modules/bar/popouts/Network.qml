@@ -354,6 +354,15 @@ ColumnLayout {
     }
 
     Connections {
+        function onFinished(ssid: string): void {
+            if (root.connectingToSsid === ssid)
+                root.connectingToSsid = "";
+        }
+
+        target: NetworkConnection
+    }
+
+    Connections {
         function onActiveChanged(): void {
             if (Nmcli.active && root.connectingToSsid === Nmcli.active.ssid) {
                 root.connectingToSsid = "";
