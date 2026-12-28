@@ -20,6 +20,7 @@ StyledListView {
     // re-sorts hundreds of entries per evaluation.
     property string debouncedText: ""
     property string selectedFor: ""
+    readonly property real highlightRadius: Tokens.rounding.large
 
     // Snapshot of the unfiltered list, taken when the launcher opens. AppDb
     // keeps inserting and re-sorting as desktop entries arrive and config
@@ -104,7 +105,9 @@ StyledListView {
 
     highlightFollowsCurrentItem: false
     highlight: StyledRect {
-        radius: Tokens.rounding.large
+        // Not Tokens directly: the list creates this while it changes its state,
+        // and looking the tokens up then is a binding loop
+        radius: root.highlightRadius
         color: Colours.palette.m3onSurface
         opacity: 0.08
 

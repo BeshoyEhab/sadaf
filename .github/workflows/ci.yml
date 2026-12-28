@@ -62,7 +62,7 @@ jobs:
           chown -R tester: "$GITHUB_WORKSPACE"
           runuser -u tester -- env HOME=/home/tester bash tests/run.sh
 
-  # Compile the C++ plugin and lint the QML against it.
+  # Compile the C++ plugin, lint the QML against it, and start the whole shell.
   build:
     runs-on: ubuntu-latest
     container:
@@ -85,7 +85,8 @@ jobs:
           pacman -Syu --noconfirm --needed base-devel git python cmake ninja meson ccache \
             qt6-base qt6-declarative qt6-shadertools qt6-svg qt6-wayland qt6-multimedia \
             libqalculate libpipewire pipewire aubio fftw iniparser vulkan-headers \
-            cli11 cpptrace jemalloc libdrm libxcb mesa pam polkit spirv-tools wayland-protocols
+            cli11 cpptrace jemalloc libdrm libxcb mesa pam polkit spirv-tools wayland-protocols \
+            sway dbus fd ttf-dejavu adwaita-icon-theme
 
       - uses: actions/checkout@v4
 
@@ -114,12 +115,17 @@ jobs:
       - name: Plugin libraries load
         run: QML_LINT_REQUIRED=1 bash tests/plugin_load_test.sh
 
-      # qmllint only reads the type files, so that is all the cache keeps.
+      # Quickshell only runs with the Qt it was built for
+      - id: qt
+        run: echo "version=$(pacman -Q qt6-base qt6-declarative qt6-wayland | tr ' \n' '--')" >> "$GITHUB_OUTPUT"
+
       - id: quickshell
         uses: actions/cache@v4
         with:
-          path: /usr/lib/qt6/qml/Quickshell
-          key: quickshell-types-${{ env.QUICKSHELL_REV }}
+          path: |
+            /usr/lib/qt6/qml/Quickshell
+            /usr/bin/quickshell
+          key: quickshell-${{ env.QUICKSHELL_REV }}-${{ steps.qt.outputs.version }}
 
       - name: Build Quickshell
         if: steps.quickshell.outputs.cache-hit != 'true'
@@ -134,6 +140,9 @@ jobs:
 
       - name: Lint QML
         run: QML_LINT_REQUIRED=1 bash tests/qml_lint_test.sh
+
+      - name: Start the whole shell
+        run: SHELL_START_REQUIRED=1 bash tests/shell_start_test.sh
 
   # Work is pushed to dev. When every job above passed, master moves forward to
   # exactly the commit that was tested. A new job must be added to "needs";

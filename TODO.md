@@ -11,7 +11,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 - [ ] **R5** `./install.sh --uninstall`
 
 ## Stability
-- [ ] **S2** Start the whole shell in a hidden window as a test
 - [ ] **S3** Fix `shellcheck` warnings and make them blocking
 - [ ] **S4** Old crash reports: try each, then fix or close
   - [ ] Disabling a monitor (#1584)
@@ -77,6 +76,7 @@ Built, but never confirmed on a real desktop:
 - [ ] `Ctrl+Alt+Delete` opens the session menu
 
 ## Done recently
+- [x] **S2** Start the whole shell as a test
 - [x] **F11** Files and open windows in the launcher
 - [x] **P3** Visualiser: stop in a silent room
 - [x] **F13** Focus timer

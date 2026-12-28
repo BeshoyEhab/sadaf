@@ -14,7 +14,6 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 | ID | What | Value | Size |
 |---|---|---|---|
 | **R5** | Uninstall command | Medium | M |
-| **S2** | Start the whole shell in a hidden window as a test | High | M |
 | **S3** | Make shell-script warnings fail the tests | Low | S |
 | **S4** | Confirm or close the old crash reports | Medium | M |
 | **P2** | Video thumbnails without starting a player | Medium | M |
@@ -54,9 +53,9 @@ uninstaller can remove exactly those, keep files you edited, and put back backup
 
 ## Stability
 
-**S2. Start the whole shell as a test.** Run it in a nested, hidden Hyprland, open
-each panel through IPC, and fail on any `ERROR` in the log. This method was used
-by hand for the visualiser work and found real problems.
+**S2. Start the whole shell as a test. Done.** `tests/shell_start_test.sh` opens every
+panel, popout, dashboard tab and settings page on an invisible screen, on GitHub too.
+Not covered: real Wi-Fi, Bluetooth, sound and battery, and what Hyprland itself does.
 
 **S3. Shell-script warnings.** `shellcheck` runs, but its warnings are ignored
 (`|| echo "non-blocking"`). Clean them up, then make it blocking.

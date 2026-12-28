@@ -124,6 +124,7 @@ test_suite "wifi_connect_test" "tests/wifi_connect_test.sh"
 test_suite "release_test" "tests/release_test.sh"
 test_suite "qml_lint_test" "tests/qml_lint_test.sh"
 test_suite "plugin_load_test" "tests/plugin_load_test.sh"
+test_suite "shell_start_test" "tests/shell_start_test.sh"
 
 echo ""
 echo "═══════════════════════════════════════════"

@@ -380,6 +380,16 @@ PageBase {
 - It needs `quickshell-git`'s type files. CI builds the commit in `QUICKSHELL_REV` once and caches them; the packaged 0.3.2 describes too few types.
 - A type name can mean the `qs.services` singleton: in `modules/bar/popouts/Content.qml`, `as Network` was always null. Use `LocalPopouts.Network`.
 
+### Whole-shell test
+
+`tests/shell_start_test.sh` starts the real shell on an invisible screen (headless Sway,
+software drawing) and fails on any QML error, naming the panel or page. It runs in CI and is
+skipped where `sway` is missing. `tests/shell_start/fake_hyprland.py` answers for Hyprland; add
+an answer there when the shell asks something new. Settings pages and popouts are found
+automatically. `SHELL_START_KEEP=<folder>` keeps the log and pictures, `SHELL_START_DIR=<shell>`
+tests another copy. It must stay sealed off from the real desktop: new system commands
+the shell runs need a stand-in in the test's `bin` folder.
+
 ## Install & Update Scripts
 
 `install.sh` is the single setup script. `update.sh` is a compat stub that just
