@@ -143,6 +143,8 @@ ItemList {
                         let status = "";
                         if (net.active)
                             status = qsTr("Connected");
+                        else if (network.currentSelected || Nmcli.connectingSsid() === net.ssid)
+                            status = qsTr("Connecting…");
                         else if (Nmcli.hasSavedProfile(net.ssid))
                             status = qsTr("Saved");
                         if (status)

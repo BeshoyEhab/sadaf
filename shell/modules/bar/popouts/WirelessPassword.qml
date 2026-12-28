@@ -175,25 +175,22 @@ ColumnLayout {
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                text: qsTr("Enter password")
-                font: Tokens.font.body.builders.large.weight(Font.Medium).build()
+                text: qsTr("Enter the password for")
+                color: Colours.palette.m3onSurfaceVariant
+                font: Tokens.font.body.small
             }
 
+            // The name is the headline, so a wrong click is easy to notice
             StyledText {
-                id: networkNameText
-
-                Layout.alignment: Qt.AlignHCenter
-                text: {
-                    if (root.network) {
-                        const ssid = root.network.ssid;
-                        if (ssid && ssid.length > 0) {
-                            return qsTr("Network: %1").arg(ssid);
-                        }
-                    }
-                    return qsTr("Network: Unknown");
-                }
-                color: Colours.palette.m3outline
-                font: Tokens.font.body.small
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                text: root.network?.ssid || qsTr("Unknown network")
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
+                elide: Text.ElideRight
+                color: Colours.palette.m3primary
+                font: Tokens.font.body.builders.large.weight(Font.Medium).build()
             }
 
             Timer {

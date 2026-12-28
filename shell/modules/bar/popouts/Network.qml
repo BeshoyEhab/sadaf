@@ -58,8 +58,11 @@ ColumnLayout {
         Layout.preferredHeight: visible ? implicitHeight : 0
         Layout.topMargin: visible ? Tokens.spacing.small : 0
         Layout.rightMargin: Tokens.padding.extraSmall
-        text: qsTr("%1 networks available").arg(Nmcli.networks.length) // qmllint disable missing-property
-        color: Colours.palette.m3onSurfaceVariant
+        Layout.fillWidth: true
+        elide: Text.ElideRight
+        textFormat: Text.PlainText
+        text: root.connectingToSsid ? qsTr("Connecting to %1…").arg(root.connectingToSsid) : qsTr("%1 networks available").arg(Nmcli.networks.length) // qmllint disable missing-property
+        color: root.connectingToSsid ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
         font: Tokens.font.body.small
     }
 
@@ -121,8 +124,8 @@ ColumnLayout {
                 Layout.fillWidth: true
                 text: networkItem.modelData.ssid
                 elide: Text.ElideRight
-                font: Tokens.font.body.builders.medium.weight(networkItem.modelData.active ? Font.Medium : Font.Normal).build()
-                color: networkItem.modelData.active ? Colours.palette.m3primary : Colours.palette.m3onSurface
+                font: Tokens.font.body.builders.medium.weight(networkItem.modelData.active || networkItem.loading ? Font.Medium : Font.Normal).build()
+                color: networkItem.modelData.active || networkItem.loading ? Colours.palette.m3primary : Colours.palette.m3onSurface
             }
 
             StyledRect {

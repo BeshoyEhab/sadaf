@@ -54,7 +54,7 @@ PageBase {
         });
     }
 
-    title: root.knownSsid ? qsTr("Connect to network") : qsTr("Add network")
+    title: root.knownSsid ? qsTr("Connect to %1").arg(root.knownSsid) : qsTr("Add network")
     isSubPage: true
 
     Component.onCompleted: {
@@ -89,7 +89,7 @@ PageBase {
         StyledText {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.extraSmall
-            text: root.knownSsid ? qsTr("Enter the password for %1.").arg(root.knownSsid) : qsTr("Enter the details below to manually connect to a network.")
+            text: root.knownSsid ? qsTr("Enter the password for this network.") : qsTr("Enter the details below to manually connect to a network.")
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.small
             wrapMode: Text.WordWrap
@@ -98,7 +98,7 @@ PageBase {
         StyledTextField {
             id: ssidField
 
-            enabled: !root.knownSsid
+            visible: !root.knownSsid
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.extraSmall
             // TRANSLATORS: SSID is a protocol term, leave it untranslated
