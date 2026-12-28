@@ -248,7 +248,7 @@ PageBase {
             last: true
             text: qsTr("Auto-detect expressions")
             subtext: qsTr("Show calculator for math expressions like 2+3*4")
-            checked: GlobalConfig.launcher.calcAutoDetect !== false
+            checked: GlobalConfig.launcher.calcAutoDetect
             onToggled: GlobalConfig.launcher.calcAutoDetect = checked
         }
 
@@ -263,7 +263,7 @@ PageBase {
             last: true
             text: qsTr("Sort by frequency")
             subtext: qsTr("Show frequently used apps first")
-            checked: GlobalConfig.launcher.sortByFrequency !== false
+            checked: GlobalConfig.launcher.sortByFrequency
             onToggled: GlobalConfig.launcher.sortByFrequency = checked
         }
     }

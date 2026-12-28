@@ -157,7 +157,7 @@ Scope {
         // qmllint enable unresolved-type
         name: "presentationMode"
         description: "Toggle presentation mode"
-        onPressed: PresentationMode.toggle()
+        onPressed: PresentationMode.enabled = !PresentationMode.enabled
     }
 
     IpcHandler {

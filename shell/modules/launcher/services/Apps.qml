@@ -113,7 +113,18 @@ Searcher {
         return keys.map(k => item[k]).join(" ");
     }
 
-    list: appDb.apps
+    // AppDb sorts by favourite, then usage, then name. Without usage, keep the
+    // favourites in front and sort each group by name.
+    function byName(apps: var): var {
+        const favourites = GlobalConfig.launcher.favouriteApps;
+        return [...apps].map(app => ({ app, fav: Strings.testRegexList(favourites, app.id) }))
+            .sort((a, b) => b.fav - a.fav || a.app.name.localeCompare(b.app.name))
+            .map(e => e.app);
+    }
+
+    list: GlobalConfig.launcher.sortByFrequency ? appDb.apps : byName(appDb.apps)
+    useUsage: GlobalConfig.launcher.sortByFrequency
+    onUseUsageChanged: previewTimer.restart()
     useFuzzy: GlobalConfig.launcher.useFuzzy.apps
 
     // AppDb fills in asynchronously: DesktopEntries streams entries in, AppDb
@@ -195,7 +206,7 @@ Searcher {
         }
 
         const out = rows.slice();
-        for (const app of PreviewCache.merge(appDb.apps, ids))
+        for (const app of PreviewCache.merge(root.list, ids))
             if (!known.has(app.id))
                 out.push(app.entry);
 
@@ -203,7 +214,7 @@ Searcher {
     }
 
     function appById(id: string): var {
-        for (const app of appDb.apps)
+        for (const app of root.list)
             if (app.id === id)
                 return app;
         return null;
@@ -214,7 +225,7 @@ Searcher {
             return;
 
         const rows = [];
-        for (const app of appDb.apps) {
+        for (const app of root.list) {
             if (rows.length >= root.previewCount)
                 break;
             const entry = app.entry;

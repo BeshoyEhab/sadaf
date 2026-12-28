@@ -68,7 +68,7 @@ Item {
             const width = (root.nonAnimWidth - bar.spacing * (bar.count - 1)) / bar.count;
             return width;
         }
-        implicitHeight: Tokens.sizes.dashboard.tabIndicatorThickness ?? 3
+        implicitHeight: 3
 
         x: {
             const tab = bar.currentItem;

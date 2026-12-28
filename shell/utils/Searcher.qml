@@ -16,6 +16,9 @@ Singleton {
     property list<string> keys: [key]
     property list<real> weights: [1]
 
+    // How often something was used counts towards its place in the results.
+    property bool useUsage: true
+
     // Score threshold
     property real scoreThreshold: 0.25
 
@@ -100,7 +103,7 @@ Singleton {
     // to ~0 (linear maxFreq normalization did exactly that).
     function getUsageScore(item: var, maxFreq: real): real {
         const f = item.frequency || 0;
-        if (!(f > 0) || !(maxFreq > 0))
+        if (!useUsage || !(f > 0) || !(maxFreq > 0))
             return 0;
         return Math.log(1 + f) / Math.log(1 + maxFreq);
     }

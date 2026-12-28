@@ -113,7 +113,7 @@ FloatingWindow {
             LayoutEditor.registerWindow(win.surface.id, win.screen?.name ?? "", () => win.target());
         }
         if (win.surfaceItems.some(item => WidgetCatalog.meta(item.type)?.wantsFocus))
-            win.requestActivate();
+            win.contentItem.Window.window?.requestActivate();
     }
 
     Component.onDestruction: {

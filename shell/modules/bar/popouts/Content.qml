@@ -8,6 +8,7 @@ import Quickshell.Services.SystemTray
 import Caelestia.Config
 import qs.components
 import qs.services
+// Plain `Network` is the qs.services singleton here, and casting to it gives null.
 import "./" as LocalPopouts
 
 Item {
@@ -67,7 +68,7 @@ Item {
                 id: passwordComponent
 
                 popouts: root.popouts
-                network: (networkPopout.item as Network)?.passwordNetwork ?? null
+                network: (networkPopout.item as LocalPopouts.Network)?.passwordNetwork ?? null
             }
 
             Connections {
@@ -75,15 +76,15 @@ Item {
                     // Update network immediately when password popout becomes active
                     if (root.popouts.currentName === "wirelesspassword") {
                         // Set network immediately if available
-                        if ((networkPopout.item as Network)?.passwordNetwork) {
+                        if ((networkPopout.item as LocalPopouts.Network)?.passwordNetwork) {
                             if (passwordPopout.item) {
-                                (passwordPopout.item as WirelessPassword).network = (networkPopout.item as Network).passwordNetwork;
+                                (passwordPopout.item as WirelessPassword).network = (networkPopout.item as LocalPopouts.Network).passwordNetwork;
                             }
                         }
                         // Also try after a short delay in case networkPopout.item wasn't ready
                         Qt.callLater(() => {
-                            if (passwordPopout.item && (networkPopout.item as Network)?.passwordNetwork) {
-                                (passwordPopout.item as WirelessPassword).network = (networkPopout.item as Network).passwordNetwork;
+                            if (passwordPopout.item && (networkPopout.item as LocalPopouts.Network)?.passwordNetwork) {
+                                (passwordPopout.item as WirelessPassword).network = (networkPopout.item as LocalPopouts.Network).passwordNetwork;
                             }
                         }, 100);
                     }
@@ -97,8 +98,8 @@ Item {
                     // When network popout loads, update password popout if it's active
                     if (root.popouts.currentName === "wirelesspassword" && passwordPopout.item) {
                         Qt.callLater(() => {
-                            if ((networkPopout.item as Network)?.passwordNetwork) {
-                                (passwordPopout.item as WirelessPassword).network = (networkPopout.item as Network).passwordNetwork;
+                            if ((networkPopout.item as LocalPopouts.Network)?.passwordNetwork) {
+                                (passwordPopout.item as WirelessPassword).network = (networkPopout.item as LocalPopouts.Network).passwordNetwork;
                             }
                         });
                     }

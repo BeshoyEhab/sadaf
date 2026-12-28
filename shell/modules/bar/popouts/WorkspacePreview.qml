@@ -74,9 +74,9 @@ ColumnLayout {
             model: Math.min(root.windows.length, 4)
 
             RowLayout {
-                required property int index
+                id: windowRow
 
-                property var windowData: root.windows[parent.index]
+                required property int index
 
                 spacing: Tokens.spacing.small
 
@@ -85,7 +85,7 @@ ColumnLayout {
                     Layout.preferredWidth: 16
                     Layout.preferredHeight: 16
                     grade: 0
-                    text: Icons.getAppCategoryIcon(root.windows[parent.index]?.lastIpcObject?.class ?? "", "terminal")
+                    text: Icons.getAppCategoryIcon(root.windows[windowRow.index]?.lastIpcObject?.class ?? "", "terminal")
                     color: Colours.palette.m3onSurfaceVariant
                     font.pixelSize: 14
                 }
@@ -93,7 +93,7 @@ ColumnLayout {
                 // Window title
                 StyledText {
                     Layout.fillWidth: true
-                    text: root.windows[parent.index]?.lastIpcObject?.title ?? "Unknown"
+                    text: root.windows[windowRow.index]?.lastIpcObject?.title ?? "Unknown"
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.label.small
                     elide: Text.ElideRight
