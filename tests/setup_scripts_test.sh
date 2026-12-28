@@ -68,11 +68,10 @@ t_deploy_new_and_update() {
         source_scripts
         ON_CONFLICT=keep DRY_RUN=false FORCE=false
         DEPLOYED_RELS=()
-        deploy_tree "$src/mods" "$dst"
+        manifest_begin "$dst"; deploy_tree "$src/mods" "$dst"; manifest_finish "$dst"
     )
     [[ -f "$dst/a/f.txt" ]] && ok "deploy creates new files" || bad "deploy creates new files"
     echo "v2" > "$src/mods/a/f.txt"
-    touch -d "2020-01-01" "$dst/a/f.txt"   # target older than repo (unmodified since deploy)
     (
         source_scripts
         ON_CONFLICT=keep DRY_RUN=false FORCE=false
@@ -758,6 +757,24 @@ t_baseline_edited_kept_despite_older_mtime() {
     rm -rf "$tmp"
 }
 
+t_unrecorded_edit_is_never_taken_for_old() {
+    # In a fresh clone every repo file is newer than the user's. Without a
+    # manifest entry, an old date must not pass for "never edited".
+    local tmp src dst; tmp=$(mktemp -d); src=$tmp/repo/mods; dst=$tmp/home
+    mk_repo "$tmp/repo"; mkdir -p "$dst/a"
+    echo "mine, never shipped" > "$dst/a/f.txt"
+    touch -d "2020-01-01" "$dst/a/f.txt"
+    (
+        source_scripts
+        ON_CONFLICT=keep DRY_RUN=false FORCE=false
+        deploy_tree "$src" "$dst"
+    ) >/dev/null
+    [[ "$(cat "$dst/a/f.txt")" == "mine, never shipped" ]] \
+        && ok "unrecorded edit is kept despite an older date" \
+        || bad "unrecorded edit is kept despite an older date (got: $(cat "$dst/a/f.txt"))"
+    rm -rf "$tmp"
+}
+
 t_baseline_legacy_manifest_uses_recorded_mtime() {
     # Two-column manifests (pre-hash) carry the deploy-time mtime; a matching
     # mtime means the user never touched the file, so it updates quietly.
@@ -809,7 +826,7 @@ main() {
     t_update_honours_updateignore_single_files
     t_conflict_prompt_enter_keeps; t_conflict_prompt_take_backs_up
     t_conflict_prompt_bulk_keep; t_baseline_untouched_updates_despite_newer_mtime
-    t_baseline_edited_kept_despite_older_mtime; t_baseline_legacy_manifest_uses_recorded_mtime
+    t_baseline_edited_kept_despite_older_mtime; t_unrecorded_edit_is_never_taken_for_old; t_baseline_legacy_manifest_uses_recorded_mtime
     t_deploy_summary_counts
     echo ""; echo "RESULT: $PASS passed, $FAIL failed"
     [[ "$FAIL" -eq 0 ]]

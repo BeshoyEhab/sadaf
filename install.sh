@@ -500,8 +500,8 @@ _load_baselines() { # $1 = dst
 }
 
 # 0 = content still exactly what we deployed (safe to update without asking).
-_untouched_since_deploy() { # $1=rel $2=target $3=repo_file
-    local rel="$1" target="$2" repo_file="$3" h rm tm
+_untouched_since_deploy() { # $1=rel $2=target
+    local rel="$1" target="$2" h
     if [[ -n "${BASE_HASH[$rel]:-}" ]]; then
         h=$(_file_hash "$target")
         [[ -n "$h" && "$h" == "${BASE_HASH[$rel]}" ]]
@@ -511,11 +511,7 @@ _untouched_since_deploy() { # $1=rel $2=target $3=repo_file
         [[ "$(stat -c %y "$target" 2>/dev/null || echo 0)" == "${BASE_MTIME[$rel]}" ]]
         return
     fi
-    # No baseline at all (manifest from before hashes, file we never deployed):
-    # fall back to the old "newer mtime wins" rule so this upgrade stays safe.
-    rm=$(stat -c %Y "$repo_file" 2>/dev/null || echo 0)
-    tm=$(stat -c %Y "$target" 2>/dev/null || echo 0)
-    [[ "$tm" -le "$rm" ]]
+    return 1
 }
 
 # Is this exactly some version of a file this repo has shipped? Then nobody
@@ -526,9 +522,10 @@ _is_shipped_version() { # $1 = path
     [[ -n "$blob" ]] && git -C "$REPO_DIR" cat-file -e "$blob" 2>/dev/null
 }
 
-# What to do with one file: new | same | update | replace | keep | conflict.
+# What to do with one file: new | same | update | keep | conflict.
 #   keep    = only you changed it; the repo version is the one you already had
-#   replace = older file of unknown origin; updated, but backed up first
+#   A file we have no record of, and never shipped, is always a conflict: its
+#   date says nothing (a fresh clone makes every repo file look newer).
 _classify() { # $1=rel $2=target $3=repo_file → CLASS
     local rel="$1" target="$2" repo_file="$3"
     if [[ ! -f "$target" ]]; then
@@ -537,11 +534,8 @@ _classify() { # $1=rel $2=target $3=repo_file → CLASS
         CLASS=same
     elif [[ "$FORCE" == true ]]; then
         CLASS=update
-    elif _untouched_since_deploy "$rel" "$target" "$repo_file"; then
+    elif _untouched_since_deploy "$rel" "$target"; then
         CLASS=update
-        if [[ -z "${BASE_HASH[$rel]:-}${BASE_MTIME[$rel]:-}" ]] && ! _is_shipped_version "$target"; then
-            CLASS=replace
-        fi
     elif [[ -n "${BASE_HASH[$rel]:-}" && "$(_file_hash "$repo_file")" == "${BASE_HASH[$rel]}" ]]; then
         CLASS=keep
     elif [[ -z "${BASE_HASH[$rel]:-}${BASE_MTIME[$rel]:-}" ]] && _is_shipped_version "$target"; then
@@ -584,9 +578,8 @@ deploy_files() {
 
     _load_baselines "$dst"
 
-    local rel target bak CLASS
+    local rel target CLASS
     local -a new_rels=() upd_rels=() conf_rels=()
-    local -A backup_first=()
     for rel in "$@"; do
         target="$dst/$rel"
         should_ignore "$rel" "$target" && continue
@@ -596,7 +589,6 @@ deploy_files() {
             new)      new_rels+=("$rel") ;;
             same)     SETTLED_HASH["$rel"]=$(_file_hash "$target") ;;
             update)   upd_rels+=("$rel") ;;
-            replace)  upd_rels+=("$rel"); backup_first["$rel"]=1 ;;
             keep)     STAT_KEPT=$((STAT_KEPT + 1)) ;;
             conflict) conf_rels+=("$rel") ;;
         esac
@@ -636,11 +628,6 @@ deploy_files() {
             continue
         fi
         mkdir -p "$(dirname "$target")"
-        if [[ -n "${backup_first[$rel]:-}" ]]; then
-            bak=$(_backup_path "$target")
-            cp -p "$target" "$bak"
-            log "Replaced: $target (backup: $(basename "$bak"))"
-        fi
         cp -p "$src/$rel" "$target"
         DEPLOYED_WRITTEN+=("$rel")
         STAT_UPDATED=$((STAT_UPDATED + 1))
