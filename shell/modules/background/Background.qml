@@ -111,7 +111,7 @@ Variants {
             anchors.fill: parent
 
             Loader {
-                id: wallpaper
+                id: wallpaperLoader
 
                 asynchronous: true
 
@@ -127,7 +127,7 @@ Variants {
             Visualiser {
                 anchors.fill: parent
                 screen: win.modelData
-                wallpaper: wallpaper
+                wallpaper: wallpaperLoader
             }
         }
 
@@ -303,7 +303,9 @@ Variants {
             }
 
             sourceComponent: DesktopClock {
-                wallpaper: behindClock
+                // Not behindClock: a blur of the moving visualiser would redraw
+                // the whole desktop a second time for every step of the bars.
+                wallpaper: wallpaperLoader
                 absX: clockLoader.x + clockTrans.x
                 absY: clockLoader.y + clockTrans.y
             }

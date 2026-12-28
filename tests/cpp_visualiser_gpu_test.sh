@@ -10,4 +10,7 @@ check() { if eval "$2"; then echo "  PASS $1"; else echo "  FAIL $1"; FAIL=1; fi
 check "visualiser is not CPU painted" '! grep -qE "QQuickPaintedItem|QPainter" "$DIR"/visualiserbars.{hpp,cpp}'
 check "visualiser builds a scene-graph mesh" 'grep -q "VisualiserBars::updatePaintNode" "$DIR/visualiserbars.cpp"'
 check "a resize redraws the mesh" 'grep -A4 "VisualiserBars::geometryChange" "$DIR/visualiserbars.cpp" | grep -q "update()"'
+# Blurring the bars behind the clock plate redrew the desktop twice per step.
+BG="$DIR/../../../../modules/background/Background.qml"
+check "the clock blurs the wallpaper, not the moving bars" '[[ -f "$BG" ]] && ! grep -q "wallpaper: behindClock" "$BG"'
 exit "$FAIL"
