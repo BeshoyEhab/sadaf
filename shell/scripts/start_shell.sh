@@ -26,7 +26,9 @@ say() { # $1=hyprctl icon (0 warning, 3 error, 5 ok) $2=text
 
 stop_shell() {
     local i
-    for i in 1 2 3 4 5; do # one instance each time
+    # One instance each time. Starting before the old one is gone would start
+    # nothing, so give it up to 6 seconds to close.
+    for ((i = 0; i < 20; i++)); do
         timeout 5 qs -c "$CONFIG" kill >/dev/null 2>&1 || break
         sleep 0.3
     done

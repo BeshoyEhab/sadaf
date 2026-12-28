@@ -8,15 +8,24 @@ check() { if [[ "$2" == "$3" ]]; then echo "  PASS $1"; PASS=$((PASS+1)); else e
 unset WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_STATE_HOME XDG_CONFIG_HOME qsConfig
 T="$(mktemp -d)"; BIN="$T/bin"; mkdir -p "$BIN" "$T/run"
 trap 'cat "$T"/*/pids 2>/dev/null | xargs -r kill 2>/dev/null; rm -rf "$T"' EXIT
+# Not kill -0: in a container without an init, a dead process stays as a zombie
+cat > "$BIN/running" <<'R'
+#!/usr/bin/env bash
+[[ -n "${1:-}" ]] && grep -qs '^State:' "/proc/$1/status" && ! grep -qs '^State:.Z' "/proc/$1/status"
+R
+chmod +x "$BIN/running"
 fake() { printf '#!/usr/bin/env bash\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"; }
 for c in pkexec pkill pgrep systemctl killall; do fake "$c" 'exit 1'; done
 fake sudo 'exit 1'
 fake quickshell 'echo " ERROR: Failed to load"; echo " ERROR:   caused by @a.qml[1:1]: Syntax error"'
 fake hyprctl '[[ "$1" == notify ]] && echo "$*" >> "$HOME/../said"; [[ ! -e "$HOME/../nodesktop" ]]'
 fake qs '
-S="$HOME/.."; alive() { kill -0 "$(cat "$S/pid" 2>/dev/null)" 2>/dev/null; }
+S="$HOME/.."; alive() { running "$(cat "$S/pid" 2>/dev/null)"; }
 case " $* " in
-    *" kill "*) alive || exit 255; kill "$(cat "$S/pid")"; exit 0 ;;
+    *" kill "*) alive || exit 255
+        # "slow" needs three seconds to close
+        [[ -e "$S/slow" ]] && { [[ -e "$S/closing" ]] || { touch "$S/closing"; (sleep 3; kill "$(cat "$S/pid")") >/dev/null 2>&1 & }; exit 0; }
+        kill "$(cat "$S/pid")"; exit 0 ;;
     *" ipc "*) alive || exit 255; echo "$*" >> "$S/said"; exit 0 ;;
 esac
 alive && exit 0
@@ -50,7 +59,7 @@ to() { echo "$1" > "$R/shell/shell.qml"; commit; update; }
 start() { run setsid -w bash "$Q/scripts/start_shell.sh" "$@"; }
 has() { cat "$Q/shell.qml"; }
 starts() { wc -l < "$N/starts" 2>/dev/null || echo 0; }
-runs() { kill -0 "$(cat "$N/pid" 2>/dev/null)" 2>/dev/null && echo yes || echo no; }
+runs() { "$BIN/running" "$(cat "$N/pid" 2>/dev/null)" && echo yes || echo no; }
 trials() { find "$J" -name trial 2>/dev/null | wc -l; }
 
 t_broken() {
@@ -75,6 +84,10 @@ t_good() {
 }
 t_crash() { new crash; to "crashes v2"; start --restart; check "an early crash is undone too" "$(has) $(runs)" "good v1 yes"; }
 t_flaky() { new flaky; to "flaky v2"; start --restart; check "one failed start is forgiven" "$(has) $(runs) $(starts)" "flaky v2 yes 2"; }
+t_slow() {
+    new slow; start; touch "$N/slow"; to "good v2"; start --restart
+    check "a shell that is slow to close is waited for" "$(has) $(runs) $(starts) $(trials)" "good v2 yes 2 0"
+}
 t_logout() { new logout; to "logout v2"; start --restart; check "logging out undoes nothing, the trial goes on" "$(has) $(trials) $(starts)" "logout v2 1 1"; }
 t_stopped() { new stopped; to "stopped v2"; start --restart; check "stopping it undoes nothing" "$(has) $(trials) $(starts)" "stopped v2 1 1"; }
 t_two() {
@@ -95,7 +108,7 @@ t_cut() {
     new cut; to "broken v2"; echo 999999999 > "$(dirname "$(find "$J" -name trial)")/pid"; start --restart
     check "an update cut off halfway is undone" "$(has)" "good v1"
 }
-ALL=(broken good crash flaky logout stopped two other first busy cut)
+ALL=(broken good crash flaky slow logout stopped two other first busy cut)
 for t in "${ALL[@]}"; do ( PASS=0; FAIL=0; "t_$t"; exit "$FAIL" ) > "$T/$t.log" 2>&1 & P[${#P[@]}]=$!; done
 for i in "${!ALL[@]}"; do wait "${P[$i]}" || FAIL=$((FAIL+1)); cat "$T/${ALL[$i]}.log"; done
 PASS=$(cat "$T"/*.log | grep -c '^  PASS')
