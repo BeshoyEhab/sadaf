@@ -18,6 +18,11 @@ started from Caelestia Shell 2.0.3.
 - **Launcher:** typing also finds open windows and files. Enter jumps to the window or
   opens the file. Both can be switched off in Settings → Panels → Launcher.
 
+### Changed
+- **Utilities panel:** about half as tall. The quick toggles are on top, Keep Awake is one of
+  them, and the focus timer and screen recorder share a card. The recordings open from the
+  list button. The arrow picks what to record and the round button starts it.
+
 ### Fixed
 - **Default wallpaper:** it stayed empty on computers without webp support. The installer now
   adds it.

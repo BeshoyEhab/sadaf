@@ -26,9 +26,9 @@ StyledRect {
     readonly property var quickToggles: {
         const seenIds = new Set();
         const all = GlobalConfig.utilities.quickToggles;
-        const list = all ? Array.from(all) : [];
+        const list = all && Config.utilities.cards.quickToggles ? Array.from(all) : [];
 
-        return list.filter(item => {
+        const shown = list.filter(item => {
             if (!(item.enabled ?? true))
                 return false;
 
@@ -43,12 +43,29 @@ StyledRect {
             seenIds.add(item.id);
             return true;
         });
+        // Has its own setting, from when it was a card
+        if (Config.utilities.cards.keepAwake)
+            shown.push({
+                id: "keepAwake"
+            });
+        return shown;
     }
-    readonly property int splitIndex: Math.ceil(quickToggles.length / 2)
-    readonly property bool needExtraRow: quickToggles.length > 6
+    // Up to four in a row, spread evenly: seven become 4 + 3, five 3 + 2
+    readonly property var rows: {
+        const all = quickToggles;
+        const count = Math.ceil(all.length / 4);
+        const out = [];
+        let start = 0;
+        for (let i = 0; i < count; i++) {
+            const end = start + Math.ceil((all.length - start) / (count - i));
+            out.push(all.slice(start, end));
+            start = end;
+        }
+        return out;
+    }
 
     Layout.fillWidth: true
-    implicitHeight: layout.implicitHeight + Tokens.padding.extraLargeIncreased
+    implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
 
     radius: Tokens.rounding.large
     color: Colours.tPalette.m3surfaceContainer
@@ -56,27 +73,25 @@ StyledRect {
     ColumnLayout {
         id: layout
 
-        anchors.fill: parent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
         anchors.margins: Tokens.padding.large
         spacing: Tokens.spacing.medium
 
-        StyledText {
-            text: qsTr("Quick Toggles")
-            font: Tokens.font.body.medium
-        }
+        Repeater {
+            model: root.rows.length
 
-        QuickToggleRow {
-            model: root.needExtraRow ? root.quickToggles.slice(0, root.splitIndex) : root.quickToggles
-        }
+            QuickToggleRow {
+                required property int index
 
-        QuickToggleRow {
-            visible: root.needExtraRow
-            model: root.needExtraRow ? root.quickToggles.slice(root.splitIndex) : []
+                model: root.rows[index] ?? []
+            }
         }
 
         // Night light strength, only while it is on
         RowLayout {
-            visible: NightLight.active
+            visible: NightLight.active && Config.utilities.cards.quickToggles
             Layout.fillWidth: true
             spacing: Tokens.spacing.medium
 
@@ -206,6 +221,15 @@ StyledRect {
                         tooltip: qsTr("Do not disturb")
                         checked: Notifs.dnd
                         onClicked: Notifs.dnd = !Notifs.dnd
+                    }
+                }
+                DelegateChoice {
+                    roleValue: "keepAwake"
+                    delegate: Toggle {
+                        icon: "coffee"
+                        tooltip: IdleInhibitor.enabled ? qsTr("Keep awake, active since %1").arg(Qt.formatTime(IdleInhibitor.enabledSince, GlobalConfig.services.useTwelveHourClock ? "hh:mm a" : "hh:mm")) : qsTr("Keep awake")
+                        checked: IdleInhibitor.enabled
+                        onClicked: IdleInhibitor.enabled = !IdleInhibitor.enabled
                     }
                 }
                 DelegateChoice {

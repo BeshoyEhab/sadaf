@@ -14,8 +14,7 @@ Item {
     required property BarPopouts.Wrapper popouts
     required property matrix4x4 deformMatrix
 
-    readonly property int enabledCards: (idleInhibit.active ? 1 : 0) + (record.active ? 1 : 0) + (toggles.active ? 1 : 0) + (focus.active ? 1 : 0)
-    readonly property real nonAnimHeight: ((idleInhibit.item as IdleInhibit)?.nonAnimHeight ?? 0) + ((record.item as Record)?.nonAnimHeight ?? 0) + ((toggles.item as Toggles)?.implicitHeight ?? 0) + ((focus.item as FocusCard)?.nonAnimHeight ?? 0) + layout.spacing * Math.max(0, enabledCards - 1)
+    readonly property real nonAnimHeight: ((toggles.item as Toggles)?.implicitHeight ?? 0) + ((tools.item as Tools)?.nonAnimHeight ?? 0) + (toggles.active && tools.active ? layout.spacing : 0)
 
     implicitWidth: layout.implicitWidth
     implicitHeight: layout.implicitHeight
@@ -27,49 +26,28 @@ Item {
         spacing: Tokens.spacing.medium
 
         Loader {
-            id: idleInhibit
-
-            Layout.fillWidth: true
-            active: Config.utilities.cards.keepAwake ?? true
-            visible: active
-
-            sourceComponent: IdleInhibit {}
-        }
-
-        Loader {
-            id: focus
-
-            Layout.fillWidth: true
-            active: FocusTimer.settings.card
-            visible: active
-
-            sourceComponent: FocusCard {}
-        }
-
-        Loader {
-            id: record
-
-            Layout.fillWidth: true
-            active: Config.utilities.cards.recorder ?? true
-            visible: active
-            z: 1
-
-            sourceComponent: Record {
-                props: root.props
-                visibilities: root.visibilities
-            }
-        }
-
-        Loader {
             id: toggles
 
             Layout.fillWidth: true
-            active: Config.utilities.cards.quickToggles ?? true
+            active: Config.utilities.cards.quickToggles || Config.utilities.cards.keepAwake
             visible: active
 
             sourceComponent: Toggles {
                 visibilities: root.visibilities
                 popouts: root.popouts
+            }
+        }
+
+        Loader {
+            id: tools
+
+            Layout.fillWidth: true
+            active: FocusTimer.settings.card || Config.utilities.cards.recorder
+            visible: active
+
+            sourceComponent: Tools {
+                props: root.props
+                visibilities: root.visibilities
             }
         }
     }

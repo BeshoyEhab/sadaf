@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Caelestia.Components
 import Caelestia.Config
 import qs.components
 import qs.components.controls
@@ -10,278 +9,196 @@ import qs.components.misc
 import qs.services
 import qs.utils
 
-StyledRect {
+// The recorder's row in the tools card, with the recordings under it on request.
+Item {
     id: root
 
     required property var props
     required property DrawerVisibilities visibilities
-    readonly property real nonAnimHeight: btnLayout.implicitHeight + listOrControls.implicitHeight + layout.spacing + layout.anchors.margins * 2
+    // By the icon of the menu item. Not an inline component of its own: a running
+    // shell that reloads this file would not know the new type.
+    readonly property var modeArgs: ({
+            fullscreen: [],
+            screenshot_region: ["-r"],
+            select_to_speak: ["-s"],
+            volume_up: ["-sr"]
+        })
+    readonly property bool showList: props.recordingListExpanded && !Recorder.running
+    readonly property real nonAnimHeight: row.implicitHeight + (showList ? list.implicitHeight + list.anchors.topMargin : 0)
 
-    Layout.fillWidth: true
-    implicitHeight: layout.implicitHeight + layout.anchors.margins * 2
+    implicitHeight: nonAnimHeight
+    clip: true
 
-    radius: Tokens.rounding.large
-    color: Colours.tPalette.m3surfaceContainer
-
-    // Keeps Recorder polling (refCount guard) while this card is alive
+    // Keeps Recorder polling (refCount guard) while this row is alive
     Ref {
         service: Recorder
     }
 
-    ColumnLayout {
-        id: layout
+    RowLayout {
+        id: row
 
-        anchors.fill: parent
-        anchors.margins: Tokens.padding.large
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
         spacing: Tokens.spacing.medium
 
-        RowLayout {
-            id: btnLayout
+        StyledRect {
+            implicitWidth: implicitHeight
+            implicitHeight: icon.implicitHeight + Tokens.padding.large
 
-            spacing: Tokens.spacing.medium
+            radius: Tokens.rounding.full
+            color: Recorder.paused ? Colours.palette.m3tertiary : Recorder.running ? Colours.palette.m3error : Colours.palette.m3secondaryContainer
 
-            StyledRect {
-                implicitWidth: implicitHeight
-                implicitHeight: {
-                    const h = icon.implicitHeight + Tokens.padding.small * 2;
-                    return h - (h % 2);
-                }
+            MaterialIcon {
+                id: icon
 
-                radius: Tokens.rounding.full
-                color: Recorder.running ? Colours.palette.m3secondary : Colours.palette.m3secondaryContainer
-
-                MaterialIcon {
-                    id: icon
-
-                    anchors.centerIn: parent
-                    anchors.verticalCenterOffset: 1
-                    text: "screen_record"
-                    color: Recorder.running ? Colours.palette.m3onSecondary : Colours.palette.m3onSecondaryContainer
-                    fontStyle: Tokens.font.icon.large
-                }
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 0
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: qsTr("Screen Recorder")
-                    font: Tokens.font.body.medium
-                    elide: Text.ElideRight
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: Recorder.paused ? qsTr("Paused") : Recorder.running ? qsTr("Running...") : qsTr("Ready")
-                    color: Colours.palette.m3onSurfaceVariant
-                    font: Tokens.font.body.small
-                    elide: Text.ElideRight
-                    animate: true
-                }
-            }
-
-            SplitButton {
-                disabled: Recorder.running
-
-                active: menuItems.find(m => root.props.recordingMode === m.icon + m.text) ?? menuItems[0]
-                menu.onItemSelected: item => root.props.recordingMode = item.icon + item.text
-
-                menuItems: [
-                    MenuItem {
-                        icon: "fullscreen"
-                        text: qsTr("Record fullscreen")
-                        activeText: qsTr("Fullscreen")
-                        onClicked: Recorder.start()
-                    },
-                    MenuItem {
-                        icon: "screenshot_region"
-                        text: qsTr("Record region")
-                        activeText: qsTr("Region")
-                        onClicked: Recorder.start(["-r"])
-                    },
-                    MenuItem {
-                        icon: "select_to_speak"
-                        text: qsTr("Record fullscreen with sound")
-                        activeText: qsTr("Fullscreen")
-                        onClicked: Recorder.start(["-s"])
-                    },
-                    MenuItem {
-                        icon: "volume_up"
-                        text: qsTr("Record region with sound")
-                        activeText: qsTr("Region")
-                        onClicked: Recorder.start(["-sr"])
-                    }
-                ]
-            }
-        }
-
-        Loader {
-            id: listOrControls
-
-            property bool running: Recorder.running
-
-            asynchronous: true
-            Layout.fillWidth: true
-            Layout.preferredHeight: implicitHeight
-            sourceComponent: running ? recordingControls : recordingList
-            clip: Layout.preferredHeight < implicitHeight
-
-            Behavior on Layout.preferredHeight {
-                id: locHeightAnim
-
-                enabled: false
-
-                Anim {}
-            }
-
-            Behavior on running {
-                SequentialAnimation {
-                    Anim {
-                        target: listOrControls
-                        property: "opacity"
-                        to: 0
-                        type: Anim.DefaultEffects
-                    }
-                    PropertyAction {
-                        target: locHeightAnim
-                        property: "enabled"
-                        value: true
-                    }
-                    PropertyAction {}
-                    ParallelAnimation {
-                        SequentialAnimation {
-                            PauseAnimation {
-                                duration: 100
-                            }
-                            PropertyAction {
-                                target: locHeightAnim
-                                property: "enabled"
-                                value: false
-                            }
-                        }
-                        Anim {
-                            target: listOrControls
-                            property: "opacity"
-                            to: 1
-                            type: Anim.SlowEffects
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    Component {
-        id: recordingList
-
-        RecordingList {
-            props: root.props
-            visibilities: root.visibilities
-        }
-    }
-
-    Component {
-        id: recordingControls
-
-        RowLayout {
-            spacing: Tokens.spacing.medium
-
-            StyledRect {
-                radius: Tokens.rounding.full
-                color: Recorder.paused ? Colours.palette.m3tertiary : Colours.palette.m3error
-
-                implicitWidth: recText.implicitWidth + Tokens.padding.medium * 2
-                implicitHeight: recText.implicitHeight + Tokens.padding.large
-
-                StyledText {
-                    id: recText
-
-                    anchors.centerIn: parent
-                    animate: true
-                    text: Recorder.paused ? "PAUSED" : "REC"
-                    color: Recorder.paused ? Colours.palette.m3onTertiary : Colours.palette.m3onError
-                    font: Tokens.font.mono.small
-                }
-
-                Behavior on implicitWidth {
-                    Anim {}
-                }
+                anchors.centerIn: parent
+                text: "screen_record"
+                color: Recorder.paused ? Colours.palette.m3onTertiary : Recorder.running ? Colours.palette.m3onError : Colours.palette.m3onSecondaryContainer
+                fontStyle: Tokens.font.icon.large
 
                 SequentialAnimation on opacity {
-                    running: !Recorder.paused
+                    running: Recorder.running && !Recorder.paused
                     alwaysRunToEnd: true
                     loops: Animation.Infinite
 
                     Anim {
                         from: 1
-                        to: 0
+                        to: 0.3
                         duration: Tokens.anim.durations.large
                         easing: Tokens.anim.emphasizedAccel
                     }
                     Anim {
-                        from: 0
+                        from: 0.3
                         to: 1
                         duration: Tokens.anim.durations.extraLarge
                         easing: Tokens.anim.emphasizedDecel
                     }
                 }
             }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
 
             StyledText {
                 Layout.fillWidth: true
-                text: qsTr("Recording for %1").arg(Strings.clockDuration(Recorder.elapsed))
+                text: Recorder.running ? Strings.clockDuration(Recorder.elapsed) : qsTr("Screen recorder")
                 font: Tokens.font.body.medium
-                elide: Text.ElideMiddle
+                elide: Text.ElideRight
             }
 
-            ButtonRow {
-                spacing: Tokens.spacing.extraSmall
-
-                IconButton {
-                    shapeMorph: true
-                    isRound: true
-                    label.animate: true
-                    icon: Recorder.paused ? "play_arrow" : "pause"
-                    tooltip: Recorder.paused ? qsTr("Resume recording") : qsTr("Pause recording")
-                    isToggle: true
-                    checked: Recorder.paused
-                    type: IconButton.Tonal
-                    font: Tokens.font.icon.medium
-                    onClicked: {
-                        Recorder.togglePause();
-                        internalChecked = Recorder.paused;
-                    }
-
-                    implicitWidth: {
-                        // Ensure even size so icon is centered properly
-                        const h = label.implicitHeight + Tokens.padding.large * 2;
-                        if (h % 2 !== 0)
-                            return h + 1;
-                        return h;
-                    }
-                }
-
-                IconButton {
-                    shapeMorph: true
-                    isRound: true
-                    icon: "stop"
-                    tooltip: qsTr("Stop recording")
-                    inactiveColour: Colours.palette.m3error
-                    inactiveOnColour: Colours.palette.m3onError
-                    font: Tokens.font.icon.medium
-                    onClicked: Recorder.stop()
-
-                    implicitWidth: {
-                        // Ensure even size so icon is centered properly
-                        const h = label.implicitHeight + Tokens.padding.large * 2;
-                        if (h % 2 !== 0)
-                            return h + 1;
-                        return h;
-                    }
-                }
+            StyledText {
+                Layout.fillWidth: true
+                text: Recorder.paused ? qsTr("Paused") : Recorder.running ? qsTr("Recording") : modeMenu.active?.activeText ?? ""
+                color: Colours.palette.m3onSurfaceVariant
+                font: Tokens.font.body.small
+                elide: Text.ElideRight
             }
         }
+
+        IconButton {
+            visible: !Recorder.running
+            Layout.rightMargin: -row.spacing // Room for the text
+            type: IconButton.Text
+            icon: "list"
+            tooltip: root.props.recordingListExpanded ? qsTr("Hide recordings") : qsTr("Show recordings")
+            isToggle: true
+            checked: root.props.recordingListExpanded
+            onClicked: root.props.recordingListExpanded = internalChecked
+        }
+
+        IconButton {
+            id: modeBtn
+
+            visible: !Recorder.running
+            Layout.rightMargin: -row.spacing // Room for the text
+            type: IconButton.Text
+            icon: "expand_more"
+            tooltip: qsTr("What to record")
+            onClicked: modeMenu.expanded = !modeMenu.expanded
+        }
+
+        IconButton {
+            visible: !Recorder.running
+            icon: "fiber_manual_record"
+            tooltip: qsTr("Start recording")
+            onClicked: Recorder.start(root.modeArgs[modeMenu.active?.icon] ?? [])
+        }
+
+        IconButton {
+            visible: Recorder.running
+            type: IconButton.Text
+            icon: Recorder.paused ? "play_arrow" : "pause"
+            tooltip: Recorder.paused ? qsTr("Resume recording") : qsTr("Pause recording")
+            onClicked: Recorder.togglePause()
+        }
+
+        IconButton {
+            visible: Recorder.running
+            icon: "stop"
+            tooltip: qsTr("Stop recording")
+            inactiveColour: Colours.palette.m3error
+            inactiveOnColour: Colours.palette.m3onError
+            onClicked: Recorder.stop()
+        }
+    }
+
+    Loader {
+        id: list
+
+        anchors.top: row.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.topMargin: Tokens.spacing.medium
+
+        // Stays until the closing animation has covered it
+        asynchronous: true
+        active: root.showList || root.implicitHeight > row.implicitHeight
+
+        sourceComponent: RecordingList {
+            props: root.props
+            visibilities: root.visibilities
+        }
+    }
+
+    // Opens upwards: this row sits at the bottom of the screen. Keep it the last
+    // item: it moves to the window's root, and Qt then never draws the item after it.
+    Menu {
+        id: modeMenu
+
+        attachTo: modeBtn
+        attachSideY: Menu.Top
+        thisSideY: Menu.Bottom
+        marginY: -Tokens.spacing.small
+
+        active: items.find(m => m.icon === root.props.recordingMode) ?? items[0]
+        onItemSelected: item => root.props.recordingMode = item.icon
+
+        items: [
+            MenuItem {
+                icon: "fullscreen"
+                text: qsTr("Fullscreen, no sound")
+            },
+            MenuItem {
+                icon: "screenshot_region"
+                text: qsTr("Region, no sound")
+            },
+            MenuItem {
+                icon: "select_to_speak"
+                text: qsTr("Fullscreen with sound")
+                activeText: qsTr("Fullscreen, sound")
+            },
+            MenuItem {
+                icon: "volume_up"
+                text: qsTr("Region with sound")
+                activeText: qsTr("Region, sound")
+            }
+        ]
+    }
+
+    Behavior on implicitHeight {
+        Anim {}
     }
 }

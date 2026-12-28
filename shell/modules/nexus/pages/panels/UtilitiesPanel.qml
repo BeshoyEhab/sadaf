@@ -98,14 +98,14 @@ PageBase {
         ToggleRow {
             first: true
             text: qsTr("Keep awake")
-            subtext: qsTr("Show the idle inhibitor card")
+            subtext: qsTr("Show the keep awake button")
             checked: Config.utilities.cards.keepAwake
             onToggled: GlobalConfig.utilities.cards.keepAwake = checked
         }
 
         ToggleRow {
             text: qsTr("Screen recorder")
-            subtext: qsTr("Show the screen recorder card")
+            subtext: qsTr("Show the screen recorder")
             checked: Config.utilities.cards.recorder
             onToggled: GlobalConfig.utilities.cards.recorder = checked
         }
