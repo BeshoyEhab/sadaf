@@ -2,9 +2,13 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [master, dev]
   pull_request:
     branches: [master]
+
+# Only the merge job may change anything
+permissions:
+  contents: read
 
 jobs:
   # Fast job on Ubuntu: syntax + shellcheck
@@ -130,3 +134,29 @@ jobs:
 
       - name: Lint QML
         run: QML_LINT_REQUIRED=1 bash tests/qml_lint_test.sh
+
+  # Work is pushed to dev. When every job above passed, master moves forward to
+  # exactly the commit that was tested. A new job must be added to "needs";
+  # tests/auto_merge_test.sh checks that.
+  merge:
+    needs: [syntax-check, arch-test, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Move master to the tested commit
+        run: |
+          git fetch -q origin master
+          if git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
+            echo "master already has this commit."
+          elif git merge-base --is-ancestor origin/master "$GITHUB_SHA"; then
+            # Never forced: GitHub refuses it when master moved meanwhile
+            git push origin "$GITHUB_SHA:refs/heads/master"
+          else
+            echo "::error::master has changes that dev does not have. Merge master into dev and push again."
+            exit 1
+          fi

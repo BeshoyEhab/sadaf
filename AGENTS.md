@@ -364,6 +364,13 @@ PageBase {
 - `./release.sh X.Y.Z` (on a clean `master`) moves those notes under the version, writes `shell/VERSION`, commits and tags. It does not push. Release only when CI is green.
 - `shell/VERSION` is what Settings → About and `install.sh --version` show. The `2.0.3` in `CMakeLists.txt` is the upstream base; leave it, changing it rebuilds the plugin.
 
+## Branches
+
+- Push work to `dev`, not to `master`: `git push origin HEAD:dev`. When every CI job passes there, the `merge` job in `ci.yml` moves `master` to that commit. Settings and `install.sh --update` read `master`, so users only get tested code.
+- The merge is fast-forward only. If `master` has commits that `dev` lacks, merge `master` into `dev` and push again; never force-push either.
+- Every CI job must be in the merge job's `needs` (`tests/auto_merge_test.sh`).
+- After the merge, `git pull --ff-only` on `master` before `./release.sh`. The release commit and its tag are pushed to `master` directly.
+
 ## CI and QML lint
 
 `.github/workflows/ci.yml` runs three jobs: shell syntax, the test suites, and `build` (C++ plugin, plugin libraries load, QML lint).
