@@ -191,6 +191,11 @@ grep -qF 'if (panels.utilities.shouldBeActive && panels.utilities.implicitWidth 
     && pass "the wallpaper list only reserves space for a shown utilities panel" \
     || fail "the wallpaper list reserves space for a hidden panel (upstream 872554e6)"
 
+# ── e2548b68: user binds and submaps do not shadow the lock-key refresh ─────
+grep -qF 'transparent = true, submap_universal = true' "$SHELL_DIR/services/Hypr.qml" \
+    && pass "caps/num lock refresh binds cannot be shadowed" \
+    || fail "caps/num lock refresh binds can be shadowed (upstream e2548b68)"
+
 echo ""
 echo "upstream_ports_test: $PASS passed, $FAIL failed"
 [[ $FAIL -eq 0 ]]
