@@ -82,7 +82,7 @@ Item {
         MaterialIcon {
             anchors.centerIn: parent
             text: Wallpapers.isVideo(root.modelData.path) ? "movie" : "image"
-            color: Colours.tPalette.m3outline
+            color: Colours.tPalette.m3onSurfaceVariant
             fontStyle: Tokens.font.icon.builders.extraLarge.scale(2).weight(Font.DemiBold).build()
         }
 

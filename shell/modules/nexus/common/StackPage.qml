@@ -1,3 +1,4 @@
+import "../../../components/KeyboardArea.js" as KeyboardArea
 import QtQuick
 import QtQuick.Controls
 import Caelestia.Config
@@ -22,6 +23,13 @@ StackView {
             nState.closeSubPage();
         }
     }
+
+    // The control that opened or closed a page is gone: go on from the new page
+    onCurrentItemChanged: Qt.callLater(() => {
+        const item = Window.activeFocusItem;
+        if (currentItem && item && KeyboardArea.isInside(item, root) && !KeyboardArea.isInside(item, currentItem))
+            currentItem.forceActiveFocus(Qt.OtherFocusReason);
+    })
 
     clip: busy
 

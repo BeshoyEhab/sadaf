@@ -198,7 +198,7 @@ Item {
                                 return "No matching windows";
                             return "Type to search · ↑↓ select · Enter open · Esc close";
                         }
-                        color: grid.detail ? Colours.palette.m3onSurface : Colours.palette.m3outline
+                        color: grid.detail ? Colours.palette.m3onSurface : Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.body.small
                         elide: Text.ElideRight
                     }

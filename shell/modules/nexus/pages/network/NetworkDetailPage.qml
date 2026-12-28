@@ -375,6 +375,7 @@ PageBase {
                         StyledTextField {
                             id: addressField
 
+                            formField: true
                             Layout.fillWidth: true
                             // TRANSLATORS: CIDR is a networking term, leave it untranslated
                             placeholderText: qsTr("Address (CIDR)")
@@ -388,6 +389,7 @@ PageBase {
                         StyledTextField {
                             id: gatewayField
 
+                            formField: true
                             Layout.fillWidth: true
                             placeholderText: qsTr("Gateway")
                             leadingIcon: "exit_to_app"
@@ -401,6 +403,7 @@ PageBase {
                 StyledTextField {
                     id: dnsField
 
+                    formField: true
                     Layout.fillWidth: true
                     placeholderText: qsTr("DNS servers")
                     leadingIcon: "dns"

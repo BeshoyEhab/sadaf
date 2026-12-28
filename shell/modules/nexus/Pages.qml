@@ -101,7 +101,7 @@ Item {
         const wantSubs = target.subs ?? [];
         const label = target.label ?? "";
         const occ = target.occurrence ?? 0;
-        let seen = 0;
+        const same = [];
         const all = SearchIndex.entries ?? [];
         for (let i = 0; i < all.length; i++) {
             const e = all[i];
@@ -112,14 +112,7 @@ Item {
             const es = e.subs ?? [];
             if (es.length !== wantSubs.length)
                 continue;
-            let same = true;
-            for (let k = 0; k < es.length; k++) {
-                if (es[k] !== wantSubs[k]) {
-                    same = false;
-                    break;
-                }
-            }
-            if (!same)
+            if (es.some((s, k) => s !== wantSubs[k]))
                 continue;
             let l = "";
             try {
@@ -129,11 +122,11 @@ Item {
             }
             if (l !== label)
                 continue;
-            if (seen === occ)
-                return e.item;
-            seen++;
+            same.push(e.item);
         }
-        return null;
+        // Registration order is not the order on the page
+        same.sort((a, b) => a.mapToItem(null, 0, 0).y - b.mapToItem(null, 0, 0).y);
+        return same[occ] ?? same[0] ?? null;
     }
 
     // Center the visible sub-page's flickable on item. False = retry later
@@ -206,6 +199,12 @@ Item {
             root.animOff = root.Tokens.padding.extraLarge * (root.nState.currentPageIdx > root.lastPageIdx ? 1 : -1);
             switchAnim.start();
             root.lastPageIdx = root.nState.currentPageIdx;
+        }
+
+        function onReloadPage(): void {
+            switchAnim.complete();
+            root.animOff = 0;
+            switchAnim.start();
         }
 
         target: root.nState

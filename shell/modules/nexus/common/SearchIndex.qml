@@ -36,20 +36,4 @@ QtObject {
     function unregisterRow(item: var): void {
         entries = entries.filter(e => e.item !== item);
     }
-
-    function query(text: string): var {
-        const q = text.trim().toLowerCase();
-        if (!q)
-            return [];
-        const out = [];
-        for (const e of entries) {
-            if (!e.item)
-                continue;
-            const label = String(e.labelFn ? e.labelFn() : "");
-            const sub = String(e.subFn ? e.subFn() : "");
-            if (label.toLowerCase().includes(q) || sub.toLowerCase().includes(q))
-                out.push(e);
-        }
-        return out.slice(0, 30);
-    }
 }

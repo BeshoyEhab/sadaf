@@ -3,6 +3,7 @@ import QtQuick.Shapes
 import Caelestia
 import Caelestia.Config
 import qs.services
+import "KeyboardArea.js" as KeyboardArea
 
 MouseArea {
     id: root
@@ -10,6 +11,10 @@ MouseArea {
     property bool disabled
     property bool showHoverBackground: true
     property bool manualPressOverride
+    property bool tabStop: true // False when another control does the same
+    property bool keyboardNav // Found by itself, see KeyboardArea.js
+    property bool pointerFocus
+    readonly property bool keyFocus: activeFocus && !pointerFocus
     property bool manualHoverOverride
     readonly property alias rect: base
 
@@ -55,6 +60,25 @@ MouseArea {
         endRadiusAtPress = endRadius;
     }
 
+    function keyClick(): void {
+        press(width / 2, height / 2);
+        clicked(null);
+    }
+
+    Component.onCompleted: {
+        if (KeyboardArea.contains(parent))
+            keyboardNav = true;
+    }
+
+    activeFocusOnTab: keyboardNav && tabStop
+    onActiveFocusChanged: {
+        if (!activeFocus)
+            pointerFocus = false;
+    }
+    Keys.onReturnPressed: keyClick()
+    Keys.onEnterPressed: keyClick()
+    Keys.onSpacePressed: keyClick()
+
     anchors.fill: parent
     enabled: !disabled
     cursorShape: disabled ? undefined : Qt.PointingHandCursor
@@ -62,7 +86,10 @@ MouseArea {
 
     onPressed: e => {
         press(e.x, e.y);
-        if (root.Window && root.Window.activeFocusItem) {
+        if (activeFocusOnTab) {
+            pointerFocus = true;
+            forceActiveFocus(Qt.MouseFocusReason);
+        } else if (root.Window && root.Window.activeFocusItem) {
             root.Window.activeFocusItem.focus = false;
         }
     }
@@ -116,6 +143,16 @@ MouseArea {
         bottomLeftRadius: root.parent?.bottomLeftRadius ?? radius ?? 0
         bottomRightRadius: root.parent?.bottomRightRadius ?? radius ?? 0
         // qmllint enable missing-property
+    }
+
+    FocusRing {
+        shown: root.keyFocus
+        ringColour: base.color
+        radius: base.radius
+        topLeftRadius: base.topLeftRadius
+        topRightRadius: base.topRightRadius
+        bottomLeftRadius: base.bottomLeftRadius
+        bottomRightRadius: base.bottomRightRadius
     }
 
     Shape {

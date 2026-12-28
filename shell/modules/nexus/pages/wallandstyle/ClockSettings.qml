@@ -146,7 +146,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.small
             Layout.leftMargin: Tokens.padding.small
             text: qsTr("Drag the clock to move it. Double-click it to reset.")
-            color: Colours.palette.m3outline
+            color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.small
             wrapMode: Text.Wrap
         }
@@ -602,7 +602,7 @@ PageBase {
             Layout.leftMargin: Tokens.padding.small
             Layout.rightMargin: Tokens.padding.small
             text: qsTr("The analog clock uses the theme colours and follows the system time. It has no extra appearance knobs.")
-            color: Colours.palette.m3outline
+            color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.small
             wrapMode: Text.Wrap
         }

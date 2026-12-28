@@ -54,6 +54,21 @@ StyledRect {
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.large
 
+            onAccepted: root.nState.searchAccepted()
+
+            Connections {
+                function onSearchFocus(): void {
+                    searchField.forceActiveFocus();
+                    searchField.selectAll();
+                }
+
+                function onSearchClear(): void {
+                    searchField.clear();
+                }
+
+                target: root.nState
+            }
+
             Binding {
                 target: root.nState
                 property: "searchOpen"
@@ -77,6 +92,7 @@ StyledRect {
             onClicked: searchField.clear()
 
             opacity: searchField.text.length > 0 ? 1 : 0
+            enabled: searchField.text.length > 0
 
             Behavior on opacity {
                 Anim {

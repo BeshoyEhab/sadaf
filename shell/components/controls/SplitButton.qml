@@ -17,6 +17,7 @@ Row {
     property int type: SplitButton.Filled
     property bool disabled
     property bool menuOnTop
+    property alias expandTabStop: expandStateLayer.tabStop
     property string fallbackIcon
     property string fallbackText
     property real minLeftWidth

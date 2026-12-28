@@ -13,6 +13,14 @@ Column {
     id: root
 
     required property DrawerVisibilities visibilities
+    property Item armed // The button waiting for a second press
+
+    Timer {
+        id: disarm
+
+        interval: 4000
+        onTriggered: root.armed = null
+    }
 
     padding: Tokens.padding.large
     rightPadding: CUtils.clamp(padding - Config.border.thickness, 0, padding)
@@ -72,6 +80,7 @@ Column {
         icon: Config.session.icons.hibernate
         command: Config.session.commands.hibernate
         label: qsTr("Hibernate")
+        confirm: false // Nothing is closed
 
         KeyNavigation.up: shutdown
         KeyNavigation.down: reboot
@@ -92,20 +101,54 @@ Column {
 
         required property list<string> command
         required property string label
+        property bool confirm: true
+        readonly property bool isArmed: root.armed === button
 
-        tooltip: label
+        function run(): void {
+            if (confirm && !isArmed) {
+                root.armed = button;
+                disarm.restart();
+                button.forceActiveFocus();
+                return;
+            }
+            root.armed = null;
+            Quickshell.execDetached(button.command);
+        }
+
+        tooltip: isArmed ? qsTr("Press again: %1").arg(label) : label
 
         implicitWidth: Tokens.sizes.session.button
         implicitHeight: Tokens.sizes.session.button
 
-        inactiveColour: activeFocus ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainer
-        inactiveOnColour: activeFocus ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+        inactiveColour: isArmed ? Colours.palette.m3error : activeFocus ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainer
+        inactiveOnColour: isArmed ? Colours.palette.m3onError : activeFocus ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
         radius: pressed ? Tokens.rounding.medium : activeFocus ? Tokens.rounding.extraLarge : Tokens.rounding.largeIncreased
-        font: Tokens.font.icon.builders.large.scale(1.3).build()
-        onClicked: Quickshell.execDetached(button.command)
+        font: Tokens.font.icon.large
+        iconOffset: -caption.implicitHeight / 2
+        onClicked: run()
+        onActiveFocusChanged: {
+            if (activeFocus && !isArmed)
+                root.armed = null;
+        }
 
-        Keys.onEnterPressed: Quickshell.execDetached(button.command)
-        Keys.onReturnPressed: Quickshell.execDetached(button.command)
+        StyledText {
+            id: caption
+
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: Tokens.padding.small
+            width: parent.width - Tokens.padding.extraSmall * 2
+            horizontalAlignment: Text.AlignHCenter
+            fontSizeMode: Text.HorizontalFit
+            minimumPointSize: 6
+            text: button.isArmed ? qsTr("Confirm") : button.label
+            color: button.onColour
+            font: Tokens.font.label.small
+        }
+
+        Keys.onEnterPressed: run()
+        Keys.onReturnPressed: run()
+        Keys.onSpacePressed: run()
         Keys.onEscapePressed: root.visibilities.session = false
         Keys.onPressed: event => {
             if (!Config.session.vimKeybinds)

@@ -98,6 +98,7 @@ PageBase {
         StyledTextField {
             id: ssidField
 
+            formField: true
             visible: !root.knownSsid
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.extraSmall
@@ -186,6 +187,7 @@ PageBase {
             StyledTextField {
                 id: passwordField
 
+                formField: true
                 anchors.left: parent.left
                 anchors.right: parent.right
 

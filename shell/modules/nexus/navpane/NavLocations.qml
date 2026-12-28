@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "SettingsSearch.js" as SettingsSearch
 import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
@@ -35,60 +36,36 @@ VerticalFadeFlickable {
 
     readonly property bool showingResults: root.nState.searchText.trim().length > 0
 
-    // Deep-search results: SearchIndex.query returns RAW entries
-    // {item,labelFn,subFn,page,subs} — materialize the label strings here,
-    // rank label-matches before sub-matches (stable), and number each row's
-    // occurrence among same-(page,subs,label) matches so a click can jump
-    // to the exact duplicate via gotoRow.
-    // Int-model + index lookup (see filteredPages above): the Repeater uses
-    // searchResults.length as its model and reads searchResults[index] per
-    // delegate — never model:<js-array>.
+    // Int-model + index lookup, as for filteredPages
     readonly property var searchResults: {
-        const q = root.nState.searchText.trim().toLowerCase();
-        const raw = SearchIndex.query(root.nState.searchText);
-        const mat = [];
-        for (let i = 0; i < raw.length; i++) {
-            const e = raw[i];
-            const label = String(e.labelFn ? e.labelFn() : "");
-            const sub = String(e.subFn ? e.subFn() : "");
-            mat.push({
-                page: e.page,
-                subs: e.subs,
-                label: label,
-                sub: sub,
-                labelHit: label.toLowerCase().includes(q)
-            });
+        if (!showingResults)
+            return [];
+        const live = SearchIndex.entries.filter(e => e.item).map(e => ({
+                    page: e.page,
+                    subs: e.subs,
+                    label: String(e.labelFn() ?? ""),
+                    sub: String(e.subFn() ?? "")
+                }));
+        return SettingsSearch.find(root.nState.searchText, PageRegistry.pages, searchRows.rows, live, 30);
+    }
+
+    function openResult(r: var): void {
+        // Keep the search text, so more results can be tried
+        if (!r)
+            return;
+        root.nState.gotoRow(r);
+    }
+
+    Connections {
+        function onSearchAccepted(): void {
+            root.openResult(root.searchResults[0]);
         }
-        // Stable rank: label hits first, sub-only hits after.
-        const ranked = mat.filter(r => r.labelHit).concat(mat.filter(r => !r.labelHit));
-        const sameKey = (a, b) => {
-            if (a.page !== b.page || a.label !== b.label)
-                return false;
-            const sa = a.subs ?? [];
-            const sb = b.subs ?? [];
-            if (sa.length !== sb.length)
-                return false;
-            for (let k = 0; k < sa.length; k++)
-                if (sa[k] !== sb[k])
-                    return false;
-            return true;
-        };
-        const out = [];
-        for (let i = 0; i < ranked.length; i++) {
-            const r = ranked[i];
-            let n = 0;
-            for (let j = 0; j < i; j++)
-                if (sameKey(ranked[j], r))
-                    n++;
-            out.push({
-                page: r.page,
-                subs: r.subs,
-                label: r.label,
-                sub: r.sub,
-                occurrence: n
-            });
-        }
-        return out;
+
+        target: root.nState
+    }
+
+    SearchRows {
+        id: searchRows
     }
 
     topMargin: Tokens.padding.large
@@ -101,6 +78,16 @@ VerticalFadeFlickable {
         anchors.left: parent.left
         anchors.right: parent.right
         spacing: Tokens.spacing.extraSmall
+
+        StyledText {
+            Layout.fillWidth: true
+            Layout.topMargin: Tokens.padding.large
+            visible: root.showingResults && root.searchResults.length === 0
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            text: qsTr("No settings found for “%1”").arg(root.nState.searchText.trim())
+            color: Colours.palette.m3onSurfaceVariant
+        }
 
         Repeater {
             id: list
@@ -118,7 +105,7 @@ VerticalFadeFlickable {
                 readonly property string resultPageLabel: result == null ? "" : (PageRegistry.pages[result.page]?.label ?? "")
                 readonly property string resultIcon: result == null ? "" : (PageRegistry.pages[result.page]?.icon ?? "")
                 readonly property bool resultNoFill: result != null && PageRegistry.pages[result.page]?.noFill === true
-                readonly property string resultSub: result == null ? "" : (result.sub !== "" ? `${resultPageLabel} › ${result.sub}` : resultPageLabel)
+                readonly property string resultSub: result == null ? "" : (result.isPage ? result.sub : [resultPageLabel, result.title].filter(s => s).join(" › "))
 
                 readonly property var modelData: root.filteredPages[index]?.page
                 // Filtered position differs from registry position: the entry
@@ -165,16 +152,7 @@ VerticalFadeFlickable {
 
                     onClicked: {
                         if (root.showingResults) {
-                            // Jump to the exact row; keep the search text so
-                            // back navigation returns to this results list.
-                            const r = item.result;
-                            if (r != null)
-                                root.nState.gotoRow({
-                                    page: r.page,
-                                    subs: r.subs,
-                                    label: r.label,
-                                    occurrence: r.occurrence
-                                });
+                            root.openResult(item.result);
                         } else if (item.pageIdx >= 0) {
                             // Never write a stale -1 (transient delegate): it would
                             // stick the content on the under-construction fallback.

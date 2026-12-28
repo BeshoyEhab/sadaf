@@ -111,7 +111,7 @@ Item {
                 anchors.centerIn: parent
                 visible: root.isVideo && img.status !== Image.Ready
                 text: "movie"
-                color: Colours.palette.m3outline
+                color: Colours.palette.m3onSurfaceVariant
                 fontStyle: Tokens.font.icon.extraLarge
             }
 

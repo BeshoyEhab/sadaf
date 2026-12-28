@@ -99,6 +99,11 @@ PageBase {
             sourceComponent: VerticalFadeListView {
                 id: list
 
+                Component.onCompleted: {
+                    if (row.popup.openedByKey)
+                        forceActiveFocus(Qt.PopupFocusReason);
+                }
+
                 implicitWidth: Tokens.sizes.nexus.popupWidth
                 implicitHeight: CUtils.clamp(row.popupHeight, Tokens.sizes.nexus.minPopupHeight, Tokens.sizes.nexus.maxPopupHeight)
 
@@ -153,7 +158,7 @@ PageBase {
                                 Layout.fillWidth: true
                                 visible: text
                                 text: (appItem.modelData.comment || appItem.modelData.genericName) ?? ""
-                                color: Colours.palette.m3outline
+                                color: Colours.palette.m3onSurfaceVariant
                                 font: Tokens.font.label.small
                                 elide: Text.ElideRight
                             }

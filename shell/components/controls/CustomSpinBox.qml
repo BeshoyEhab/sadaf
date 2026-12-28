@@ -20,6 +20,17 @@ RowLayout {
 
     signal valueModified(value: real)
 
+    function stepBy(steps: int): void {
+        // Round to avoid floating point precision errors
+        const scale = root.step < 1 ? 10 ** Math.max(1, Math.ceil(-Math.log10(root.step))) : 1;
+        const newValue = Math.round(Math.max(root.min, Math.min(root.max, root.value + steps * root.step)) * scale) / scale;
+        root.value = newValue;
+        root.displayText = newValue.toString();
+        root.valueModified(newValue);
+        if (textField.activeFocus)
+            textField.text = root.displayText;
+    }
+
     spacing: Tokens.spacing.small
 
     onValueChanged: {
@@ -30,6 +41,9 @@ RowLayout {
 
     StyledTextField {
         id: textField
+
+        Keys.onUpPressed: root.stepBy(1)
+        Keys.onDownPressed: root.stepBy(-1)
 
         inputMethodHints: Qt.ImhFormattedNumbersOnly
         selectByMouse: true
@@ -83,6 +97,8 @@ RowLayout {
             implicitWidth: 100
             radius: Tokens.rounding.medium
             color: Colours.tPalette.m3surfaceContainerHigh
+            border.width: textField.activeFocus ? 2 : 0
+            border.color: Colours.palette.m3primary
         }
     }
 
@@ -101,16 +117,8 @@ RowLayout {
             onPressAndHold: timer.start()
             onReleased: timer.stop()
 
-            onClicked: {
-                root.forceActiveFocus();
-                let newValue = Math.min(root.max, root.value + root.step);
-                // Round to avoid floating point precision errors
-                const decimals = root.step < 1 ? Math.max(1, Math.ceil(-Math.log10(root.step))) : 0;
-                newValue = Math.round(newValue * Math.pow(10, decimals)) / Math.pow(10, decimals);
-                root.value = newValue;
-                root.displayText = newValue.toString();
-                root.valueModified(newValue);
-            }
+            tabStop: false // The arrow keys do this in the field
+            onClicked: root.stepBy(1)
         }
 
         MaterialIcon {
@@ -132,16 +140,8 @@ RowLayout {
         StateLayer {
             id: downState
 
-            onClicked: {
-                root.forceActiveFocus();
-                let newValue = Math.max(root.min, root.value - root.step);
-                // Round to avoid floating point precision errors
-                const decimals = root.step < 1 ? Math.max(1, Math.ceil(-Math.log10(root.step))) : 0;
-                newValue = Math.round(newValue * Math.pow(10, decimals)) / Math.pow(10, decimals);
-                root.value = newValue;
-                root.displayText = newValue.toString();
-                root.valueModified(newValue);
-            }
+            tabStop: false // The arrow keys do this in the field
+            onClicked: root.stepBy(-1)
 
             color: Colours.palette.m3onPrimary
 

@@ -8,6 +8,7 @@ ButtonBase {
 
     property alias icon: label.text
     readonly property alias label: label
+    property real iconOffset: 1 // AHHHHHHH material symbols whyyyy
     property string tooltip // What the button does, shown on hover
 
     onHoveredChanged: {
@@ -59,7 +60,7 @@ ButtonBase {
         id: label
 
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: 1 // AHHHHHHH material symbols whyyyy
+        anchors.verticalCenterOffset: root.iconOffset
         color: root.onColour
         fontStyle: root.font
         fill: !root.isToggle || root.internalChecked ? 1 : 0

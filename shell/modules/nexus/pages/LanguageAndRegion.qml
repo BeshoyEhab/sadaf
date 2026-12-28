@@ -63,7 +63,7 @@ PageBase {
                     StyledText {
                         Layout.fillWidth: true
                         text: qsTr("Follows your system locale (%1)").arg(Qt.locale().name)
-                        color: Colours.palette.m3outline
+                        color: Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.label.small
                         elide: Text.ElideRight
                     }
@@ -99,14 +99,14 @@ PageBase {
                 MaterialIcon {
                     Layout.alignment: Qt.AlignHCenter
                     text: "map"
-                    color: Colours.palette.m3outlineVariant
+                    color: Colours.palette.m3onSurfaceVariant
                     fontStyle: Tokens.font.icon.extraLarge
                 }
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
                     text: qsTr("Location picker coming soon")
-                    color: Colours.palette.m3outlineVariant
+                    color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.title.small
                 }
 
@@ -115,7 +115,7 @@ PageBase {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     text: qsTr("Choose your weather location on a map in a future update")
-                    color: Colours.palette.m3outlineVariant
+                    color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                 }
             }

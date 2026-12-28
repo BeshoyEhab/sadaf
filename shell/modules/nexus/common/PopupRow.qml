@@ -24,7 +24,10 @@ ConnectedRect {
         id: stateLayer
 
         manualHoverOverride: popup.hovered && !popup.open
-        onClicked: popup.open = true
+        onClicked: {
+            popup.openedByKey = keyFocus;
+            popup.open = true;
+        }
     }
 
     RowLayout {
@@ -60,7 +63,7 @@ ConnectedRect {
 
                 Layout.fillWidth: true
                 visible: text
-                color: Colours.palette.m3outline
+                color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.small
                 elide: Text.ElideRight
                 animate: true
@@ -101,6 +104,12 @@ ConnectedRect {
 
                 BlobPopup {
                     id: popup
+
+                    Keys.onEscapePressed: open = false
+                    onOpenChanged: {
+                        if (!open && openedByKey)
+                            Qt.callLater(() => stateLayer.forceActiveFocus(Qt.PopupFocusReason)); // After the list let go of it
+                    }
 
                     x: {
                         tWatcher.transform;

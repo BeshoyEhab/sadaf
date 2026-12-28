@@ -105,6 +105,7 @@ PageBase {
         StyledTextField {
             id: nameField
 
+            formField: true
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.small
             placeholderText: qsTr("Provider name")
@@ -120,6 +121,7 @@ PageBase {
         StyledTextField {
             id: displayField
 
+            formField: true
             Layout.fillWidth: true
             placeholderText: qsTr("Display name")
             // TRANSLATORS: the name shown in the VPN provider list on the network page
@@ -133,6 +135,7 @@ PageBase {
         StyledTextField {
             id: interfaceField
 
+            formField: true
             Layout.fillWidth: true
             placeholderText: qsTr("Interface")
             leadingIcon: "lan"
@@ -149,6 +152,7 @@ PageBase {
         StyledTextField {
             id: connectField
 
+            formField: true
             Layout.fillWidth: true
             placeholderText: qsTr("Connect command")
             leadingIcon: "play_arrow"
@@ -161,6 +165,7 @@ PageBase {
         StyledTextField {
             id: disconnectField
 
+            formField: true
             Layout.fillWidth: true
             placeholderText: qsTr("Disconnect command")
             leadingIcon: "stop"

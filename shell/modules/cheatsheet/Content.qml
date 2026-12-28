@@ -17,6 +17,7 @@ FocusScope {
     focus: true
 
     Keys.onEscapePressed: root.close()
+    readonly property bool keyboardNav: true // See KeyboardArea.js
 
     Component.onCompleted: search.forceActiveFocus()
 
@@ -52,7 +53,7 @@ FocusScope {
             StyledText {
                 Layout.fillWidth: true
                 text: `${KeybindsModel.bindCount} shortcuts in ${KeybindsModel.groups.length} groups`
-                color: Colours.palette.m3outline
+                color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.small
                 elide: Text.ElideRight
             }
@@ -203,7 +204,7 @@ FocusScope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: comboRow.token(1).length > 0
                                 text: "+"
-                                color: Colours.palette.m3outline
+                                color: Colours.palette.m3onSurfaceVariant
                                 font: Tokens.font.body.small
                             }
 
@@ -215,7 +216,7 @@ FocusScope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: comboRow.token(2).length > 0
                                 text: "+"
-                                color: Colours.palette.m3outline
+                                color: Colours.palette.m3onSurfaceVariant
                                 font: Tokens.font.body.small
                             }
 
@@ -227,7 +228,7 @@ FocusScope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: comboRow.token(3).length > 0
                                 text: "+"
-                                color: Colours.palette.m3outline
+                                color: Colours.palette.m3onSurfaceVariant
                                 font: Tokens.font.body.small
                             }
 
@@ -239,7 +240,7 @@ FocusScope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: comboRow.token(4).length > 0
                                 text: "+"
-                                color: Colours.palette.m3outline
+                                color: Colours.palette.m3onSurfaceVariant
                                 font: Tokens.font.body.small
                             }
 
@@ -266,7 +267,7 @@ FocusScope {
 
             StyledText {
                 text: qsTr("Type to search")
-                color: Colours.palette.m3outline
+                color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.small
             }
 
@@ -276,7 +277,7 @@ FocusScope {
 
             StyledText {
                 text: qsTr("Esc to close")
-                color: Colours.palette.m3outline
+                color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.small
             }
         }
@@ -286,7 +287,7 @@ FocusScope {
             visible: KeybindsModel.rows.length === 0
             horizontalAlignment: Text.AlignHCenter
             text: KeybindsModel.lastError.length > 0 ? KeybindsModel.lastError : "No shortcuts match that search."
-            color: KeybindsModel.lastError.length > 0 ? Colours.palette.m3error : Colours.palette.m3outline
+            color: KeybindsModel.lastError.length > 0 ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.medium
         }
     }

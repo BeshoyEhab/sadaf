@@ -152,7 +152,7 @@ ItemList {
                             return qsTr("Security: %1 • %2").arg(net.security).arg(status);
                         return qsTr("Security: %1").arg(net.security);
                     }
-                    color: Colours.palette.m3outline
+                    color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.label.small
                     elide: Text.ElideRight
                 }

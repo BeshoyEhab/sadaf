@@ -307,19 +307,9 @@ PageBase {
                             border.width: isActive ? 2 : 0
                         }
 
-                        Rectangle {
-                            anchors.fill: parent
+                        StateLayer {
                             radius: Tokens.rounding.medium
                             color: textColor
-                            opacity: schemeMouse.containsMouse ? 0.08 : 0
-                            Behavior on opacity { Anim {} }
-                        }
-
-                        MouseArea {
-                            id: schemeMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 Colours.scheme = schemeName;
                                 Quickshell.execDetached(["sh", "-c", `caelestia scheme set -n ${root.shQuote(schemeName)} --notify && python3 ${root.shQuote(root.precomputeScript)}`]);
@@ -420,19 +410,9 @@ PageBase {
                             border.width: isActive ? 2 : 0
                         }
 
-                        Rectangle {
-                            anchors.fill: parent
+                        StateLayer {
                             radius: Tokens.rounding.medium
                             color: textColor
-                            opacity: variantMouse.containsMouse ? 0.08 : 0
-                            Behavior on opacity { Anim {} }
-                        }
-
-                        MouseArea {
-                            id: variantMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 if (root.isCatppuccin) {
                                     Colours.flavour = vName;

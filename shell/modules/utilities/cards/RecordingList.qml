@@ -136,6 +136,6 @@ StyledListView {
         anchors.centerIn: parent
         visible: root.count === 0
         text: qsTr("No recordings yet")
-        color: Colours.palette.m3outline
+        color: Colours.palette.m3onSurfaceVariant
     }
 }

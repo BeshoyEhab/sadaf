@@ -13,10 +13,29 @@ Switch {
 
     enabled: !disabled
 
+    function keyToggle(): void {
+        toggle();
+        toggled();
+        clicked();
+    }
+
+    // Space already works
+    Keys.onReturnPressed: keyToggle()
+    Keys.onEnterPressed: keyToggle()
+
     implicitWidth: implicitIndicatorWidth
     implicitHeight: implicitIndicatorHeight
 
+    property bool ownRing: true // Off when the row around it shows the ring
+
     indicator: StyledRect {
+        FocusRing {
+            anchors.margins: -4
+            shown: root.visualFocus && root.ownRing
+            ringColour: Colours.palette.m3onSurface
+            radius: height / 2
+        }
+
         radius: Tokens.rounding.full
         color: {
             if (root.disabled)

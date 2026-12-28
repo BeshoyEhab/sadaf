@@ -11,6 +11,8 @@ Item {
     property alias color: blobGroup.color
     readonly property alias hovered: btn.containsMouse
     property bool open
+    property bool openedByKey
+    readonly property bool keyboardNav: open // See KeyboardArea.js
     property int padding
     property int topMovement: Tokens.padding.large
     property bool pressOverride
@@ -25,6 +27,12 @@ Item {
         target: root.content
         property: "opacity"
         value: root.animDriver
+    }
+
+    Binding {
+        target: root.content
+        property: "enabled"
+        value: root.open
     }
 
     BlobGroup {

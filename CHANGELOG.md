@@ -20,8 +20,16 @@ started from Caelestia Shell 2.0.3.
 - **Notifications in common situations:** a button to copy a verification code, join a meeting,
   open the link, or show a saved file in its folder. Calls and urgent notifications stay until
   you dismiss them, a download shows its progress, and only the current song is kept.
+- **Settings with the keyboard:** Tab moves between all controls and shows where you are.
+  Enter or Space presses, the arrow keys change sliders and numbers, Escape goes back and
+  Ctrl+F searches. The display switcher and the shortcut list work the same way.
 
 ### Changed
+- **Session menu:** the buttons have names, and log out, shut down and reboot ask for a second
+  press.
+- **Easier to read:** descriptions and hints use a stronger grey.
+- **Text boxes in Settings** have a visible box, and forms show the name above it and hints or
+  errors below it.
 - **Notifications:** the title, two lines of text and the buttons are visible without
   expanding. A line shows the time left and stops while the mouse is on the card. Clicking a
   card opens it when the app supports that.
@@ -35,6 +43,8 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- **Search in Settings** finds every setting and page, not only those on the open page, and
+  says when nothing matches.
 - **Links in notifications** work without expanding, and hovering shows the real address. Only
   web and mail links open; the sidebar used to open any kind.
 - **Clear all** in the sidebar left older notifications that came back after a restart.

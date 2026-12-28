@@ -138,7 +138,7 @@ PageBase {
                                     return qsTr("Saved");
                                 return m.batteryAvailable ? qsTr("Connected • %1").arg(Strings.percent(m.battery)) : qsTr("Connected");
                             }
-                            color: Colours.palette.m3outline
+                            color: Colours.palette.m3onSurfaceVariant
                             font: Tokens.font.label.small
                             elide: Text.ElideRight
                             animate: true

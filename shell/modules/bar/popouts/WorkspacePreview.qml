@@ -52,7 +52,7 @@ ColumnLayout {
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
             text: root.windows.length > 0 ? `${root.windows.length} window${root.windows.length === 1 ? "" : "s"}` : ""
-            color: Colours.palette.m3outline
+            color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.label.small
             visible: root.windows.length > 0
         }
@@ -107,7 +107,7 @@ ColumnLayout {
             Layout.fillWidth: true
             visible: root.windows.length > 4
             text: `+${root.windows.length - 4} more`
-            color: Colours.palette.m3outline
+            color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.label.small
             horizontalAlignment: Text.AlignHCenter
         }
@@ -124,7 +124,7 @@ ColumnLayout {
         StyledText {
             anchors.centerIn: parent
             text: qsTr("Empty workspace")
-            color: Colours.palette.m3outline
+            color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.label.small
         }
     }

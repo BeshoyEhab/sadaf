@@ -27,6 +27,10 @@ Slider {
 
     signal interaction(v: real)
 
+    // Arrow keys
+    stepSize: (to - from) / 20
+    onMoved: interaction(visualPosition)
+
     Component.onCompleted: filledWidth = Qt.binding(() => (width - handle.implicitWidth - handle.anchors.leftMargin) * pos)
 
     implicitWidth: 200
@@ -34,6 +38,13 @@ Slider {
 
     contentItem: Item {
         anchors.fill: parent
+
+        FocusRing {
+            anchors.margins: -6
+            shown: root.visualFocus
+            ringColour: Colours.palette.m3onSurface
+            radius: root.radius + 6
+        }
 
         StyledRect {
             id: remaining

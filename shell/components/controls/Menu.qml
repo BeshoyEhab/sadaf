@@ -7,6 +7,7 @@ import Caelestia.Config
 import qs.components
 import qs.components.effects
 import qs.services
+import "../KeyboardArea.js" as KeyboardArea
 import qs.modules.drawers
 
 MouseArea {
@@ -31,7 +32,43 @@ MouseArea {
     property MenuItem active: items[0] ?? null
     property bool expanded
 
+    property bool keyboardNav
+    property bool openedByKey
+    property Item openedFrom
+
     signal itemSelected(item: MenuItem)
+
+    function focusItem(index: int): void {
+        const layer = repeater.itemAt((index + items.length) % items.length)?.children[0] as StateLayer;
+        if (!layer)
+            return;
+        layer.pointerFocus = !openedByKey;
+        layer.forceActiveFocus(Qt.PopupFocusReason);
+    }
+
+    function moveFrom(index: int, by: int): void {
+        openedByKey = true;
+        focusItem(index + by);
+    }
+
+    onExpandedChanged: {
+        if (expanded) {
+            keyboardNav = KeyboardArea.contains(attachTo);
+            if (!keyboardNav)
+                return;
+            openedFrom = Window.activeFocusItem;
+            openedByKey = (openedFrom as StateLayer)?.keyFocus ?? false;
+            Qt.callLater(() => focusItem(Math.max(0, items.indexOf(active))));
+        } else if (openedFrom) {
+            const layer = openedFrom as StateLayer;
+            openedFrom.forceActiveFocus(Qt.PopupFocusReason);
+            if (layer)
+                layer.pointerFocus = !openedByKey;
+            openedFrom = null;
+        }
+    }
+
+    Keys.onEscapePressed: expanded = false
 
     parent: {
         const win = QsWindow.window;
@@ -141,6 +178,11 @@ MouseArea {
                         }
 
                         StateLayer {
+                            Keys.onUpPressed: root.moveFrom(item.index, -1)
+                            Keys.onDownPressed: root.moveFrom(item.index, 1)
+                            Keys.onTabPressed: root.moveFrom(item.index, 1)
+                            Keys.onBacktabPressed: root.moveFrom(item.index, -1)
+
                             topLeftRadius: parent.topLeftRadius
                             topRightRadius: parent.topRightRadius
                             bottomLeftRadius: parent.bottomLeftRadius

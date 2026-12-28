@@ -20,6 +20,7 @@ FocusScope {
     focus: true
 
     Keys.onEscapePressed: root.close()
+    readonly property bool keyboardNav: true // See KeyboardArea.js
 
     StyledRect {
         anchors.fill: parent
@@ -86,7 +87,7 @@ FocusScope {
                 anchors.centerIn: parent
                 visible: Displays.monitors.length === 0
                 text: qsTr("Looking for displays…")
-                color: Colours.palette.m3outline
+                color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.medium
             }
         }
@@ -308,7 +309,7 @@ FocusScope {
             visible: Displays.busy || Displays.lastError.length > 0
             wrapMode: Text.WordWrap
             text: Displays.lastError.length > 0 ? Displays.lastError : qsTr("Applying…")
-            color: Displays.lastError.length > 0 ? Colours.palette.m3error : Colours.palette.m3outline
+            color: Displays.lastError.length > 0 ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.small
         }
     }

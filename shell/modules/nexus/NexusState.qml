@@ -24,6 +24,10 @@ QtObject {
     property DesktopEntry selectedApp
 
     signal close
+    signal reloadPage
+    signal searchFocus
+    signal searchClear
+    signal searchAccepted
     signal subPageOpened(idx: int)
     signal subPageClosed
 
@@ -40,15 +44,13 @@ QtObject {
     }
 
     function gotoRow(e: var): void {
+        // Pages opens the sub-page and scrolls once the page is loaded
         const samePage = currentPageIdx === e.page;
-        currentPageIdx = e.page;
-        subPageIdxStack = [];
-        SearchIndex.setLocation(e.page, []);
         pendingRow = e;
-        for (const s of e.subs)
-            openSubPage(s);
         if (samePage)
-            pendingRow = null;
+            reloadPage();
+        else
+            currentPageIdx = e.page;
     }
 
     onCurrentPageIdxChanged: subPageIdxStack = []

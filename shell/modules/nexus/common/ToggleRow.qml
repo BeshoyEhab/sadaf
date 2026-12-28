@@ -23,6 +23,7 @@ StyledSwitch {
     implicitWidth: implicitContentWidth + implicitIndicatorWidth + horizontalPadding * 2
     implicitHeight: Math.max(implicitContentHeight, implicitIndicatorHeight) + verticalPadding * 2
     cLayer: 2
+    ownRing: false
 
     indicator.anchors.verticalCenter: verticalCenter
     indicator.anchors.right: right
@@ -38,6 +39,16 @@ StyledSwitch {
 
             manualPressOverride: root.pressed
             disabled: root.disabled
+            tabStop: false // The switch is the control
+        }
+
+        FocusRing {
+            shown: root.visualFocus
+            ringColour: Colours.palette.m3onSurface
+            topLeftRadius: bg.topLeftRadius
+            topRightRadius: bg.topRightRadius
+            bottomLeftRadius: bg.bottomLeftRadius
+            bottomRightRadius: bg.bottomRightRadius
         }
     }
 
@@ -75,7 +86,7 @@ StyledSwitch {
 
                 visible: root.subtext
                 text: root.subtext
-                color: Colours.palette.m3outline
+                color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.small
                 elide: Text.ElideRight
             }

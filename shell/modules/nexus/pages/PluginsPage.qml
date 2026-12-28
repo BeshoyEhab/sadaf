@@ -169,7 +169,7 @@ PageBase {
 
             MaterialIcon {
                 text: row.modelData.icon
-                color: row.needsInstall ? Colours.palette.m3outline : Colours.palette.m3onSurfaceVariant
+                color: row.needsInstall ? Colours.palette.m3onSurfaceVariant : Colours.palette.m3onSurfaceVariant
                 fontStyle: Tokens.font.icon.medium
             }
 
@@ -187,7 +187,7 @@ PageBase {
                 StyledText {
                     Layout.fillWidth: true
                     text: row.modelData.description
-                    color: Colours.palette.m3outline
+                    color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.label.small
                     elide: Text.ElideRight
                 }
@@ -196,7 +196,7 @@ PageBase {
                     Layout.fillWidth: true
                     text: row.statusText
                     textFormat: Text.PlainText
-                    color: row.isBad ? Colours.palette.m3error : row.status === "running" ? Colours.palette.m3primary : Colours.palette.m3outline
+                    color: row.isBad ? Colours.palette.m3error : row.status === "running" ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.label.small
                     wrapMode: Text.Wrap
                     maximumLineCount: 3

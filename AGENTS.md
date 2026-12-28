@@ -325,6 +325,13 @@ The settings app lives at `shell/modules/nexus/`. Key files:
 - `pages/bluetooth/` - BtDeviceInfo, BluetoothPairing
 - `pages/services/` - NotificationsPage
 
+### Search, keyboard and text boxes
+
+- After adding, renaming or moving a settings row, run `python3 tests/settings_search_rows.py --update`: closed pages do not exist, so the search uses that list (`navpane/SearchRows.qml`).
+- Every `StateLayer` can be reached with Tab inside an item with `readonly property bool keyboardNav: true` (settings, displays, cheat sheet). Never set it on the drawers or the lock screen: Tab would leave the search or password field. Use `tabStop: false` when a second control does the same.
+- Text uses `m3onSurface` or `m3onSurfaceVariant`. `m3outline` is too faint for text; keep it for borders.
+- `StyledTextField`: `boxed: true` draws the box, `formField: true` also shows the name, icon, hint and error.
+
 ### Plugins page
 
 `shell/scripts/plugins.sh` does the work (status, start, stop, login, install), `shell/services/Plugins.qml` runs it, `pages/PluginsPage.qml` only shows it. The service owns the process so closing the page cannot cut an installation short. "Start at login" is a list in `~/.config/caelestia/plugins-login` that Hyprland's `execs.lua` starts once per login; XDG autostart is not used because its systemd target is not active in this session. Tools already started by the user's `custom/execs.lua` are reported, never edited. AUR packages go through a terminal, never through `pkexec`.
@@ -334,9 +341,8 @@ The settings app lives at `shell/modules/nexus/`. Key files:
 ### Colour tokens
 Always use palette tokens from `Colours.palette`:
 - `m3onSurface` - Primary text on surface
-- `m3onSurfaceVariant` - Secondary text/icons on surface
-- `m3outline` - Subtle text (descriptions, status)
-- `m3outlineVariant` - Placeholder/placeholder text
+- `m3onSurfaceVariant` - Secondary text/icons on surface (descriptions, status, placeholders)
+- `m3outline`, `m3outlineVariant` - Borders and dividers only, too faint for text
 - `m3primary` - Active/selected indicators
 - `m3onPrimary` - Text on primary
 

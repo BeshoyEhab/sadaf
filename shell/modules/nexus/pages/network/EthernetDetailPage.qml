@@ -254,6 +254,7 @@ PageBase {
             StyledTextField {
                 id: addressField
 
+                formField: true
                 Layout.fillWidth: true
                 visible: root.ipMethod === "manual"
                 placeholderText: qsTr("Address (CIDR)")
@@ -267,6 +268,7 @@ PageBase {
             StyledTextField {
                 id: gatewayField
 
+                formField: true
                 Layout.fillWidth: true
                 visible: root.ipMethod === "manual"
                 placeholderText: qsTr("Gateway")
@@ -279,6 +281,7 @@ PageBase {
             StyledTextField {
                 id: dnsField
 
+                formField: true
                 Layout.fillWidth: true
                 placeholderText: qsTr("DNS servers")
                 leadingIcon: "dns"
