@@ -1097,6 +1097,7 @@ deploy_core() {
     install_pkg aubio
     install_pkg libpulse
     install_pkg pipewire
+    install_pkg qt6-imageformats # The default wallpaper is a webp
     install_pkg pipewire-pulse
     install_pkg fftw
     # System

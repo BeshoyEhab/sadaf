@@ -19,6 +19,8 @@ started from Caelestia Shell 2.0.3.
   opens the file. Both can be switched off in Settings → Panels → Launcher.
 
 ### Fixed
+- **Default wallpaper:** it stayed empty on computers without webp support. The installer now
+  adds it.
 - **Visualiser:** with "React to microphone" on, the noise of a silent room moved the bars
   all day and kept the processor busy. A quiet room now counts as silence.
 - The display switcher, shortcut sheet and weather tab can now be translated.
