@@ -19,6 +19,7 @@ StyledListView {
     // Coalesce fast typing: Apps.search hits SQLite (learned aliases) and
     // re-sorts hundreds of entries per evaluation.
     property string debouncedText: ""
+    property string selectedFor: ""
 
     // Snapshot of the unfiltered list, taken when the launcher opens. AppDb
     // keeps inserting and re-sorting as desktop entries arrive and config
@@ -32,7 +33,7 @@ StyledListView {
     property var openPreviewIds: []
 
     function appValues(text: string): var {
-        return text ? Apps.search(text) : root.openResults;
+        return text ? Extras.mix(Apps.search(text), text) : root.openResults;
     }
 
     // Before the DB settles only the cached rows exist; show them right away
@@ -68,7 +69,10 @@ StyledListView {
         id: debounceTimer
         interval: 120
         repeat: false
-        onTriggered: root.debouncedText = root.search.text
+        onTriggered: {
+            Extras.findFiles(root.search.text);
+            root.debouncedText = root.search.text;
+        }
     }
 
     Connections {
@@ -81,7 +85,13 @@ StyledListView {
     model: ScriptModel {
         id: model
 
-        onValuesChanged: root.currentIndex = 0
+        // Files arrive a moment after the rest: keep what is selected then
+        onValuesChanged: {
+            if (root.selectedFor === root.debouncedText && root.currentIndex > 0)
+                return;
+            root.selectedFor = root.debouncedText;
+            root.currentIndex = 0;
+        }
     }
 
     spacing: Tokens.spacing.small

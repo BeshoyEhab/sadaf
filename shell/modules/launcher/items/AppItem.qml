@@ -11,7 +11,8 @@ Item {
     id: root
 
     // A DesktopEntry, or a cached preview row ({id, name, comment, icon}) while
-    // the app DB is still filling in. Apps.launch resolves the row by id.
+    // the app DB is still filling in (Apps.launch resolves the row by id), or an
+    // open window or file from Extras, which has a "kind".
     required property var modelData
     required property DrawerVisibilities visibilities
 
@@ -23,7 +24,7 @@ Item {
     StateLayer {
         radius: Tokens.rounding.large
         onClicked: {
-            Apps.launch(root.modelData);
+            Extras.open(root.modelData);
             root.visibilities.launcher = false;
         }
     }
@@ -38,7 +39,7 @@ Item {
             id: icon
 
             asynchronous: true
-            source: Quickshell.iconPath(root.modelData?.icon, "image-missing")
+            source: root.modelData?.source ?? Quickshell.iconPath(root.modelData?.icon, "image-missing")
             implicitSize: parent.height * 0.8
 
             anchors.verticalCenter: parent.verticalCenter
@@ -79,7 +80,7 @@ Item {
             asynchronous: true
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
-            active: root.modelData && Strings.testRegexList(GlobalConfig.launcher.favouriteApps, root.modelData.id)
+            active: root.modelData && !root.modelData.kind && Strings.testRegexList(GlobalConfig.launcher.favouriteApps, root.modelData.id)
 
             sourceComponent: MaterialIcon {
                 text: "favorite"

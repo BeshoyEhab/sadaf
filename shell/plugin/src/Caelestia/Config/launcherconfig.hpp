@@ -44,6 +44,8 @@ class LauncherConfig : public ConfigObject {
     CONFIG_GLOBAL_PROPERTY(bool, vimKeybinds, false)
     CONFIG_GLOBAL_PROPERTY(bool, calcAutoDetect, true)
     CONFIG_GLOBAL_PROPERTY(bool, sortByFrequency, true)
+    CONFIG_GLOBAL_PROPERTY(bool, showWindows, true)
+    CONFIG_GLOBAL_PROPERTY(bool, showFiles, true)
     CONFIG_GLOBAL_PROPERTY(QStringList, favouriteApps)
     CONFIG_GLOBAL_PROPERTY(QStringList, hiddenApps)
     CONFIG_SUBOBJECT(LauncherUseFuzzy, useFuzzy)

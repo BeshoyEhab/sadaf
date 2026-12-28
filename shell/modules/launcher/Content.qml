@@ -102,7 +102,7 @@ Item {
                         // instead of treating modelData (0) as an app.
                         currentItem.onClicked();
                     } else {
-                        Apps.launch(currentItem.modelData);
+                        Extras.open(currentItem.modelData);
                         root.visibilities.launcher = false;
                     }
                 }

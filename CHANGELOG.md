@@ -13,6 +13,10 @@ started from Caelestia Shell 2.0.3.
 
 ## [Unreleased]
 
+### Added
+- **Launcher:** typing also finds open windows and files. Enter jumps to the window or
+  opens the file. Both can be switched off in Settings → Panels → Launcher.
+
 ### Fixed
 - **Visualiser:** with "React to microphone" on, the noise of a silent room moved the bars
   all day and kept the processor busy. A quiet room now counts as silence.

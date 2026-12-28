@@ -31,7 +31,6 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 | **F6** | Per-plugin settings | Low | L |
 | **F7** | Translations | Medium | L |
 | **F10** | Translate text from the screen | High | M |
-| **F11** | Files and open windows in the launcher | High | M |
 | **F12** | Task manager in the dashboard | Medium | M |
 | **F14** | Calendar events in the dashboard | Medium | M |
 | **F15** | Looks you can save and share | Medium | M |
@@ -155,9 +154,9 @@ The text recognition shortcut (`SUPER+SHIFT+X`) already reads English and Arabic
 Decide first: a translation website (sends the text away) or a program on this
 computer (private, larger download). *end-4* has screen translation.
 
-**F11. Files and windows in the launcher.** Type to find a file or jump to an open
-window. Windows are easy, the overview already searches them. Files need an index or
-a fast search such as `fd`, limited to the home folder. *DankMaterialShell* does both.
+**F11. Files and windows in the launcher. Done.** `launcher/services/Extras.qml`, rules in
+`Found.js`. Files come from `fd` in the home folder, without hidden and git-ignored ones;
+there is no index. *DankMaterialShell* does both too.
 
 **F12. Task manager.** Search running programs, sort by CPU or memory, and close one.
 Belongs next to the performance tab. Ask before force-closing. *DankMaterialShell*.

@@ -186,6 +186,20 @@ PageBase {
 
         ToggleRow {
             first: true
+            text: qsTr("Find open windows")
+            subtext: qsTr("Type part of a title or app name to jump to it")
+            checked: GlobalConfig.launcher.showWindows
+            onToggled: GlobalConfig.launcher.showWindows = checked
+        }
+
+        ToggleRow {
+            text: qsTr("Find files")
+            subtext: qsTr("Files and folders in your home folder, from 3 letters")
+            checked: GlobalConfig.launcher.showFiles
+            onToggled: GlobalConfig.launcher.showFiles = checked
+        }
+
+        ToggleRow {
             text: qsTr("Vim keybinds")
             subtext: qsTr("Navigate results with Ctrl+hjkl")
             checked: GlobalConfig.launcher.vimKeybinds

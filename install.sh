@@ -1140,6 +1140,8 @@ deploy_core() {
     install_pkg grim
     install_pkg slurp
     install_pkg hyprpicker
+    # Files in the launcher
+    install_pkg fd
     # Night light
     install_pkg hyprsunset
     # Focus timer sound

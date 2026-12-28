@@ -43,7 +43,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 - [ ] **F6** Per-plugin settings
 - [ ] **F7** Translations
 - [ ] **F10** Translate text from the screen
-- [ ] **F11** Files and open windows in the launcher
 - [ ] **F12** Task manager in the dashboard
 - [ ] **F14** Calendar events in the dashboard
 - [ ] **F15** Looks you can save and share (with F5)
@@ -74,6 +73,7 @@ Built, but never confirmed on a real desktop:
 - [ ] `Ctrl+Alt+Delete` opens the session menu
 
 ## Done recently
+- [x] **F11** Files and open windows in the launcher
 - [x] **P3** Visualiser: stop in a silent room
 - [x] **F13** Focus timer
 - [x] **R6** Automatic undo when the shell does not start after an update
