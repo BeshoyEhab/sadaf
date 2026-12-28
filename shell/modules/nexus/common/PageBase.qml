@@ -40,6 +40,7 @@ ColumnLayout {
                 asynchronous: true
                 sourceComponent: IconButton {
                     icon: "arrow_back"
+                    tooltip: qsTr("Back")
                     font: Tokens.font.icon.medium
                     type: IconButton.Tonal
                     isRound: true

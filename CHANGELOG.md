@@ -14,6 +14,7 @@ started from Caelestia Shell 2.0.3.
 ## [Unreleased]
 
 ### Added
+- **Hints:** rest the mouse on any button that only shows an icon to read what it does.
 - **Launcher:** typing also finds open windows and files. Enter jumps to the window or
   opens the file. Both can be switched off in Settings → Panels → Launcher.
 

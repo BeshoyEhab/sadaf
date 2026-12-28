@@ -52,7 +52,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 - [ ] **D1** Bluetooth: retry when scanning fails; loading and empty states elsewhere
 - [ ] **D2** Matching spacing in `WallpaperAndStyle.qml` and `NetworkPage.qml`
 - [ ] **D3** Screenshots in the README
-- [ ] **D4** Hints on buttons that only show an icon
 - [ ] **D5** Names for screen readers
 - [ ] **C1** Split `install.sh` and `Nmcli.qml`
 - [ ] **C2** Remove leftover notes and old branches
@@ -76,6 +75,7 @@ Built, but never confirmed on a real desktop:
 - [ ] `Ctrl+Alt+Delete` opens the session menu
 
 ## Done recently
+- [x] **D4** Hints on buttons that only show an icon
 - [x] **S2** Start the whole shell as a test
 - [x] **F11** Files and open windows in the launcher
 - [x] **P3** Visualiser: stop in a silent room

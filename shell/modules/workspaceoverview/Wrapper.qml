@@ -144,6 +144,7 @@ Item {
 
                     IconButton {
                         icon: "backspace"
+                        tooltip: qsTr("Clear search")
                         type: IconButton.Text
                         visible: search.text.length > 0
                         onClicked: {
@@ -211,6 +212,7 @@ Item {
 
                         IconButton {
                             icon: "chevron_left"
+                            tooltip: qsTr("Previous workspaces")
                             type: IconButton.Text
                             Layout.alignment: Qt.AlignVCenter
                             enabled: grid.pageIndex > 0
@@ -226,6 +228,7 @@ Item {
 
                         IconButton {
                             icon: "chevron_right"
+                            tooltip: qsTr("Next workspaces")
                             type: IconButton.Text
                             Layout.alignment: Qt.AlignVCenter
                             enabled: grid.pageIndex < grid.pages - 1

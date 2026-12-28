@@ -8,6 +8,16 @@ ButtonBase {
 
     property alias icon: label.text
     readonly property alias label: label
+    property string tooltip // What the button does, shown on hover
+
+    onHoveredChanged: {
+        if (hovered && tooltip)
+            hint.active = true;
+    }
+
+    Accessible.role: Accessible.Button
+    Accessible.name: tooltip
+    Accessible.onPressAction: clicked()
 
     font: Tokens.font.icon.medium
     padding: type === IconButton.Text ? Tokens.padding.extraSmall / 2 : Tokens.padding.small
@@ -32,6 +42,17 @@ ButtonBase {
         if (h % 2 !== 0)
             return h + 1;
         return h;
+    }
+
+    Loader {
+        id: hint
+
+        active: false
+        sourceComponent: Tooltip {
+            target: root
+            hovered: root.hovered
+            text: root.tooltip
+        }
     }
 
     MaterialIcon {

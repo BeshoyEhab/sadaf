@@ -485,6 +485,7 @@ StyledRect {
                     inactiveColour: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3secondary : Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
                     inactiveOnColour: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3onSecondary : Colours.palette.m3onSurfaceVariant
                     icon: "close"
+                    tooltip: qsTr("Dismiss")
                     padding: Tokens.padding.extraSmall
                     onClicked: root.modelData.close()
                 }
@@ -520,6 +521,7 @@ StyledRect {
                     inactiveColour: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3secondary : Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
                     inactiveOnColour: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3onSecondary : Colours.palette.m3onSurfaceVariant
                     icon: copyTimer.running ? "inventory" : "content_copy"
+                    tooltip: copyTimer.running ? qsTr("Copied") : qsTr("Copy text")
                     padding: Tokens.padding.extraSmall
                     onClicked: {
                         Quickshell.clipboardText = root.modelData.body;

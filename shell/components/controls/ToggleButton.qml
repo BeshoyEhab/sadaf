@@ -18,28 +18,20 @@ StyledRect {
     property real horizontalPadding: Tokens.padding.large
     property real verticalPadding: Tokens.padding.medium
     property string tooltip: ""
-    property bool hovered: false
+    readonly property alias hovered: toggleStateLayer.containsMouse
 
     signal clicked
 
-    Component.onCompleted: hovered = toggleStateLayer.containsMouse
+    onHoveredChanged: {
+        if (hovered && tooltip)
+            hint.active = true;
+    }
 
     Layout.preferredWidth: implicitWidth + (toggleStateLayer.pressed ? Tokens.padding.medium * 2 : toggled ? Tokens.padding.small : 0)
     implicitWidth: toggleBtnInner.implicitWidth + horizontalPadding * 2
     implicitHeight: toggleBtnIcon.implicitHeight + verticalPadding * 2
     radius: toggled || toggleStateLayer.pressed ? Tokens.rounding.medium : Math.min(width, height) / 2 * Math.min(1, Tokens.rounding.scale)
     color: toggled ? Colours.palette[`m3${accent.toLowerCase()}`] : Colours.palette[`m3${accent.toLowerCase()}Container`]
-
-    Connections {
-        function onContainsMouseChanged() {
-            const newHovered = toggleStateLayer.containsMouse;
-            if (root.hovered !== newHovered) {
-                root.hovered = newHovered;
-            }
-        }
-
-        target: toggleStateLayer
-    }
 
     StateLayer {
         id: toggleStateLayer
@@ -94,29 +86,14 @@ StyledRect {
         }
     }
 
-    // Tooltip - positioned absolutely, doesn't affect layout
     Loader {
-        id: tooltipLoader
+        id: hint
 
-        asynchronous: true
-        active: root.tooltip !== ""
-        z: 10000
-        width: 0
-        height: 0
-        sourceComponent: Component {
-            Tooltip {
-                target: root
-                text: root.tooltip
-            }
+        active: false
+        sourceComponent: Tooltip {
+            target: root
+            hovered: root.hovered
+            text: root.tooltip
         }
-        // Completely remove from layout
-        Layout.fillWidth: false
-        Layout.fillHeight: false
-        Layout.preferredWidth: 0
-        Layout.preferredHeight: 0
-        Layout.maximumWidth: 0
-        Layout.maximumHeight: 0
-        Layout.minimumWidth: 0
-        Layout.minimumHeight: 0
     }
 }

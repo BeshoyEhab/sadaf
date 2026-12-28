@@ -58,12 +58,14 @@ FocusScope {
 
             IconButton {
                 icon: "refresh"
+                tooltip: qsTr("Reload displays")
                 type: IconButton.Text
                 onClicked: Displays.refresh()
             }
 
             IconButton {
                 icon: "close"
+                tooltip: qsTr("Close")
                 type: IconButton.Text
                 onClicked: root.close()
             }
@@ -278,6 +280,7 @@ FocusScope {
 
             IconButton {
                 icon: "remove"
+                tooltip: qsTr("Previous workspace")
                 type: IconButton.Tonal
                 disabled: Displays.pinnedWorkspace <= 1
                 onClicked: Displays.setPinnedWorkspace(Displays.pinnedWorkspace - 1)
@@ -293,6 +296,7 @@ FocusScope {
 
             IconButton {
                 icon: "add"
+                tooltip: qsTr("Next workspace")
                 type: IconButton.Tonal
                 disabled: Displays.pinnedWorkspace >= 10
                 onClicked: Displays.setPinnedWorkspace(Displays.pinnedWorkspace + 1)
@@ -303,7 +307,7 @@ FocusScope {
             Layout.fillWidth: true
             visible: Displays.busy || Displays.lastError.length > 0
             wrapMode: Text.WordWrap
-            text: Displays.lastError.length > 0 ? Displays.lastError : "Applying…"
+            text: Displays.lastError.length > 0 ? Displays.lastError : qsTr("Applying…")
             color: Displays.lastError.length > 0 ? Colours.palette.m3error : Colours.palette.m3outline
             font: Tokens.font.body.small
         }

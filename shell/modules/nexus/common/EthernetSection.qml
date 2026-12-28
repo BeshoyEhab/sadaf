@@ -211,6 +211,7 @@ ColumnLayout {
                     isRound: true
                     checked: ethRow.isConnected
                     icon: ethRow.isConnected ? "link_off" : "link"
+                    tooltip: ethRow.isConnected ? qsTr("Disconnect") : qsTr("Connect")
                     onClicked: {
                         if (ethRow.isConnected)
                             Nmcli.disconnectEthernet(ethRow.modelData.connection);

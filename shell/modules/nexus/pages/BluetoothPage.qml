@@ -158,6 +158,7 @@ PageBase {
 
                                 IconButton {
                                     icon: "settings"
+                                    tooltip: qsTr("Device settings")
                                     type: IconButton.Text
                                     padding: Tokens.padding.small
                                     inactiveOnColour: device.connected ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant

@@ -53,6 +53,7 @@ ColumnLayout {
 
             IconButton {
                 icon: root.props.recordingListExpanded ? "unfold_less" : "unfold_more"
+                tooltip: root.props.recordingListExpanded ? qsTr("Show less") : qsTr("Show more")
                 type: IconButton.Text
                 label.animate: true
                 onClicked: root.props.recordingListExpanded = !root.props.recordingListExpanded
@@ -109,6 +110,7 @@ ColumnLayout {
 
             IconButton {
                 icon: "play_arrow"
+                tooltip: qsTr("Play")
                 type: IconButton.Text
                 onClicked: {
                     root.visibilities.utilities = false;
@@ -119,6 +121,7 @@ ColumnLayout {
 
             IconButton {
                 icon: "folder"
+                tooltip: qsTr("Show in folder")
                 type: IconButton.Text
                 onClicked: {
                     root.visibilities.utilities = false;
@@ -129,6 +132,7 @@ ColumnLayout {
 
             IconButton {
                 icon: "delete_forever"
+                tooltip: qsTr("Delete recording")
                 type: IconButton.Text
                 label.color: Colours.palette.m3error
                 stateLayer.color: Colours.palette.m3error

@@ -248,6 +248,7 @@ Item {
             id: clearBtn
 
             icon: "clear_all"
+            tooltip: qsTr("Clear all notifications")
             font: Tokens.font.icon.large
             onClicked: clearTimer.start()
 

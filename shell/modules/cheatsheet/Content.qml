@@ -61,12 +61,13 @@ FocusScope {
                 toggled: KeybindsModel.includeUnlabeled
                 icon: "help"
                 label: qsTr("Unlabeled")
-                tooltip: "Show binds that have no description in the config"
+                tooltip: qsTr("Show binds that have no description in the config")
                 onClicked: KeybindsModel.includeUnlabeled = !KeybindsModel.includeUnlabeled
             }
 
             IconButton {
                 icon: "close"
+                tooltip: qsTr("Close")
                 type: IconButton.Text
                 onClicked: root.close()
             }
@@ -101,6 +102,7 @@ FocusScope {
 
                 IconButton {
                     icon: "backspace"
+                    tooltip: qsTr("Clear search")
                     type: IconButton.Text
                     visible: search.text.length > 0
                     onClicked: {

@@ -5,102 +5,46 @@ import qs.components
 import qs.components.effects
 import qs.services
 
+// A hint above `target` while the pointer rests on it. Buttons have a `tooltip`
+// property that creates this on the first hover.
 Popup {
     id: root
 
     required property Item target
+    required property bool hovered
     required property string text
     property int delay: 500
-    property int timeout: 0
 
-    property bool tooltipVisible: false
-    property Timer showTimer: Timer {
-        interval: root.delay
-        onTriggered: root.tooltipVisible = true
-    }
-    property Timer hideTimer: Timer {
-        interval: root.timeout
-        onTriggered: root.tooltipVisible = false
+    readonly property bool wanted: hovered && target.visible && text !== ""
+    property bool below
+
+    function show(): void {
+        // Above, unless the window ends there
+        below = target.mapToItem(null, 0, 0).y < implicitHeight + Tokens.spacing.small * 2;
+        open();
     }
 
-    function updatePosition() {
-        if (!target || !parent)
-            return;
-
-        // Wait for tooltipRect to have its size calculated
-        Qt.callLater(() => {
-            if (!target || !parent || !tooltipRect)
-                return;
-
-            // Get target position in parent's coordinate system
-            const targetPos = target.mapToItem(parent, 0, 0);
-            const targetCenterX = targetPos.x + target.width / 2;
-
-            // Get tooltip size (use width/height if available, otherwise implicit)
-            const tooltipWidth = tooltipRect.width > 0 ? tooltipRect.width : tooltipRect.implicitWidth;
-            const tooltipHeight = tooltipRect.height > 0 ? tooltipRect.height : tooltipRect.implicitHeight;
-
-            // Center tooltip horizontally on target
-            let newX = targetCenterX - tooltipWidth / 2;
-
-            // Position tooltip above target
-            let newY = targetPos.y - tooltipHeight - Tokens.spacing.small;
-
-            // Keep within bounds
-            const padding = Tokens.padding.medium;
-            if (newX < padding) {
-                newX = padding;
-            } else if (newX + tooltipWidth > (parent.width - padding)) {
-                newX = parent.width - tooltipWidth - padding;
-            }
-
-            // Update popup position
-            x = newX;
-            y = newY;
-        });
+    onWantedChanged: {
+        if (!wanted)
+            close();
     }
 
-    // Popup properties - doesn't affect layout
-    parent: {
-        let p = target;
-        // Walk up to find the root Item (usually has anchors.fill: parent)
-        while (p && p.parent) {
-            const parentItem = p.parent;
-            // Check if this looks like a root pane Item
-            if (parentItem && parentItem.anchors && parentItem.anchors.fill !== undefined) {
-                return parentItem;
-            }
-            p = parentItem;
-        }
-        // Fallback
-        return target.parent?.parent?.parent ?? target.parent?.parent ?? target.parent ?? target;
-    }
-
-    visible: tooltipVisible
-    modal: false
-    closePolicy: Popup.NoAutoClose
+    parent: target
+    x: Math.round((target.width - width) / 2)
+    y: below ? target.height + Tokens.spacing.small : -height - Tokens.spacing.small
+    margins: Tokens.spacing.small // Keeps it inside the window
     padding: 0
-    margins: 0
-    background: Item {}
-
-    // Update position when target moves or tooltip becomes visible
-    onTooltipVisibleChanged: {
-        if (tooltipVisible) {
-            Qt.callLater(updatePosition);
-        }
-    }
-    Component.onCompleted: {
-        if (tooltipVisible) {
-            updatePosition();
-        }
-    }
+    modal: false
+    focus: false
+    closePolicy: Popup.NoAutoClose
+    background: null
 
     enter: Transition {
         Anim {
             property: "opacity"
             from: 0
             to: 1
-            type: Anim.FastSpatial
+            type: Anim.DefaultEffects
         }
     }
 
@@ -109,21 +53,16 @@ Popup {
             property: "opacity"
             from: 1
             to: 0
-            type: Anim.FastSpatial
+            type: Anim.DefaultEffects
         }
     }
 
     contentItem: StyledRect {
-        id: tooltipRect
-
-        implicitWidth: tooltipText.implicitWidth + Tokens.padding.medium * 2
-        implicitHeight: tooltipText.implicitHeight + Tokens.padding.large
-
+        implicitWidth: label.implicitWidth + Tokens.padding.medium * 2
+        implicitHeight: label.implicitHeight + Tokens.padding.small * 2
         color: Colours.palette.m3surfaceContainerHighest
-        radius: Tokens.rounding.medium
-        antialiasing: true
+        radius: Tokens.rounding.small
 
-        // Add elevation for depth
         Elevation {
             anchors.fill: parent
             radius: parent.radius
@@ -132,53 +71,18 @@ Popup {
         }
 
         StyledText {
-            id: tooltipText
+            id: label
 
             anchors.centerIn: parent
-
             text: root.text
             color: Colours.palette.m3onSurface
             font: Tokens.font.body.small
         }
-    }
 
-    Connections {
-        function onXChanged() {
-            if (root.tooltipVisible)
-                root.updatePosition();
+        Timer {
+            running: root.wanted
+            interval: root.delay
+            onTriggered: root.show()
         }
-        function onYChanged() {
-            if (root.tooltipVisible)
-                root.updatePosition();
-        }
-        function onWidthChanged() {
-            if (root.tooltipVisible)
-                root.updatePosition();
-        }
-        function onHeightChanged() {
-            if (root.tooltipVisible)
-                root.updatePosition();
-        }
-
-        target: root.target
-    }
-
-    // Monitor hover state
-    Connections {
-        function onHoveredChanged() {
-            if (target.hovered) {
-                showTimer.start();
-                if (timeout > 0) {
-                    hideTimer.stop();
-                    hideTimer.start();
-                }
-            } else {
-                showTimer.stop();
-                hideTimer.stop();
-                tooltipVisible = false;
-            }
-        }
-
-        target: root.target
     }
 }

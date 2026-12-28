@@ -135,6 +135,7 @@ Item {
         IconButton {
             type: IconButton.Tonal
             icon: "skip_previous"
+            tooltip: qsTr("Previous track")
             isRound: true
             shapeMorph: true
             disabled: !Players.active?.canGoPrevious
@@ -144,6 +145,7 @@ Item {
         IconButton {
             fillWidth: true
             icon: Players.active?.isPlaying ? "pause" : "play_arrow"
+            tooltip: Players.active?.isPlaying ? qsTr("Pause") : qsTr("Play")
             isRound: true
             shapeMorph: true
             checked: Players.active?.isPlaying ?? false
@@ -154,6 +156,7 @@ Item {
         IconButton {
             type: IconButton.Tonal
             icon: "skip_next"
+            tooltip: qsTr("Next track")
             isRound: true
             shapeMorph: true
             disabled: !Players.active?.canGoNext

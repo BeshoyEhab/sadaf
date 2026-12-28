@@ -112,6 +112,7 @@ ColumnLayout {
         IconButton {
             type: IconButton.Tonal
             icon: "shuffle"
+            tooltip: qsTr("Shuffle")
             isRound: true
             shapeMorph: true
             checked: Players.active?.shuffle ?? false
@@ -126,6 +127,7 @@ ColumnLayout {
 
             type: IconButton.Tonal
             icon: "skip_previous"
+            tooltip: qsTr("Previous track")
             isRound: true
             shapeMorph: true
             font: Tokens.font.icon.large
@@ -137,6 +139,7 @@ ColumnLayout {
             id: playPauseBtn
 
             icon: Players.active?.isPlaying ? "pause" : "play_arrow"
+            tooltip: Players.active?.isPlaying ? qsTr("Pause") : qsTr("Play")
             isRound: true
             shapeMorph: true
             fillWidth: true
@@ -151,6 +154,7 @@ ColumnLayout {
 
             type: IconButton.Tonal
             icon: "skip_next"
+            tooltip: qsTr("Next track")
             isRound: true
             shapeMorph: true
             font: Tokens.font.icon.large
@@ -161,6 +165,13 @@ ColumnLayout {
         IconButton {
             type: IconButton.Tonal
             icon: Players.active?.loopState === MprisLoopState.Track ? "repeat_one" : "repeat"
+            tooltip: {
+                if (Players.active?.loopState === MprisLoopState.Track)
+                    return qsTr("Repeating this track");
+                if (Players.active?.loopState === MprisLoopState.Playlist)
+                    return qsTr("Repeating all");
+                return qsTr("Repeat");
+            }
             isRound: true
             shapeMorph: true
             checked: Players.active?.loopState === MprisLoopState.Track || Players.active?.loopState === MprisLoopState.Playlist

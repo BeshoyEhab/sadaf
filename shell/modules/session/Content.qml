@@ -93,6 +93,8 @@ Column {
         required property list<string> command
         required property string label
 
+        tooltip: label
+
         implicitWidth: Tokens.sizes.session.button
         implicitHeight: Tokens.sizes.session.button
 
@@ -101,16 +103,6 @@ Column {
         radius: pressed ? Tokens.rounding.medium : activeFocus ? Tokens.rounding.extraLarge : Tokens.rounding.largeIncreased
         font: Tokens.font.icon.builders.large.scale(1.3).build()
         onClicked: Quickshell.execDetached(button.command)
-
-        Loader {
-            active: true
-            sourceComponent: Component {
-                Tooltip {
-                    target: button
-                    text: button.label
-                }
-            }
-        }
 
         Keys.onEnterPressed: Quickshell.execDetached(button.command)
         Keys.onReturnPressed: Quickshell.execDetached(button.command)

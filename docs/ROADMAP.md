@@ -38,7 +38,6 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 | **D1** | Settings pages: retry buttons, loading and empty states | Medium | S |
 | **D2** | Settings pages: matching spacing and headers | Low | S |
 | **D3** | Screenshots in the README | High for visitors | S |
-| **D4** | Hints on buttons that only show an icon | High | S |
 | **D5** | Names for screen readers | Medium | M |
 | **C1** | Split the two biggest files | Low | L |
 | **C2** | Remove leftovers from the repo | Low | S |
@@ -195,12 +194,11 @@ retry when scanning fails.
 **D3. Screenshots.** The README has no pictures. For a desktop project that is the
 first thing a visitor looks for.
 
-**D4. Hints on icon buttons.** 20 files use icon-only buttons (42 places) and only the
-session menu and toggle buttons explain themselves on hover. Give `IconButton` a hint
-text once, then fill it in everywhere.
+**D4. Hints on icon buttons. Done.** `IconButton` has a `tooltip` text;
+`tests/qml_icon_hints_test.sh` fails when a new one has none.
 
-**D5. Screen readers.** No component sets an accessible name or role. Start with the
-shared buttons, switches and text fields, which covers most screens at once.
+**D5. Screen readers.** Icon buttons have a name and a role (their hint). Next: the other
+shared buttons, switches, sliders and text fields, which covers most screens at once.
 
 ## Code and repo upkeep
 

@@ -315,6 +315,7 @@ ListView {
                     type: IconButton.Text
                     isRound: true
                     icon: "delete"
+                    tooltip: qsTr("Remove")
                     inactiveOnColour: Colours.palette.m3error
                     font: Tokens.font.icon.medium
                     label.fill: 0

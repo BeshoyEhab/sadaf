@@ -327,6 +327,7 @@ Always use palette tokens from `Colours.palette`:
 ### Component patterns
 - `NavRow` - For navigation items (icon + label + status + chevron)
 - `ToggleRow` - For boolean settings
+- `IconButton` - Always give it a translated `tooltip`; it is also its name for screen readers
 - `StepperRow` - For numeric settings with +/- buttons
 - `SelectRow` - For dropdown selections
 - `InfoRow` - For read-only display values

@@ -244,6 +244,7 @@ StyledRect {
                     isRound: true
                     label.animate: true
                     icon: Recorder.paused ? "play_arrow" : "pause"
+                    tooltip: Recorder.paused ? qsTr("Resume recording") : qsTr("Pause recording")
                     isToggle: true
                     checked: Recorder.paused
                     type: IconButton.Tonal
@@ -266,6 +267,7 @@ StyledRect {
                     shapeMorph: true
                     isRound: true
                     icon: "stop"
+                    tooltip: qsTr("Stop recording")
                     inactiveColour: Colours.palette.m3error
                     inactiveOnColour: Colours.palette.m3onError
                     font: Tokens.font.icon.medium

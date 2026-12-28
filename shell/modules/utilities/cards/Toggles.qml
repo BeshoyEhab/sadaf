@@ -128,6 +128,7 @@ StyledRect {
                     roleValue: "wifi"
                     delegate: Toggle {
                         icon: "wifi"
+                        tooltip: qsTr("Wi-Fi")
                         checked: Nmcli.wifiEnabled
                         onClicked: Nmcli.toggleWifi()
                     }
@@ -136,6 +137,7 @@ StyledRect {
                     roleValue: "bluetooth"
                     delegate: Toggle {
                         icon: "bluetooth"
+                        tooltip: qsTr("Bluetooth")
                         checked: Bluetooth.defaultAdapter?.enabled ?? false // qmllint disable unresolved-type
                         onClicked: {
                             const adapter = Bluetooth.defaultAdapter; // qmllint disable unresolved-type
@@ -148,6 +150,7 @@ StyledRect {
                     roleValue: "mic"
                     delegate: Toggle {
                         icon: "mic"
+                        tooltip: qsTr("Microphone")
                         checked: !Audio.sourceMuted
                         onClicked: {
                             const audio = Audio.source?.audio;
@@ -160,6 +163,7 @@ StyledRect {
                     roleValue: "settings"
                     delegate: Toggle {
                         icon: "settings"
+                        tooltip: qsTr("Settings")
                         inactiveOnColour: Colours.palette.m3onSurfaceVariant
                         isToggle: false
                         onClicked: {
@@ -172,6 +176,7 @@ StyledRect {
                     roleValue: "gameMode"
                     delegate: Toggle {
                         icon: "gamepad"
+                        tooltip: qsTr("Game mode")
                         checked: GameMode.enabled
                         onClicked: GameMode.enabled = !GameMode.enabled
                     }
@@ -180,6 +185,7 @@ StyledRect {
                     roleValue: "eco"
                     delegate: Toggle {
                         icon: "energy_savings_leaf"
+                        tooltip: qsTr("Eco mode")
                         checked: PowerSaver.ecoActive
                         onClicked: PowerSaver.ecoActive ? PowerSaver.disable() : PowerSaver.enable()
                     }
@@ -188,6 +194,7 @@ StyledRect {
                     roleValue: "nightLight"
                     delegate: Toggle {
                         icon: "nightlight"
+                        tooltip: qsTr("Night light")
                         checked: NightLight.active
                         onClicked: NightLight.toggle()
                     }
@@ -196,6 +203,7 @@ StyledRect {
                     roleValue: "dnd"
                     delegate: Toggle {
                         icon: "notifications_off"
+                        tooltip: qsTr("Do not disturb")
                         checked: Notifs.dnd
                         onClicked: Notifs.dnd = !Notifs.dnd
                     }
@@ -204,6 +212,7 @@ StyledRect {
                     roleValue: "vpn"
                     delegate: Toggle {
                         icon: "vpn_key"
+                        tooltip: qsTr("VPN")
                         checked: VPN.connected && VPN.status.state !== "needs-auth" && VPN.status.state !== "error"
                         enabled: !VPN.connecting
                         isToggle: VPN.status.state !== "needs-auth" && VPN.status.state !== "error"

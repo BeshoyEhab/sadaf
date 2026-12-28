@@ -47,6 +47,7 @@ CustomMouseArea {
 
             IconButton {
                 icon: "chevron_left"
+                tooltip: qsTr("Previous month")
                 type: IconButton.Text
                 font: Tokens.font.icon.builders.small.weight(Font.Bold).build()
                 padding: Tokens.padding.small
@@ -88,6 +89,7 @@ CustomMouseArea {
 
             IconButton {
                 icon: "chevron_right"
+                tooltip: qsTr("Next month")
                 type: IconButton.Text
                 font: Tokens.font.icon.builders.small.weight(Font.Bold).build()
                 padding: Tokens.padding.small

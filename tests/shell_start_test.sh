@@ -87,6 +87,9 @@ def add(path, body):
         text = "\n".join(sorted(lines, key=lambda l: not l.startswith("pragma")))
     open(path, "w", encoding="utf-8").write(text)
 root = sys.argv[1]
+hint = root + "/components/controls/Tooltip.qml"
+text = open(hint, encoding="utf-8").read()
+open(hint, "w", encoding="utf-8").write(text.replace("        open();", "        open();\n        console.info('HINT', root.text);"))
 add(root + "/modules/nexus/NexusState.qml", """
     property IpcHandler testPages: IpcHandler {
         target: "testPages"
@@ -145,6 +148,7 @@ wait_for quickshell -p "$T/shell" ipc show || { check "the shell starts"; echo "
 sleep 3; check "the shell starts"
 ipc hypr listSpecialWorkspaces >/dev/null
 
+exec 7> >(exec python3 "$DIR/tests/shell_start/mouse.py" 1280 720 2>&1); PIDS+=($!)
 mapfile -t drawers < <(ipc drawers list | grep -E '^[a-zA-Z]+$' | grep -v '^launcher[A-Z]')
 [[ ${#drawers[@]} -ge 7 ]] || { echo "  FAIL only ${#drawers[@]} panels found"; FAIL=1; }
 for d in "${drawers[@]}"; do
@@ -158,6 +162,10 @@ for d in "${drawers[@]}"; do
             check "launcher: $t"
         done
         ipc testSearch type "" >/dev/null
+    fi
+    if [[ "$d" == session ]]; then
+        echo "1223 168" >&7; sleep 1.2; echo "600 360" >&7
+        grep -q 'HINT Log out' "$T/log" || { echo "  FAIL no hint when the mouse rests on a button"; FAIL=1; }
     fi
     ipc drawers toggle "$d" >/dev/null; sleep 0.2; check "panel: $d"
 done

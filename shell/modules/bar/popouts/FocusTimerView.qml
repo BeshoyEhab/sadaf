@@ -64,6 +64,7 @@ ColumnLayout {
             visible: FocusTimer.active
             type: IconButton.Text
             icon: "stop"
+            tooltip: qsTr("Stop")
             onClicked: FocusTimer.stop()
         }
 
@@ -71,11 +72,13 @@ ColumnLayout {
             visible: FocusTimer.active
             type: IconButton.Text
             icon: "skip_next"
+            tooltip: qsTr("Skip to the next period")
             onClicked: FocusTimer.skip()
         }
 
         IconButton {
             icon: FocusTimer.active && !FocusTimer.paused ? "pause" : "play_arrow"
+            tooltip: FocusTimer.active ? (FocusTimer.paused ? qsTr("Resume") : qsTr("Pause")) : qsTr("Start")
             onClicked: FocusTimer.active ? FocusTimer.togglePause() : FocusTimer.start()
         }
     }

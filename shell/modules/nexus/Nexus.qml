@@ -70,6 +70,7 @@ Item {
 
         anchors.centerIn: windowBtnRect
         icon: nState.isWindow ? "close" : "pip"
+        tooltip: nState.isWindow ? qsTr("Close") : qsTr("Open in a window")
         type: IconButton.Text
         label.fill: 0
         inactiveOnColour: hovered ? nState.isWindow ? Colours.palette.m3error : Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant

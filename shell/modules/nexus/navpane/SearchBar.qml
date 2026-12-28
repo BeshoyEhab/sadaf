@@ -69,6 +69,7 @@ StyledRect {
 
         IconButton {
             icon: "close"
+            tooltip: qsTr("Clear search")
             font: Tokens.font.icon.medium
             type: IconButton.Text
             padding: Tokens.padding.extraSmall
