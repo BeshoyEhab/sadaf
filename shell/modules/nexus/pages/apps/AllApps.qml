@@ -57,7 +57,7 @@ PageBase {
                     IconImage {
                         asynchronous: true
                         implicitSize: Math.round(Tokens.font.icon.large.pointSize * 1.8)
-                        source: Quickshell.iconPath(appItem.modelData.icon, "image-missing")
+                        source: Quickshell.iconPath(appItem.modelData?.icon ?? "", "image-missing")
                     }
 
                     ColumnLayout {
@@ -66,7 +66,7 @@ PageBase {
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: appItem.modelData.name
+                            text: appItem.modelData?.name ?? "" // Gone for a moment when the list is read again
                             font: Tokens.font.body.small
                             elide: Text.ElideRight
                         }
@@ -74,7 +74,7 @@ PageBase {
                         StyledText {
                             Layout.fillWidth: true
                             visible: text
-                            text: (appItem.modelData.comment || appItem.modelData.genericName) ?? ""
+                            text: (appItem.modelData?.comment || appItem.modelData?.genericName) ?? ""
                             color: Colours.palette.m3onSurfaceVariant
                             font: Tokens.font.label.small
                             elide: Text.ElideRight
@@ -82,7 +82,7 @@ PageBase {
                     }
 
                     MaterialIcon {
-                        visible: Strings.testRegexList(GlobalConfig.launcher.favouriteApps, appItem.modelData.id)
+                        visible: Strings.testRegexList(GlobalConfig.launcher.favouriteApps, appItem.modelData?.id ?? "")
                         text: "favorite"
                         fill: 1
                         color: Colours.palette.m3primary
