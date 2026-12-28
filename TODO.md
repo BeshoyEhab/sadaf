@@ -9,6 +9,7 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 
 ## Updates and releases
 - [ ] **R5** `./install.sh --uninstall`
+- [ ] **R6** Automatic undo when the shell does not start after an update
 
 ## Stability
 - [ ] **S2** Start the whole shell in a hidden window as a test
@@ -43,6 +44,14 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 - [ ] **F5** Settings backup and restore
 - [ ] **F6** Per-plugin settings
 - [ ] **F7** Translations
+- [ ] **F10** Translate text from the screen
+- [ ] **F11** Files and open windows in the launcher
+- [ ] **F12** Task manager in the dashboard
+- [ ] **F13** Focus timer
+- [ ] **F14** Calendar events in the dashboard
+- [ ] **F15** Looks you can save and share (with F5)
+- [ ] **F16** Dim windows that are suddenly bright
+- [ ] **F17** Phone link
 
 ## Polish and upkeep
 - [ ] **D1** Bluetooth: retry when scanning fails; loading and empty states elsewhere
@@ -68,6 +77,8 @@ Built, but never confirmed on a real desktop:
 - [ ] `Ctrl+Alt+Delete` opens the session menu
 
 ## Done recently
+- [x] **F8** Battery charge limit
+- [x] **F9** Night light
 - [x] **R2, R3, R4** Updates page: what is new, live progress, undo, check for problems
 - [x] Updating from Settings no longer stops when the shell reloads
 - [x] **F1** Plugins page: start/stop, start at login, install

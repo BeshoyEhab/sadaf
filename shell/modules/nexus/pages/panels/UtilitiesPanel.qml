@@ -11,7 +11,8 @@ PageBase {
     // Canonical toggle set. Keep in sync with the backend defaults in
     // utilitiesconfig.hpp: reads and writes both go through
     // currentToggles(), so a missing id means the same thing everywhere
-    // and partial lists heal instead of flipping other rows.
+    // and partial lists heal instead of flipping other rows. nightLight is not
+    // in the backend list: off unless switched on here, the same either way.
     readonly property var toggleDefaults: [
         { id: "wifi", enabled: true },
         { id: "bluetooth", enabled: true },
@@ -19,6 +20,7 @@ PageBase {
         { id: "settings", enabled: true },
         { id: "gameMode", enabled: true },
         { id: "eco", enabled: true },
+        { id: "nightLight", enabled: false },
         { id: "dnd", enabled: true },
         { id: "vpn", enabled: false }
     ]
@@ -30,6 +32,7 @@ PageBase {
         { id: "settings", text: qsTr("Settings"), sub: qsTr("Open the settings window") },
         { id: "gameMode", text: qsTr("Game mode"), sub: qsTr("Toggle game mode") },
         { id: "eco", text: qsTr("Eco mode"), sub: qsTr("Shell power saver (visuals, video, polling)") },
+        { id: "nightLight", text: qsTr("Night light"), sub: qsTr("Warmer colours until the schedule changes them") },
         { id: "dnd", text: qsTr("Do not disturb"), sub: qsTr("Silence notifications") },
         { id: "vpn", text: qsTr("VPN"), sub: qsTr("Connect or disconnect the VPN") }
     ]

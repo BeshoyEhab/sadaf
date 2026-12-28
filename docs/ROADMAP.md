@@ -7,7 +7,7 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
   M (several files), L (needs its own plan in `docs/superpowers/plans/`).
 - "Unconfirmed" means it was reported or suspected, but nobody has reproduced it.
 
-**Suggested order:** U1, S2, then whatever you feel like.
+**Suggested order:** U1, R6, S2, then whatever you feel like.
 
 ## Overview
 
@@ -31,6 +31,15 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 | **F5** | Settings backup and restore | Medium | S |
 | **F6** | Per-plugin settings | Low | L |
 | **F7** | Translations | Medium | L |
+| **R6** | Automatic undo when the shell does not start after an update | High | M |
+| **F10** | Translate text from the screen | High | M |
+| **F11** | Files and open windows in the launcher | High | M |
+| **F12** | Task manager in the dashboard | Medium | M |
+| **F13** | Focus timer | Medium | S |
+| **F14** | Calendar events in the dashboard | Medium | M |
+| **F15** | Looks you can save and share | Medium | M |
+| **F16** | Dim windows that are suddenly bright | Medium | M |
+| **F17** | Phone link | Medium | L |
 | **D1** | Settings pages: retry buttons, loading and empty states | Medium | S |
 | **D2** | Settings pages: matching spacing and headers | Low | S |
 | **D3** | Screenshots in the README | High for visitors | S |
@@ -123,6 +132,57 @@ position and the `custom/` Hyprland files as one file, and import it elsewhere.
 **F7. Translations.** About 1,190 texts are already marked for translation, but
 there are no translation files or loading code. Arabic would also need a
 right-to-left check of every panel.
+
+### Ideas from other desktops
+
+Collected 2026-12-28 from the projects' own descriptions; none of their code was
+read or copied. Check the license before taking any.
+Sources: [end-4](https://github.com/end-4/dots-hyprland),
+[DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell),
+[iNiR](https://github.com/snowarch/iNiR), [end4-pC](https://github.com/pctrade/end4-pC).
+
+**R6. Automatic undo.** After an update, start the new shell and watch it for some
+seconds. If it does not stay up, run the existing rollback and say so. *iNiR* does
+this. Builds on `--rollback`; must never trigger because of an unrelated crash.
+
+**F8. Battery charge limit. Done.** `scripts/battery_limit.sh` writes the level and a
+small systemd service that sets it again at every start, because many laptops forget
+it. A service from another program is left alone and ours runs after it.
+
+**F9. Night light. Done.** `services/NightLight.qml` runs `hyprsunset` only while the
+light is on. The schedule is in `NightLight.js`. *DankMaterialShell* has one too.
+Possible later: fade in slowly instead of switching.
+
+**F10. Translate from the screen.** Select an area, read the text, show it translated.
+The text recognition shortcut (`SUPER+SHIFT+X`) already reads English and Arabic.
+Decide first: a translation website (sends the text away) or a program on this
+computer (private, larger download). *end-4* has screen translation.
+
+**F11. Files and windows in the launcher.** Type to find a file or jump to an open
+window. Windows are easy, the overview already searches them. Files need an index or
+a fast search such as `fd`, limited to the home folder. *DankMaterialShell* does both.
+
+**F12. Task manager.** Search running programs, sort by CPU or memory, and close one.
+Belongs next to the performance tab. Ask before force-closing. *DankMaterialShell*.
+
+**F13. Focus timer.** Work and break periods, with "do not disturb" on during work.
+Must restore the previous "do not disturb" state. *iNiR* has a focus panel.
+
+**F14. Calendar events.** Show appointments in the dashboard calendar. Reading local
+calendar files (as `khal` does) avoids handling account passwords here.
+*DankMaterialShell* has calendar sync.
+
+**F15. Looks you can save and share.** Bar layout, colours and clock as one file, and
+loading someone else's. Shares its file format with F5. Personal paths, keys and
+commands must be removed on export, and an imported file must never be able to run a
+command. *end4-pC* has a gallery of these.
+
+**F16. Dim bright windows.** Soften a window that suddenly turns the screen white at
+night. Needs a way to measure brightness without reading the screen all the time.
+*end-4* calls it anti-flashbang.
+
+**F17. Phone link.** Phone notifications, battery and file sharing through KDE Connect.
+Large: pairing, permissions and a page of its own.
 
 ## Settings app polish
 

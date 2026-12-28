@@ -1102,6 +1102,8 @@ deploy_core() {
     install_pkg grim
     install_pkg slurp
     install_pkg hyprpicker
+    # Night light
+    install_pkg hyprsunset
     install_pkg hyprshot
     install_pkg tesseract
     install_pkg gpu-screen-recorder

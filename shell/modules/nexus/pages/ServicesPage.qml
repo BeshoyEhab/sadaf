@@ -44,6 +44,22 @@ PageBase {
     ]
     readonly property list<string> gpuValues: ["", "NVIDIA", "GENERIC", "None"]
 
+    readonly property list<MenuItem> nightItems: [
+        MenuItem {
+            text: qsTr("Off")
+        },
+        MenuItem {
+            text: qsTr("Sunset to sunrise")
+        },
+        MenuItem {
+            text: qsTr("Chosen hours")
+        },
+        MenuItem {
+            text: qsTr("Always")
+        }
+    ]
+    readonly property list<string> nightModes: ["off", "sun", "hours", "always"]
+
     function gpuKeyToIndex(key: string): int {
         const u = (key ?? "").trim().toUpperCase();
         if (u === "")
@@ -96,8 +112,60 @@ PageBase {
             last: true
             icon: "battery_std"
             label: qsTr("Battery")
-            status: qsTr("Warning levels, auto hibernate")
+            status: qsTr("Charge limit, warning levels, auto hibernate")
             onClicked: root.nState.openSubPage(2)
+        }
+
+        // Night light
+        SectionHeader {
+            text: qsTr("Night light")
+        }
+
+        SelectRow {
+            first: true
+            last: NightLight.settings.mode === "off"
+            label: qsTr("Night light")
+            subtext: !NightLight.available ? qsTr("Needs the hyprsunset package") : NightLight.settings.mode === "sun" && Weather.cc ? qsTr("Warmer colours from %1 to %2").arg(Weather.sunset).arg(Weather.sunrise) : qsTr("Warmer colours, easier on the eyes in the evening")
+            menuItems: root.nightItems
+            active: root.nightItems[root.nightModes.indexOf(NightLight.settings.mode)]
+            onSelected: item => NightLight.set("mode", root.nightModes[root.nightItems.indexOf(item)])
+        }
+
+        TextFieldRow {
+            visible: NightLight.settings.mode === "hours"
+            label: qsTr("From")
+            smallField: true
+            value: NightLight.settings.from
+            validator: timePattern
+            onEditingFinished: v => NightLight.set("from", v)
+        }
+
+        TextFieldRow {
+            visible: NightLight.settings.mode === "hours"
+            label: qsTr("To")
+            smallField: true
+            value: NightLight.settings.to
+            validator: timePattern
+            onEditingFinished: v => NightLight.set("to", v)
+        }
+
+        StepperRow {
+            visible: NightLight.settings.mode !== "off"
+            last: true
+            label: qsTr("Colour temperature")
+            // TRANSLATORS: K is the kelvin unit, leave it untranslated
+            subtext: qsTr("Lower is warmer (K)")
+            value: NightLight.settings.temperature
+            from: 1500
+            to: 6000
+            stepSize: 250
+            onMoved: v => NightLight.set("temperature", v)
+        }
+
+        RegularExpressionValidator {
+            id: timePattern
+
+            regularExpression: /([01]?[0-9]|2[0-3]):[0-5][0-9]/
         }
 
         // Polling

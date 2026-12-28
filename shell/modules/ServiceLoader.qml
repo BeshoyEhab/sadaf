@@ -11,6 +11,7 @@ Scope {
         GameMode;
         PowerSaver;
         CaptivePortal;
+        NightLight;
         Updates; // reports an update that made the shell reload
         Notifs;
         Players;
