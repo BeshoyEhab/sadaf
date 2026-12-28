@@ -40,7 +40,9 @@ Item {
         id: wrapper
 
         anchors.fill: parent
-        layer.enabled: root.opacity > 0
+        // Only the blur mask reads this layer; without blur it is a wasted
+        // screen-sized buffer and an extra pass per frame.
+        layer.enabled: root.opacity > 0 && Config.background.visualiser.blur
 
         Loader {
             asynchronous: true
@@ -64,10 +66,15 @@ Item {
                 VisualiserBars {
                     id: bars
 
-                    anchors.fill: parent
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
                     anchors.margins: Config.border.thickness
+                    // Bars reach 40% of the area at most; keep the painted
+                    // item to that, on whole pixels (see VisualiserBars::paint).
+                    height: Math.round((parent.height - edgeMargin - Config.border.thickness) * 0.4)
                     anchors.leftMargin: GlobalConfig.bar.positioningEdge === 0 ? Visibilities.bars.get(root.screen).exclusiveZone + Tokens.spacing.small * Config.background.visualiser.spacing : Tokens.spacing.small * Config.background.visualiser.spacing
-                    anchors.topMargin: GlobalConfig.bar.positioningEdge === 2 ? Visibilities.bars.get(root.screen).exclusiveZone + Tokens.spacing.small * Config.background.visualiser.spacing : Tokens.spacing.small * Config.background.visualiser.spacing
+                    readonly property real edgeMargin: GlobalConfig.bar.positioningEdge === 2 ? Visibilities.bars.get(root.screen).exclusiveZone + Tokens.spacing.small * Config.background.visualiser.spacing : Tokens.spacing.small * Config.background.visualiser.spacing
 
                     values: Audio.cava.values
                     primaryColor: Qt.alpha(Colours.palette.m3primary, 0.7)

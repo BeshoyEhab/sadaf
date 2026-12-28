@@ -52,9 +52,9 @@ void VisualiserBars::paint(QPainter* painter) {
     painter->setPen(Qt::NoPen);
 
     const qreal h = height();
-    const qreal maxBarHeight = h * 0.4;
-
-    QLinearGradient gradient(0, h - maxBarHeight, 0, h);
+    // A full bar fills the item: every pixel here is rasterised on the CPU and
+    // uploaded per repaint, so the item is sized to the bars, not the screen.
+    QLinearGradient gradient(0, 0, 0, h);
     gradient.setColorAt(0, m_primaryColor);
     gradient.setColorAt(1, m_secondaryColor);
     painter->setBrush(gradient);
@@ -79,12 +79,11 @@ void VisualiserBars::drawSide(QPainter* painter, bool rightSide) {
         return;
 
     const qreal sideOffset = rightSide ? w - sideWidth : 0;
-    const qreal maxBarHeight = h * 0.4;
 
     for (qsizetype i = 0; i < count; ++i) {
         const qsizetype valueIndex = rightSide ? i : (count - i - 1);
         const qreal value = std::clamp(m_displayValues[valueIndex], 0.0, 1.0);
-        const qreal barHeight = value * maxBarHeight;
+        const qreal barHeight = value * h;
 
         if (barHeight <= 0)
             continue;
