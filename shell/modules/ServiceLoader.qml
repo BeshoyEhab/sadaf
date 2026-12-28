@@ -15,6 +15,7 @@ Scope {
         FocusTimer;
         Updates; // reports an update that made the shell reload
         Notifs;
+        DndMute;
         Players;
         Brightness;
         Weather.reload();

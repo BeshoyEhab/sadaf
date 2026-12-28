@@ -83,7 +83,7 @@ StyledRect {
                     anchors.verticalCenter: parent.verticalCenter
                     opacity: root.hovered ? 0 : 1
                     text: root.modelData?.timeStr ?? ""
-                    color: Colours.palette.m3outline
+                    color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                 }
 

@@ -1,7 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
+import qs.components
 import qs.components.controls
+import qs.services
 import qs.modules.nexus.common
 
 PageBase {
@@ -94,6 +96,36 @@ PageBase {
             to: 10
             stepSize: 1
             onMoved: v => GlobalConfig.notifs.groupPreviewNum = Math.round(v)
+        }
+
+        // Sound
+        SectionHeader {
+            text: qsTr("Mute with do not disturb")
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            Layout.leftMargin: Tokens.padding.small
+            Layout.bottomMargin: Tokens.spacing.small
+            text: DndMute.choices.length > 0 ? qsTr("These apps make no sound while do not disturb is on: no messages, music or videos. Calls are still heard.") : qsTr("Apps appear here once they have played a sound.")
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.body.small
+            wrapMode: Text.WordWrap
+        }
+
+        Repeater {
+            model: DndMute.choices.length
+
+            ToggleRow {
+                required property int index
+                readonly property string app: DndMute.choices[index] ?? ""
+
+                first: index === 0
+                last: index === DndMute.choices.length - 1
+                text: DndMute.nameOf(app)
+                checked: DndMute.apps.includes(app)
+                onToggled: DndMute.setMuted(app, checked)
+            }
         }
 
         // Toasts

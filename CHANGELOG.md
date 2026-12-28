@@ -20,6 +20,8 @@ started from Caelestia Shell 2.0.3.
 - **Notifications in common situations:** a button to copy a verification code, join a meeting,
   open the link, or show a saved file in its folder. Calls and urgent notifications stay until
   you dismiss them, a download shows its progress, and only the current song is kept.
+- **Do not disturb can mute apps:** choose them in Settings → Notifications. A chosen app is
+  silent while do not disturb is on, except during a call.
 - **Settings with the keyboard:** Tab moves between all controls and shows where you are.
   Enter or Space presses, the arrow keys change sliders and numbers, Escape goes back and
   Ctrl+F searches. The display switcher and the shortcut list work the same way.

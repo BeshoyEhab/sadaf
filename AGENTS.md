@@ -286,6 +286,7 @@ Special workspaces have no numeric `id` since Hyprland 0.57: they all look like 
 
 - Bodies come from any app or website. Show them only through `NotifData.bodyMarkup`/`bodyText`, open links only through `Notifs.openLink`.
 - Saved notifications are plain records in `Notifs.older`. A sidebar group loads its own (`Notifs.load(n, app)`); 5 s after the last viewer (`Notifs.viewers`) is gone they become records again. Use `Notifs.count`, not `list.length`, for "how many".
+- `DndMute.qml` mutes chosen apps with do not disturb; rules in `DndMute.js`. WirePlumber remembers a mute after the stream ends, so whatever we mute is written to `dnd-mute.json` (`held`) and given back when the app next plays.
 - Do not add an inline `component` to an existing QML file: Qt does not find it when the running shell reloads, so a live update fails with "X is not a type" although a fresh start works. Use a new file.
 - Qt's JavaScript lacks `matchAll`, `replaceAll`, `flat`, `Object.fromEntries`; the node tests delete them so that using one fails.
 

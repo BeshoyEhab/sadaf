@@ -48,7 +48,7 @@ Item {
         StyledText {
             Layout.fillWidth: true
             text: root.notifCount > 0 ? root.notifCount : ""
-            color: Colours.palette.m3outline
+            color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.label.large
         }
 
