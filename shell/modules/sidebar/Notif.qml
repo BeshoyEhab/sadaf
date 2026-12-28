@@ -17,17 +17,18 @@ StyledRect {
     required property Props props
     required property bool expanded
     required property bool hovered
+    property bool compact // One line: title and message side by side
     required property DrawerVisibilities visibilities
 
-    readonly property alias body: body
+    readonly property NotifBody body: compact ? line : text
     readonly property bool critical: modelData?.urgency === NotificationUrgency.Critical
-    readonly property real nonAnimHeight: content.implicitHeight + content.anchors.margins * 2
+    readonly property real nonAnimHeight: content.implicitHeight + content.anchors.topMargin * 2
 
     implicitHeight: nonAnimHeight
 
     radius: Tokens.rounding.medium
-    color: Qt.alpha(Colours.layer(Colours.palette.m3surfaceContainerHigh, 2), expanded || hovered ? 1 : 0)
-    border.width: critical ? 1 : 0
+    color: Qt.alpha(Colours.layer(Colours.palette.m3surfaceContainerHighest, 2), !compact || hovered ? 1 : 0)
+    border.width: critical && !compact ? 1 : 0
     border.color: Colours.palette.m3error
 
     ColumnLayout {
@@ -37,6 +38,7 @@ StyledRect {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: Tokens.padding.small
+        anchors.topMargin: root.compact ? Tokens.padding.extraSmall / 2 : Tokens.padding.small
         spacing: Tokens.spacing.extraSmall / 2
 
         RowLayout {
@@ -45,21 +47,34 @@ StyledRect {
 
             // Over a link, its real address
             StyledText {
-                Layout.fillWidth: true
-                text: body.hoveredLink || Strings.directionalText(root.modelData?.summary || root.modelData?.appName || "")
-                color: body.hoveredLink ? Colours.palette.m3primary : root.critical ? Colours.palette.m3error : Colours.palette.m3onSurface
-                font: Tokens.font.title.small
-                wrapMode: root.expanded && !body.hoveredLink ? Text.WrapAtWordBoundaryOrAnywhere : Text.NoWrap
-                maximumLineCount: root.expanded && !body.hoveredLink ? 4 : 1
+                Layout.fillWidth: !root.compact || !line.visible
+                Layout.maximumWidth: root.compact && line.visible ? Math.min(Math.ceil(implicitWidth), root.width * 0.55) : Number.POSITIVE_INFINITY
+                text: root.body.hoveredLink || Strings.directionalText(root.modelData?.summary || root.modelData?.appName || "")
+                color: root.body.hoveredLink ? Colours.palette.m3primary : root.critical ? Colours.palette.m3error : Colours.palette.m3onSurface
+                font: root.compact ? Tokens.font.label.medium : Tokens.font.title.small
+                wrapMode: root.expanded && !root.body.hoveredLink ? Text.WrapAtWordBoundaryOrAnywhere : Text.NoWrap
+                maximumLineCount: root.expanded && !root.body.hoveredLink ? 4 : 1
                 elide: Text.ElideRight
-                horizontalAlignment: !body.hoveredLink && Strings.textDirection(root.modelData?.summary ?? "") === Qt.RightToLeft ? Text.AlignRight : Text.AlignLeft
+                horizontalAlignment: !root.body.hoveredLink && Strings.textDirection(root.modelData?.summary ?? "") === Qt.RightToLeft ? Text.AlignRight : Text.AlignLeft
+            }
+
+            NotifBody {
+                id: line
+
+                Layout.fillWidth: true
+                notif: root.modelData
+                singleLine: true
+                visible: root.compact && message !== ""
+                maximumLineCount: 1
+                onLinkOpened: root.visibilities.sidebar = false
             }
 
             // The time gives way to the close button, in the same place
             Item {
                 Layout.alignment: Qt.AlignTop
+                visible: !root.compact || root.hovered
                 implicitWidth: Math.max(time.implicitWidth, close.implicitWidth)
-                implicitHeight: Math.max(time.implicitHeight, close.implicitHeight)
+                implicitHeight: root.compact ? time.implicitHeight : Math.max(time.implicitHeight, close.implicitHeight)
 
                 StyledText {
                     id: time
@@ -90,9 +105,10 @@ StyledRect {
         }
 
         NotifBody {
-            id: body
+            id: text
 
             Layout.fillWidth: true
+            visible: !root.compact && message !== ""
             notif: root.modelData
             maximumLineCount: root.expanded ? 40 : 2
             onLinkOpened: root.visibilities.sidebar = false
@@ -101,6 +117,7 @@ StyledRect {
         NotifButtons {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.extraSmall
+            visible: !root.compact && (entries.length > 0 || canCopy)
             notif: root.modelData
             showCopy: root.expanded
             onFinished: root.visibilities.sidebar = false

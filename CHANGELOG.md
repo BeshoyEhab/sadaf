@@ -39,7 +39,8 @@ started from Caelestia Shell 2.0.3.
   expanding. A line shows the time left and stops while the mouse is on the card. Clicking a
   card opens it when the app supports that.
 - **Sidebar:** notifications are under Today and Earlier, each app can be cleared on its own,
-  and Do not disturb is at the top.
+  and Do not disturb is at the top. A group keeps its place when you remove one of its
+  notifications.
 - **Lighter notifications:** saved ones are loaded per app when you look at them and released
   afterwards. The newest 500 are kept, and pictures no notification uses are deleted.
 - **Slightly faster start:** the settings are read when you open them, not at every start.

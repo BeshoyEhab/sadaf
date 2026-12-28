@@ -12,4 +12,7 @@ echo "[{\"image\":\"/x/$a.png\"}]" > "$T/n.json"
 is "only the old unused picture goes" "$(prune "$T/c" "$T/n.json")" "$a.png $c.png mine.png"
 echo "[]" > "$T/n.json"
 is "none used" "$(prune "$T/c" "$T/n.json")" "$c.png mine.png"
+# Scrolled-away groups lay over the header: a click on Do not disturb cleared one
+is "the list does not take clicks outside its frame" \
+    "$(awk '/StyledFlickable \{/{f=1} f&&/^            clip: true$/{print "clipped"; exit}' "$DIR/shell/modules/sidebar/NotifDock.qml")" clipped
 exit "$FAIL"

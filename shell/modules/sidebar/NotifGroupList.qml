@@ -13,6 +13,7 @@ LazyListView {
     required property Props props
     required property list<var> notifs
     required property bool expanded
+    property bool compact
     required property Flickable container
     required property DrawerVisibilities visibilities
 
@@ -137,6 +138,7 @@ LazyListView {
                 modelData: notif.modelData
                 props: root.props
                 expanded: root.expanded
+                compact: root.compact
                 hovered: notif.containsMouse
                 visibilities: root.visibilities
             }

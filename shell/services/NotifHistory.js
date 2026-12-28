@@ -60,8 +60,10 @@ function merge(a, b) {
     return [...a, ...b].sort(newestFirst);
 }
 
-// Per app, most recent first: [{ app, time, older }], `older` being how many are not loaded
-function groups(open, older) {
+// Per app, most recent first: [{ app, time, older }], `older` being how many are not loaded.
+// `seen` (a Map, changed here) remembers each app's newest time, so that a group
+// stays where it is when its newest notification is removed.
+function groups(open, older, seen) {
     const map = new Map();
     const see = (n, unloaded) => {
         const app = n.appName ?? "";
@@ -73,5 +75,11 @@ function groups(open, older) {
     };
     open.forEach(n => see(n, 0));
     older.forEach(n => see(n, 1));
+    if (seen) {
+        for (const group of map.values()) {
+            group.time = Math.max(group.time, seen.get(group.app) ?? 0);
+            seen.set(group.app, group.time);
+        }
+    }
     return [...map.values()].sort(newestFirst);
 }

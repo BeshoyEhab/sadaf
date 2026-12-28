@@ -25,5 +25,8 @@ eq("only the newest 500", (r => [r.length, r[0].time])(ctx.parse(ctx.stringify([
 eq("two of one app", (r => [r.taken.map(x => x.time), r.rest.map(x => x.time)])(ctx.take(old, 2, "a")), [[9, 7], [8, 6, 5]]);
 eq("two of any", ctx.take(old, 2).taken.map(x => x.time), [9, 8]);
 eq("groups", ctx.groups([n("c", new Date(30))], old), [{ app: "c", time: 30, older: 1 }, { app: "a", time: 9, older: 3 }, { app: "b", time: 8, older: 1 }]);
+const seen = new Map(), order = list => ctx.groups([], list, seen).map(g => g.app).join("");
+eq("a group stays in place when its newest is removed, and moves up for a new one",
+  [order(old), order(old.slice(1)), order(old.slice(2)), order([n("c", 10), ...old.slice(2)])], ["abc", "abc", "ac", "ca"]);
 eq("an app without a name", ctx.groups([], [{ time: 1 }]), [{ app: "", time: 1, older: 1 }]);
 process.exit(failed ? 1 : 0);

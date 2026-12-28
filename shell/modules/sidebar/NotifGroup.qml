@@ -21,6 +21,7 @@ StyledRect {
     property bool hovered
     property int olderCount // Saved ones that are not loaded yet
     readonly property int total: notifCount + olderCount
+    readonly property bool compact: !expanded && total > 1 // One line per notification
 
     signal clearRequested
 
@@ -136,7 +137,15 @@ StyledRect {
                     elide: Text.ElideRight
                 }
 
+                StyledText {
+                    visible: root.compact && !root.hovered
+                    text: root.activeNotifs[0]?.timeStr ?? ""
+                    color: Colours.palette.m3onSurfaceVariant
+                    font: Tokens.font.body.small
+                }
+
                 IconButton {
+                    visible: root.hovered || !root.compact
                     opacity: root.hovered ? 1 : 0
                     type: IconButton.Text
                     isRound: true
@@ -201,6 +210,7 @@ StyledRect {
                 props: root.props
                 notifs: root.notifs
                 expanded: root.expanded
+                compact: root.compact
                 container: root.container
                 visibilities: root.visibilities
                 onRequestToggleExpand: expand => root.toggleExpand(expand)

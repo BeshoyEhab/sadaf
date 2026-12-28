@@ -127,6 +127,9 @@ Item {
 
             anchors.fill: parent
 
+            // ClipRect only hides what is outside; this also keeps groups that are
+            // scrolled away from taking the clicks meant for the buttons above
+            clip: true
             flickableDirection: Flickable.VerticalFlick
             contentWidth: width
             contentHeight: notifList.implicitHeight

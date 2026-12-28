@@ -9,9 +9,10 @@ StyledText {
     id: root
 
     required property NotifData notif
+    property bool singleLine
 
     readonly property string message: notif?.bodyText ?? "" // The data goes first when a list is torn down
-    readonly property string markup: notif?.bodyMarkup ?? ""
+    readonly property string markup: singleLine ? String(notif?.bodyMarkup ?? "").replace(/(?:<br>)+/g, " ") : notif?.bodyMarkup ?? ""
 
     signal linkOpened
 
@@ -19,10 +20,10 @@ StyledText {
     text: Strings.textDirection(message) === Qt.RightToLeft ? `\u202B${markup}\u202C` : markup
     horizontalAlignment: Strings.textDirection(message) === Qt.RightToLeft ? Text.AlignRight : Text.AlignLeft
     visible: message !== ""
-    color: Colours.palette.m3onSurfaceVariant
+    color: Colours.palette.m3secondary // Neither the title's colour nor the app name's
     linkColor: Colours.palette.m3primary
     font: Tokens.font.body.small
-    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+    wrapMode: singleLine ? Text.NoWrap : Text.WrapAtWordBoundaryOrAnywhere
     elide: Text.ElideRight
 
     onLinkActivated: link => {

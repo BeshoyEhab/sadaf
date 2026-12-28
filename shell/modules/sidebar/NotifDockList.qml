@@ -17,7 +17,8 @@ LazyListView {
     property string clearPhase: "idle"
 
     // Names only; each group loads its own notifications once it is near the screen
-    readonly property var groups: NotifHistory.groups(Notifs.notClosed, Notifs.older)
+    readonly property var seen: new Map()
+    readonly property var groups: NotifHistory.groups(Notifs.notClosed, Notifs.older, seen)
     readonly property var olderCounts: {
         const counts = {};
         for (const g of groups)
