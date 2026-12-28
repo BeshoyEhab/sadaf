@@ -9,6 +9,7 @@ import Caelestia.Config
 import qs.components
 import qs.components.controls
 import qs.services
+import qs.utils
 
 Item {
     id: root
@@ -34,51 +35,10 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: Tokens.spacing.medium
 
-        StyledText {
-            text: qsTr("Output device")
-            font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
-        }
-
-        Repeater {
-            model: Audio.sinks
-
-            StyledRadioButton {
-                id: control
-
-                required property PwNode modelData
-
-                Layout.fillWidth: true
-                ButtonGroup.group: sinks
-                checked: Audio.sink?.id === modelData.id
-                onClicked: Audio.setAudioSink(modelData)
-                text: modelData.description
-            }
-        }
-
-        StyledText {
-            Layout.topMargin: Tokens.spacing.medium
-            text: qsTr("Input device")
-            font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
-        }
-
-        Repeater {
-            model: Audio.sources
-
-            StyledRadioButton {
-                required property PwNode modelData
-
-                Layout.fillWidth: true
-                ButtonGroup.group: sources
-                checked: Audio.source?.id === modelData.id
-                onClicked: Audio.setAudioSource(modelData)
-                text: modelData.description
-            }
-        }
-
-        StyledText {
-            Layout.topMargin: Tokens.spacing.medium
-            text: Audio.muted ? qsTr("Volume (muted)") : qsTr("Volume (%1%)").arg(Math.round(Audio.volume * 100))
-            font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
+        PopoutHeader {
+            Layout.fillWidth: true
+            title: qsTr("Sound")
+            value: Audio.muted ? qsTr("Muted") : Strings.percent(Audio.volume)
         }
 
         CustomMouseArea {
@@ -102,16 +62,55 @@ Item {
             }
         }
 
-        IconTextButton {
+        StyledText {
+            Layout.topMargin: Tokens.spacing.small
+            text: qsTr("Speakers and headphones")
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.body.small
+        }
+
+        Repeater {
+            model: Audio.sinks
+
+            StyledRadioButton {
+                id: control
+
+                required property PwNode modelData
+
+                Layout.fillWidth: true
+                ButtonGroup.group: sinks
+                checked: Audio.sink?.id === modelData.id
+                onClicked: Audio.setAudioSink(modelData)
+                text: modelData.description
+            }
+        }
+
+        StyledText {
+            Layout.topMargin: Tokens.spacing.medium
+            text: qsTr("Microphone")
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.body.small
+        }
+
+        Repeater {
+            model: Audio.sources
+
+            StyledRadioButton {
+                required property PwNode modelData
+
+                Layout.fillWidth: true
+                ButtonGroup.group: sources
+                checked: Audio.source?.id === modelData.id
+                onClicked: Audio.setAudioSource(modelData)
+                text: modelData.description
+            }
+        }
+
+        PopoutSettings {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.medium
-            inactiveColour: Colours.palette.m3primaryContainer
-            inactiveOnColour: Colours.palette.m3onPrimaryContainer
-            verticalPadding: Tokens.padding.extraSmall
-            text: qsTr("Open settings")
-            icon: "settings"
-
-            onClicked: root.popouts.detachRequested("audio")
+            popouts: root.popouts
+            place: "audio"
         }
     }
 }

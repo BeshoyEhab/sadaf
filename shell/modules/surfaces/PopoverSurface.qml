@@ -4,6 +4,7 @@ import Caelestia.Config
 import qs.components
 import qs.services
 import qs.modules.bar.popouts
+import qs.modules.nexus
 import qs.modules.surfaces
 
 // A popover owned by a window or panel surface.
@@ -71,6 +72,20 @@ PopupWindow {
     // The compositor dismissed the popup; keep the broker in sync or the next
     // request for the same popover would look already-open and do nothing.
     onClosed: root.broker.close()
+
+    // Only the bar can turn a popover into the settings; open their window here
+    Connections {
+        function onDetachRequested(place: string): void {
+            if (place === "winfo")
+                return;
+            root.broker.close();
+            WindowFactory.create(null, {
+                place
+            });
+        }
+
+        target: root.broker
+    }
 
     // The popout content has no background of its own — the frame draws one
     // behind `Popouts.Wrapper` in `ContentWindow`. A popup is its own surface,

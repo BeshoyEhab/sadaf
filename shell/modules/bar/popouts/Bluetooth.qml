@@ -19,25 +19,21 @@ ColumnLayout {
     width: Tokens.sizes.bar.bluetoothWidth
     spacing: Tokens.spacing.small
 
-    StyledText {
-        Layout.topMargin: Tokens.padding.medium
+    PopoutHeader {
+        Layout.fillWidth: true
         Layout.rightMargin: Tokens.padding.extraSmall
-        text: qsTr("Bluetooth")
-        font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
-    }
-
-    Toggle {
-        label: qsTr("Enabled")
+        title: qsTr("Bluetooth")
+        switchable: true
         checked: Bluetooth.defaultAdapter?.enabled ?? false // qmllint disable unresolved-type
-        toggle.onToggled: {
+        onToggled: on => {
             const adapter = Bluetooth.defaultAdapter; // qmllint disable unresolved-type
             if (adapter)
-                adapter.enabled = checked;
+                adapter.enabled = on;
         }
     }
 
     Toggle {
-        label: qsTr("Discovering")
+        label: qsTr("Search for devices")
         checked: Bluetooth.defaultAdapter?.discovering ?? false // qmllint disable unresolved-type
         toggle.onToggled: {
             const adapter = Bluetooth.defaultAdapter; // qmllint disable unresolved-type
@@ -51,7 +47,7 @@ ColumnLayout {
         Layout.rightMargin: Tokens.padding.extraSmall
         text: {
             const devices = Bluetooth.devices.values; // qmllint disable unresolved-type
-            let available = qsTr("%1 device%2 available").arg(devices.length).arg(devices.length === 1 ? "" : "s");
+            let available = qsTr("Devices: %1").arg(devices.length);
             const connected = devices.reduce((total, d) => total + d.connected, 0);
             if (connected > 0)
                 available += qsTr(" (%1 connected)").arg(connected);
@@ -173,16 +169,11 @@ ColumnLayout {
         }
     }
 
-    IconTextButton {
+    PopoutSettings {
         Layout.fillWidth: true
         Layout.topMargin: Tokens.spacing.medium
-        inactiveColour: Colours.palette.m3primaryContainer
-        inactiveOnColour: Colours.palette.m3onPrimaryContainer
-        verticalPadding: Tokens.padding.extraSmall
-        text: qsTr("Open settings")
-        icon: "settings"
-
-        onClicked: root.popouts.detachRequested("bluetooth")
+        popouts: root.popouts
+        place: "bluetooth"
     }
 
     component Toggle: RowLayout {

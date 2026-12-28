@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Caelestia.Config
 import qs.components
 import qs.services
+import qs.modules.bar.popouts
 
 ColumnLayout {
     id: root
@@ -23,11 +24,9 @@ ColumnLayout {
         id: kb
     }
 
-    StyledText {
-        Layout.topMargin: Tokens.padding.medium
-        Layout.rightMargin: Tokens.padding.extraSmall
-        text: qsTr("Keyboard Layouts")
-        font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
+    PopoutHeader {
+        Layout.fillWidth: true
+        title: qsTr("Keyboard layout")
     }
 
     ListView {
@@ -90,7 +89,7 @@ ColumnLayout {
             width: list.width
             height: Math.max(36, rowText.implicitHeight + Tokens.padding.small)
             ToolTip.visible: isDisabled && layer.containsMouse
-            ToolTip.text: "XKB limitation: maximum 4 layouts allowed"
+            ToolTip.text: qsTr("Only the first four layouts can be used")
 
             StateLayer {
                 id: layer

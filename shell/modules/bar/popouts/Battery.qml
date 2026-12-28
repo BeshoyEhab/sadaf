@@ -1,43 +1,53 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
 import Quickshell.Services.UPower
 import Caelestia.Config
 import qs.components
 import qs.components.controls
 import qs.services
+import qs.utils
+import qs.modules.surfaces
 
 Column {
     id: root
 
+    required property PopoverBroker popouts
+
     spacing: Tokens.spacing.medium
     width: Tokens.sizes.bar.batteryWidth
 
-    StyledText {
-        text: UPower.displayDevice.isLaptopBattery ? qsTr("Remaining: %1%").arg(Math.round(UPower.displayDevice.percentage * 100)) : qsTr("No battery detected")
+    PopoutHeader {
+        width: parent.width
+        title: UPower.displayDevice.isLaptopBattery ? qsTr("Battery") : qsTr("Power")
+        value: UPower.displayDevice.isLaptopBattery ? Strings.percent(UPower.displayDevice.percentage) : ""
     }
 
     StyledText {
         width: parent.width
         wrapMode: Text.WordWrap
 
-        function formatSeconds(s: int, fallback: string): string {
+        function formatSeconds(s: int): string {
             const day = Math.floor(s / 86400);
-            const hr = Math.floor(s / 3600) % 60;
+            const hr = Math.floor(s / 3600) % 24;
             const min = Math.floor(s / 60) % 60;
-
-            let comps = [];
             if (day > 0)
-                comps.push(`${day} days`);
-            if (hr > 0)
-                comps.push(`${hr} hours`);
-            if (min > 0)
-                comps.push(`${min} mins`);
-
-            return comps.join(", ") || fallback;
+                return qsTr("%1 d %2 h").arg(day).arg(hr);
+            return hr > 0 ? qsTr("%1 h %2 min").arg(hr).arg(min) : qsTr("%1 min").arg(min);
         }
 
-        text: UPower.displayDevice.isLaptopBattery ? qsTr("Time %1: %2").arg(UPower.onBattery ? "remaining" : "until charged").arg(UPower.onBattery ? formatSeconds(UPower.displayDevice.timeToEmpty, "Calculating...") : formatSeconds(UPower.displayDevice.timeToFull, "Fully charged!")) : qsTr("Power profile: %1").arg(PowerProfile.toString(PowerProfiles.profile))
+        color: Colours.palette.m3onSurfaceVariant
+        text: {
+            const b = UPower.displayDevice;
+            if (!b.isLaptopBattery)
+                return qsTr("No battery found");
+            if (UPower.onBattery)
+                return b.timeToEmpty > 0 ? qsTr("%1 left").arg(formatSeconds(b.timeToEmpty)) : qsTr("Working out the time left…");
+            if (b.timeToFull > 0)
+                return qsTr("Full in %1").arg(formatSeconds(b.timeToFull));
+            return b.percentage > 0.99 ? qsTr("Fully charged") : qsTr("Plugged in, not charging");
+        }
     }
 
     Loader {
@@ -74,9 +84,9 @@ Column {
 
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("Performance Degraded")
+                        text: qsTr("Slower than usual")
                         color: Colours.palette.m3onError
-                        font: Tokens.font.mono.builders.medium.weight(Font.Medium).build()
+                        font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
                     }
 
                     MaterialIcon {
@@ -98,26 +108,42 @@ Column {
         }
     }
 
-    Row {
-        anchors.horizontalCenter: parent.horizontalCenter
+    RowLayout {
+        width: parent.width
         spacing: Tokens.spacing.small
 
-        MaterialIcon {
-            anchors.verticalCenter: parent.verticalCenter
-            text: "energy_savings_leaf"
-            color: Colours.palette.m3onSurfaceVariant
-        }
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
 
-        StyledText {
-            anchors.verticalCenter: parent.verticalCenter
-            text: PowerSaver.ecoActive ? (PowerSaver.enabled ? qsTr("Eco on (manual)") : qsTr("Eco on (low battery)")) : qsTr("Eco off")
+            StyledText {
+                Layout.fillWidth: true
+                text: qsTr("Eco mode")
+            }
+
+            StyledText {
+                Layout.fillWidth: true
+                visible: PowerSaver.ecoActive && !PowerSaver.enabled
+                text: qsTr("On, because the battery is low")
+                color: Colours.palette.m3onSurfaceVariant
+                font: Tokens.font.body.small
+                elide: Text.ElideRight
+            }
         }
 
         StyledSwitch {
-            anchors.verticalCenter: parent.verticalCenter
             checked: PowerSaver.enabled
             onToggled: PowerSaver.enabled = checked
         }
+    }
+
+    StyledText {
+        width: parent.width
+        text: {
+            const p = PowerProfiles.profile;
+            return qsTr("Speed: %1").arg(p === PowerProfile.PowerSaver ? qsTr("power saver") : p === PowerProfile.Performance ? qsTr("performance") : qsTr("balanced"));
+        }
+        elide: Text.ElideRight
     }
 
     StyledRect {
@@ -206,6 +232,12 @@ Column {
             profile: PowerProfile.Performance
             icon: "rocket_launch"
         }
+    }
+
+    PopoutSettings {
+        width: parent.width
+        popouts: root.popouts
+        place: "battery"
     }
 
     component Fill: AnchorChanges {

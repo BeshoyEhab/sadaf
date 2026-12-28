@@ -43,6 +43,17 @@ QtObject {
         SearchIndex.popSub();
     }
 
+    // For the rest of the shell: a page's id, or one of the sub-pages named here
+    function openPlace(place: string): void {
+        const [id, sub] = ({
+                battery: ["power", 1],
+                focustimer: ["notifications", 1]
+            })[place] ?? [place, 0];
+        currentPageIdx = Math.max(0, PageRegistry.pages.findIndex(p => p.id === id));
+        if (sub > 0)
+            openSubPage(sub);
+    }
+
     function gotoRow(e: var): void {
         // Pages opens the sub-page and scrolls once the page is loaded
         const samePage = currentPageIdx === e.page;

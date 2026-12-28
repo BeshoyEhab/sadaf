@@ -24,6 +24,15 @@ ColumnLayout {
     spacing: Tokens.spacing.small
     width: Tokens.sizes.bar.networkWidth
 
+    PopoutHeader {
+        Layout.fillWidth: true
+        Layout.rightMargin: Tokens.padding.extraSmall
+        title: root.view === "ethernet" ? qsTr("Ethernet") : qsTr("Wi-Fi")
+        switchable: root.view === "wireless"
+        checked: Nmcli.wifiEnabled
+        onToggled: on => Nmcli.enableWifi(on)
+    }
+
     // Captive portal sign-in prompt; only visible when connectivity is uncertain.
     RowButton {
         visible: CaptivePortal.active
@@ -35,24 +44,7 @@ ColumnLayout {
         onClicked: CaptivePortal.open()
     }
 
-    // Wireless section
-    StyledText {
-        visible: root.view === "wireless"
-        Layout.preferredHeight: visible ? implicitHeight : 0
-        Layout.topMargin: visible ? Tokens.padding.medium : 0
-        Layout.rightMargin: Tokens.padding.extraSmall
-        text: qsTr("Wireless")
-        font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
-    }
-
-    Toggle {
-        visible: root.view === "wireless"
-        Layout.preferredHeight: visible ? implicitHeight : 0
-        label: qsTr("Enabled")
-        checked: Nmcli.wifiEnabled
-        toggle.onToggled: Nmcli.enableWifi(checked)
-    }
-
+    // Wi-Fi section
     StyledText {
         visible: root.view === "wireless"
         Layout.preferredHeight: visible ? implicitHeight : 0
@@ -61,7 +53,7 @@ ColumnLayout {
         Layout.fillWidth: true
         elide: Text.ElideRight
         textFormat: Text.PlainText
-        text: root.connectingToSsid ? qsTr("Connecting to %1…").arg(root.connectingToSsid) : qsTr("%1 networks available").arg(Nmcli.networks.length) // qmllint disable missing-property
+        text: root.connectingToSsid ? qsTr("Connecting to %1…").arg(root.connectingToSsid) : qsTr("Networks found: %1").arg(Nmcli.networks.length) // qmllint disable missing-property
         color: root.connectingToSsid ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
         font: Tokens.font.body.small
     }
@@ -216,7 +208,7 @@ ColumnLayout {
 
             StyledText {
                 Layout.topMargin: -Math.round(scanIcon.fontInfo.pointSize * 0.0575)
-                text: qsTr("Rescan networks")
+                text: qsTr("Search again")
                 color: Colours.palette.m3onPrimaryContainer
             }
 
@@ -240,18 +232,9 @@ ColumnLayout {
     StyledText {
         visible: root.view === "ethernet"
         Layout.preferredHeight: visible ? implicitHeight : 0
-        Layout.topMargin: visible ? Tokens.padding.medium : 0
-        Layout.rightMargin: Tokens.padding.extraSmall
-        text: qsTr("Ethernet")
-        font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
-    }
-
-    StyledText {
-        visible: root.view === "ethernet"
-        Layout.preferredHeight: visible ? implicitHeight : 0
         Layout.topMargin: visible ? Tokens.spacing.small : 0
         Layout.rightMargin: Tokens.padding.extraSmall
-        text: qsTr("%1 devices available").arg(Nmcli.ethernetDevices.length)
+        text: qsTr("Devices: %1").arg(Nmcli.ethernetDevices.length)
         color: Colours.palette.m3onSurfaceVariant
         font: Tokens.font.body.small
     }
@@ -356,6 +339,13 @@ ColumnLayout {
         }
     }
 
+    PopoutSettings {
+        Layout.fillWidth: true
+        Layout.topMargin: Tokens.spacing.small
+        popouts: root.popouts
+        place: "network"
+    }
+
     Connections {
         function onFinished(ssid: string): void {
             if (root.connectingToSsid === ssid)
@@ -398,24 +388,5 @@ ColumnLayout {
         }
 
         target: root.popouts
-    }
-
-    component Toggle: RowLayout {
-        required property string label
-        property alias checked: toggle.checked
-        property alias toggle: toggle
-
-        Layout.fillWidth: true
-        Layout.rightMargin: Tokens.padding.extraSmall
-        spacing: Tokens.spacing.medium
-
-        StyledText {
-            Layout.fillWidth: true
-            text: parent.label
-        }
-
-        StyledSwitch {
-            id: toggle
-        }
     }
 }

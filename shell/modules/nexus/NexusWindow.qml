@@ -9,6 +9,8 @@ import qs.modules.nexus
 FloatingWindow {
     id: win
 
+    property string place // See NexusState.openPlace
+
     color: Colours.tPalette.m3surface
     surfaceFormat.opaque: false
 
@@ -38,6 +40,10 @@ FloatingWindow {
         anchors.fill: parent
         nState.screen: win.screen
         nState.isWindow: true
+        Component.onCompleted: {
+            if (win.place)
+                nState.openPlace(win.place);
+        }
         onClose: win.destroy()
     }
 

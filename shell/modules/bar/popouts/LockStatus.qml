@@ -6,11 +6,18 @@ import qs.services
 ColumnLayout {
     spacing: Tokens.spacing.small
 
-    StyledText {
-        text: qsTr("Capslock: %1").arg(Hypr.capsLock ? "Enabled" : "Disabled")
+    PopoutHeader {
+        Layout.fillWidth: true
+        title: qsTr("Lock keys")
     }
 
     StyledText {
-        text: qsTr("Numlock: %1").arg(Hypr.numLock ? "Enabled" : "Disabled")
+        text: Hypr.capsLock ? qsTr("Caps Lock is on") : qsTr("Caps Lock is off")
+        color: Hypr.capsLock ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+    }
+
+    StyledText {
+        text: Hypr.numLock ? qsTr("Num Lock is on") : qsTr("Num Lock is off")
+        color: Hypr.numLock ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
     }
 }

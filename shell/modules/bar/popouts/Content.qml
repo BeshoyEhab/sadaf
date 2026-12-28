@@ -118,14 +118,16 @@ Item {
 
         Popout {
             name: "focustimer"
-            sourceComponent: LocalPopouts.FocusTimerView {
-                width: Tokens.sizes.bar.networkWidth
+            sourceComponent: FocusTimerPopout {
+                popouts: root.popouts
             }
         }
 
         Popout {
             name: "battery"
-            sourceComponent: Battery {}
+            sourceComponent: Battery {
+                popouts: root.popouts
+            }
         }
 
         Popout {

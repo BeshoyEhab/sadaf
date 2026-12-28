@@ -74,6 +74,8 @@ The dock is three `WidgetHost` regions (`start`, `center`, `end`) inside `Bar.qm
 6. **`Tokens.sizes.bar.innerWidth`** is the content width; `contentWidth = innerWidth + padding*2`.
 7. **Hosts never branch on widget ids** to decide focus, popover routing or minimum size — those read the registry's capability fields (`role`, `ownsPopover`, `wantsFocus`, `minSize`). `Bar.checkPopout` still routes hover by id (`tray`, `activeWindow`, status icons) until Plan C's per-widget routing; that is the only id branching left in a host.
 
+**Popouts** start with `PopoutHeader` and end with `PopoutSettings` when Settings has a page for them.
+
 ### Widget surfaces (modules/surfaces/)
 
 Any widget can live in any container. A **surface** is a placement; a **widget** is content. Four kinds exist:
@@ -311,7 +313,8 @@ The settings app lives at `shell/modules/nexus/`. Key files:
 `PageRegistry.qml` (id, label, icon, keywords) and `PageCompRegistry.qml` (components) have the
 same order, checked by `tests/settings_search_rows.py`. The place of a component inside its
 `StackPage` is the number for `nState.openSubPage()`; keep Network's equal to upstream's.
-From outside Settings, name a page by its id (`NexusPopout.page`), never by number.
+From outside Settings, name a page by its id, or a sub-page listed in `NexusState.openPlace`
+(`WindowFactory.create(null, { place })`, `PopoutSettings.place`), never by number.
 
 - There is no "Services" page: a setting goes where someone would look for it. `AdvancedPage`
   is only for refresh times and hardware overrides.
