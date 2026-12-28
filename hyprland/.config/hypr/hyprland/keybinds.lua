@@ -1,4 +1,4 @@
--- custom-caelestia Keybinds Configuration
+-- Sadaf Keybinds Configuration
 require("hyprland.lib")
 require("hyprland.variables")
 if is_file_exists(HOME .. "/.config/hypr/custom/variables.lua") then

@@ -1,20 +1,22 @@
-# 🌌 custom-caelestia
+# 🐚 Sadaf
 
 [![OS](https://img.shields.io/badge/OS-Arch%20Linux-blue?logo=arch-linux&logoColor=white)](https://archlinux.org/)
 [![WM](https://img.shields.io/badge/WM-Hyprland%20%28v0.55%2B%29-ff69b4?logo=wayland&logoColor=white)](https://github.com/hyprwm/Hyprland)
 [![Shell](https://img.shields.io/badge/Shell-Quickshell-9c27b0?logo=qt&logoColor=white)](https://github.com/outfoxxed/quickshell)
 [![License](https://img.shields.io/badge/License-GPL--3.0-green)](shell/LICENSE)
 
-Welcome to **custom-caelestia**, a unified, high-performance, and visually gorgeous desktop environment. This configuration merges the beauty, theming, and animations of the **Caelestia Shell** with the extreme speed, productivity utilities, and keybindings of **End-4's illogical-impulse**.
+Welcome to **Sadaf** (formerly custom-caelestia), a unified, high-performance, and visually gorgeous desktop environment. This configuration merges the beauty, theming, and animations of the **Caelestia Shell** with the extreme speed, productivity utilities, and keybindings of **End-4's illogical-impulse**.
 
 ---
 
 ## ⚡ The Vision & Naming
-The name **custom-caelestia** represents a synthesis of two design paradigms:
+Inside, folders and commands are still called `caelestia` (`qs -c caelestia`, `~/.config/caelestia`), so updates and existing setups keep working.
+
+**Sadaf** (صدف) is Arabic for seashell and mother-of-pearl: a desktop *shell* made of small pieces, like pearl inlay. It joins two projects:
 - **Caelestia** (*Celestial*): A heavenly, fluid, and state-of-the-art widget ecosystem with deep Material Design color schemes.
 - **Impulse** (*Illogical Impulse*): Rapid, instantaneous, keybinding-driven controls for professional workflows, screen capture, OCR reading, and audio/video controls.
 
-By blending them together, **custom-caelestia** offers a rich aesthetic desktop experience that never compromises on speed or productivity.
+By blending them together, **Sadaf** offers a rich aesthetic desktop experience that never compromises on speed or productivity.
 
 ---
 
@@ -43,7 +45,7 @@ This configuration is built upon the incredible work of the open-source communit
 ---
 
 ## 🛠️ Update-Friendly Architecture
-Unlike traditional dotfile setups that overwrite personal modifications, **custom-caelestia** separates the configuration into two layers:
+Unlike traditional dotfile setups that overwrite personal modifications, **Sadaf** separates the configuration into two layers:
 
 *   **Global Defaults** (Tracked in Git): Found in `./hyprland/.config/hypr/` and `./shell/`. These are the core templates updated by the community.
 *   **User Customizations** (Ignored by Git): Kept locally in `~/.config/hypr/custom/` and `~/.config/caelestia/shell.json`. This is where you put your keyboard layouts, screen scales, custom startups, or hardware-specific scripts (e.g., custom `lights`, `mic`, or `camera` scripts).
@@ -101,8 +103,8 @@ builds `~/quickshell` (override with `QUICKSHELL_SRC`) from source into
 
 ### Installation
 ```bash
-git clone https://github.com/BeshoyEhab/custom-caelestia.git
-cd custom-caelestia
+git clone https://github.com/BeshoyEhab/sadaf.git
+cd sadaf
 ./install.sh
 ```
 

@@ -568,7 +568,7 @@ t_update_build_keeps_update_mode() {
     _git_stub "$tmp/bin" "$tmp/git-was-called"
     out=$(HOME="$tmp/home" PATH="$tmp/bin:$PATH" \
         "$repo/install.sh" --update --build --non-interactive --dry-run 2>&1) || true
-    grep -q "Updating custom-caelestia" <<<"$out" \
+    grep -q "Updating Sadaf" <<<"$out" \
         && ok "--update --build keeps update mode" \
         || bad "--update --build keeps update mode (got: $(head -3 <<<"$out"))"
     grep -q "Would create" <<<"$out" \

@@ -1,4 +1,4 @@
--- custom-caelestia Hyprland Config
+-- Sadaf Hyprland Config
 -- Integrated: Caelestia Shell + Fast Keybinds & Utilities + Personal Customizations
 -- Lua config format (Hyprland 0.55+)
 

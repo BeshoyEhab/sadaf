@@ -462,7 +462,7 @@ QtObject {
             page: 4,
             subs: [],
             title: "",
-            label: qsTranslate("UpdatesPage", "custom-caelestia combines the Caelestia shell with fast keybinds and utilities."),
+            label: qsTranslate("UpdatesPage", "Sadaf combines the Caelestia shell with fast keybinds and utilities."),
             sub: ""
         },
         {

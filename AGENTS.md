@@ -2,11 +2,13 @@
 
 ## Project Overview
 
-**custom-caelestia** is a Hyprland desktop environment that merges [Caelestia Shell](https://github.com/caelestia-dots/shell) with [End-4's illogical-impulse](https://github.com/end-4/dots-hyprland) keybindings and utilities.
+**Sadaf** is a Hyprland desktop environment that merges [Caelestia Shell](https://github.com/caelestia-dots/shell) with [End-4's illogical-impulse](https://github.com/end-4/dots-hyprland) keybindings and utilities.
 
 - **Author:** [Bisho](https://github.com/Bisho)
-- **Git remote:** `https://github.com/BeshoyEhab/custom-caelestia.git`
-- **Previously named:** "Caelestia-Impulse" / "Celestimpulse" (renamed to "custom-caelestia")
+- **Git remote:** `https://github.com/BeshoyEhab/sadaf.git`
+- **Previously named:** "Caelestia-Impulse" / "Celestimpulse", then "custom-caelestia" (GitHub redirects that address; never create a repository with that name again)
+- **The name is only what people read.** Folders, commands, IPC, QML modules and `DISTRIBUTOR` stay `caelestia`: renaming them breaks updates, rollback and upstream syncs. The credits to Caelestia and end-4 stay too.
+- **Logo:** the distro's, through `SysInfo.osLogo`; `assets/computer.svg` when it has none.
 
 ## Important: Shell Config Locations
 

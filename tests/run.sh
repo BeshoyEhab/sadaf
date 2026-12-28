@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# custom-caelestia test runner
+# Sadaf test runner
 # Run all test suites, exit 1 if any fail.
 set -euo pipefail
 

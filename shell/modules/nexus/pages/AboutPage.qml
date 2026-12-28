@@ -5,6 +5,7 @@ import Quickshell.Io
 import Caelestia
 import Caelestia.Config
 import qs.components
+import qs.components.effects
 import qs.services
 import qs.utils
 import qs.modules.nexus.common
@@ -69,16 +70,17 @@ PageBase {
                 width: parent.width - Tokens.padding.largeIncreased * 2
                 spacing: Tokens.spacing.small
 
-                AnimatedLogo {
+                ColouredIcon {
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: implicitWidth
-                    Layout.preferredHeight: implicitHeight
+                    source: SysInfo.osLogo
+                    implicitSize: Tokens.font.headline.large.pointSize * 3
+                    colour: Colours.palette.m3primary
                 }
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: Tokens.spacing.small
-                    text: "Caelestia"
+                    text: "Sadaf"
                     font: Tokens.font.headline.builders.large.width(110).build()
                 }
 
@@ -160,6 +162,25 @@ PageBase {
             last: true
             label: qsTr("Loaded plugins")
             value: root.pluginCount.toString()
+        }
+
+        // Keep: both projects are what this one is made from
+        SectionHeader {
+            text: qsTr("Built on")
+        }
+
+        InfoRow {
+            first: true
+            label: "Caelestia Shell"
+            subtext: "github.com/caelestia-dots/shell"
+            value: qsTr("Panels, widgets and theming")
+        }
+
+        InfoRow {
+            last: true
+            label: "illogical-impulse"
+            subtext: "github.com/end-4/dots-hyprland"
+            value: qsTr("Keybinds and utilities")
         }
     }
 }

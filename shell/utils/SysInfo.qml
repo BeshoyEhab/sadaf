@@ -13,8 +13,10 @@ Singleton {
     property string osPrettyName
     property string osId
     property list<string> osIdLike
-    property string osLogo: Qt.resolvedUrl(`${Quickshell.shellDir}/assets/logo.svg`)
-    property bool isDefaultLogo: true
+    // The distro's logo, or a plain computer when it has none
+    readonly property string plainLogo: Qt.resolvedUrl(`${Quickshell.shellDir}/assets/computer.svg`)
+    property string osLogo: plainLogo
+    property bool isDefaultLogo // Only with general.logo set to "caelestia"
 
     property string uptime
     readonly property string user: Quickshell.env("USER")
@@ -57,15 +59,15 @@ Singleton {
             root.osId = fd("ID");
             root.osIdLike = fd("ID_LIKE").split(" ");
 
-            const logo = Quickshell.iconPath(fd("LOGO"), true);
+            const logo = [fd("LOGO"), `distributor-logo-${root.osId}`, `${root.osId}-logo`].map(n => n ? Quickshell.iconPath(n, true) : "").find(p => p);
             if (GlobalConfig.general.logo === "caelestia") {
                 root.osLogo = Qt.resolvedUrl(`${Quickshell.shellDir}/assets/logo.svg`);
                 root.isDefaultLogo = true;
             } else if (GlobalConfig.general.logo) {
                 root.osLogo = Quickshell.iconPath(GlobalConfig.general.logo, true) || "file://" + Paths.absolutePath(GlobalConfig.general.logo);
                 root.isDefaultLogo = false;
-            } else if (logo) {
-                root.osLogo = logo;
+            } else {
+                root.osLogo = logo || root.plainLogo;
                 root.isDefaultLogo = false;
             }
         }

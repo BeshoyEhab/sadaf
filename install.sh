@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# custom-caelestia Installer
+# Sadaf Installer
 # Interactive installer with 3 optional config sections
 set -euo pipefail
 
@@ -1009,7 +1009,7 @@ SEL[quickshell]=1
 show_menu() {
     clear
     c_cyan "╔══════════════════════════════════════════════════════════════════╗"
-    c_cyan "║               custom-caelestia installer                         ║"
+    c_cyan "║               Sadaf installer                                    ║"
     c_cyan "║                                                                  ║"
     c_cyan "║  Merge of Caelestia Shell + End-4 utilities                      ║"
     c_cyan "║  Toggle each section on/off, then install.                       ║"
@@ -1872,7 +1872,7 @@ report_failed_pkgs() {
 
 cmd_update() {
     echo "═══════════════════════════════════════════════════════════════"
-    echo "  Updating custom-caelestia"
+    echo "  Updating Sadaf"
     echo "═══════════════════════════════════════════════════════════════"
     echo ""
 
@@ -2179,7 +2179,7 @@ show_top_menu() {
     while true; do
         clear 2>/dev/null || true
         c_cyan "╔════════════════════════════════════════════════════════════════╗"
-        c_cyan "║                 custom-caelestia setup                          ║"
+        c_cyan "║                 Sadaf setup                                    ║"
         c_cyan "╚════════════════════════════════════════════════════════════════╝"
         echo ""
         c_yellow "  [1] Install  - packages + configs + plugin"
@@ -2232,7 +2232,7 @@ case "$MODE" in
     update)  cmd_update ;;
     build)   cmd_build ;;
     # (an if-condition is exempt from set -e, so a failing probe cannot abort)
-    version) echo "custom-caelestia $(repo_version)"; exit 0 ;;
+    version) echo "Sadaf $(repo_version)"; exit 0 ;;
     doctor)  if cmd_doctor; then exit 0; else exit 1; fi ;;
     rollback) cmd_rollback; exit $? ;;
     quickshell) rebuild_quickshell ;;

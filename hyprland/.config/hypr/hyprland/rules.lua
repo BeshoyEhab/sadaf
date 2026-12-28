@@ -41,7 +41,7 @@ hl.window_rule({match = {class = ".*plasmawindowed.*" },                     flo
 hl.window_rule({match = {class = "kcm_.*" },                                  float = true})
 hl.window_rule({match = {class = ".*bluedevilwizard" },                      float = true})
 hl.window_rule({match = {title = ".*Welcome" },                              float = true})
-hl.window_rule({match = {title = "^(Nexus — .*)$" },         float = true})
+hl.window_rule({match = {class = "^(org.quickshell)$", title = "^((Settings|Nexus) — .*)$" }, float = true})
 -- Shell popups are real windows so SUPER+Q closes them (and not the app behind)
 hl.window_rule({match = {title = "^(Keyboard shortcuts)$" },   float = true})
 hl.window_rule({match = {title = "^(Keyboard shortcuts)$" },   center = true})

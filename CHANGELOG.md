@@ -25,6 +25,11 @@ started from Caelestia Shell 2.0.3.
   Ctrl+F searches. The display switcher and the shortcut list work the same way.
 
 ### Changed
+- **New name: Sadaf** (صدف), Arabic for seashell and mother-of-pearl. Folders and commands
+  keep their old name, so nothing needs to be set up again.
+- **Logo:** the About page shows your system's logo, and a system without one gets a plain
+  computer. `"caelestia"` as `general.logo` still shows the old one. About also names the
+  projects this one is built on.
 - **Session menu:** the buttons have names, and log out, shut down and reboot ask for a second
   press.
 - **Easier to read:** descriptions and hints use a stronger grey.

@@ -159,7 +159,7 @@ PageBase {
         InfoRow {
             first: true
             last: !root.scriptAvailable
-            label: root.scriptAvailable ? (root.checkText || qsTr("custom-caelestia")) : qsTr("Repository not configured")
+            label: root.scriptAvailable ? (root.checkText || "Sadaf") : qsTr("Repository not configured")
             value: root.scriptAvailable ? (root.lastCheck !== "" ? qsTr("Last checked: %1").arg(root.lastCheck) : "") : qsTr("Run install.sh first")
         }
 
@@ -309,7 +309,7 @@ PageBase {
         InfoRow {
             first: true
             last: true
-            label: qsTr("custom-caelestia combines the Caelestia shell with fast keybinds and utilities.")
+            label: qsTr("Sadaf combines the Caelestia shell with fast keybinds and utilities.")
         }
     }
 }

@@ -24,9 +24,9 @@ check "makes the release (1.10 is newer than 1.9)" '[[ $rc -eq 0 && "$(<shell/VE
 check "the tag is on the release commit" '[[ "$(git rev-parse "v1.10.0^{commit}")" == "$(git rev-parse HEAD)" ]]'
 check "the tag carries the notes with headings, and only the new ones" 'n=$(git tag -l --format="%(contents)" v1.10.0); [[ "$n" == *"### Added"*"New thing"* && "$n" != *"Old thing"* ]]'
 check "the notes moved under the version" '[[ "$(grep "^## " CHANGELOG.md | paste -sd"|")" == "## [Unreleased]|## [1.10.0] - $(date +%F)|## [1.9.0] - 2026-01-01" ]]'
-check "install.sh --version on a release" '[[ "$(./install.sh --version)" == "custom-caelestia 1.10.0" ]]'
+check "install.sh --version on a release" '[[ "$(./install.sh --version)" == "Sadaf 1.10.0" ]]'
 echo x > x; git add x; git commit -qm x
-check "install.sh --version after a release" '[[ "$(./install.sh --version)" =~ ^custom-caelestia\ 1\.10\.0\ \(\+1\ changes,\ [0-9a-f]+\)$ ]]'
+check "install.sh --version after a release" '[[ "$(./install.sh --version)" =~ ^Sadaf\ 1\.10\.0\ \(\+1\ changes,\ [0-9a-f]+\)$ ]]'
 check "refuses an empty changelog" '! ./release.sh 1.11.0 >/dev/null 2>&1 && [[ "$(<shell/VERSION)" == 1.10.0 ]]'
 V=$(<"$DIR/shell/VERSION")
 check "this repo: the version is in the changelog" '[[ "$V" == 2.0.3 ]] || grep -qF "## [$V]" "$DIR/CHANGELOG.md"'
