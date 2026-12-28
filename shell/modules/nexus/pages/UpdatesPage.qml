@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Io
 import Caelestia.Config
 import qs.components
@@ -20,6 +21,39 @@ PageBase {
     property string statusText: ""
     property bool scriptAvailable: false
 
+    function finish(message: string): void {
+        checking = false;
+        lastCheck = new Date().toLocaleString(Qt.locale(), Locale.ShortFormat);
+        statusText = message;
+    }
+
+    function describeCheck(exitCode: int, output: string): string {
+        const values = {};
+        for (const line of output.trim().split("\n")) {
+            const split = line.indexOf("=");
+            if (split > 0)
+                values[line.slice(0, split)] = line.slice(split + 1);
+        }
+        if (exitCode === 0)
+            return qsTr("Up to date");
+        if (exitCode !== 1)
+            return qsTr("Could not check for updates: %1").arg(values.ERROR ?? qsTr("unknown error"));
+
+        const parts = [];
+        const behind = parseInt(values.BEHIND ?? "0");
+        if (behind > 0)
+            parts.push(qsTr("%n commit(s) behind", "", behind));
+        if (values.PLUGINS_STALE === "true")
+            parts.push(qsTr("plugin source changed"));
+        return parts.length > 0 ? parts.join(", ") : qsTr("Updates available");
+    }
+
+    // The installer prints the reason on its last "[x]" line.
+    function describeFailure(title: string, output: string): string {
+        const reason = output.trim().split("\n").filter(l => l.startsWith("[x]")).pop();
+        return reason ? `${title}: ${reason.slice(3).trim()}` : title;
+    }
+
     Component.onCompleted: scriptCheckProc.running = true
 
     ColumnLayout {
@@ -30,70 +64,40 @@ PageBase {
 
         Process {
             id: scriptCheckProc
+
             command: ["sh", "-c", "test -x ~/.config/quickshell/caelestia/scripts/update.sh"]
-            onRunningChanged: {
-                if (!running)
-                    root.scriptAvailable = scriptCheckProc.exitCode === 0;
-            }
+            onExited: exitCode => root.scriptAvailable = exitCode === 0
         }
 
+        // --check exits 0 = up to date, 1 = updates, 2 = could not tell.
         Process {
             id: updateCheckProc
-            command: ["sh", "-c", "~/.config/quickshell/caelestia/scripts/update.sh --check"]
-            onRunningChanged: {
-                if (!running) {
-                    root.checking = false;
-                    root.busyAction = "";
-                    root.lastCheck = new Date().toLocaleDateString();
-                    if (updateCheckProc.exitCode === 0) {
-                        root.statusText = qsTr("Up to date");
-                    } else {
-                        const lines = text.trim().split("\n");
-                        const behind = lines.find(l => l.startsWith("BEHIND="))?.split("=")[1] ?? "0";
-                        const stale = lines.find(l => l.startsWith("PLUGINS_STALE="))?.split("=")[1] ?? "false";
-                        let parts = [];
-                        if (parseInt(behind) > 0) parts.push(qsTr("%1 commits behind").arg(behind));
-                        if (stale === "true") parts.push(qsTr("plugin source changed"));
-                        root.statusText = parts.length > 0 ? parts.join(", ") : qsTr("Updates available");
-                    }
-                }
+
+            command: ["sh", "-c", "exec ~/.config/quickshell/caelestia/scripts/update.sh --check"]
+            stdout: StdioCollector {
+                id: checkOutput
             }
+            onExited: exitCode => root.finish(root.describeCheck(exitCode, checkOutput.text))
         }
 
         Process {
             id: updateRunProc
-            command: ["sh", "-c", "set -o pipefail; ~/.config/quickshell/caelestia/scripts/update.sh --non-interactive 2>&1 | tail -5"]
-            onRunningChanged: {
-                if (!running) {
-                    root.checking = false;
-                    root.busyAction = "";
-                    root.lastCheck = new Date().toLocaleDateString();
-                    root.statusText = updateRunProc.exitCode === 0 ? qsTr("Update complete") : qsTr("Update failed");
-                }
+
+            command: ["sh", "-c", "exec ~/.config/quickshell/caelestia/scripts/update.sh --non-interactive 2>&1"]
+            stdout: StdioCollector {
+                id: updateOutput
             }
+            onExited: exitCode => root.finish(exitCode === 0 ? qsTr("Update complete") : root.describeFailure(qsTr("Update failed"), updateOutput.text))
         }
 
         Process {
             id: deployRunProc
-            command: ["sh", "-c", "set -o pipefail; ~/.config/quickshell/caelestia/scripts/install.sh --non-interactive --no-install 2>&1 | tail -5"]
-            onRunningChanged: {
-                if (!running) {
-                    root.checking = false;
-                    root.busyAction = "";
-                    root.statusText = deployRunProc.exitCode === 0 ? qsTr("Deployment complete") : qsTr("Deployment failed");
-                }
-            }
-        }
 
-        Process {
-            id: reloadRunProc
-            command: ["sh", "-c", "pkill quickshell; sleep 0.5; qs -c caelestia &"]
-            onRunningChanged: {
-                if (!running) {
-                    root.checking = false;
-                    root.statusText = qsTr("Shell reloaded");
-                }
+            command: ["sh", "-c", "exec ~/.config/quickshell/caelestia/scripts/install.sh --non-interactive --no-install 2>&1"]
+            stdout: StdioCollector {
+                id: deployOutput
             }
+            onExited: exitCode => root.finish(exitCode === 0 ? qsTr("Deployment complete") : root.describeFailure(qsTr("Deployment failed"), deployOutput.text))
         }
 
         SectionHeader {
@@ -187,13 +191,10 @@ PageBase {
             last: true
             icon: "restart_alt"
             text: qsTr("Reload shell")
-            subtext: root.busyAction === "reload" ? root.statusText : ""
             disabled: root.checking
             onClicked: {
-                root.checking = true;
-                root.busyAction = "reload";
-                root.statusText = qsTr("Reloading...");
-                reloadRunProc.running = true;
+                // Detached: this kills the shell that is running the command.
+                Quickshell.execDetached(["sh", "-c", "qs kill -c caelestia; sleep 0.5; exec qs -c caelestia -n -d"]);
             }
         }
 
