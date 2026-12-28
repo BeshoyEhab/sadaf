@@ -3,12 +3,12 @@
 #include <qcolor.h>
 #include <qobject.h>
 #include <qqmlintegration.h>
-#include <qquickpainteditem.h>
+#include <qquickitem.h>
 #include <qvector.h>
 
 namespace caelestia::internal {
 
-class VisualiserBars : public QQuickPaintedItem {
+class VisualiserBars : public QQuickItem {
     Q_OBJECT
     QML_ELEMENT
 
@@ -23,8 +23,6 @@ class VisualiserBars : public QQuickPaintedItem {
 
 public:
     explicit VisualiserBars(QQuickItem* parent = nullptr);
-
-    void paint(QPainter* painter) override;
 
     Q_INVOKABLE void advance(qreal dt);
 
@@ -51,6 +49,10 @@ public:
 
     [[nodiscard]] bool settled() const;
 
+protected:
+    QSGNode* updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData* data) override;
+    void geometryChange(const QRectF& newGeometry, const QRectF& oldGeometry) override;
+
 signals:
     void valuesChanged();
     void primaryColorChanged();
@@ -62,8 +64,6 @@ signals:
     void settledChanged();
 
 private:
-    void drawSide(QPainter* painter, bool rightSide);
-
     QVector<double> m_targetValues;
     QVector<double> m_displayValues;
     QColor m_primaryColor;

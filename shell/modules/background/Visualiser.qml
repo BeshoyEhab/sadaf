@@ -70,8 +70,7 @@ Item {
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
                     anchors.margins: Config.border.thickness
-                    // Bars reach 40% of the area at most; keep the painted
-                    // item to that, on whole pixels (see VisualiserBars::paint).
+                    // A full bar fills the item, on whole pixels.
                     height: Math.round((parent.height - edgeMargin - Config.border.thickness) * 0.4)
                     anchors.leftMargin: GlobalConfig.bar.positioningEdge === 0 ? Visibilities.bars.get(root.screen).exclusiveZone + Tokens.spacing.small * Config.background.visualiser.spacing : Tokens.spacing.small * Config.background.visualiser.spacing
                     readonly property real edgeMargin: GlobalConfig.bar.positioningEdge === 2 ? Visibilities.bars.get(root.screen).exclusiveZone + Tokens.spacing.small * Config.background.visualiser.spacing : Tokens.spacing.small * Config.background.visualiser.spacing
