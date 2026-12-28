@@ -42,10 +42,11 @@ done
 exec "$(command -v git)" "\$@"
 SHIM
     printf '#!/usr/bin/env bash\nexit 1\n' > "$shim/cmake"
-    chmod +x "$shim/git" "$shim/cmake"
+    cp "$shim/cmake" "$shim/pkexec"   # never pop up a password window
+    chmod +x "$shim/git" "$shim/cmake" "$shim/pkexec"
     echo ""
     echo "═══ $name ═══"
-    if env -u HYPRLAND_INSTANCE_SIGNATURE -u XDG_RUNTIME_DIR -u DBUS_SESSION_BUS_ADDRESS \
+    if env -u WAYLAND_DISPLAY -u DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE -u XDG_RUNTIME_DIR -u DBUS_SESSION_BUS_ADDRESS \
         -u XDG_CONFIG_HOME -u XDG_STATE_HOME -u XDG_DATA_HOME \
         PATH="$shim:$PATH" bash "$script"; then
         pass "$name"

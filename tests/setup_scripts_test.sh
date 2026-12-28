@@ -3,6 +3,15 @@
 # Runs against scratch HOMEs; never touches the real $HOME.
 SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PASS=0; FAIL=0
+# A test must never ask the person at the desk for a password. Without a
+# display install.sh does not try polkit; if it does anyway, that is a failure.
+unset WAYLAND_DISPLAY DISPLAY
+GUARD_DIR="$(mktemp -d)"
+printf '#!/usr/bin/env bash\necho "$*" >> "%s/asked"\nexit 1\n' "$GUARD_DIR" > "$GUARD_DIR/pkexec"
+cp "$GUARD_DIR/pkexec" "$GUARD_DIR/sudo"
+chmod +x "$GUARD_DIR/pkexec" "$GUARD_DIR/sudo"
+export PATH="$GUARD_DIR:$PATH"
+trap 'rm -rf "$GUARD_DIR"' EXIT
 ok()   { echo "  PASS $1"; PASS=$((PASS+1)); }
 bad()  { echo "  FAIL $1"; FAIL=$((FAIL+1)); }
 
@@ -266,7 +275,7 @@ t_update_skips_uninstalled() {
 # at $SYSTEMCTL_MARKER (when set) so tests can assert restart-on-change.
 _sys_stub_bin() { # $1 = bin dir
     mkdir -p "$1"
-    printf '#!/usr/bin/env bash\nexec "$@"\n' > "$1/sudo"
+    printf '#!/usr/bin/env bash\n[[ "$1" == -n ]] && shift\nexec "$@"\n' > "$1/sudo"
     printf '#!/usr/bin/env bash\n[[ -n "${SYSTEMCTL_MARKER:-}" ]] && printf "%%s\\n" "$*" >> "$SYSTEMCTL_MARKER"\nexit 0\n' > "$1/systemctl"
     printf '#!/usr/bin/env bash\nexit 0\n' > "$1/busctl"
     printf '#!/usr/bin/env bash\n[[ -n "${NMCLI_MARKER:-}" ]] && printf "%%s\\n" "$*" >> "$NMCLI_MARKER"\nexit 0\n' > "$1/nmcli"
@@ -573,7 +582,7 @@ t_update_updates_handrolled_files() {
     touch -d "2020-01-01" "$tmp/home/.config/caelestia/settings.conf" \
         "$tmp/home/.config/starship.toml" "$tmp/home/.local/share/bin/fish-guide"
     out=$(HOME="$tmp/home" PATH="$tmp/bin:$PATH" \
-        "$repo/install.sh" --update --non-interactive --no-install 2>&1); rc=$?
+        "$repo/install.sh" --update --non-interactive --on-conflict replace --no-install 2>&1); rc=$?
     [[ "$rc" -eq 0 ]] && ok "update with --no-install exits 0" \
         || bad "update with --no-install exits 0 (rc=$rc, got: $(tail -5 <<<"$out"))"
     [[ "$(cat "$tmp/home/.config/starship.toml")" == "starship-v2" ]] \
@@ -585,6 +594,14 @@ t_update_updates_handrolled_files() {
     [[ "$(cat "$tmp/home/.config/caelestia/settings.conf")" == "cs-v2" ]] \
         && ok "update refreshes existing caelestia config" \
         || bad "update refreshes existing caelestia config (got: $(cat "$tmp/home/.config/caelestia/settings.conf"))"
+    # The Settings app runs exactly this, with nobody to ask: keep the edit.
+    echo "settings-edit" > "$tmp/home/.config/starship.toml"
+    echo "starship-v3" > "$(find "$repo" -name starship.toml | head -1)"
+    HOME="$tmp/home" SYSTEM_CONFIG_ROOT="$tmp/etc" PATH="$tmp/bin:$PATH" \
+        "$repo/install.sh" --update --non-interactive --no-install >/dev/null 2>&1
+    [[ "$(cat "$tmp/home/.config/starship.toml")" == "settings-edit" ]] \
+        && ok "non-interactive update keeps an edited file by default" \
+        || bad "non-interactive update keeps an edited file by default (got: $(cat "$tmp/home/.config/starship.toml"))"
     # keep-conflict: user-newer target must survive
     echo "user-edit" > "$tmp/home/.config/starship.toml"
     touch -d "2030-01-01" "$tmp/home/.config/starship.toml"
@@ -828,6 +845,8 @@ main() {
     t_conflict_prompt_bulk_keep; t_baseline_untouched_updates_despite_newer_mtime
     t_baseline_edited_kept_despite_older_mtime; t_unrecorded_edit_is_never_taken_for_old; t_baseline_legacy_manifest_uses_recorded_mtime
     t_deploy_summary_counts
+    [[ ! -e "$GUARD_DIR/asked" ]] && ok "no test asked for root" \
+        || bad "no test asked for root (got: $(head -3 "$GUARD_DIR/asked"))"
     echo ""; echo "RESULT: $PASS passed, $FAIL failed"
     [[ "$FAIL" -eq 0 ]]
 }
