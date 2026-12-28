@@ -194,6 +194,7 @@ StyledRect {
                 id: summary
 
                 Layout.fillWidth: true
+                Layout.rightMargin: Tokens.padding.extraLarge
                 visible: text !== ""
                 text: Strings.directionalText(root.modelData.summary)
                 color: root.critical ? Colours.palette.m3error : Colours.palette.m3onSurface
@@ -208,6 +209,7 @@ StyledRect {
                 id: body
 
                 Layout.fillWidth: true
+                Layout.rightMargin: Tokens.padding.extraLarge
                 notif: root.modelData
                 maximumLineCount: root.expanded ? 20 : 2
                 onLinkOpened: root.modelData.popup = false
