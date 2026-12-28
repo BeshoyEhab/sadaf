@@ -12,7 +12,7 @@ const pageOf = r => pages[r.page].label;
 // These gave an empty list while their page was closed
 for (const q of ["bluetooth", "volume", "vim", "pomodoro", "battery"])
     assert(search(q).length > 0, `nothing found for "${q}"`);
-assert.equal(pageOf(search("bluetooth").find(r => r.isPage)), "Connected devices");
+assert.equal(pageOf(search("bluetooth").find(r => r.isPage)), "Bluetooth");
 assert(search("vim").some(r => !r.isPage && r.label.toLowerCase().includes("vim")));
 
 assert.deepEqual(search("  "), []);

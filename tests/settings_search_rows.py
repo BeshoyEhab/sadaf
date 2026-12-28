@@ -56,13 +56,19 @@ def rows(name, seen=()):
             yield from rows(kind, (*seen, name))
 
 
+def title(name):
+    text = files[name].read_text(encoding="utf-8")
+    return literal(next(own for kind, own in blocks(text) if kind == "PageBase"), ["title"])
+
+
 def generate():
     registry = (NEXUS / "PageCompRegistry.qml").read_text(encoding="utf-8")
     registry = registry[:registry.index("placeholderComp")]
     pages = [re.findall(r"^\s*(\w+) \{\}", part, re.M) for part in registry.split("StackPage {")[1:]]
-    labels = len(re.findall(r"^            label:", (NEXUS / "PageRegistry.qml").read_text(encoding="utf-8"), re.M))
-    if len(pages) != labels:
-        sys.exit(f"PageRegistry has {labels} pages, PageCompRegistry has {len(pages)}")
+    labels = re.findall(r'^            label: qsTr\("(.*)"\)', (NEXUS / "PageRegistry.qml").read_text(encoding="utf-8"), re.M)
+    titles = [title(names[0]) for names in pages]
+    if titles != labels:  # another order would open the wrong page
+        sys.exit(f"  FAIL PageRegistry lists {labels}\n       PageCompRegistry has {titles}")
 
     out = ["// Made by tests/settings_search_rows.py --update from the settings pages. Do not edit.",
            "import QtQuick", "", "QtObject {", "    readonly property var rows: ["]
@@ -71,13 +77,13 @@ def generate():
         for sub, name in enumerate(names):
             if name in NEEDS_CHOICE:
                 continue
-            title = literal(next(own for kind, own in blocks(files[name].read_text(encoding="utf-8")) if kind == "PageBase"), ["title"])
-            title = f'qsTranslate("{name}", "{title}")' if sub and title else '""'
+            shown = title(name) if sub else ""
+            shown = f'qsTranslate("{name}", "{shown}")' if shown else '""'
             for source, label, hint in rows(name):
                 count += 1
                 hint = f'qsTranslate("{source}", "{hint}")' if hint else '""'
                 out += ["        {", f"            page: {page},", f"            subs: {json.dumps([sub] if sub else [])},",
-                        f"            title: {title},", f'            label: qsTranslate("{source}", "{label}"),',
+                        f"            title: {shown},", f'            label: qsTranslate("{source}", "{label}"),',
                         f"            sub: {hint}", "        },"]
     out[-1] = "        }"
     return "\n".join(out + ["    ]", "}", ""]), count

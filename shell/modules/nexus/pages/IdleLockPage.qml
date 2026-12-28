@@ -1,12 +1,13 @@
 import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
+import qs.services
 import qs.modules.nexus.common
 
 PageBase {
     id: root
 
-    title: qsTr("Screen lock")
+    title: qsTr("Power & lock")
 
     // The idle timeouts are stored in GeneralIdle.timeouts as a list of
     // { timeout (seconds), idleAction, enabled? } maps. Here we edit the entries
@@ -36,10 +37,25 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
+        SectionHeader {
+            first: true
+            text: qsTr("When you are away")
+        }
+
         StepperRow {
             first: true
+            label: qsTr("Dim screen after")
+            subtext: qsTr("Minutes without activity. 0 means never.")
+            value: GlobalConfig.general.idle.dimAfter / 60
+            from: 0
+            to: 10
+            stepSize: 0.5
+            onMoved: v => GlobalConfig.general.idle.dimAfter = Math.round(v * 60)
+        }
+
+        StepperRow {
             label: qsTr("Lock screen after")
-            subtext: qsTr("Minutes of inactivity before the lock screen appears (0 = never)")
+            subtext: qsTr("Minutes without activity. 0 means never.")
             value: root.timeoutMinutes(0)
             from: 0
             to: 120
@@ -48,38 +64,8 @@ PageBase {
         }
 
         StepperRow {
-            label: qsTr("Dim screen after")
-            subtext: qsTr("Seconds of inactivity before the screen dims (0 = off)")
-            value: GlobalConfig.general.idle.dimAfter
-            from: 0
-            to: 600
-            stepSize: 5
-            onMoved: v => GlobalConfig.general.idle.dimAfter = Math.round(v)
-        }
-
-        ToggleRow {
-            text: qsTr("Lock before sleep")
-            subtext: qsTr("Show the lock screen when waking from suspend")
-            checked: GlobalConfig.general.idle.lockBeforeSleep
-            onToggled: GlobalConfig.general.idle.lockBeforeSleep = checked
-        }
-
-        ToggleRow {
-            last: true
-            text: qsTr("Pause while media plays")
-            subtext: qsTr("Don't lock or blank the screen while something is playing")
-            checked: GlobalConfig.general.idle.inhibitWhenAudio
-            onToggled: GlobalConfig.general.idle.inhibitWhenAudio = checked
-        }
-
-        SectionHeader {
-            text: qsTr("Display & suspend")
-        }
-
-        StepperRow {
-            first: true
             label: qsTr("Turn screen off after")
-            subtext: qsTr("Minutes of inactivity before the display turns off (0 = never)")
+            subtext: qsTr("Minutes without activity. 0 means never.")
             value: root.timeoutMinutes(1)
             from: 0
             to: 120
@@ -89,13 +75,68 @@ PageBase {
 
         StepperRow {
             last: true
-            label: qsTr("Suspend after")
-            subtext: qsTr("Minutes of inactivity before suspending the system (0 = never)")
+            label: qsTr("Sleep after")
+            subtext: qsTr("Minutes without activity. 0 means never.")
             value: root.timeoutMinutes(2)
             from: 0
             to: 240
             stepSize: 1
             onMoved: v => root.setTimeoutMinutes(2, Math.round(v))
         }
+
+        SectionHeader {
+            text: qsTr("Lock and sleep")
+        }
+
+        ToggleRow {
+            first: true
+            text: qsTr("Lock before sleep")
+            subtext: qsTr("Ask for the password when the computer wakes up")
+            checked: GlobalConfig.general.idle.lockBeforeSleep
+            onToggled: GlobalConfig.general.idle.lockBeforeSleep = checked
+        }
+
+        ToggleRow {
+            last: true
+            text: qsTr("Stay awake while something plays")
+            subtext: qsTr("No dimming, locking or sleep during music and videos")
+            checked: GlobalConfig.general.idle.inhibitWhenAudio
+            onToggled: GlobalConfig.general.idle.inhibitWhenAudio = checked
+        }
+
+        SectionHeader {
+            text: qsTr("Power")
+        }
+
+        NavRow {
+            first: true
+            icon: "battery_std"
+            label: qsTr("Battery")
+            status: qsTr("Charge limit, warnings and hibernate")
+            onClicked: root.nState.openSubPage(1)
+        }
+
+        ToggleRow {
+            text: qsTr("Eco mode")
+            subtext: qsTr("Fewer effects, no video wallpaper, slower refresh")
+            checked: PowerSaver.ecoActive
+            onToggled: checked ? PowerSaver.enable() : PowerSaver.disable()
+        }
+
+        ToggleRow {
+            text: qsTr("Eco mode on low battery")
+            subtext: qsTr("Turns on at the low battery warning")
+            checked: PowerSaver.autoOnBattery
+            onToggled: PowerSaver.autoOnBattery = checked
+        }
+
+        ToggleRow {
+            last: true
+            text: qsTr("Tell me when eco mode changes")
+            subtext: qsTr("Show a short message")
+            checked: PowerSaver.toastOnChange
+            onToggled: PowerSaver.toastOnChange = checked
+        }
+
     }
 }

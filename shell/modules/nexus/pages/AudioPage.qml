@@ -2,8 +2,11 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Caelestia.Config
+import Caelestia.Services
 import qs.components
+import qs.components.controls
 import qs.services
 import qs.utils
 import qs.modules.nexus.common
@@ -11,7 +14,22 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: qsTr("Audio")
+    readonly property list<MenuItem> lyricsItems: [
+        MenuItem {
+            text: qsTr("Auto")
+        },
+        MenuItem {
+            text: qsTr("Local")
+        },
+        MenuItem {
+            text: qsTr("LRCLIB")
+        },
+        MenuItem {
+            text: qsTr("NetEase")
+        }
+    ]
+
+    title: qsTr("Sound")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -22,13 +40,13 @@ PageBase {
         // Output
         SectionHeader {
             first: true
-            text: qsTr("Output")
+            text: qsTr("Speakers and headphones")
         }
 
         SliderRow {
             first: true
             icon: Icons.getVolumeIcon(Audio.volume, Audio.muted)
-            label: qsTr("Output")
+            label: qsTr("Volume")
             valueLabel: Strings.percent(value)
             value: Audio.volume
             enabled: !Audio.muted
@@ -52,13 +70,13 @@ PageBase {
 
         // Input
         SectionHeader {
-            text: qsTr("Input")
+            text: qsTr("Microphone")
         }
 
         SliderRow {
             first: true
             icon: Icons.getMicVolumeIcon(Audio.sourceVolume, Audio.sourceMuted)
-            label: qsTr("Input")
+            label: qsTr("Volume")
             valueLabel: Strings.percent(value)
             value: Audio.sourceVolume
             enabled: !Audio.sourceMuted
@@ -82,7 +100,7 @@ PageBase {
 
         // Per-app volumes
         SectionHeader {
-            text: qsTr("Per-app volumes")
+            text: qsTr("Apps")
         }
 
         NavRow {
@@ -93,5 +111,71 @@ PageBase {
             status: Audio.streams.length === 0 ? qsTr("No apps playing audio") : Audio.streams.length === 1 ? qsTr("1 app playing audio") : qsTr("%1 apps playing audio").arg(Audio.streams.length)
             onClicked: root.nState.openSubPage(1)
         }
+
+        // Detected running players, used as default-player options
+        Variants {
+            id: playerVariants
+
+            model: [...new Set(Players.list.map(p => Players.getIdentity(p)).filter(id => id))]
+
+            MenuItem {
+                required property string modelData
+
+                text: modelData
+                icon: modelData === GlobalConfig.services.defaultPlayer ? "check" : ""
+                activeIcon: "music_note"
+            }
+        }
+
+        SectionHeader {
+            text: qsTr("Volume")
+        }
+
+        StepperRow {
+            first: true
+            label: qsTr("Volume step")
+            subtext: qsTr("How much one scroll or key press changes, in %")
+            value: Math.round(GlobalConfig.services.audioIncrement * 100)
+            from: 1
+            to: 50
+            stepSize: 1
+            onMoved: v => GlobalConfig.services.audioIncrement = v / 100
+        }
+
+        StepperRow {
+            last: true
+            label: qsTr("Loudest volume")
+            subtext: qsTr("In %. Above 100 can distort the sound.")
+            value: Math.round(GlobalConfig.services.maxVolume * 100)
+            from: 50
+            to: 200
+            stepSize: 5
+            onMoved: v => GlobalConfig.services.maxVolume = v / 100
+        }
+
+        SectionHeader {
+            text: qsTr("Media")
+        }
+
+        SelectRow {
+            first: true
+            label: qsTr("Default player")
+            subtext: qsTr("Used when several players are open")
+            menuItems: playerVariants.instances
+            active: menuItems.find(i => i.text === GlobalConfig.services.defaultPlayer) ?? null
+            fallbackIcon: "music_note"
+            fallbackText: GlobalConfig.services.defaultPlayer || qsTr("Auto")
+            onSelected: item => GlobalConfig.services.defaultPlayer = item.text
+        }
+
+        SelectRow {
+            last: true
+            label: qsTr("Lyrics from")
+            subtext: qsTr("Where synced lyrics are looked up")
+            menuItems: root.lyricsItems
+            active: root.lyricsItems[Lyrics.preferredBackend] ?? root.lyricsItems[0]
+            onSelected: item => Lyrics.preferredBackend = root.lyricsItems.indexOf(item)
+        }
+
     }
 }

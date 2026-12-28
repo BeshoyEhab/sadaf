@@ -28,10 +28,10 @@ PageBase {
     readonly property var toggleRows: [
         { id: "wifi", text: qsTr("Wi-Fi"), sub: qsTr("Toggle wireless networking") },
         { id: "bluetooth", text: qsTr("Bluetooth"), sub: qsTr("Toggle the Bluetooth adapter") },
-        { id: "mic", text: qsTr("Microphone"), sub: qsTr("Mute or unmute the default source") },
+        { id: "mic", text: qsTr("Microphone"), sub: qsTr("Mute or unmute the microphone") },
         { id: "settings", text: qsTr("Settings"), sub: qsTr("Open the settings window") },
         { id: "gameMode", text: qsTr("Game mode"), sub: qsTr("Toggle game mode") },
-        { id: "eco", text: qsTr("Eco mode"), sub: qsTr("Shell power saver (visuals, video, polling)") },
+        { id: "eco", text: qsTr("Eco mode"), sub: qsTr("Fewer effects, longer battery life") },
         { id: "nightLight", text: qsTr("Night light"), sub: qsTr("Warmer colours until the schedule changes them") },
         { id: "dnd", text: qsTr("Do not disturb"), sub: qsTr("Silence notifications") },
         { id: "vpn", text: qsTr("VPN"), sub: qsTr("Connect or disconnect the VPN") }
@@ -84,7 +84,7 @@ PageBase {
         ToggleRow {
             first: true
             last: true
-            text: qsTr("Enabled")
+            text: qsTr("Use the utilities panel")
             subtext: qsTr("Show the utilities panel")
             checked: Config.utilities.enabled
             onToggled: GlobalConfig.utilities.enabled = checked

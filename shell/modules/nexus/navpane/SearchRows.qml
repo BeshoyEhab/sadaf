@@ -7,141 +7,71 @@ QtObject {
             page: 0,
             subs: [],
             title: "",
-            label: qsTranslate("WallpaperAndStyle", "Display wallpaper"),
+            label: qsTranslate("WallpaperAndStyle", "Show wallpaper"),
             sub: ""
         },
         {
             page: 0,
             subs: [],
             title: "",
-            label: qsTranslate("WallpaperAndStyle", "Wallpaper mode"),
+            label: qsTranslate("WallpaperAndStyle", "Fit to screen"),
             sub: ""
         },
         {
             page: 0,
             subs: [],
             title: "",
-            label: qsTranslate("WallpaperAndStyle", "Video backend"),
+            label: qsTranslate("WallpaperAndStyle", "Change wallpaper automatically"),
             sub: ""
         },
         {
             page: 0,
             subs: [],
             title: "",
-            label: qsTranslate("WallpaperAndStyle", "Stop video when hidden"),
-            sub: ""
+            label: qsTranslate("WallpaperAndStyle", "Change every"),
+            sub: qsTranslate("WallpaperAndStyle", "Hours")
         },
         {
             page: 0,
             subs: [],
             title: "",
-            label: qsTranslate("WallpaperAndStyle", "Auto-stop trigger"),
-            sub: ""
-        },
-        {
-            page: 0,
-            subs: [],
-            title: "",
-            label: qsTranslate("WallpaperAndStyle", "Auto-rotate wallpaper"),
-            sub: ""
-        },
-        {
-            page: 0,
-            subs: [],
-            title: "",
-            label: qsTranslate("WallpaperAndStyle", "Rotation interval"),
-            sub: qsTranslate("WallpaperAndStyle", "Hours between wallpaper changes")
-        },
-        {
-            page: 0,
-            subs: [],
-            title: "",
-            label: qsTranslate("WallpaperAndStyle", "Transparency"),
-            sub: ""
-        },
-        {
-            page: 0,
-            subs: [],
-            title: "",
-            label: qsTranslate("WallpaperAndStyle", "Theme mode"),
-            sub: ""
-        },
-        {
-            page: 0,
-            subs: [],
-            title: "",
-            label: qsTranslate("WallpaperAndStyle", "Background visualiser"),
-            sub: qsTranslate("WallpaperAndStyle", "Audio bars behind the wallpaper")
-        },
-        {
-            page: 0,
-            subs: [],
-            title: "",
-            label: qsTranslate("WallpaperAndStyle", "Auto-hide"),
-            sub: qsTranslate("WallpaperAndStyle", "Hide when windows cover the desktop")
-        },
-        {
-            page: 0,
-            subs: [],
-            title: "",
-            label: qsTranslate("WallpaperAndStyle", "Blur"),
-            sub: qsTranslate("WallpaperAndStyle", "Soften the bars into the wallpaper")
-        },
-        {
-            page: 0,
-            subs: [],
-            title: "",
-            label: qsTranslate("WallpaperAndStyle", "Microphone"),
-            sub: qsTranslate("WallpaperAndStyle", "React to microphone input too (lights the mic indicator)")
-        },
-        {
-            page: 0,
-            subs: [],
-            title: "",
-            label: qsTranslate("WallpaperAndStyle", "Rounding"),
-            sub: ""
-        },
-        {
-            page: 0,
-            subs: [],
-            title: "",
-            label: qsTranslate("WallpaperAndStyle", "Spacing"),
-            sub: ""
-        },
-        {
-            page: 0,
-            subs: [],
-            title: "",
-            label: qsTranslate("WallpaperAndStyle", "Centre gap"),
-            sub: qsTranslate("WallpaperAndStyle", "Empty space between the left and right halves")
+            label: qsTranslate("WallpaperAndStyle", "Video wallpapers"),
+            sub: qsTranslate("WallpaperAndStyle", "Player, and when to stop")
         },
         {
             page: 0,
             subs: [],
             title: "",
             label: qsTranslate("WallpaperAndStyle", "Desktop clock"),
-            sub: qsTranslate("WallpaperAndStyle", "Show a clock on the wallpaper")
+            sub: ""
         },
         {
             page: 0,
             subs: [],
             title: "",
-            label: qsTranslate("WallpaperAndStyle", "Clock position"),
-            sub: qsTranslate("WallpaperAndStyle", "Preset corner, or the wallpaper's empty/busiest area")
-        },
-        {
-            page: 0,
-            subs: [],
-            title: "",
-            label: qsTranslate("WallpaperAndStyle", "Clock appearance"),
+            label: qsTranslate("WallpaperAndStyle", "Music visualiser"),
             sub: ""
         },
         {
             page: 0,
             subs: [3],
             title: qsTranslate("ColourSelect", "Colours"),
-            label: qsTranslate("ColourSelect", "Dark mode"),
+            label: qsTranslate("ColourSelect", "Light or dark"),
             sub: ""
+        },
+        {
+            page: 0,
+            subs: [3],
+            title: qsTranslate("ColourSelect", "Colours"),
+            label: qsTranslate("ColourSelect", "Match the wallpaper"),
+            sub: qsTranslate("ColourSelect", "Choose light or dark and the colour style from each new wallpaper")
+        },
+        {
+            page: 0,
+            subs: [3],
+            title: qsTranslate("ColourSelect", "Colours"),
+            label: qsTranslate("ColourSelect", "Transparency"),
+            sub: qsTranslate("ColourSelect", "Let the wallpaper shine through panels and windows")
         },
         {
             page: 0,
@@ -154,7 +84,14 @@ QtObject {
             page: 0,
             subs: [4],
             title: qsTranslate("ClockSettings", "Clock"),
-            label: qsTranslate("ClockSettings", "Clock style"),
+            label: qsTranslate("ClockSettings", "Position"),
+            sub: qsTranslate("ClockSettings", "A fixed place, or the emptiest or busiest part of the wallpaper")
+        },
+        {
+            page: 0,
+            subs: [4],
+            title: qsTranslate("ClockSettings", "Clock"),
+            label: qsTranslate("ClockSettings", "Style"),
             sub: ""
         },
         {
@@ -382,77 +319,196 @@ QtObject {
             sub: ""
         },
         {
+            page: 0,
+            subs: [5],
+            title: qsTranslate("VisualiserPage", "Music visualiser"),
+            label: qsTranslate("VisualiserPage", "Music visualiser"),
+            sub: qsTranslate("VisualiserPage", "Bars on the wallpaper that move with the sound")
+        },
+        {
+            page: 0,
+            subs: [5],
+            title: qsTranslate("VisualiserPage", "Music visualiser"),
+            label: qsTranslate("VisualiserPage", "Hide behind windows"),
+            sub: qsTranslate("VisualiserPage", "Only show it on an empty desktop")
+        },
+        {
+            page: 0,
+            subs: [5],
+            title: qsTranslate("VisualiserPage", "Music visualiser"),
+            label: qsTranslate("VisualiserPage", "Blur"),
+            sub: qsTranslate("VisualiserPage", "Soften the bars into the wallpaper")
+        },
+        {
+            page: 0,
+            subs: [5],
+            title: qsTranslate("VisualiserPage", "Music visualiser"),
+            label: qsTranslate("VisualiserPage", "Also use the microphone"),
+            sub: qsTranslate("VisualiserPage", "Moves with the sounds around you. The microphone indicator stays on.")
+        },
+        {
+            page: 0,
+            subs: [5],
+            title: qsTranslate("VisualiserPage", "Music visualiser"),
+            label: qsTranslate("VisualiserPage", "Rounding"),
+            sub: ""
+        },
+        {
+            page: 0,
+            subs: [5],
+            title: qsTranslate("VisualiserPage", "Music visualiser"),
+            label: qsTranslate("VisualiserPage", "Spacing"),
+            sub: ""
+        },
+        {
+            page: 0,
+            subs: [5],
+            title: qsTranslate("VisualiserPage", "Music visualiser"),
+            label: qsTranslate("VisualiserPage", "Centre gap"),
+            sub: qsTranslate("VisualiserPage", "Empty space between the left and right halves")
+        },
+        {
+            page: 0,
+            subs: [5],
+            title: qsTranslate("VisualiserPage", "Music visualiser"),
+            label: qsTranslate("VisualiserPage", "Number of bars"),
+            sub: qsTranslate("VisualiserPage", "Also for the visualiser in the dashboard")
+        },
+        {
+            page: 0,
+            subs: [6],
+            title: qsTranslate("VideoSettings", "Video wallpapers"),
+            label: qsTranslate("VideoSettings", "Video player"),
+            sub: ""
+        },
+        {
+            page: 0,
+            subs: [6],
+            title: qsTranslate("VideoSettings", "Video wallpapers"),
+            label: qsTranslate("VideoSettings", "Stop video when hidden"),
+            sub: ""
+        },
+        {
+            page: 0,
+            subs: [6],
+            title: qsTranslate("VideoSettings", "Video wallpapers"),
+            label: qsTranslate("VideoSettings", "Stop it when"),
+            sub: ""
+        },
+        {
             page: 1,
+            subs: [],
+            title: "",
+            label: qsTranslate("DisplaysPage", "Arrange screens"),
+            sub: qsTranslate("DisplaysPage", "Duplicate, extend or use one screen")
+        },
+        {
+            page: 1,
+            subs: [],
+            title: "",
+            label: qsTranslate("DisplaysPage", "Turn on"),
+            sub: ""
+        },
+        {
+            page: 1,
+            subs: [],
+            title: "",
+            label: qsTranslate("DisplaysPage", "From"),
+            sub: ""
+        },
+        {
+            page: 1,
+            subs: [],
+            title: "",
+            label: qsTranslate("DisplaysPage", "To"),
+            sub: ""
+        },
+        {
+            page: 1,
+            subs: [],
+            title: "",
+            label: qsTranslate("DisplaysPage", "Strength"),
+            sub: qsTranslate("DisplaysPage", "How warm the screen gets. Moving this shows it for a moment.")
+        },
+        {
+            page: 1,
+            subs: [],
+            title: "",
+            label: qsTranslate("DisplaysPage", "Brightness step"),
+            sub: qsTranslate("DisplaysPage", "How much one scroll or key press changes, in %")
+        },
+        {
+            page: 2,
             subs: [],
             title: "",
             label: qsTranslate("NetworkPage", "Wi-Fi"),
             sub: ""
         },
         {
-            page: 1,
+            page: 2,
             subs: [2],
             title: "",
             label: qsTranslate("AddNetworkPage", "Hidden network"),
             sub: qsTranslate("AddNetworkPage", "Actively probe for a network that doesn't broadcast its name")
         },
         {
-            page: 1,
+            page: 2,
             subs: [2],
             title: "",
             label: qsTranslate("AddNetworkPage", "Security"),
             sub: ""
         },
         {
-            page: 2,
+            page: 3,
             subs: [],
             title: "",
             label: qsTranslate("BluetoothPage", "Bluetooth"),
             sub: ""
         },
         {
-            page: 2,
+            page: 3,
             subs: [],
             title: "",
             label: qsTranslate("BluetoothPage", "Discoverable"),
             sub: qsTranslate("BluetoothPage", "Allow nearby devices to find this one")
         },
         {
-            page: 2,
+            page: 3,
             subs: [],
             title: "",
             label: qsTranslate("BluetoothPage", "Pairable"),
             sub: qsTranslate("BluetoothPage", "Allow nearby devices to pair with this one")
         },
         {
-            page: 3,
+            page: 4,
             subs: [],
             title: "",
-            label: qsTranslate("AudioPage", "Output"),
+            label: qsTranslate("AudioPage", "Volume"),
             sub: ""
         },
         {
-            page: 3,
-            subs: [],
-            title: "",
-            label: qsTranslate("AudioPage", "Muted"),
-            sub: ""
-        },
-        {
-            page: 3,
-            subs: [],
-            title: "",
-            label: qsTranslate("AudioPage", "Input"),
-            sub: ""
-        },
-        {
-            page: 3,
+            page: 4,
             subs: [],
             title: "",
             label: qsTranslate("AudioPage", "Muted"),
             sub: ""
         },
         {
-            page: 3,
+            page: 4,
+            subs: [],
+            title: "",
+            label: qsTranslate("AudioPage", "Volume"),
+            sub: ""
+        },
+        {
+            page: 4,
+            subs: [],
+            title: "",
+            label: qsTranslate("AudioPage", "Muted"),
+            sub: ""
+        },
+        {
+            page: 4,
             subs: [],
             title: "",
             label: qsTranslate("AudioPage", "App volumes"),
@@ -462,1229 +518,1180 @@ QtObject {
             page: 4,
             subs: [],
             title: "",
-            label: qsTranslate("UpdatesPage", "Sadaf combines the Caelestia shell with fast keybinds and utilities."),
-            sub: ""
+            label: qsTranslate("AudioPage", "Volume step"),
+            sub: qsTranslate("AudioPage", "How much one scroll or key press changes, in %")
         },
         {
-            page: 6,
+            page: 4,
             subs: [],
             title: "",
-            label: qsTranslate("IdleLockPage", "Lock screen after"),
-            sub: qsTranslate("IdleLockPage", "Minutes of inactivity before the lock screen appears (0 = never)")
+            label: qsTranslate("AudioPage", "Loudest volume"),
+            sub: qsTranslate("AudioPage", "In %. Above 100 can distort the sound.")
         },
         {
-            page: 6,
+            page: 4,
             subs: [],
             title: "",
-            label: qsTranslate("IdleLockPage", "Dim screen after"),
-            sub: qsTranslate("IdleLockPage", "Seconds of inactivity before the screen dims (0 = off)")
+            label: qsTranslate("AudioPage", "Default player"),
+            sub: qsTranslate("AudioPage", "Used when several players are open")
         },
         {
-            page: 6,
+            page: 4,
             subs: [],
             title: "",
-            label: qsTranslate("IdleLockPage", "Lock before sleep"),
-            sub: qsTranslate("IdleLockPage", "Show the lock screen when waking from suspend")
+            label: qsTranslate("AudioPage", "Lyrics from"),
+            sub: qsTranslate("AudioPage", "Where synced lyrics are looked up")
         },
         {
-            page: 6,
-            subs: [],
-            title: "",
-            label: qsTranslate("IdleLockPage", "Pause while media plays"),
-            sub: qsTranslate("IdleLockPage", "Don't lock or blank the screen while something is playing")
-        },
-        {
-            page: 6,
-            subs: [],
-            title: "",
-            label: qsTranslate("IdleLockPage", "Turn screen off after"),
-            sub: qsTranslate("IdleLockPage", "Minutes of inactivity before the display turns off (0 = never)")
-        },
-        {
-            page: 6,
-            subs: [],
-            title: "",
-            label: qsTranslate("IdleLockPage", "Suspend after"),
-            sub: qsTranslate("IdleLockPage", "Minutes of inactivity before suspending the system (0 = never)")
-        },
-        {
-            page: 7,
+            page: 5,
             subs: [],
             title: "",
             label: qsTranslate("PanelsPage", "Dashboard"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [],
             title: "",
             label: qsTranslate("PanelsPage", "Taskbar"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [],
             title: "",
             label: qsTranslate("PanelsPage", "Launcher"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [],
             title: "",
             label: qsTranslate("PanelsPage", "Sidebar"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [],
             title: "",
             label: qsTranslate("PanelsPage", "Utilities"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [],
             title: "",
             label: qsTranslate("PanelsPage", "Arrange widgets"),
             sub: qsTranslate("PanelsPage", "Drag widgets around the desktop")
         },
         {
-            page: 7,
+            page: 5,
+            subs: [],
+            title: "",
+            label: qsTranslate("PanelsPage", "Keyboard shortcuts"),
+            sub: qsTranslate("PanelsPage", "See all of them")
+        },
+        {
+            page: 5,
             subs: [],
             title: "",
             label: qsTranslate("PanelsPage", "Show over fullscreen"),
             sub: qsTranslate("PanelsPage", "Keep panels and overview usable above fullscreen windows")
         },
         {
-            page: 7,
+            page: 5,
             subs: [1],
             title: qsTranslate("DashboardPanel", "Dashboard"),
-            label: qsTranslate("DashboardPanel", "Enabled"),
+            label: qsTranslate("DashboardPanel", "Use the dashboard"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [1],
             title: qsTranslate("DashboardPanel", "Dashboard"),
-            label: qsTranslate("DashboardPanel", "Show on hover"),
-            sub: qsTranslate("DashboardPanel", "Reveal when the cursor reaches the screen edge")
+            label: qsTranslate("DashboardPanel", "Open on hover"),
+            sub: qsTranslate("DashboardPanel", "Open when the mouse reaches the screen edge")
         },
         {
-            page: 7,
+            page: 5,
             subs: [1],
             title: qsTranslate("DashboardPanel", "Dashboard"),
-            label: qsTranslate("DashboardPanel", "Show clock seconds"),
-            sub: qsTranslate("DashboardPanel", "Display seconds for the clock in the main panel")
+            label: qsTranslate("DashboardPanel", "Seconds on the clock"),
+            sub: ""
         },
         {
-            page: 7,
-            subs: [1],
-            title: qsTranslate("DashboardPanel", "Dashboard"),
-            label: qsTranslate("DashboardPanel", "Edge"),
-            sub: qsTranslate("DashboardPanel", "Screen edge that triggers the dashboard")
-        },
-        {
-            page: 7,
-            subs: [1],
-            title: qsTranslate("DashboardPanel", "Dashboard"),
-            label: qsTranslate("DashboardPanel", "Hover width"),
-            sub: qsTranslate("DashboardPanel", "Width of the hover trigger area in pixels")
-        },
-        {
-            page: 7,
-            subs: [1],
-            title: qsTranslate("DashboardPanel", "Dashboard"),
-            label: qsTranslate("DashboardPanel", "Hover height"),
-            sub: qsTranslate("DashboardPanel", "Height of the hover trigger area in pixels")
-        },
-        {
-            page: 7,
-            subs: [1],
-            title: qsTranslate("DashboardPanel", "Dashboard"),
-            label: qsTranslate("DashboardPanel", "Show hover area indicator"),
-            sub: qsTranslate("DashboardPanel", "Show a coloured overlay where the hover trigger zone is")
-        },
-        {
-            page: 7,
+            page: 5,
             subs: [1],
             title: qsTranslate("DashboardPanel", "Dashboard"),
             label: qsTranslate("DashboardPanel", "Dashboard"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [1],
             title: qsTranslate("DashboardPanel", "Dashboard"),
             label: qsTranslate("DashboardPanel", "Media"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [1],
             title: qsTranslate("DashboardPanel", "Dashboard"),
             label: qsTranslate("DashboardPanel", "Performance"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [1],
             title: qsTranslate("DashboardPanel", "Dashboard"),
             label: qsTranslate("DashboardPanel", "Weather"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [1],
             title: qsTranslate("DashboardPanel", "Dashboard"),
             label: qsTranslate("DashboardPanel", "Battery"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [1],
             title: qsTranslate("DashboardPanel", "Dashboard"),
-            label: qsTranslate("DashboardPanel", "GPU"),
+            label: qsTranslate("DashboardPanel", "Graphics card"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [1],
             title: qsTranslate("DashboardPanel", "Dashboard"),
-            label: qsTranslate("DashboardPanel", "CPU"),
+            label: qsTranslate("DashboardPanel", "Processor"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [1],
             title: qsTranslate("DashboardPanel", "Dashboard"),
             label: qsTranslate("DashboardPanel", "Memory"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [1],
             title: qsTranslate("DashboardPanel", "Dashboard"),
             label: qsTranslate("DashboardPanel", "Storage"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [1],
             title: qsTranslate("DashboardPanel", "Dashboard"),
             label: qsTranslate("DashboardPanel", "Network"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [1],
             title: qsTranslate("DashboardPanel", "Dashboard"),
-            label: qsTranslate("DashboardPanel", "Drag threshold"),
-            sub: qsTranslate("DashboardPanel", "Pixels dragged before the dashboard opens")
+            label: qsTranslate("HoverArea", "Screen edge"),
+            sub: qsTranslate("HoverArea", "Where the mouse opens this panel")
         },
         {
-            page: 7,
+            page: 5,
+            subs: [1],
+            title: qsTranslate("DashboardPanel", "Dashboard"),
+            label: qsTranslate("HoverArea", "Area width"),
+            sub: qsTranslate("HoverArea", "Pixels")
+        },
+        {
+            page: 5,
+            subs: [1],
+            title: qsTranslate("DashboardPanel", "Dashboard"),
+            label: qsTranslate("HoverArea", "Area height"),
+            sub: qsTranslate("HoverArea", "Pixels")
+        },
+        {
+            page: 5,
+            subs: [1],
+            title: qsTranslate("DashboardPanel", "Dashboard"),
+            label: qsTranslate("HoverArea", "Drag distance"),
+            sub: qsTranslate("HoverArea", "Pixels to drag from the edge before it opens")
+        },
+        {
+            page: 5,
+            subs: [1],
+            title: qsTranslate("DashboardPanel", "Dashboard"),
+            label: qsTranslate("HoverArea", "Mark the area"),
+            sub: qsTranslate("HoverArea", "Show it in colour on the screen")
+        },
+        {
+            page: 5,
             subs: [2],
             title: qsTranslate("TaskbarPanel", "Taskbar"),
-            label: qsTranslate("TaskbarPanel", "Persistent"),
-            sub: qsTranslate("TaskbarPanel", "Keep the bar visible at all times")
+            label: qsTranslate("TaskbarPanel", "Show the taskbar"),
+            sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [2],
             title: qsTranslate("TaskbarPanel", "Taskbar"),
-            label: qsTranslate("TaskbarPanel", "Show on hover"),
-            sub: qsTranslate("TaskbarPanel", "Reveal the bar when the cursor reaches the screen edge")
+            label: qsTranslate("TaskbarPanel", "Drag distance"),
+            sub: qsTranslate("TaskbarPanel", "Pixels to drag from the edge before it shows")
         },
         {
-            page: 7,
-            subs: [2],
-            title: qsTranslate("TaskbarPanel", "Taskbar"),
-            label: qsTranslate("TaskbarPanel", "Drag threshold"),
-            sub: qsTranslate("TaskbarPanel", "Pixels dragged before the bar reveals")
-        },
-        {
-            page: 7,
+            page: 5,
             subs: [2],
             title: qsTranslate("TaskbarPanel", "Taskbar"),
             label: qsTranslate("TaskbarPanel", "Screen edge"),
             sub: qsTranslate("TaskbarPanel", "Takes effect after restarting the shell")
         },
         {
-            page: 7,
+            page: 5,
             subs: [2],
             title: qsTranslate("TaskbarPanel", "Taskbar"),
             label: qsTranslate("TaskbarPanel", "Workspaces"),
             sub: qsTranslate("TaskbarPanel", "Indicators, window icons")
         },
         {
-            page: 7,
+            page: 5,
             subs: [2],
             title: qsTranslate("TaskbarPanel", "Taskbar"),
             label: qsTranslate("TaskbarPanel", "Active window"),
-            sub: qsTranslate("TaskbarPanel", "Title display, popout")
+            sub: qsTranslate("TaskbarPanel", "Title and preview")
         },
         {
-            page: 7,
+            page: 5,
             subs: [2],
             title: qsTranslate("TaskbarPanel", "Taskbar"),
             label: qsTranslate("TaskbarPanel", "Tray"),
             sub: qsTranslate("TaskbarPanel", "System tray icons")
         },
         {
-            page: 7,
+            page: 5,
             subs: [2],
             title: qsTranslate("TaskbarPanel", "Taskbar"),
             label: qsTranslate("TaskbarPanel", "Status icons"),
-            sub: qsTranslate("TaskbarPanel", "Visible indicators")
+            sub: qsTranslate("TaskbarPanel", "Which icons to show")
         },
         {
-            page: 7,
+            page: 5,
             subs: [2],
             title: qsTranslate("TaskbarPanel", "Taskbar"),
             label: qsTranslate("TaskbarPanel", "Clock"),
             sub: qsTranslate("TaskbarPanel", "Date, icon, background")
         },
         {
-            page: 7,
+            page: 5,
             subs: [2],
             title: qsTranslate("TaskbarPanel", "Taskbar"),
             label: qsTranslate("TaskbarPanel", "Workspaces"),
             sub: qsTranslate("TaskbarPanel", "Scroll over the workspace indicator to switch workspaces")
         },
         {
-            page: 7,
+            page: 5,
             subs: [2],
             title: qsTranslate("TaskbarPanel", "Taskbar"),
             label: qsTranslate("TaskbarPanel", "Volume"),
             sub: qsTranslate("TaskbarPanel", "Scroll on the top half of the bar to adjust volume")
         },
         {
-            page: 7,
+            page: 5,
             subs: [2],
             title: qsTranslate("TaskbarPanel", "Taskbar"),
             label: qsTranslate("TaskbarPanel", "Brightness"),
             sub: qsTranslate("TaskbarPanel", "Scroll on the bottom half of the bar to adjust brightness")
         },
         {
-            page: 7,
+            page: 5,
             subs: [3],
             title: qsTranslate("LauncherPanel", "Launcher"),
-            label: qsTranslate("LauncherPanel", "Enabled"),
+            label: qsTranslate("LauncherPanel", "Use the launcher"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [3],
             title: qsTranslate("LauncherPanel", "Launcher"),
-            label: qsTranslate("LauncherPanel", "Show on hover"),
-            sub: qsTranslate("LauncherPanel", "Reveal when the cursor reaches the screen edge")
+            label: qsTranslate("LauncherPanel", "Open on hover"),
+            sub: qsTranslate("LauncherPanel", "Open when the mouse reaches the screen edge")
         },
         {
-            page: 7,
+            page: 5,
             subs: [3],
             title: qsTranslate("LauncherPanel", "Launcher"),
             label: qsTranslate("LauncherPanel", "Action prefix"),
-            sub: qsTranslate("LauncherPanel", "Prefix used to run actions in the launcher")
+            sub: qsTranslate("LauncherPanel", "Type it first to see actions instead of apps")
         },
         {
-            page: 7,
-            subs: [3],
-            title: qsTranslate("LauncherPanel", "Launcher"),
-            label: qsTranslate("LauncherPanel", "Edge"),
-            sub: qsTranslate("LauncherPanel", "Screen edge that triggers the launcher")
-        },
-        {
-            page: 7,
-            subs: [3],
-            title: qsTranslate("LauncherPanel", "Launcher"),
-            label: qsTranslate("LauncherPanel", "Hover width"),
-            sub: qsTranslate("LauncherPanel", "Width of the hover trigger area in pixels")
-        },
-        {
-            page: 7,
-            subs: [3],
-            title: qsTranslate("LauncherPanel", "Launcher"),
-            label: qsTranslate("LauncherPanel", "Hover height"),
-            sub: qsTranslate("LauncherPanel", "Height of the hover trigger area in pixels")
-        },
-        {
-            page: 7,
-            subs: [3],
-            title: qsTranslate("LauncherPanel", "Launcher"),
-            label: qsTranslate("LauncherPanel", "Show hover area indicator"),
-            sub: qsTranslate("LauncherPanel", "Show a coloured overlay where the hover trigger zone is")
-        },
-        {
-            page: 7,
-            subs: [3],
-            title: qsTranslate("LauncherPanel", "Launcher"),
-            label: qsTranslate("LauncherPanel", "Max items shown"),
-            sub: ""
-        },
-        {
-            page: 7,
-            subs: [3],
-            title: qsTranslate("LauncherPanel", "Launcher"),
-            label: qsTranslate("LauncherPanel", "Max wallpapers"),
-            sub: ""
-        },
-        {
-            page: 7,
-            subs: [3],
-            title: qsTranslate("LauncherPanel", "Launcher"),
-            label: qsTranslate("LauncherPanel", "Drag threshold"),
-            sub: qsTranslate("LauncherPanel", "Pixels dragged before the launcher opens")
-        },
-        {
-            page: 7,
+            page: 5,
             subs: [3],
             title: qsTranslate("LauncherPanel", "Launcher"),
             label: qsTranslate("LauncherPanel", "Find open windows"),
             sub: qsTranslate("LauncherPanel", "Type part of a title or app name to jump to it")
         },
         {
-            page: 7,
+            page: 5,
             subs: [3],
             title: qsTranslate("LauncherPanel", "Launcher"),
             label: qsTranslate("LauncherPanel", "Find files"),
             sub: qsTranslate("LauncherPanel", "Files and folders in your home folder, from 3 letters")
         },
         {
-            page: 7,
+            page: 5,
             subs: [3],
             title: qsTranslate("LauncherPanel", "Launcher"),
-            label: qsTranslate("LauncherPanel", "Vim keybinds"),
-            sub: qsTranslate("LauncherPanel", "Navigate results with Ctrl+hjkl")
+            label: qsTranslate("LauncherPanel", "Calculate while typing"),
+            sub: qsTranslate("LauncherPanel", "Show the result of sums such as 2+3*4")
         },
         {
-            page: 7,
+            page: 5,
             subs: [3],
             title: qsTranslate("LauncherPanel", "Launcher"),
-            label: qsTranslate("LauncherPanel", "Enable dangerous actions"),
-            sub: qsTranslate("LauncherPanel", "Allow actions that shut down or log out")
+            label: qsTranslate("LauncherPanel", "Most used apps first"),
+            sub: ""
         },
         {
-            page: 7,
+            page: 5,
+            subs: [3],
+            title: qsTranslate("LauncherPanel", "Launcher"),
+            label: qsTranslate("LauncherPanel", "Vim keys"),
+            sub: qsTranslate("LauncherPanel", "Move through the results with Ctrl and H, J, K or L")
+        },
+        {
+            page: 5,
+            subs: [3],
+            title: qsTranslate("LauncherPanel", "Launcher"),
+            label: qsTranslate("LauncherPanel", "Allow shutting down"),
+            sub: qsTranslate("LauncherPanel", "Show the actions that shut down, restart or log out")
+        },
+        {
+            page: 5,
+            subs: [3],
+            title: qsTranslate("LauncherPanel", "Launcher"),
+            label: qsTranslate("LauncherPanel", "Results shown"),
+            sub: ""
+        },
+        {
+            page: 5,
+            subs: [3],
+            title: qsTranslate("LauncherPanel", "Launcher"),
+            label: qsTranslate("LauncherPanel", "Wallpapers shown"),
+            sub: ""
+        },
+        {
+            page: 5,
             subs: [3],
             title: qsTranslate("LauncherPanel", "Launcher"),
             label: qsTranslate("LauncherPanel", "Apps"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [3],
             title: qsTranslate("LauncherPanel", "Launcher"),
             label: qsTranslate("LauncherPanel", "Actions"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [3],
             title: qsTranslate("LauncherPanel", "Launcher"),
-            label: qsTranslate("LauncherPanel", "Schemes"),
+            label: qsTranslate("LauncherPanel", "Colour schemes"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [3],
             title: qsTranslate("LauncherPanel", "Launcher"),
-            label: qsTranslate("LauncherPanel", "Variants"),
+            label: qsTranslate("LauncherPanel", "Colour styles"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [3],
             title: qsTranslate("LauncherPanel", "Launcher"),
             label: qsTranslate("LauncherPanel", "Wallpapers"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [3],
             title: qsTranslate("LauncherPanel", "Launcher"),
-            label: qsTranslate("LauncherPanel", "Auto-detect expressions"),
-            sub: qsTranslate("LauncherPanel", "Show calculator for math expressions like 2+3*4")
+            label: qsTranslate("HoverArea", "Screen edge"),
+            sub: qsTranslate("HoverArea", "Where the mouse opens this panel")
         },
         {
-            page: 7,
+            page: 5,
             subs: [3],
             title: qsTranslate("LauncherPanel", "Launcher"),
-            label: qsTranslate("LauncherPanel", "Sort by frequency"),
-            sub: qsTranslate("LauncherPanel", "Show frequently used apps first")
+            label: qsTranslate("HoverArea", "Area width"),
+            sub: qsTranslate("HoverArea", "Pixels")
         },
         {
-            page: 7,
+            page: 5,
+            subs: [3],
+            title: qsTranslate("LauncherPanel", "Launcher"),
+            label: qsTranslate("HoverArea", "Area height"),
+            sub: qsTranslate("HoverArea", "Pixels")
+        },
+        {
+            page: 5,
+            subs: [3],
+            title: qsTranslate("LauncherPanel", "Launcher"),
+            label: qsTranslate("HoverArea", "Drag distance"),
+            sub: qsTranslate("HoverArea", "Pixels to drag from the edge before it opens")
+        },
+        {
+            page: 5,
+            subs: [3],
+            title: qsTranslate("LauncherPanel", "Launcher"),
+            label: qsTranslate("HoverArea", "Mark the area"),
+            sub: qsTranslate("HoverArea", "Show it in colour on the screen")
+        },
+        {
+            page: 5,
             subs: [4],
             title: qsTranslate("SidebarPanel", "Sidebar"),
-            label: qsTranslate("SidebarPanel", "Enabled"),
+            label: qsTranslate("SidebarPanel", "Use the sidebar"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [4],
             title: qsTranslate("SidebarPanel", "Sidebar"),
-            label: qsTranslate("SidebarPanel", "Drag threshold"),
-            sub: qsTranslate("SidebarPanel", "Pixels dragged before the sidebar opens")
+            label: qsTranslate("HoverArea", "Screen edge"),
+            sub: qsTranslate("HoverArea", "Where the mouse opens this panel")
         },
         {
-            page: 7,
+            page: 5,
             subs: [4],
             title: qsTranslate("SidebarPanel", "Sidebar"),
-            label: qsTranslate("SidebarPanel", "Edge"),
-            sub: qsTranslate("SidebarPanel", "Screen edge that triggers the sidebar")
+            label: qsTranslate("HoverArea", "Area width"),
+            sub: qsTranslate("HoverArea", "Pixels")
         },
         {
-            page: 7,
+            page: 5,
             subs: [4],
             title: qsTranslate("SidebarPanel", "Sidebar"),
-            label: qsTranslate("SidebarPanel", "Hover width"),
-            sub: qsTranslate("SidebarPanel", "Width of the hover trigger area in pixels")
+            label: qsTranslate("HoverArea", "Area height"),
+            sub: qsTranslate("HoverArea", "Pixels")
         },
         {
-            page: 7,
+            page: 5,
             subs: [4],
             title: qsTranslate("SidebarPanel", "Sidebar"),
-            label: qsTranslate("SidebarPanel", "Hover height"),
-            sub: qsTranslate("SidebarPanel", "Height of the hover trigger area in pixels")
+            label: qsTranslate("HoverArea", "Drag distance"),
+            sub: qsTranslate("HoverArea", "Pixels to drag from the edge before it opens")
         },
         {
-            page: 7,
+            page: 5,
             subs: [4],
             title: qsTranslate("SidebarPanel", "Sidebar"),
-            label: qsTranslate("SidebarPanel", "Show hover area indicator"),
-            sub: qsTranslate("SidebarPanel", "Show a coloured overlay where the hover trigger zone is")
+            label: qsTranslate("HoverArea", "Mark the area"),
+            sub: qsTranslate("HoverArea", "Show it in colour on the screen")
         },
         {
-            page: 7,
+            page: 5,
             subs: [5],
             title: qsTranslate("UtilitiesPanel", "Utilities"),
-            label: qsTranslate("UtilitiesPanel", "Enabled"),
+            label: qsTranslate("UtilitiesPanel", "Use the utilities panel"),
             sub: qsTranslate("UtilitiesPanel", "Show the utilities panel")
         },
         {
-            page: 7,
+            page: 5,
             subs: [5],
             title: qsTranslate("UtilitiesPanel", "Utilities"),
             label: qsTranslate("UtilitiesPanel", "Keep awake"),
             sub: qsTranslate("UtilitiesPanel", "Show the keep awake button")
         },
         {
-            page: 7,
+            page: 5,
             subs: [5],
             title: qsTranslate("UtilitiesPanel", "Utilities"),
             label: qsTranslate("UtilitiesPanel", "Screen recorder"),
             sub: qsTranslate("UtilitiesPanel", "Show the screen recorder")
         },
         {
-            page: 7,
+            page: 5,
             subs: [5],
             title: qsTranslate("UtilitiesPanel", "Utilities"),
             label: qsTranslate("UtilitiesPanel", "Quick toggles"),
             sub: qsTranslate("UtilitiesPanel", "Show the quick toggles card")
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Shown"),
-            sub: qsTranslate("BarWorkspaces", "Number of workspaces displayed")
+            label: qsTranslate("BarWorkspaces", "How many"),
+            sub: qsTranslate("BarWorkspaces", "Workspaces shown at once")
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Active indicator"),
+            label: qsTranslate("BarWorkspaces", "Mark the current workspace"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Active trail"),
+            label: qsTranslate("BarWorkspaces", "Trail when switching"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Occupied background"),
+            label: qsTranslate("BarWorkspaces", "Mark workspaces with windows"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Show unoccupied"),
-            sub: qsTranslate("BarWorkspaces", "Show workspaces that are inactive and empty")
+            label: qsTranslate("BarWorkspaces", "Show empty workspaces"),
+            sub: qsTranslate("BarWorkspaces", "Also those without windows")
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Show app icon"),
-            sub: qsTranslate("BarWorkspaces", "Show the last focused app icon instead of dots/pacman")
+            label: qsTranslate("BarWorkspaces", "App icons"),
+            sub: qsTranslate("BarWorkspaces", "The last used app instead of a shape")
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Show app icon on special"),
-            sub: qsTranslate("BarWorkspaces", "Show app icons in the special workspaces strip")
+            label: qsTranslate("BarWorkspaces", "App icons on special workspaces"),
+            sub: qsTranslate("BarWorkspaces", "In the strip of special workspaces")
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "App icon on active"),
-            sub: qsTranslate("BarWorkspaces", "Show the app icon on the focused workspace (otherwise its label)")
+            label: qsTranslate("BarWorkspaces", "App icon on the current workspace"),
+            sub: qsTranslate("BarWorkspaces", "Off: its label")
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Workspace display"),
-            sub: qsTranslate("BarWorkspaces", "Shapes, text or app icons in the bar")
+            label: qsTranslate("BarWorkspaces", "Look"),
+            sub: qsTranslate("BarWorkspaces", "Shapes, text or app icons")
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Special workspace display"),
-            sub: qsTranslate("BarWorkspaces", "Shapes, text or app icons for the special strip")
+            label: qsTranslate("BarWorkspaces", "Look of special workspaces"),
+            sub: qsTranslate("BarWorkspaces", "Shapes, text or app icons")
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Show windows"),
-            sub: qsTranslate("BarWorkspaces", "Show icons of open windows on each workspace")
+            label: qsTranslate("BarWorkspaces", "Icons of open windows"),
+            sub: qsTranslate("BarWorkspaces", "On each workspace")
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Windows on special workspaces"),
+            label: qsTranslate("BarWorkspaces", "Also on special workspaces"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Max window icons"),
+            label: qsTranslate("BarWorkspaces", "Most icons per workspace"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Workspace preview"),
-            sub: qsTranslate("BarWorkspaces", "Show the window list when right-clicking a workspace")
+            label: qsTranslate("BarWorkspaces", "Window list"),
+            sub: qsTranslate("BarWorkspaces", "Right-click a workspace to see its windows")
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Default label"),
-            sub: qsTranslate("BarWorkspaces", "Text for empty workspaces (empty = number)")
+            label: qsTranslate("BarWorkspaces", "Empty workspace"),
+            sub: qsTranslate("BarWorkspaces", "Leave empty for its number")
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Occupied label"),
-            sub: qsTranslate("BarWorkspaces", "Text for workspaces with windows (empty = number)")
+            label: qsTranslate("BarWorkspaces", "Workspace with windows"),
+            sub: qsTranslate("BarWorkspaces", "Leave empty for its number")
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Active label"),
-            sub: qsTranslate("BarWorkspaces", "Text for the focused workspace (empty = number)")
+            label: qsTranslate("BarWorkspaces", "Current workspace"),
+            sub: qsTranslate("BarWorkspaces", "Leave empty for its number")
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Capitalisation"),
-            sub: qsTranslate("BarWorkspaces", "Case for workspace names")
+            label: qsTranslate("BarWorkspaces", "Capital letters"),
+            sub: qsTranslate("BarWorkspaces", "In workspace names")
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Enable overview"),
-            sub: qsTranslate("BarWorkspaces", "Show workspace overview on shortcut press")
+            label: qsTranslate("BarWorkspaces", "Use the overview"),
+            sub: qsTranslate("BarWorkspaces", "All workspaces at once, with Super+Tab")
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Overview rows"),
-            sub: qsTranslate("BarWorkspaces", "Number of workspace rows in the overview")
+            label: qsTranslate("BarWorkspaces", "Rows"),
+            sub: qsTranslate("BarWorkspaces", "Workspaces from top to bottom")
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Overview columns"),
-            sub: qsTranslate("BarWorkspaces", "Number of workspace columns in the overview")
+            label: qsTranslate("BarWorkspaces", "Columns"),
+            sub: qsTranslate("BarWorkspaces", "Workspaces from left to right")
         },
         {
-            page: 7,
+            page: 5,
             subs: [6],
             title: qsTranslate("BarWorkspaces", "Workspaces"),
-            label: qsTranslate("BarWorkspaces", "Overview scale"),
-            sub: qsTranslate("BarWorkspaces", "Size of workspace previews (0.1-0.5)")
+            label: qsTranslate("BarWorkspaces", "Size"),
+            sub: qsTranslate("BarWorkspaces", "Size of the previews, from 0.1 to 0.5")
         },
         {
-            page: 7,
+            page: 5,
             subs: [7],
             title: qsTranslate("BarActiveWindow", "Active window"),
-            label: qsTranslate("BarActiveWindow", "Compact"),
+            label: qsTranslate("BarActiveWindow", "Short title"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [7],
             title: qsTranslate("BarActiveWindow", "Active window"),
-            label: qsTranslate("BarActiveWindow", "Inverted"),
+            label: qsTranslate("BarActiveWindow", "Turn the text around"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [7],
             title: qsTranslate("BarActiveWindow", "Active window"),
             label: qsTranslate("BarActiveWindow", "Show on hover"),
             sub: qsTranslate("BarActiveWindow", "Only show the active window title while hovering")
         },
         {
-            page: 7,
+            page: 5,
             subs: [7],
             title: qsTranslate("BarActiveWindow", "Active window"),
-            label: qsTranslate("BarActiveWindow", "Popout on hover"),
-            sub: qsTranslate("BarActiveWindow", "Show a window details popout when hovering")
+            label: qsTranslate("BarActiveWindow", "Details on hover"),
+            sub: qsTranslate("BarActiveWindow", "Show a preview when the mouse is on it")
         },
         {
-            page: 7,
+            page: 5,
             subs: [8],
             title: qsTranslate("BarTray", "Tray"),
-            label: qsTranslate("BarTray", "Background"),
+            label: qsTranslate("BarTray", "Coloured background"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [8],
             title: qsTranslate("BarTray", "Tray"),
-            label: qsTranslate("BarTray", "Recolour icons"),
+            label: qsTranslate("BarTray", "Icons in the theme's colour"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [8],
             title: qsTranslate("BarTray", "Tray"),
-            label: qsTranslate("BarTray", "Compact"),
+            label: qsTranslate("BarTray", "Hide icons behind an arrow"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [8],
             title: qsTranslate("BarTray", "Tray"),
-            label: qsTranslate("BarTray", "Popout on hover"),
-            sub: qsTranslate("BarTray", "Show the tray menu popout when hovering")
+            label: qsTranslate("BarTray", "Menu on hover"),
+            sub: qsTranslate("BarTray", "Open an app's menu when the mouse is on it")
         },
         {
-            page: 7,
+            page: 5,
             subs: [9],
             title: qsTranslate("BarStatusIcons", "Status icons"),
-            label: qsTranslate("BarStatusIcons", "Popout on hover"),
-            sub: qsTranslate("BarStatusIcons", "Show a details popout when hovering the status icons")
+            label: qsTranslate("BarStatusIcons", "Details on hover"),
+            sub: qsTranslate("BarStatusIcons", "Open Wi-Fi, sound, battery and others when the mouse is on them")
         },
         {
-            page: 7,
+            page: 5,
             subs: [10],
             title: qsTranslate("BarClock", "Clock"),
-            label: qsTranslate("BarClock", "Background"),
+            label: qsTranslate("BarClock", "Coloured background"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [10],
             title: qsTranslate("BarClock", "Clock"),
-            label: qsTranslate("BarClock", "Show date"),
+            label: qsTranslate("BarClock", "Date"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [10],
             title: qsTranslate("BarClock", "Clock"),
-            label: qsTranslate("BarClock", "Show icon"),
+            label: qsTranslate("BarClock", "Calendar icon"),
             sub: ""
         },
         {
-            page: 7,
+            page: 5,
             subs: [10],
             title: qsTranslate("BarClock", "Clock"),
-            label: qsTranslate("BarClock", "Show seconds"),
+            label: qsTranslate("BarClock", "Seconds"),
             sub: ""
         },
         {
-            page: 8,
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "Show in fullscreen"),
+            sub: qsTranslate("NotificationsPage", "Whether notifications appear over fullscreen apps")
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "Expire automatically"),
+            sub: qsTranslate("NotificationsPage", "Dismiss notifications after their timeout")
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "Open expanded"),
+            sub: qsTranslate("NotificationsPage", "Show notifications expanded by default")
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "Default timeout"),
+            sub: qsTranslate("NotificationsPage", "Time before a notification dismisses (ms)")
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "Group preview count"),
+            sub: qsTranslate("NotificationsPage", "Notifications shown per group before collapsing")
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "Show in fullscreen"),
+            sub: qsTranslate("NotificationsPage", "Whether toasts appear over fullscreen apps")
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "Visible toasts"),
+            sub: qsTranslate("NotificationsPage", "Maximum number of toasts shown at once")
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "Charging changes"),
+            sub: ""
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "Game mode changes"),
+            sub: ""
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "Do not disturb changes"),
+            sub: ""
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "Audio output changes"),
+            sub: ""
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "Audio input changes"),
+            sub: ""
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "Caps lock changes"),
+            sub: ""
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "Num lock changes"),
+            sub: ""
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "Keyboard layout changes"),
+            sub: ""
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "VPN changes"),
+            sub: ""
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "Now playing"),
+            sub: ""
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("NotificationsPage", "Focus timer"),
+            sub: qsTranslate("NotificationsPage", "Work and break lengths, and silence while working")
+        },
+        {
+            page: 6,
+            subs: [1],
+            title: qsTranslate("FocusTimerPage", "Focus timer"),
+            label: qsTranslate("FocusTimerPage", "Work"),
+            sub: qsTranslate("FocusTimerPage", "Minutes. New lengths count from the next period.")
+        },
+        {
+            page: 6,
+            subs: [1],
+            title: qsTranslate("FocusTimerPage", "Focus timer"),
+            label: qsTranslate("FocusTimerPage", "Short break"),
+            sub: qsTranslate("FocusTimerPage", "Minutes")
+        },
+        {
+            page: 6,
+            subs: [1],
+            title: qsTranslate("FocusTimerPage", "Focus timer"),
+            label: qsTranslate("FocusTimerPage", "Long break"),
+            sub: qsTranslate("FocusTimerPage", "Minutes, after the last round")
+        },
+        {
+            page: 6,
+            subs: [1],
+            title: qsTranslate("FocusTimerPage", "Focus timer"),
+            label: qsTranslate("FocusTimerPage", "Rounds"),
+            sub: qsTranslate("FocusTimerPage", "Work periods before a long break")
+        },
+        {
+            page: 6,
+            subs: [1],
+            title: qsTranslate("FocusTimerPage", "Focus timer"),
+            label: qsTranslate("FocusTimerPage", "Silence notifications"),
+            sub: qsTranslate("FocusTimerPage", "Do not disturb while working, not during breaks")
+        },
+        {
+            page: 6,
+            subs: [1],
+            title: qsTranslate("FocusTimerPage", "Focus timer"),
+            label: qsTranslate("FocusTimerPage", "Sound"),
+            sub: qsTranslate("FocusTimerPage", "Play a sound when a period ends")
+        },
+        {
+            page: 6,
+            subs: [1],
+            title: qsTranslate("FocusTimerPage", "Focus timer"),
+            label: qsTranslate("FocusTimerPage", "Continue by itself"),
+            sub: qsTranslate("FocusTimerPage", "Start the next period without pressing play")
+        },
+        {
+            page: 6,
+            subs: [1],
+            title: qsTranslate("FocusTimerPage", "Focus timer"),
+            label: qsTranslate("FocusTimerPage", "Show in the utilities panel"),
+            sub: qsTranslate("FocusTimerPage", "The card with the start button")
+        },
+        {
+            page: 7,
             subs: [],
             title: "",
             label: qsTranslate("AppsPage", "Terminal"),
             sub: ""
         },
         {
-            page: 8,
+            page: 7,
             subs: [],
             title: "",
             label: qsTranslate("AppsPage", "Audio"),
             sub: ""
         },
         {
-            page: 8,
+            page: 7,
             subs: [],
             title: "",
             label: qsTranslate("AppsPage", "Media playback"),
             sub: ""
         },
         {
-            page: 8,
+            page: 7,
             subs: [],
             title: "",
             label: qsTranslate("AppsPage", "File manager"),
             sub: ""
         },
         {
-            page: 8,
+            page: 7,
             subs: [],
             title: "",
             label: qsTranslate("AppsPage", "All apps"),
             sub: qsTranslate("AppsPage", "Browse installed apps, set favourites and hidden")
         },
         {
-            page: 9,
+            page: 8,
             subs: [],
             title: "",
-            label: qsTranslate("ServicesPage", "Notifications"),
-            sub: qsTranslate("ServicesPage", "Notifications, toasts, timeouts")
+            label: qsTranslate("IdleLockPage", "Dim screen after"),
+            sub: qsTranslate("IdleLockPage", "Minutes without activity. 0 means never.")
         },
         {
-            page: 9,
+            page: 8,
             subs: [],
             title: "",
-            label: qsTranslate("ServicesPage", "Battery"),
-            sub: qsTranslate("ServicesPage", "Charge limit, warning levels, auto hibernate")
+            label: qsTranslate("IdleLockPage", "Lock screen after"),
+            sub: qsTranslate("IdleLockPage", "Minutes without activity. 0 means never.")
         },
         {
-            page: 9,
+            page: 8,
             subs: [],
             title: "",
-            label: qsTranslate("ServicesPage", "Focus timer"),
-            sub: qsTranslate("ServicesPage", "Work and break lengths, silence")
+            label: qsTranslate("IdleLockPage", "Turn screen off after"),
+            sub: qsTranslate("IdleLockPage", "Minutes without activity. 0 means never.")
         },
         {
-            page: 9,
+            page: 8,
             subs: [],
             title: "",
-            label: qsTranslate("ServicesPage", "Night light"),
-            sub: ""
+            label: qsTranslate("IdleLockPage", "Sleep after"),
+            sub: qsTranslate("IdleLockPage", "Minutes without activity. 0 means never.")
         },
         {
-            page: 9,
+            page: 8,
             subs: [],
             title: "",
-            label: qsTranslate("ServicesPage", "From"),
-            sub: ""
+            label: qsTranslate("IdleLockPage", "Lock before sleep"),
+            sub: qsTranslate("IdleLockPage", "Ask for the password when the computer wakes up")
         },
         {
-            page: 9,
+            page: 8,
             subs: [],
             title: "",
-            label: qsTranslate("ServicesPage", "To"),
-            sub: ""
+            label: qsTranslate("IdleLockPage", "Stay awake while something plays"),
+            sub: qsTranslate("IdleLockPage", "No dimming, locking or sleep during music and videos")
         },
         {
-            page: 9,
+            page: 8,
             subs: [],
             title: "",
-            label: qsTranslate("ServicesPage", "Strength"),
-            sub: qsTranslate("ServicesPage", "How warm the screen gets. Moving this shows it for a moment.")
+            label: qsTranslate("IdleLockPage", "Battery"),
+            sub: qsTranslate("IdleLockPage", "Charge limit, warnings and hibernate")
         },
         {
-            page: 9,
+            page: 8,
             subs: [],
             title: "",
-            label: qsTranslate("ServicesPage", "Media refresh"),
-            sub: qsTranslate("ServicesPage", "How often the media position updates (ms)")
+            label: qsTranslate("IdleLockPage", "Eco mode"),
+            sub: qsTranslate("IdleLockPage", "Fewer effects, no video wallpaper, slower refresh")
         },
         {
-            page: 9,
+            page: 8,
             subs: [],
             title: "",
-            label: qsTranslate("ServicesPage", "System stats refresh"),
-            sub: qsTranslate("ServicesPage", "CPU, memory and GPU update interval (seconds)")
+            label: qsTranslate("IdleLockPage", "Eco mode on low battery"),
+            sub: qsTranslate("IdleLockPage", "Turns on at the low battery warning")
         },
         {
-            page: 9,
+            page: 8,
             subs: [],
             title: "",
-            label: qsTranslate("ServicesPage", "Wi-Fi rescan"),
-            sub: qsTranslate("ServicesPage", "How often available networks are rescanned (seconds)")
+            label: qsTranslate("IdleLockPage", "Tell me when eco mode changes"),
+            sub: qsTranslate("IdleLockPage", "Show a short message")
         },
         {
-            page: 9,
-            subs: [],
-            title: "",
-            label: qsTranslate("ServicesPage", "Lyrics backend"),
-            sub: qsTranslate("ServicesPage", "Source used to fetch synced lyrics")
-        },
-        {
-            page: 9,
-            subs: [],
-            title: "",
-            label: qsTranslate("ServicesPage", "Default player"),
-            sub: qsTranslate("ServicesPage", "Preferred media player when several are open")
-        },
-        {
-            page: 9,
-            subs: [],
-            title: "",
-            label: qsTranslate("ServicesPage", "Volume step"),
-            sub: qsTranslate("ServicesPage", "Amount the volume changes per scroll (%)")
-        },
-        {
-            page: 9,
-            subs: [],
-            title: "",
-            label: qsTranslate("ServicesPage", "Brightness step"),
-            sub: qsTranslate("ServicesPage", "Amount the brightness changes per scroll (%)")
-        },
-        {
-            page: 9,
-            subs: [],
-            title: "",
-            label: qsTranslate("ServicesPage", "Max volume"),
-            sub: qsTranslate("ServicesPage", "Upper limit for output volume (%)")
-        },
-        {
-            page: 9,
-            subs: [],
-            title: "",
-            label: qsTranslate("ServicesPage", "Visualiser bars"),
-            sub: qsTranslate("ServicesPage", "Number of bars in the audio visualisers")
-        },
-        {
-            page: 9,
-            subs: [],
-            title: "",
-            label: qsTranslate("ServicesPage", "Smart colour scheme"),
-            sub: qsTranslate("ServicesPage", "Derive theme mode and variant from the wallpaper")
-        },
-        {
-            page: 9,
-            subs: [],
-            title: "",
-            label: qsTranslate("ServicesPage", "GPU"),
-            sub: ""
-        },
-        {
-            page: 9,
-            subs: [],
-            title: "",
-            label: qsTranslate("ServicesPage", "Eco mode"),
-            sub: qsTranslate("ServicesPage", "Reduce visuals, video wallpaper and polling")
-        },
-        {
-            page: 9,
-            subs: [],
-            title: "",
-            label: qsTranslate("ServicesPage", "Eco change toast"),
-            sub: qsTranslate("ServicesPage", "Notify when eco mode engages or releases")
-        },
-        {
-            page: 9,
-            subs: [],
-            title: "",
-            label: qsTranslate("ServicesPage", "Auto eco on battery"),
-            sub: qsTranslate("ServicesPage", "Engage automatically at the low-battery warning level")
-        },
-        {
-            page: 9,
+            page: 8,
             subs: [1],
-            title: qsTranslate("NotificationsPage", "Notifications"),
-            label: qsTranslate("NotificationsPage", "Show in fullscreen"),
-            sub: qsTranslate("NotificationsPage", "Whether notifications appear over fullscreen apps")
-        },
-        {
-            page: 9,
-            subs: [1],
-            title: qsTranslate("NotificationsPage", "Notifications"),
-            label: qsTranslate("NotificationsPage", "Expire automatically"),
-            sub: qsTranslate("NotificationsPage", "Dismiss notifications after their timeout")
-        },
-        {
-            page: 9,
-            subs: [1],
-            title: qsTranslate("NotificationsPage", "Notifications"),
-            label: qsTranslate("NotificationsPage", "Open expanded"),
-            sub: qsTranslate("NotificationsPage", "Show notifications expanded by default")
-        },
-        {
-            page: 9,
-            subs: [1],
-            title: qsTranslate("NotificationsPage", "Notifications"),
-            label: qsTranslate("NotificationsPage", "Default timeout"),
-            sub: qsTranslate("NotificationsPage", "Time before a notification dismisses (ms)")
-        },
-        {
-            page: 9,
-            subs: [1],
-            title: qsTranslate("NotificationsPage", "Notifications"),
-            label: qsTranslate("NotificationsPage", "Group preview count"),
-            sub: qsTranslate("NotificationsPage", "Notifications shown per group before collapsing")
-        },
-        {
-            page: 9,
-            subs: [1],
-            title: qsTranslate("NotificationsPage", "Notifications"),
-            label: qsTranslate("NotificationsPage", "Show in fullscreen"),
-            sub: qsTranslate("NotificationsPage", "Whether toasts appear over fullscreen apps")
-        },
-        {
-            page: 9,
-            subs: [1],
-            title: qsTranslate("NotificationsPage", "Notifications"),
-            label: qsTranslate("NotificationsPage", "Visible toasts"),
-            sub: qsTranslate("NotificationsPage", "Maximum number of toasts shown at once")
-        },
-        {
-            page: 9,
-            subs: [1],
-            title: qsTranslate("NotificationsPage", "Notifications"),
-            label: qsTranslate("NotificationsPage", "Charging changes"),
-            sub: ""
-        },
-        {
-            page: 9,
-            subs: [1],
-            title: qsTranslate("NotificationsPage", "Notifications"),
-            label: qsTranslate("NotificationsPage", "Game mode changes"),
-            sub: ""
-        },
-        {
-            page: 9,
-            subs: [1],
-            title: qsTranslate("NotificationsPage", "Notifications"),
-            label: qsTranslate("NotificationsPage", "Do not disturb changes"),
-            sub: ""
-        },
-        {
-            page: 9,
-            subs: [1],
-            title: qsTranslate("NotificationsPage", "Notifications"),
-            label: qsTranslate("NotificationsPage", "Audio output changes"),
-            sub: ""
-        },
-        {
-            page: 9,
-            subs: [1],
-            title: qsTranslate("NotificationsPage", "Notifications"),
-            label: qsTranslate("NotificationsPage", "Audio input changes"),
-            sub: ""
-        },
-        {
-            page: 9,
-            subs: [1],
-            title: qsTranslate("NotificationsPage", "Notifications"),
-            label: qsTranslate("NotificationsPage", "Caps lock changes"),
-            sub: ""
-        },
-        {
-            page: 9,
-            subs: [1],
-            title: qsTranslate("NotificationsPage", "Notifications"),
-            label: qsTranslate("NotificationsPage", "Num lock changes"),
-            sub: ""
-        },
-        {
-            page: 9,
-            subs: [1],
-            title: qsTranslate("NotificationsPage", "Notifications"),
-            label: qsTranslate("NotificationsPage", "Keyboard layout changes"),
-            sub: ""
-        },
-        {
-            page: 9,
-            subs: [1],
-            title: qsTranslate("NotificationsPage", "Notifications"),
-            label: qsTranslate("NotificationsPage", "VPN changes"),
-            sub: ""
-        },
-        {
-            page: 9,
-            subs: [1],
-            title: qsTranslate("NotificationsPage", "Notifications"),
-            label: qsTranslate("NotificationsPage", "Now playing"),
-            sub: ""
-        },
-        {
-            page: 9,
-            subs: [2],
             title: qsTranslate("BatteryPage", "Battery"),
             label: qsTranslate("BatteryPage", "Stop charging at"),
             sub: ""
         },
         {
-            page: 9,
-            subs: [2],
+            page: 8,
+            subs: [1],
             title: qsTranslate("BatteryPage", "Battery"),
             label: qsTranslate("BatteryPage", "Low battery warning"),
-            sub: qsTranslate("BatteryPage", "Show a warning when battery drops below this level (%)")
+            sub: qsTranslate("BatteryPage", "Battery level in %")
         },
         {
-            page: 9,
-            subs: [2],
+            page: 8,
+            subs: [1],
             title: qsTranslate("BatteryPage", "Battery"),
             label: qsTranslate("BatteryPage", "Critical battery warning"),
-            sub: qsTranslate("BatteryPage", "Show an urgent alert when battery drops below this level (%)")
+            sub: qsTranslate("BatteryPage", "Battery level in %")
         },
         {
-            page: 9,
-            subs: [2],
+            page: 8,
+            subs: [1],
             title: qsTranslate("BatteryPage", "Battery"),
-            label: qsTranslate("BatteryPage", "Hibernate level"),
-            sub: qsTranslate("BatteryPage", "Automatically hibernate when battery drops below this level (%)")
+            label: qsTranslate("BatteryPage", "Hibernate at"),
+            sub: qsTranslate("BatteryPage", "Battery level in %. Saves your work to disk and turns off.")
         },
         {
             page: 9,
-            subs: [3],
-            title: qsTranslate("FocusTimerPage", "Focus timer"),
-            label: qsTranslate("FocusTimerPage", "Work"),
-            sub: qsTranslate("FocusTimerPage", "Minutes. New lengths count from the next period.")
+            subs: [],
+            title: "",
+            label: qsTranslate("LanguageAndRegion", "Place"),
+            sub: ""
         },
         {
             page: 9,
-            subs: [3],
-            title: qsTranslate("FocusTimerPage", "Focus timer"),
-            label: qsTranslate("FocusTimerPage", "Short break"),
-            sub: qsTranslate("FocusTimerPage", "Minutes")
-        },
-        {
-            page: 9,
-            subs: [3],
-            title: qsTranslate("FocusTimerPage", "Focus timer"),
-            label: qsTranslate("FocusTimerPage", "Long break"),
-            sub: qsTranslate("FocusTimerPage", "Minutes, after the last round")
-        },
-        {
-            page: 9,
-            subs: [3],
-            title: qsTranslate("FocusTimerPage", "Focus timer"),
-            label: qsTranslate("FocusTimerPage", "Rounds"),
-            sub: qsTranslate("FocusTimerPage", "Work periods before a long break")
-        },
-        {
-            page: 9,
-            subs: [3],
-            title: qsTranslate("FocusTimerPage", "Focus timer"),
-            label: qsTranslate("FocusTimerPage", "Silence notifications"),
-            sub: qsTranslate("FocusTimerPage", "Do not disturb while working, not during breaks")
-        },
-        {
-            page: 9,
-            subs: [3],
-            title: qsTranslate("FocusTimerPage", "Focus timer"),
-            label: qsTranslate("FocusTimerPage", "Sound"),
-            sub: qsTranslate("FocusTimerPage", "Play a sound when a period ends")
-        },
-        {
-            page: 9,
-            subs: [3],
-            title: qsTranslate("FocusTimerPage", "Focus timer"),
-            label: qsTranslate("FocusTimerPage", "Continue by itself"),
-            sub: qsTranslate("FocusTimerPage", "Start the next period without pressing play")
-        },
-        {
-            page: 9,
-            subs: [3],
-            title: qsTranslate("FocusTimerPage", "Focus timer"),
-            label: qsTranslate("FocusTimerPage", "Show in the utilities panel"),
-            sub: qsTranslate("FocusTimerPage", "The card with the start button")
-        },
-        {
-            page: 10,
             subs: [],
             title: "",
             label: qsTranslate("LanguageAndRegion", "Clock format"),
             sub: qsTranslate("LanguageAndRegion", "How times are shown across the shell")
         },
         {
-            page: 11,
+            page: 10,
+            subs: [],
+            title: "",
+            label: qsTranslate("UpdatesPage", "Sadaf combines the Caelestia shell with fast keybinds and utilities."),
+            sub: ""
+        },
+        {
+            page: 12,
+            subs: [],
+            title: "",
+            label: qsTranslate("AdvancedPage", "Playback position"),
+            sub: qsTranslate("AdvancedPage", "Milliseconds. Lower is smoother and uses more power.")
+        },
+        {
+            page: 12,
+            subs: [],
+            title: "",
+            label: qsTranslate("AdvancedPage", "Processor and memory use"),
+            sub: qsTranslate("AdvancedPage", "Seconds")
+        },
+        {
+            page: 12,
+            subs: [],
+            title: "",
+            label: qsTranslate("AdvancedPage", "Wi-Fi list"),
+            sub: qsTranslate("AdvancedPage", "Seconds between searches while the list is open")
+        },
+        {
+            page: 12,
+            subs: [],
+            title: "",
+            label: qsTranslate("AdvancedPage", "Graphics card"),
+            sub: ""
+        },
+        {
+            page: 13,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Hostname"),
             sub: ""
         },
         {
-            page: 11,
+            page: 13,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Device"),
             sub: ""
         },
         {
-            page: 11,
+            page: 13,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Distro"),
             sub: ""
         },
         {
-            page: 11,
+            page: 13,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Kernel"),
             sub: ""
         },
         {
-            page: 11,
+            page: 13,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Firmware"),
             sub: ""
         },
         {
-            page: 11,
+            page: 13,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Shell"),
             sub: ""
         },
         {
-            page: 11,
+            page: 13,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "CLI"),
             sub: ""
         },
         {
-            page: 11,
+            page: 13,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Quickshell"),
             sub: ""
         },
         {
-            page: 11,
+            page: 13,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Qt"),
             sub: ""
         },
         {
-            page: 11,
+            page: 13,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Loaded plugins"),

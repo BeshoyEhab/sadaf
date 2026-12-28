@@ -179,7 +179,7 @@ Item {
                 anchors.fill: parent
                 Component.onCompleted: setSource(Qt.resolvedUrl("../../nexus/NexusPopout.qml"), {
                     screen: root.screen,
-                    page: ["appearance", "network", "bluetooth", "audio"].indexOf(root.queuedMode)
+                    page: root.queuedMode
                 })
 
                 Binding {

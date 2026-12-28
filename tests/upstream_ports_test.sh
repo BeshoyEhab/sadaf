@@ -170,7 +170,7 @@ grep -qF 'centerGap: Config.background.visualiser.centerGap' "$VIS" \
     || fail "the visualiser does not pass centerGap (upstream 7188d480)"
 
 # ── 7188d480, fork half: the gap is reachable from the settings app ─────────
-grep -qF 'Config.background.visualiser.centerGap = v * 0.8' "$SHELL_DIR/modules/nexus/pages/WallpaperAndStyle.qml" \
+grep -qF 'Config.background.visualiser.centerGap = v * 0.8' "$SHELL_DIR/modules/nexus/pages/wallandstyle/VisualiserPage.qml" \
     && pass "Nexus exposes the visualiser centre gap" \
     || fail "the centre gap is config-only, with no setting in Nexus"
 

@@ -18,26 +18,26 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: qsTr("Background")
+            text: qsTr("Coloured background")
             checked: Config.bar.clock.background
             onToggled: GlobalConfig.bar.clock.background = checked
         }
 
         ToggleRow {
-            text: qsTr("Show date")
+            text: qsTr("Date")
             checked: Config.bar.clock.showDate
             onToggled: GlobalConfig.bar.clock.showDate = checked
         }
 
         ToggleRow {
-            text: qsTr("Show icon")
+            text: qsTr("Calendar icon")
             checked: Config.bar.clock.showIcon
             onToggled: GlobalConfig.bar.clock.showIcon = checked
         }
 
         ToggleRow {
             last: true
-            text: qsTr("Show seconds")
+            text: qsTr("Seconds")
             checked: Config.bar.clock.showSeconds
             onToggled: GlobalConfig.bar.clock.showSeconds = checked
         }

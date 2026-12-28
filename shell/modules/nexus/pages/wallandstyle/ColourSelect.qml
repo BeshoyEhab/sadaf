@@ -232,36 +232,67 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        StyledText {
-            Layout.fillWidth: true
-            Layout.topMargin: Tokens.spacing.largeIncreased - ((parent as ColumnLayout).spacing ?? 0)
-            Layout.bottomMargin: Tokens.spacing.extraSmall
-            Layout.leftMargin: Tokens.padding.small
+        SectionHeader {
+            first: true
             text: qsTr("Theme")
-            color: root.textOnSurface(Colours.palette.m3surface.toString())
-            font.pixelSize: Tokens.font.label.medium.pixelSize
-            font.weight: Font.Bold
-            elide: Text.ElideRight
+        }
+
+        SelectRow {
+            first: true
+            label: qsTr("Light or dark")
+            subtext: {
+                const fm = GlobalConfig.services.forceMode;
+                if (fm === "light") return qsTr("Always light");
+                if (fm === "dark") return qsTr("Always dark");
+                return GlobalConfig.services.smartScheme ? qsTr("Follows the wallpaper") : qsTr("Keeps the current one");
+            }
+            menuItems: [
+                MenuItem {
+                    text: qsTr("Automatic")
+                    icon: GlobalConfig.services.forceMode ? "" : "check"
+                    activeIcon: "wallpaper"
+                },
+                MenuItem {
+                    text: qsTr("Light")
+                    icon: GlobalConfig.services.forceMode === "light" ? "check" : ""
+                    activeIcon: "light_mode"
+                },
+                MenuItem {
+                    text: qsTr("Dark")
+                    icon: GlobalConfig.services.forceMode === "dark" ? "check" : ""
+                    activeIcon: "dark_mode"
+                }
+            ]
+            active: {
+                const fm = GlobalConfig.services.forceMode;
+                if (fm === "light") return menuItems[1];
+                if (fm === "dark") return menuItems[2];
+                return menuItems[0];
+            }
+            onSelected: {
+                const idx = menuItems.indexOf(item);
+                GlobalConfig.services.forceMode = idx === 1 ? "light" : idx === 2 ? "dark" : "";
+            }
         }
 
         ToggleRow {
-            first: true
-            last: true
-            text: qsTr("Dark mode")
-            checked: !Colours.light
-            onToggled: Colours.setMode(checked ? "dark" : "light")
+            text: qsTr("Match the wallpaper")
+            subtext: qsTr("Choose light or dark and the colour style from each new wallpaper")
+            enabled: !GlobalConfig.services.forceMode
+            checked: GlobalConfig.services.smartScheme
+            onToggled: GlobalConfig.services.smartScheme = checked
         }
 
-        StyledText {
-            Layout.fillWidth: true
-            Layout.topMargin: Tokens.spacing.largeIncreased - ((parent as ColumnLayout).spacing ?? 0)
-            Layout.bottomMargin: Tokens.spacing.extraSmall
-            Layout.leftMargin: Tokens.padding.small
+        ToggleRow {
+            last: true
+            text: qsTr("Transparency")
+            subtext: qsTr("Let the wallpaper shine through panels and windows")
+            checked: Colours.transparency.enabled
+            onToggled: GlobalConfig.appearance.transparency.enabled = checked
+        }
+
+        SectionHeader {
             text: qsTr("Colour scheme")
-            color: root.textOnSurface(Colours.palette.m3surface.toString())
-            font.pixelSize: Tokens.font.label.medium.pixelSize
-            font.weight: Font.Bold
-            elide: Text.ElideRight
         }
 
         ConnectedRect {
@@ -351,16 +382,8 @@ PageBase {
             }
         }
 
-        StyledText {
-            Layout.fillWidth: true
-            Layout.topMargin: Tokens.spacing.largeIncreased - ((parent as ColumnLayout).spacing ?? 0)
-            Layout.bottomMargin: Tokens.spacing.extraSmall
-            Layout.leftMargin: Tokens.padding.small
-            text: qsTr("Variant")
-            color: root.textOnSurface(Colours.palette.m3surface.toString())
-            font.pixelSize: Tokens.font.label.medium.pixelSize
-            font.weight: Font.Bold
-            elide: Text.ElideRight
+        SectionHeader {
+            text: qsTr("Colour style")
         }
 
         ConnectedRect {

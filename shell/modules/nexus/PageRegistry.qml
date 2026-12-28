@@ -5,107 +5,120 @@ import QtQuick
 QtObject {
     id: root
 
+    // Same order as PageCompRegistry; tests/settings_search_rows.py compares the names
     readonly property list<var> pages: [
-        // Appearance
         {
+            id: "style",
             label: qsTr("Wallpaper & style"),
             icon: "palette",
-            description: qsTr("Wallpaper, fonts, colours"),
+            description: qsTr("Pictures, colours, clock and visualiser"),
             category: "appearance",
-            keywords: "wallpaper theme colour color font transparency light dark mode video visualiser visualizer clock rotation"
+            keywords: "theme font transparency light dark mode video music rotation slideshow scheme"
         },
-
-        // Connectivity
-        // TODO
-        // {
-        //     label: qsTr("Display"),
-        //     icon: "monitor",
-        //     description: qsTr("Output configuration"),
-        //     category: "connectivity"
-        // },
         {
+            id: "displays",
+            label: qsTr("Displays"),
+            icon: "monitor",
+            description: qsTr("Screens, night light, brightness"),
+            category: "devices",
+            keywords: "monitor screen resolution duplicate extend projector second"
+        },
+        {
+            id: "network",
             label: qsTr("Network"),
             icon: "wifi",
             description: qsTr("Wi-Fi, ethernet, VPN"),
-            category: "connectivity",
-            keywords: "wifi ethernet vpn dns ip address saved hidden"
+            category: "devices",
+            keywords: "wifi internet dns ip address saved hidden"
         },
         {
-            label: qsTr("Connected devices"),
-            icon: "devices_other",
-            description: qsTr("Bluetooth, pairing"),
-            category: "connectivity",
+            id: "bluetooth",
+            label: qsTr("Bluetooth"),
+            icon: "bluetooth",
+            description: qsTr("Devices and pairing"),
+            category: "devices",
             noFill: true,
-            keywords: "bluetooth pairing device"
+            keywords: "headphones mouse keyboard connected pair"
         },
         {
-            label: qsTr("Audio"),
+            id: "audio",
+            label: qsTr("Sound"),
             icon: "volume_up",
-            description: qsTr("App volumes, sound devices"),
-            category: "connectivity",
-            keywords: "volume speaker microphone mic input output sound"
-        },
-
-        // System
-        {
-            label: qsTr("Updates"),
-            icon: "update",
-            description: qsTr("System updates"),
-            category: "system",
-            keywords: "update upgrade repository deploy reload"
+            description: qsTr("Volume, devices, media player"),
+            category: "devices",
+            keywords: "audio speaker microphone mic input output lyrics"
         },
         {
-            label: qsTr("Plugins"),
-            icon: "extension",
-            description: qsTr("Manage plugins"),
-            category: "system",
-            keywords: "plugin extension install start stop login autostart copyq emote pyprland wayscriber easyeffects tesseract"
-        },
-        {
-            label: qsTr("Screen lock"),
-            icon: "lock",
-            description: qsTr("Lock, screen-off and suspend timers"),
-            category: "system",
-            keywords: "lock idle suspend sleep timeout password"
-        },
-
-        // Shell
-        {
+            id: "panels",
             label: qsTr("Panels"),
             icon: "dock_to_bottom",
-            description: qsTr("Dashboard, taskbar, launcher, sidebar"),
+            description: qsTr("Taskbar, dashboard, launcher, sidebar"),
             category: "shell",
-            keywords: "dashboard taskbar launcher sidebar bar workspaces clock tray utilities hover panel"
+            keywords: "bar workspaces clock tray utilities hover shortcuts widgets"
         },
         {
+            id: "notifications",
+            label: qsTr("Notifications"),
+            icon: "notifications",
+            description: qsTr("Messages, popups, focus timer"),
+            category: "shell",
+            keywords: "toast do not disturb silence pomodoro break"
+        },
+        {
+            id: "apps",
             label: qsTr("Apps"),
             icon: "apps",
             description: qsTr("Default apps, favourites, hidden apps"),
             category: "shell",
-            keywords: "default terminal browser favourites favorites hidden"
+            keywords: "terminal browser favorites"
         },
         {
-            label: qsTr("Services"),
-            icon: "build",
-            description: qsTr("Poll intervals, lyrics backend"),
-            category: "shell",
-            keywords: "poll interval lyrics gpu battery charge limit notification night light focus timer pomodoro break"
+            id: "power",
+            label: qsTr("Power & lock"),
+            icon: "lock",
+            description: qsTr("Screen lock, sleep, battery, eco mode"),
+            category: "system",
+            keywords: "idle suspend timeout password charge limit hibernate saver"
         },
         {
+            id: "region",
             label: qsTr("Language & region"),
             icon: "globe",
-            description: qsTr("UI language, weather location, display units"),
-            category: "shell",
-            keywords: "locale language weather location celsius clock format units"
+            description: qsTr("Weather place, clock format"),
+            category: "system",
+            keywords: "locale location city time 12-hour 24-hour"
         },
-
-        // About
         {
+            id: "updates",
+            label: qsTr("Updates"),
+            icon: "update",
+            description: qsTr("What is new, undo"),
+            category: "system",
+            keywords: "upgrade version repository check"
+        },
+        {
+            id: "plugins",
+            label: qsTr("Plugins"),
+            icon: "extension",
+            description: qsTr("Extra tools"),
+            category: "system",
+            keywords: "extension install start stop login autostart copyq emote pyprland wayscriber easyeffects tesseract"
+        },
+        {
+            id: "advanced",
+            label: qsTr("Advanced"),
+            icon: "tune",
+            description: qsTr("Refresh times, graphics card"),
+            category: "system",
+            keywords: "gpu poll interval services performance"
+        },
+        {
+            id: "about",
             label: qsTr("About"),
             icon: "info",
-            description: qsTr("System information, credits"),
-            category: "about",
-            keywords: "version system info credits"
-        },
+            description: qsTr("Version, system, credits"),
+            category: "system",
+            keywords: "information license"
+        }
     ]
 }

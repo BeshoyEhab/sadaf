@@ -21,9 +21,9 @@ QtObject {
     id: root
 
     readonly property list<Component> pageComps: [
+        // Same order as PageRegistry. Within a page the place is the number for openSubPage().
         // Appearance
         Component {
-            // Wallpaper & style
             StackPage {
                 Component {
                     WallpaperAndStyle {}
@@ -40,18 +40,28 @@ QtObject {
                 Component {
                     ClockSettings {}
                 }
+                Component {
+                    VisualiserPage {}
+                }
+                Component {
+                    VideoSettings {}
+                }
             }
         },
 
-        // Connectivity
+        // Devices
         Component {
-            // Network
+            StackPage {
+                Component {
+                    DisplaysPage {}
+                }
+            }
+        },
+        Component {
             StackPage {
                 Component {
                     NetworkPage {}
                 }
-                // Upstream sub-pages (indices 1-6 must match upstream —
-                // EthernetSection/NetworkList/SavedNetworksPage navigate by index)
                 Component {
                     EthernetDetailPage {}
                 }
@@ -73,7 +83,6 @@ QtObject {
             }
         },
         Component {
-            // Bluetooth
             StackPage {
                 Component {
                     BluetoothPage {}
@@ -87,7 +96,6 @@ QtObject {
             }
         },
         Component {
-            // Audio
             StackPage {
                 Component {
                     AudioPage {}
@@ -98,35 +106,8 @@ QtObject {
             }
         },
 
-        // System
-        Component {
-            // Updates
-            StackPage {
-                Component {
-                    UpdatesPage {}
-                }
-            }
-        },
-        Component {
-            // Plugins
-            StackPage {
-                Component {
-                    PluginsPage {}
-                }
-            }
-        },
-        Component {
-            // Screen lock
-            StackPage {
-                Component {
-                    IdleLockPage {}
-                }
-            }
-        },
-
         // Shell
         Component {
-            // Panels
             StackPage {
                 Component {
                     PanelsPage {}
@@ -143,12 +124,9 @@ QtObject {
                 Component {
                     SidebarPanel {}
                 }
-                // Upstream utilities panel (sub-page index 5)
                 Component {
                     UtilitiesPanel {}
                 }
-
-                // Taskbar component sub-pages
                 Component {
                     BarWorkspaces {}
                 }
@@ -167,7 +145,16 @@ QtObject {
             }
         },
         Component {
-            // Apps
+            StackPage {
+                Component {
+                    NotificationsPage {}
+                }
+                Component {
+                    FocusTimerPage {}
+                }
+            }
+        },
+        Component {
             StackPage {
                 Component {
                     AppsPage {}
@@ -180,33 +167,46 @@ QtObject {
                 }
             }
         },
+
+        // System
         Component {
-            // Services
             StackPage {
                 Component {
-                    ServicesPage {}
-                }
-                Component {
-                    NotificationsPage {}
+                    IdleLockPage {}
                 }
                 Component {
                     BatteryPage {}
                 }
-                Component {
-                    FocusTimerPage {}
-                }
             }
         },
         Component {
-            // Language & region
             StackPage {
                 Component {
                     LanguageAndRegion {}
                 }
             }
         },
-
-        // About
+        Component {
+            StackPage {
+                Component {
+                    UpdatesPage {}
+                }
+            }
+        },
+        Component {
+            StackPage {
+                Component {
+                    PluginsPage {}
+                }
+            }
+        },
+        Component {
+            StackPage {
+                Component {
+                    AdvancedPage {}
+                }
+            }
+        },
         Component {
             StackPage {
                 Component {

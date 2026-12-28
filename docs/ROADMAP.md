@@ -7,7 +7,8 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
   M (several files), L (needs its own plan in `docs/superpowers/plans/`).
 - "Unconfirmed" means it was reported or suspected, but nobody has reproduced it.
 
-**Suggested order:** U1, S2, then whatever you feel like.
+**Suggested order:** D6 to D9 (small things you see every day), D10, D5 and A1 to A4.
+U1 has a date: 2027-01-11.
 
 ## Overview
 
@@ -16,6 +17,7 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 | **R5** | Uninstall command | Medium | M |
 | **S3** | Make shell-script warnings fail the tests | Low | S |
 | **S4** | Confirm or close the old crash reports | Medium | M |
+| **S5** | Warnings when a settings page closes | Low | S |
 | **P2** | Video thumbnails without starting a player | Medium | M |
 | **P4** | Performance check that catches slowdowns | Medium | M |
 | **P5** | Find where the remaining memory goes | Medium | M |
@@ -25,7 +27,7 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 | **U4** | Smaller upstream features | Medium | S to M each |
 | **F2** | New region picker with drawing tools | High | L |
 | **F3** | Hover-to-open for every panel | Medium | M |
-| **F4** | Services page | Medium | M |
+| **F4** | State and restart button for system services | Medium | M |
 | **F5** | Settings backup and restore | Medium | S |
 | **F6** | Per-plugin settings | Low | L |
 | **F7** | Translations | Medium | L |
@@ -36,14 +38,25 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 | **F16** | Dim windows that are suddenly bright | Medium | M |
 | **F17** | Phone link | Medium | L |
 | **D1** | Settings pages: retry buttons, loading and empty states | Medium | S |
-| **D2** | Settings pages: matching spacing and headers | Low | S |
+| **D2** | Settings: the rest of the layout | Medium | M |
+| **D6** | Dashboard: repeated, cut-off and unnamed parts | High | S |
+| **D7** | Bar popouts: same headings and a settings link | Medium | S |
+| **D8** | Names under the quick toggles | High | S |
+| **D9** | Small layout faults in the other windows | Medium | S |
+| **D10** | Movable cards in the dashboard and utilities | High | L |
 | **D3** | Screenshots in the README | High for visitors | S |
 | **D5** | Names for screen readers | Medium | M |
+| **A1** | Less motion | Medium | S |
+| **A2** | Text size and high contrast | High | M |
+| **A3** | Reorder lists with the keyboard | Low | S |
+| **A4** | Check light mode, two screens and the lock screen | High | M |
 | **C1** | Split the two biggest files | Low | L |
 | **C2** | Remove leftovers from the repo | Low | S |
 | **C3** | License file at the top of the repo | Medium | S |
 | **C4** | Smaller download | Low | S |
 | **C5** | One meaning per component name | Low | M |
+| **C6** | One list of settings pages | Low | M |
+| **C7** | Shared click areas | Low | M |
 
 ## Updates and releases
 
@@ -58,6 +71,9 @@ Not covered: real Wi-Fi, Bluetooth, sound and battery, and what Hyprland itself 
 
 **S3. Shell-script warnings.** `shellcheck` runs, but its warnings are ignored
 (`|| echo "non-blocking"`). Clean them up, then make it blocking.
+
+**S5. Warnings on closing a page.** Going back from a settings page logs about 30 "Binding
+loop" lines. It did so before the settings were sorted anew. Nothing looks wrong on screen.
 
 **S4. Old crash reports (unconfirmed here).** From upstream's tracker, noted in
 June: disabling a monitor (#1584), killing a window with several monitors (#471),
@@ -119,7 +135,7 @@ current grim/slurp/swappy set.
 **F3. Hover-to-open for every panel.** Dashboard, launcher and sidebar can choose
 their hover edge. The utilities panel, volume popup and session menu cannot.
 
-**F4. Services page.** Show the state of sound, Bluetooth, network and the idle
+**F4. System services.** Show the state of sound, Bluetooth, network and the idle
 service, with a restart button for each.
 
 **F5. Settings backup and restore.** Export `shell.json`, the bar layout, the clock
@@ -183,13 +199,31 @@ night. Needs a way to measure brightness without reading the screen all the time
 **F17. Phone link.** Phone notifications, battery and file sharing through KDE Connect.
 Large: pairing, permissions and a page of its own.
 
-## Settings app polish
+## Design
 
 **D1. Retry, loading and empty states.** Network has a retry; Bluetooth has no
 retry when scanning fails.
 
-**D2. Matching layout.** `WallpaperAndStyle.qml` still sets 11 margins by hand and
-`NetworkPage.qml` has no section headers. Audio, Bluetooth and Apps are done.
+**D2. Settings, the rest.** The pages were sorted anew and most texts rewritten. Left:
+the texts on the Notifications page, headings on the Network page, a few wrong corners
+(set by hand with `first`/`last`; working them out in one place would end these mistakes),
+calmer choice rows, long descriptions, and changing the taskbar's edge without a restart.
+
+**D6. Dashboard.** Say "No media" once, show the whole uptime and desktop name, and name
+the usage rings.
+
+**D7. Bar popouts.** Give each the same heading style and an "Open settings" link that
+leads to its own page (`PageRegistry` ids).
+
+**D8. Quick toggles.** They are icons only. A short name below each says what it is
+without waiting for the hint.
+
+**D9. Small faults** seen in the review of 2026-12-28, listed in `TODO.md`.
+
+**D10. Movable cards.** The bar's widgets can already be arranged with `SUPER+SHIFT+E`.
+The same for the cards of the dashboard and utilities panel, and the order of the quick
+toggles. Needs its own plan: one description per card (name, size, component), as
+`WidgetRegistry.js` has for the bar.
 
 **D3. Screenshots.** The README has no pictures. For a desktop project that is the
 first thing a visitor looks for.
@@ -199,6 +233,20 @@ first thing a visitor looks for.
 
 **D5. Screen readers.** Icon buttons have a name and a role (their hint). Next: the other
 shared buttons, switches, sliders and text fields, which covers most screens at once.
+
+An unmerged branch, `fix/stability-batch` (`81545f63`), has this already. It is older than
+the keyboard control and changes the same files, so it needs merging by hand.
+
+**A1. Less motion.** One switch that shortens or removes animations. Eco mode already does
+it through `appearance.anim.durations.scale`; the two must not undo each other.
+
+**A2. Text size and high contrast.** A size setting for all texts, and stronger borders and
+greys. Panels with fixed sizes need checking with large text.
+
+**A3. Reordering.** Lists such as the status icons can only be reordered by dragging.
+
+**A4. Unchecked looks.** The review used dark mode on one screen. Light mode, several
+screens, the lock screen and the page of a connected Bluetooth device were not looked at.
 
 ## Code and repo upkeep
 
@@ -222,6 +270,13 @@ The upstream copy is needed for syncing, but could live on its own branch.
 **C5. Component names.** 12 file names exist in more than one folder, so the import decides which
 one a page gets. That already caused a bug (`Network` in the bar popout). Rename the
 custom ones; leave upstream's alone to keep syncing easy.
+
+**C6. One list of settings pages.** `PageRegistry.qml` (names) and `PageCompRegistry.qml`
+(contents) must have the same order; the search test compares them. One list would be
+simpler, but it must not load the pages before Settings opens.
+
+**C7. Shared click areas.** 38 files use a plain `MouseArea` for clicks. `StateLayer` gives
+the same hover, press and keyboard behaviour everywhere.
 
 ## Decided against
 

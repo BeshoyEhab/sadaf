@@ -29,6 +29,14 @@ Scope {
             root.show();
     }
 
+    Connections {
+        function onShowRequested(): void {
+            root.show();
+        }
+
+        target: Displays
+    }
+
     // One window on the focused screen, not one per screen: this is a
     // single popup, and a per-screen Variants opened a copy on every monitor.
     readonly property ShellScreen targetScreen: Screens.screens.find(s => s.name === Hypr.focusedMonitor?.name) ?? Screens.screens[0] ?? null

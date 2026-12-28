@@ -11,6 +11,7 @@ Singleton {
 
     property string city
     property string loc
+    property bool placeUnknown // The place from the settings was not found
     property var cc
     property list<var> forecast
     property list<var> hourlyForecast
@@ -32,6 +33,7 @@ Singleton {
 
     function reload(): void {
         const configLocation = GlobalConfig.services.weatherLocation;
+        placeUnknown = false;
 
         if (configLocation) {
             if (configLocation.indexOf(",") !== -1 && !isNaN(parseFloat(configLocation.split(",")[0]))) {
@@ -41,15 +43,19 @@ Singleton {
                 fetchCoordsFromCity(configLocation);
             }
         } else if (!loc || timer.elapsed() > 900) {
-            Requests.get("https://ipinfo.io/json", text => {
-                const response = JSON.parse(text);
-                if (response.loc) {
-                    loc = response.loc;
-                    city = response.city ?? "";
-                    timer.restart();
-                }
-            });
+            fetchCoordsFromAddress();
         }
+    }
+
+    function fetchCoordsFromAddress(): void {
+        Requests.get("https://ipinfo.io/json", text => {
+            const response = JSON.parse(text);
+            if (response.loc) {
+                loc = response.loc;
+                city = response.city ?? "";
+                timer.restart();
+            }
+        });
     }
 
     function fixCityName(cityName: string): string {
@@ -144,14 +150,17 @@ Singleton {
         const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=${lang}&format=json`;
 
         Requests.get(url, text => {
+            if (cityName !== GlobalConfig.services.weatherLocation)
+                return; // Changed while we were asking
             const json = JSON.parse(text);
             if (json.results && json.results.length > 0) {
                 const result = json.results[0];
                 loc = result.latitude + "," + result.longitude;
                 city = fixCityName(result.name);
             } else {
-                loc = "";
-                reload();
+                // Not reload(): it would look for the same name again, forever
+                placeUnknown = true;
+                fetchCoordsFromAddress();
             }
         });
     }
@@ -259,6 +268,7 @@ Singleton {
 
     Connections {
         function onWeatherLocationChanged(): void {
+            root.loc = "";
             root.reload();
         }
 

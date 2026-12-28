@@ -34,6 +34,14 @@ Scope {
             root.show();
     }
 
+    Connections {
+        function onShowRequested(): void {
+            root.show();
+        }
+
+        target: KeybindsModel
+    }
+
     // One window on the focused screen. A Variants over Screens.screens used
     // to open one copy of the sheet per monitor.
     readonly property ShellScreen targetScreen: Screens.screens.find(s => s.name === Hypr.focusedMonitor?.name) ?? Screens.screens[0] ?? null

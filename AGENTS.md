@@ -297,7 +297,7 @@ The settings app lives at `shell/modules/nexus/`. Key files:
 
 | File | Purpose |
 |---|---|
-| `PageRegistry.qml` | Defines all 11 top-level pages with labels, icons, descriptions, categories |
+| `PageRegistry.qml` | The top-level pages: id, label, icon, description, category |
 | `PageCompRegistry.qml` | Maps page indices to QML components |
 | `NexusState.qml` | State management (current page, sub-page stack) |
 | `common/NavRow.qml` | Reusable nav row component (icon + label + status + chevron) |
@@ -306,26 +306,18 @@ The settings app lives at `shell/modules/nexus/`. Key files:
 | `common/PageBase.qml` | Base page layout |
 
 ### Pages
-- `pages/WallpaperAndStyle.qml` - Appearance settings
-- `pages/NetworkPage.qml` - Wi-Fi/ethernet
-- `pages/BluetoothPage.qml` - Bluetooth devices
-- `pages/AudioPage.qml` - Volume/audio devices
-- `pages/UpdatesPage.qml` - System updates
-- `pages/PluginsPage.qml` - Plugin management
-- `pages/PanelsPage.qml` - Dashboard, taskbar, launcher, sidebar
-- `pages/AppsPage.qml` - Default apps, favourites
-- `pages/ServicesPage.qml` - Poll intervals, lyrics, GPU
-- `pages/LanguageAndRegion.qml` - Locale, weather, units
-- `pages/AboutPage.qml` - System info, versions
 
-### Sub-pages
-- `pages/panels/` - DashboardPanel, TaskbarPanel, LauncherPanel, SidebarPanel
-- `pages/panels/taskbar/` - BarWorkspaces, BarActiveWindow, BarTray, BarStatusIcons, BarClock
-- `pages/wallandstyle/` - WallpaperSelect, WallpaperCategory, ColourSelect
-- `pages/apps/` - AllApps, AppInfo
-- `pages/audio/` - AppVolumes
-- `pages/bluetooth/` - BtDeviceInfo, BluetoothPairing
-- `pages/services/` - NotificationsPage
+`PageRegistry.qml` (id, label, icon, keywords) and `PageCompRegistry.qml` (components) have the
+same order, checked by `tests/settings_search_rows.py`. The place of a component inside its
+`StackPage` is the number for `nState.openSubPage()`; keep Network's equal to upstream's.
+From outside Settings, name a page by its id (`NexusPopout.page`), never by number.
+
+- There is no "Services" page: a setting goes where someone would look for it. `AdvancedPage`
+  is only for refresh times and hardware overrides.
+- `common/HoverArea.qml` holds the "Opening with the mouse" rows of every panel.
+- To open a window of the shell from Settings, use a signal on its service
+  (`Displays.showRequested`, `KeybindsModel.showRequested`).
+- Write labels for people: no config words, one unit per page, "0 means never".
 
 ### Search, keyboard and text boxes
 

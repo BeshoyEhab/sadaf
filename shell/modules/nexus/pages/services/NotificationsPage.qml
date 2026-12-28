@@ -38,7 +38,6 @@ PageBase {
     readonly property list<string> toastFullscreenValues: ["off", "important", "all"]
 
     title: qsTr("Notifications")
-    isSubPage: true
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -188,5 +187,19 @@ PageBase {
             checked: GlobalConfig.utilities.toasts.nowPlaying
             onToggled: GlobalConfig.utilities.toasts.nowPlaying = checked
         }
+
+        SectionHeader {
+            text: qsTr("Focus")
+        }
+
+        NavRow {
+            first: true
+            last: true
+            icon: "timer"
+            label: qsTr("Focus timer")
+            status: qsTr("Work and break lengths, and silence while working")
+            onClicked: root.nState.openSubPage(1)
+        }
+
     }
 }

@@ -19,8 +19,8 @@ PageBase {
         StepperRow {
             first: true
             // TRANSLATORS: the number of workspaces shown on the bar
-            label: qsTr("Shown")
-            subtext: qsTr("Number of workspaces displayed")
+            label: qsTr("How many")
+            subtext: qsTr("Workspaces shown at once")
             value: Config.bar.workspaces.shown
             from: 1
             to: 20
@@ -29,54 +29,54 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Active indicator")
+            text: qsTr("Mark the current workspace")
             checked: Config.bar.workspaces.activeIndicator
             onToggled: GlobalConfig.bar.workspaces.activeIndicator = checked
         }
 
         ToggleRow {
-            text: qsTr("Active trail")
+            text: qsTr("Trail when switching")
             checked: Config.bar.workspaces.activeTrail
             onToggled: GlobalConfig.bar.workspaces.activeTrail = checked
         }
 
         ToggleRow {
-            text: qsTr("Occupied background")
+            text: qsTr("Mark workspaces with windows")
             checked: Config.bar.workspaces.occupiedBg
             onToggled: GlobalConfig.bar.workspaces.occupiedBg = checked
         }
 
         ToggleRow {
-            text: qsTr("Show unoccupied")
-            subtext: qsTr("Show workspaces that are inactive and empty")
+            text: qsTr("Show empty workspaces")
+            subtext: qsTr("Also those without windows")
             checked: Config.bar.workspaces.showUnoccupied ?? true
             onToggled: GlobalConfig.bar.workspaces.showUnoccupied = checked
         }
 
         ToggleRow {
-            text: qsTr("Show app icon")
-            subtext: qsTr("Show the last focused app icon instead of dots/pacman")
+            text: qsTr("App icons")
+            subtext: qsTr("The last used app instead of a shape")
             checked: Config.bar.workspaces.showAppIcon ?? true
             onToggled: GlobalConfig.bar.workspaces.showAppIcon = checked
         }
 
         ToggleRow {
-            text: qsTr("Show app icon on special")
-            subtext: qsTr("Show app icons in the special workspaces strip")
+            text: qsTr("App icons on special workspaces")
+            subtext: qsTr("In the strip of special workspaces")
             checked: Config.bar.workspaces.showAppIconOnSpecialWorkspaces ?? true
             onToggled: GlobalConfig.bar.workspaces.showAppIconOnSpecialWorkspaces = checked
         }
 
         ToggleRow {
-            text: qsTr("App icon on active")
-            subtext: qsTr("Show the app icon on the focused workspace (otherwise its label)")
+            text: qsTr("App icon on the current workspace")
+            subtext: qsTr("Off: its label")
             checked: Config.bar.workspaces.showAppIconOnActive ?? false
             onToggled: GlobalConfig.bar.workspaces.showAppIconOnActive = checked
         }
 
         SelectRow {
-            label: qsTr("Workspace display")
-            subtext: qsTr("Shapes, text or app icons in the bar")
+            label: qsTr("Look")
+            subtext: qsTr("Shapes, text or app icons")
             menuItems: [
                 MenuItem {
                     text: qsTr("Shapes")
@@ -96,8 +96,8 @@ PageBase {
         }
 
         SelectRow {
-            label: qsTr("Special workspace display")
-            subtext: qsTr("Shapes, text or app icons for the special strip")
+            label: qsTr("Look of special workspaces")
+            subtext: qsTr("Shapes, text or app icons")
             menuItems: [
                 MenuItem {
                     text: qsTr("Shapes")
@@ -117,21 +117,21 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Show windows")
-            subtext: qsTr("Show icons of open windows on each workspace")
+            text: qsTr("Icons of open windows")
+            subtext: qsTr("On each workspace")
             checked: Config.bar.workspaces.showWindows
             onToggled: GlobalConfig.bar.workspaces.showWindows = checked
         }
 
         ToggleRow {
-            text: qsTr("Windows on special workspaces")
+            text: qsTr("Also on special workspaces")
             checked: Config.bar.workspaces.showWindowsOnSpecialWorkspaces
             onToggled: GlobalConfig.bar.workspaces.showWindowsOnSpecialWorkspaces = checked
         }
 
         StepperRow {
             // TRANSLATORS: maximum number of window icons shown per workspace
-            label: qsTr("Max window icons")
+            label: qsTr("Most icons per workspace")
             value: Config.bar.workspaces.maxWindowIcons
             from: 0
             to: 20
@@ -140,8 +140,9 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Workspace preview")
-            subtext: qsTr("Show the window list when right-clicking a workspace")
+            last: true
+            text: qsTr("Window list")
+            subtext: qsTr("Right-click a workspace to see its windows")
             checked: Config.bar.workspaces.workspacePreviewEnabled ?? true
             onToggled: GlobalConfig.bar.workspaces.workspacePreviewEnabled = checked
         }
@@ -152,8 +153,8 @@ PageBase {
 
         TextFieldRow {
             first: true
-            label: qsTr("Default label")
-            subtext: qsTr("Text for empty workspaces (empty = number)")
+            label: qsTr("Empty workspace")
+            subtext: qsTr("Leave empty for its number")
             value: (Config.bar.workspaces.label ?? "").trim()
             placeholderText: "1"
             maximumLength: 3
@@ -162,8 +163,8 @@ PageBase {
         }
 
         TextFieldRow {
-            label: qsTr("Occupied label")
-            subtext: qsTr("Text for workspaces with windows (empty = number)")
+            label: qsTr("Workspace with windows")
+            subtext: qsTr("Leave empty for its number")
             value: (Config.bar.workspaces.occupiedLabel ?? "").trim()
             placeholderText: "󰮯"
             maximumLength: 3
@@ -172,8 +173,8 @@ PageBase {
         }
 
         TextFieldRow {
-            label: qsTr("Active label")
-            subtext: qsTr("Text for the focused workspace (empty = number)")
+            label: qsTr("Current workspace")
+            subtext: qsTr("Leave empty for its number")
             value: (Config.bar.workspaces.activeLabel ?? "").trim()
             placeholderText: "󰮯"
             maximumLength: 3
@@ -183,11 +184,11 @@ PageBase {
 
         SelectRow {
             last: true
-            label: qsTr("Capitalisation")
-            subtext: qsTr("Case for workspace names")
+            label: qsTr("Capital letters")
+            subtext: qsTr("In workspace names")
             menuItems: [
                 MenuItem {
-                    text: qsTr("Preserve")
+                    text: qsTr("As written")
                 },
                 MenuItem {
                     text: qsTr("Uppercase")
@@ -211,15 +212,16 @@ PageBase {
         }
 
         ToggleRow {
-            text: qsTr("Enable overview")
-            subtext: qsTr("Show workspace overview on shortcut press")
+            first: true
+            text: qsTr("Use the overview")
+            subtext: qsTr("All workspaces at once, with Super+Tab")
             checked: Config.bar.workspaces.overviewEnabled
             onToggled: GlobalConfig.bar.workspaces.overviewEnabled = checked
         }
 
         StepperRow {
-            label: qsTr("Overview rows")
-            subtext: qsTr("Number of workspace rows in the overview")
+            label: qsTr("Rows")
+            subtext: qsTr("Workspaces from top to bottom")
             value: Config.bar.workspaces.overviewRows
             from: 1
             to: 4
@@ -228,8 +230,8 @@ PageBase {
         }
 
         StepperRow {
-            label: qsTr("Overview columns")
-            subtext: qsTr("Number of workspace columns in the overview")
+            label: qsTr("Columns")
+            subtext: qsTr("Workspaces from left to right")
             value: Config.bar.workspaces.overviewColumns
             from: 1
             to: 10
@@ -239,8 +241,8 @@ PageBase {
 
         StepperRow {
             last: true
-            label: qsTr("Overview scale")
-            subtext: qsTr("Size of workspace previews (0.1-0.5)")
+            label: qsTr("Size")
+            subtext: qsTr("Size of the previews, from 0.1 to 0.5")
             value: Math.round(Config.bar.workspaces.overviewScale * 100)
             from: 10
             to: 50

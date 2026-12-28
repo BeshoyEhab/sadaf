@@ -18,13 +18,13 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: qsTr("Compact")
+            text: qsTr("Short title")
             checked: Config.bar.activeWindow.compact
             onToggled: GlobalConfig.bar.activeWindow.compact = checked
         }
 
         ToggleRow {
-            text: qsTr("Inverted")
+            text: qsTr("Turn the text around")
             checked: Config.bar.activeWindow.inverted
             onToggled: GlobalConfig.bar.activeWindow.inverted = checked
         }
@@ -38,8 +38,8 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: qsTr("Popout on hover")
-            subtext: qsTr("Show a window details popout when hovering")
+            text: qsTr("Details on hover")
+            subtext: qsTr("Show a preview when the mouse is on it")
             checked: Config.bar.popouts.activeWindow
             onToggled: GlobalConfig.bar.popouts.activeWindow = checked
         }

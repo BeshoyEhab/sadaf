@@ -23,8 +23,18 @@ started from Caelestia Shell 2.0.3.
 - **Settings with the keyboard:** Tab moves between all controls and shows where you are.
   Enter or Space presses, the arrow keys change sliders and numbers, Escape goes back and
   Ctrl+F searches. The display switcher and the shortcut list work the same way.
+- **Weather place:** type your city in Settings → Language & region. Empty finds it automatically.
+- **Settings → Displays:** arrange screens, night light and the brightness step in one place.
+  The list of keyboard shortcuts can be opened from Settings → Panels.
 
 ### Changed
+- **Settings are sorted anew.** The "Services" page is gone: night light is under Displays, volume
+  steps, player and lyrics under Sound, battery and eco mode under Power & lock (was Screen lock),
+  and refresh times under Advanced. Notifications have their own page. The desktop clock, music
+  visualiser and video wallpapers moved from the long Wallpaper & style page to pages of their own.
+- **Plainer words in Settings:** for example "Drag distance" instead of "Drag threshold", idle
+  times all in minutes, and "Top right" instead of "TopRight". Showing the taskbar is one choice:
+  always, on hover or on drag. Your settings keep their values.
 - **New name: Sadaf** (صدف), Arabic for seashell and mother-of-pearl. Folders and commands
   keep their old name, so nothing needs to be set up again.
 - **Logo:** the About page shows your system's logo, and a system without one gets a plain
@@ -49,6 +59,7 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- **Weather:** a place that cannot be found no longer makes the shell ask for it without end.
 - **Search in Settings** finds every setting and page, not only those on the open page, and
   says when nothing matches.
 - **Links in notifications** work without expanding, and hovering shows the real address. Only

@@ -104,7 +104,7 @@ RowLayout {
 
     StyledRect {
         radius: Tokens.rounding.medium
-        color: Colours.palette.m3primary
+        color: Colours.palette.m3secondaryContainer
 
         implicitWidth: implicitHeight
         implicitHeight: upIcon.implicitHeight + Tokens.padding.small
@@ -112,7 +112,7 @@ RowLayout {
         StateLayer {
             id: upState
 
-            color: Colours.palette.m3onPrimary
+            color: Colours.palette.m3onSecondaryContainer
 
             onPressAndHold: timer.start()
             onReleased: timer.stop()
@@ -126,13 +126,13 @@ RowLayout {
 
             anchors.centerIn: parent
             text: "keyboard_arrow_up"
-            color: Colours.palette.m3onPrimary
+            color: Colours.palette.m3onSecondaryContainer
         }
     }
 
     StyledRect {
         radius: Tokens.rounding.medium
-        color: Colours.palette.m3primary
+        color: Colours.palette.m3secondaryContainer
 
         implicitWidth: implicitHeight
         implicitHeight: downIcon.implicitHeight + Tokens.padding.small
@@ -143,7 +143,7 @@ RowLayout {
             tabStop: false // The arrow keys do this in the field
             onClicked: root.stepBy(-1)
 
-            color: Colours.palette.m3onPrimary
+            color: Colours.palette.m3onSecondaryContainer
 
             onPressAndHold: timer.start()
             onReleased: timer.stop()
@@ -154,7 +154,7 @@ RowLayout {
 
             anchors.centerIn: parent
             text: "keyboard_arrow_down"
-            color: Colours.palette.m3onPrimary
+            color: Colours.palette.m3onSecondaryContainer
         }
     }
 

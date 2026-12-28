@@ -19,40 +19,39 @@ PageBase {
             first: true
             icon: "dashboard"
             label: qsTr("Dashboard")
-            status: Config.dashboard.enabled ? qsTr("Enabled") : qsTr("Disabled")
+            status: Config.dashboard.enabled ? qsTr("On") : qsTr("Off")
             onClicked: root.nState.openSubPage(1)
         }
 
         NavRow {
             icon: "dock_to_bottom"
             label: qsTr("Taskbar")
-            status: Config.bar.persistent ? qsTr("Always visible") : Config.bar.showOnHover ? qsTr("Reveal on hover") : qsTr("Reveal on drag")
+            status: Config.bar.persistent ? qsTr("Always visible") : Config.bar.showOnHover ? qsTr("Shows on hover") : qsTr("Shows when dragged")
             onClicked: root.nState.openSubPage(2)
         }
 
         NavRow {
             icon: "apps"
             label: qsTr("Launcher")
-            status: Config.launcher.enabled ? qsTr("Enabled") : qsTr("Disabled")
+            status: Config.launcher.enabled ? qsTr("On") : qsTr("Off")
             onClicked: root.nState.openSubPage(3)
         }
 
         NavRow {
             icon: "dock_to_right"
             label: qsTr("Sidebar")
-            status: Config.sidebar.enabled ? qsTr("Enabled") : qsTr("Disabled")
+            status: Config.sidebar.enabled ? qsTr("On") : qsTr("Off")
             onClicked: root.nState.openSubPage(4)
         }
 
         NavRow {
             icon: "construction"
             label: qsTr("Utilities")
-            status: Config.utilities.enabled ? qsTr("Enabled") : qsTr("Disabled")
+            status: Config.utilities.enabled ? qsTr("On") : qsTr("Off")
             onClicked: root.nState.openSubPage(5)
         }
 
         NavRow {
-            last: true
             icon: "dashboard_customize"
             label: qsTr("Arrange widgets")
             status: qsTr("Drag widgets around the desktop")
@@ -60,6 +59,21 @@ PageBase {
                 root.nState.close();
                 LayoutEditor.toggle();
             }
+        }
+
+        NavRow {
+            last: true
+            icon: "keyboard"
+            label: qsTr("Keyboard shortcuts")
+            status: qsTr("See all of them")
+            onClicked: {
+                root.nState.close();
+                KeybindsModel.showRequested();
+            }
+        }
+
+        SectionHeader {
+            text: qsTr("Fullscreen")
         }
 
         ToggleRow {

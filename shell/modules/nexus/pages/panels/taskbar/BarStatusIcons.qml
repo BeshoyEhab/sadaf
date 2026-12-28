@@ -95,8 +95,8 @@ PageBase {
         ToggleRow {
             first: true
             last: true
-            text: qsTr("Popout on hover")
-            subtext: qsTr("Show a details popout when hovering the status icons")
+            text: qsTr("Details on hover")
+            subtext: qsTr("Open Wi-Fi, sound, battery and others when the mouse is on them")
             checked: Config.bar.popouts.statusIcons
             onToggled: GlobalConfig.bar.popouts.statusIcons = checked
         }

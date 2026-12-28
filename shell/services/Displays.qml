@@ -9,6 +9,8 @@ import "DisplayMath.js" as DMath
 Singleton {
     id: root
 
+    signal showRequested // Settings asks for the window
+
     readonly property string monitorsPath: `${Paths.home}/.config/hypr/monitors.lua`
     readonly property string workspacesPath: `${Paths.home}/.config/hypr/workspaces.lua`
     readonly property string statePath: `${Paths.config}/displays.json`

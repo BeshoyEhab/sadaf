@@ -113,7 +113,7 @@ PageBase {
         StepperRow {
             first: true
             label: qsTr("Low battery warning")
-            subtext: qsTr("Show a warning when battery drops below this level (%)")
+            subtext: qsTr("Battery level in %")
             value: GlobalConfig.general.battery.warningLevel
             from: 5
             to: 50
@@ -124,7 +124,7 @@ PageBase {
         StepperRow {
             last: true
             label: qsTr("Critical battery warning")
-            subtext: qsTr("Show an urgent alert when battery drops below this level (%)")
+            subtext: qsTr("Battery level in %")
             value: GlobalConfig.general.battery.criticalLevel
             from: 1
             to: 30
@@ -133,13 +133,14 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Auto actions")
+            text: qsTr("Before it runs out")
         }
 
         StepperRow {
+            first: true
             last: true
-            label: qsTr("Hibernate level")
-            subtext: qsTr("Automatically hibernate when battery drops below this level (%)")
+            label: qsTr("Hibernate at")
+            subtext: qsTr("Battery level in %. Saves your work to disk and turns off.")
             value: GlobalConfig.general.battery.hibernateLevel
             from: 1
             to: 10

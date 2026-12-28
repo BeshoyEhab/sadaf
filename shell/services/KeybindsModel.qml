@@ -7,6 +7,8 @@ import "Keybinds.js" as Keybinds
 Singleton {
     id: root
 
+    signal showRequested // Settings asks for the window
+
     // Groups shaped by Keybinds.group(): [{ category, binds: [{ combo, action }] }]
     property var groups: []
     // Flat rows for the ListView: headers and binds in display order.

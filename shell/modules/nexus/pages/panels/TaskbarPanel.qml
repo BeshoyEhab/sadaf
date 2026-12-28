@@ -20,6 +20,12 @@ PageBase {
         MenuItem { text: qsTr("Bottom") }
     ]
 
+    readonly property list<MenuItem> showItems: [
+        MenuItem { text: qsTr("Always") },
+        MenuItem { text: qsTr("On hover") },
+        MenuItem { text: qsTr("On drag") }
+    ]
+
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
@@ -32,28 +38,26 @@ PageBase {
             text: qsTr("Behaviour")
         }
 
-        ToggleRow {
+        SelectRow {
             first: true
             last: Config.bar.persistent
-            text: qsTr("Persistent")
-            subtext: qsTr("Keep the bar visible at all times")
-            checked: Config.bar.persistent
-            onToggled: GlobalConfig.bar.persistent = checked
-        }
-
-        ToggleRow {
-            visible: !Config.bar.persistent
-            text: qsTr("Show on hover")
-            subtext: qsTr("Reveal the bar when the cursor reaches the screen edge")
-            checked: Config.bar.showOnHover
-            onToggled: GlobalConfig.bar.showOnHover = checked
+            label: qsTr("Show the taskbar")
+            subtext: Config.bar.persistent ? qsTr("Always visible") : Config.bar.showOnHover ? qsTr("When the mouse reaches the screen edge") : qsTr("When dragged from the screen edge")
+            menuItems: root.showItems
+            active: root.showItems[Config.bar.persistent ? 0 : Config.bar.showOnHover ? 1 : 2]
+            onSelected: item => {
+                const choice = root.showItems.indexOf(item);
+                GlobalConfig.bar.persistent = choice === 0;
+                if (choice > 0)
+                    GlobalConfig.bar.showOnHover = choice === 1;
+            }
         }
 
         StepperRow {
             visible: !Config.bar.persistent
             last: true
-            label: qsTr("Drag threshold")
-            subtext: qsTr("Pixels dragged before the bar reveals")
+            label: qsTr("Drag distance")
+            subtext: qsTr("Pixels to drag from the edge before it shows")
             value: Config.bar.dragThreshold
             from: 0
             to: 200
@@ -78,7 +82,7 @@ PageBase {
 
         // Components
         SectionHeader {
-            text: qsTr("Components")
+            text: qsTr("Parts")
         }
 
         NavRow {
@@ -92,7 +96,7 @@ PageBase {
         NavRow {
             icon: "web_asset"
             label: qsTr("Active window")
-            status: qsTr("Title display, popout")
+            status: qsTr("Title and preview")
             onClicked: root.nState.openSubPage(7)
         }
 
@@ -106,7 +110,7 @@ PageBase {
         NavRow {
             icon: "signal_cellular_alt"
             label: qsTr("Status icons")
-            status: qsTr("Visible indicators")
+            status: qsTr("Which icons to show")
             onClicked: root.nState.openSubPage(9)
         }
 
@@ -120,7 +124,7 @@ PageBase {
 
         // Scroll actions
         SectionHeader {
-            text: qsTr("Scroll actions")
+            text: qsTr("Scrolling on the taskbar")
         }
 
         ToggleRow {
