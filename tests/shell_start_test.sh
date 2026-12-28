@@ -164,7 +164,8 @@ for d in "${drawers[@]}"; do
         ipc testSearch type "" >/dev/null
     fi
     if [[ "$d" == session ]]; then
-        echo "1223 168" >&7; sleep 1.2; echo "600 360" >&7
+        # Log out: the second tile, under the picture
+        echo "1223 264" >&7; sleep 1.2; echo "600 360" >&7
         grep -q 'HINT Log out' "$T/log" || { echo "  FAIL no hint when the mouse rests on a button"; FAIL=1; }
     fi
     ipc drawers toggle "$d" >/dev/null; sleep 0.2; check "panel: $d"
