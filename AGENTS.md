@@ -367,6 +367,7 @@ symlinks and the Nexus Updates page keep working unchanged.
 | `./install.sh --update` | Update deployed configs (auto-detects installed sections) |
 | `./install.sh --check` | Read-only status (`REPO_DIR`/`BRANCH`/`AHEAD`/`BEHIND`/`DIRTY`/`PLUGINS_STALE`); exit 0 = up to date, 1 = updates, 2 = could not tell (offline, detached HEAD; prints `ERROR=`) |
 | `./install.sh --build` | Rebuild + install the C++ plugin only |
+| `./install.sh --rollback` | Undo the last update from its journal in `~/.local/state/caelestia/rollback/` (last 3 kept). **Every new write or delete of a user file in `install.sh` must call `journal_file` first**, or rollback misses it |
 | `./install.sh --rebuild-quickshell` | Rebuild Quickshell only (the AUR package when a helper exists, else from source) |
 
 Shared flags (apply to any command): `--on-conflict ask|replace|keep|backup|new`,

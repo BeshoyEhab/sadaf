@@ -7,7 +7,7 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ORIG_ARGS=("$@")       # replayed when an update pulls a newer installer
 
 # ── Options ───────────────────────────────────────────────────────────────────
-MODE=""                # install | update | check | build | menu ("" → resolve later)
+MODE=""                # install | update | check | build | rollback | menu ("" → resolve later)
 ON_CONFLICT="ask"
 ON_CONFLICT_USER=false # true when --on-conflict was passed
 BACKUP=false
@@ -33,6 +33,8 @@ Commands (default with no command + no flags: interactive menu):
   ${CYAN}--check${NC}     Read-only status (prints REPO_DIR/BRANCH/AHEAD/BEHIND/DIRTY/PLUGINS_STALE;
                  exit 0 = up to date, 1 = updates, 2 = error)
   ${CYAN}--build${NC}     Rebuild + install the C++ plugin only
+  ${CYAN}--rollback${NC}  Undo the last update (the last 3 are kept); files you edited
+                 since then are left alone
 
 Options:
   ${CYAN}--on-conflict${NC} <m>  ask (default) | replace | keep | backup | new
@@ -62,6 +64,7 @@ parse_args() {
             --update)            MODE="update"; cmd_seen=true; shift ;;
             --check)             MODE="check"; cmd_seen=true; shift ;;
             --build)             BUILD_CMD=true; if [[ "$cmd_seen" == false ]]; then MODE="build"; fi; cmd_seen=true; shift ;;
+            --rollback)          MODE="rollback"; cmd_seen=true; shift ;;
             --on-conflict)       [[ $# -ge 2 ]] || usage_err "--on-conflict needs a value: ask|replace|keep|backup|new"
                                  ON_CONFLICT="$2"; ON_CONFLICT_USER=true; flag_seen=true; shift 2 ;;
             --on-conflict=*)     ON_CONFLICT="${1#*=}"; ON_CONFLICT_USER=true; flag_seen=true; shift ;;
@@ -438,6 +441,7 @@ handle_conflict() {
         replace|take)
             bak=$(_backup_path "$home_file")
             cp -p "$home_file" "$bak"
+            journal_file "$home_file" "$repo_file"
             cp -p "$repo_file" "$home_file"
             CONFLICT_WROTE=true
             STAT_TAKEN=$((STAT_TAKEN + 1))
@@ -447,6 +451,7 @@ handle_conflict() {
             STAT_KEPT=$((STAT_KEPT + 1)) ;;
         backup)
             dir=$(dirname "$home_file"); base=$(basename "$home_file")
+            journal_file "$home_file" "$repo_file"
             mv "$home_file" "${dir}/${base}.old"
             cp -p "$repo_file" "$home_file"
             CONFLICT_WROTE=true
@@ -613,6 +618,7 @@ deploy_files() {
             continue
         fi
         mkdir -p "$(dirname "$target")"
+        journal_file "$target" "$src/$rel"
         cp -p "$src/$rel" "$target"
         DEPLOYED_WRITTEN+=("$rel")
         STAT_ADDED=$((STAT_ADDED + 1))
@@ -629,6 +635,7 @@ deploy_files() {
             continue
         fi
         mkdir -p "$(dirname "$target")"
+        journal_file "$target" "$src/$rel"
         cp -p "$src/$rel" "$target"
         DEPLOYED_WRITTEN+=("$rel")
         STAT_UPDATED=$((STAT_UPDATED + 1))
@@ -650,6 +657,166 @@ deploy_files() {
         SETTLED_HASH["$rel"]=$(_file_hash "$src/$rel")
     done
     return 0
+}
+
+# ── Rollback journal ─────────────────────────────────────────────────────────
+# Before an update changes, adds or deletes a file, the old copy goes to
+#   $ROLLBACK_ROOT/<time>/files/<absolute path>
+# and one "state<TAB>sha256 after<TAB>path" line to the journal there, where
+# state is old (had a copy) or new, and "-" stands for "deleted". The hash is
+# how --rollback tells our file from one you edited since. Files in /etc and
+# packages are not covered.
+ROLLBACK_ROOT="${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/rollback"
+ROLLBACK_KEEP=3
+PLUGIN_DIR="${PLUGIN_DIR:-/usr/lib/qt6/qml}"
+JOURNAL_DIR=""
+declare -gA JOURNALED=()   # targets already saved in this run
+
+journal_begin() {
+    [[ "$DRY_RUN" == true || -n "$JOURNAL_DIR" ]] && return 0
+    local dir
+    dir="$ROLLBACK_ROOT/$(date +%Y%m%d-%H%M%S-%3N)"
+    mkdir -p "$dir/files" || { warn "Cannot write $ROLLBACK_ROOT; this run cannot be rolled back."; return 0; }
+    JOURNAL_DIR="$dir"
+    JOURNALED=()
+}
+
+# Call right before writing. $1 = target, $2 = file that will be put there
+# (omit when the target is about to be deleted).
+journal_file() {
+    [[ -n "$JOURNAL_DIR" ]] || return 0
+    local target="$1" after="-" state="new" copy="$JOURNAL_DIR/files$1"
+    [[ -n "${2:-}" ]] && after=$(_file_hash "$2")
+    if [[ -f "$target" ]]; then
+        state="old"
+        # Written twice in one run: the first copy is the one to go back to.
+        if [[ -z "${JOURNALED[$target]:-}" ]]; then
+            mkdir -p "$(dirname "$copy")"
+            cp -p "$target" "$copy"
+        fi
+    fi
+    JOURNALED["$target"]=1
+    printf '%s\t%s\t%s\n' "$state" "$after" "$target" >> "$JOURNAL_DIR/journal"
+}
+
+journal_plugin() {
+    [[ -n "$JOURNAL_DIR" && ! -e "$JOURNAL_DIR/plugin.tar.gz" ]] || return 0
+    local mods=() m
+    for m in Caelestia M3Shapes; do [[ -d "$PLUGIN_DIR/$m" ]] && mods+=("$m"); done
+    [[ "${#mods[@]}" -gt 0 ]] || return 0
+    if ! tar -C "$PLUGIN_DIR" -czf "$JOURNAL_DIR/plugin.tar.gz" "${mods[@]}" 2>/dev/null; then
+        rm -f "$JOURNAL_DIR/plugin.tar.gz"
+        warn "Could not save the installed plugin; it cannot be rolled back."
+    fi
+}
+
+# Newest first; runs that changed nothing are not listed.
+_journals() {
+    local d
+    for d in "$ROLLBACK_ROOT"/*/; do
+        [[ -s "$d/journal" || -s "$d/plugin.tar.gz" ]] && echo "${d%/}"
+    done | sort -r
+}
+
+journal_finish() {
+    [[ -n "$JOURNAL_DIR" ]] || return 0
+    [[ -s "$JOURNAL_DIR/journal" || -s "$JOURNAL_DIR/plugin.tar.gz" ]] || rm -rf "$JOURNAL_DIR"
+    JOURNAL_DIR=""
+    local old
+    while IFS= read -r old; do rm -rf "$old"; done < <(_journals | tail -n +$((ROLLBACK_KEEP + 1)))
+}
+
+cmd_rollback() {
+    local dir
+    dir=$(_journals | head -n 1)
+    if [[ -z "$dir" ]]; then
+        warn "There is no update to roll back."
+        return 1
+    fi
+
+    # Several lines for one path: the first knows whether it existed, the
+    # last knows what the update left there.
+    local -A state=() after=()
+    local -a paths=()
+    local s h p
+    if [[ -f "$dir/journal" ]]; then
+        while IFS=$'\t' read -r s h p; do
+            [[ -n "$p" ]] || continue
+            [[ -n "${state[$p]:-}" ]] || { state["$p"]="$s"; paths+=("$p"); }
+            after["$p"]="$h"
+        done < "$dir/journal"
+    fi
+
+    local name; name=$(basename "$dir")
+    echo "Roll back the update of ${name:0:4}-${name:4:2}-${name:6:2} ${name:9:2}:${name:11:2}"
+    [[ -s "$dir/version" ]] && echo "  Version: $(<"$dir/version")"
+    echo "  Files:   ${#paths[@]}$([[ -f "$dir/plugin.tar.gz" ]] && echo ", and the plugin (needs your password)")"
+    if [[ "$DRY_RUN" != true && "$NON_INTERACTIVE" != true ]]; then
+        has_tty || err "No terminal to confirm on; add --non-interactive."
+        local answer
+        read -r -p "  Continue? [y/N] " answer </dev/tty || answer=""
+        [[ "${answer,,}" == y* ]] || { echo "Nothing was changed."; return 0; }
+    fi
+
+    # The plugin first: it can fail or be cancelled, and then nothing changed.
+    if [[ -f "$dir/plugin.tar.gz" ]]; then
+        if [[ "$DRY_RUN" == true ]]; then
+            echo -e "  ${BLUE}[dry-run]${NC} Would restore the plugin in $PLUGIN_DIR"
+        else
+            # shellcheck disable=SC2016  # expanded by the root shell
+            sudo sh -c '
+                set -e
+                tmp=$(mktemp -d "$2/.caelestia-rollback.XXXXXX")
+                trap "rm -rf \"$tmp\"" EXIT
+                tar -C "$tmp" --no-same-owner -xzf "$1"
+                for m in Caelestia M3Shapes; do
+                    [ -d "$tmp/$m" ] || continue
+                    chmod -R a+rX "$tmp/$m"
+                    rm -rf "${2:?}/$m"
+                    mv "$tmp/$m" "$2/$m"
+                done' sh "$dir/plugin.tar.gz" "$PLUGIN_DIR" \
+                || err "The plugin was not restored; no config was changed."
+            # Otherwise the next update would think the newer one is installed.
+            rm -f "$REPO_DIR/build/.plugin_build_stamp" "$dir/plugin.tar.gz"
+        fi
+    fi
+
+    local now restored=0 kept=0
+    for p in ${paths[@]+"${paths[@]}"}; do
+        now="-"
+        [[ -e "$p" ]] && now=$(_file_hash "$p")
+        # Already back, e.g. from a rollback that was interrupted.
+        if [[ "${state[$p]}" == old ]] && cmp -s "$dir/files$p" "$p"; then continue; fi
+        [[ "${state[$p]}" == new && "$now" == "-" ]] && continue
+        if [[ "$now" != "${after[$p]}" ]]; then
+            warn "Keeping $p: it changed after the update."
+            kept=$((kept + 1))
+            continue
+        fi
+        if [[ "$DRY_RUN" == true ]]; then
+            if [[ "${state[$p]}" == old ]]; then
+                echo -e "  ${BLUE}[dry-run]${NC} Would restore: $p"
+            else
+                echo -e "  ${BLUE}[dry-run]${NC} Would remove: $p"
+            fi
+            continue
+        fi
+        if [[ "${state[$p]}" == old ]]; then
+            mkdir -p "$(dirname "$p")"
+            cp -p "$dir/files$p" "$p"
+        else
+            rm -f "$p"
+        fi
+        restored=$((restored + 1))
+    done
+    [[ "$DRY_RUN" == true ]] && return 0
+
+    rm -rf "$dir"
+    if command -v hyprctl &>/dev/null && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+        hyprctl reload &>/dev/null || true
+    fi
+    log "Rolled back: $restored files restored, $kept kept."
+    log "Restart the shell to use it (./restart.sh). The next --update brings the new version back."
 }
 
 # ── Deploy manifest: enables safe pruning of repo-deleted files ─────────────
@@ -732,6 +899,11 @@ manifest_finish() {
     if [[ -n "$MANIFEST_PRIOR" && -f "$MANIFEST_PRIOR" ]]; then
         prune_stale "$dst" "$MANIFEST_PRIOR" "$tmp_manifest"
     fi
+    if cmp -s "$tmp_manifest" "$dst/.deploy-manifest"; then
+        rm -f "$tmp_manifest"
+        return 0
+    fi
+    journal_file "$dst/.deploy-manifest" "$tmp_manifest"
     mv "$tmp_manifest" "$dst/.deploy-manifest"
 }
 
@@ -762,6 +934,7 @@ prune_stale() {
         if [[ "$DRY_RUN" == true ]]; then
             echo -e "  ${BLUE}[dry-run]${NC} Would prune: $target"
         else
+            journal_file "$target"
             rm -f "$target"
             log "Pruned stale: $target"
         fi
@@ -1344,7 +1517,8 @@ build_plugin() {
     }
 
     log "Installing plugin..."
-    local install_dir="/usr/lib/qt6/qml"
+    local install_dir="$PLUGIN_DIR"
+    journal_plugin
     # One root command, so the desktop asks for the password once, and
     # cancelling it stops here. The plugin loader searches ../lib, so the tree
     # must stay readable for the user; cmake --install can leave 750 dirs.
@@ -1358,6 +1532,7 @@ build_plugin() {
             chmod -R a+rX "$3/M3Shapes"
         fi' sh "$build_dir" "$build_dir/_deps/m3shapes_external-build" "$install_dir" || {
         warn "Plugin install failed or was cancelled."
+        [[ -n "$JOURNAL_DIR" ]] && rm -f "$JOURNAL_DIR/plugin.tar.gz"
         return 1
     }
     prune_shadowed_backing_libs "$install_dir"
@@ -1395,7 +1570,9 @@ cmd_build() {
         exit 1
     fi
     ensure_sudo
+    journal_begin
     build_plugin
+    journal_finish
     if [[ "$REBUILD_QS" == true ]]; then rebuild_quickshell; fi
 }
 
@@ -1575,6 +1752,7 @@ ensure_sudo() {
 
 # Everything after the core packages, for the sections that are switched on.
 install_sections() {
+    journal_begin
     [[ "${SEL[hyprland]}" == 1 ]] && deploy_hyprland
     [[ "${SEL[shell_extras]}" == 1 ]] && deploy_shell_extras
     if [[ "${SEL[quickshell]}" == 1 ]]; then
@@ -1585,6 +1763,7 @@ install_sections() {
         fi
         deploy_quickshell
     fi
+    journal_finish
     if [[ "$NO_INSTALL" != true ]]; then
         if [[ "$REBUILD_QS" == true ]]; then
             rebuild_quickshell || warn "Quickshell was not rebuilt."
@@ -1621,6 +1800,10 @@ cmd_update() {
     # --dry-run promises "change nothing": never touch the host repo's git state.
     [[ "$DRY_RUN" != true ]] && git_pull_latest
     [[ "$BACKUP" == true ]] && backup_targets
+    journal_begin
+    if [[ -n "$JOURNAL_DIR" ]]; then
+        git -C "$REPO_DIR" log -1 --format='%h %s' > "$JOURNAL_DIR/version" 2>/dev/null || true
+    fi
 
     # User-passed --no-install also skips the plugin build (show_usage's
     # "skip packages + plugin build" contract); otherwise rebuild-if-changed.
@@ -1643,6 +1826,7 @@ cmd_update() {
     [[ "$SECTION_QUICKSHELL" == true ]] && deploy_quickshell
     NO_INSTALL=$saved_no_install
     UPDATE_QUIET=$saved_update_quiet
+    journal_finish
 
     if [[ "$REBUILD_QS" == true ]]; then
         rebuild_quickshell || warn "Quickshell was not rebuilt."
@@ -1658,7 +1842,7 @@ cmd_update() {
     if [[ "$(stat -c %y "$stamp" 2>/dev/null || true)" != "$stamp_before" ]]; then
         log "The plugin was rebuilt: restart the shell to load it (./restart.sh)."
     fi
-    log "Update complete!"
+    log "Update complete! (undo: ./install.sh --rollback)"
 }
 
 cmd_install_interactive() {
@@ -1734,7 +1918,8 @@ show_top_menu() {
         c_yellow "  [2] Update   - refresh deployed configs"
         c_yellow "  [3] Check    - read-only repo status"
         c_yellow "  [4] Build    - rebuild the C++ plugin"
-        c_yellow "  [5] Quit"
+        c_yellow "  [5] Rollback - undo the last update"
+        c_yellow "  [6] Quit"
         echo ""
         local choice
         read -r -p "  → " choice || exit 0
@@ -1743,7 +1928,8 @@ show_top_menu() {
             2|u|U) MODE="update"; return 0 ;;
             3|c|C) MODE="check"; return 0 ;;
             4|b|B) MODE="build"; return 0 ;;
-            5|q|Q) c_yellow "Cancelled."; exit 0 ;;
+            5|r|R) MODE="rollback"; return 0 ;;
+            6|q|Q) c_yellow "Cancelled."; exit 0 ;;
             *) warn "Invalid choice: $choice" ;;
         esac
     done
@@ -1774,6 +1960,7 @@ case "$MODE" in
         ;;
     update)  cmd_update ;;
     build)   cmd_build ;;
+    rollback) cmd_rollback; exit $? ;;
     quickshell) rebuild_quickshell ;;
 esac
 exit 0

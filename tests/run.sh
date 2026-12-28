@@ -107,6 +107,7 @@ test_suite "workspace_keys_test" "tests/workspace_keys_test.sh"
 test_suite "qml_log_errors_test" "tests/qml_log_errors_test.sh"
 test_suite_sandboxed "setup_scripts_test" "tests/setup_scripts_test.sh"
 test_suite_sandboxed "e2e_deploy_test" "tests/e2e_deploy_test.sh"
+test_suite_sandboxed "rollback_test" "tests/rollback_test.sh"
 
 echo ""
 echo "═══════════════════════════════════════════"
