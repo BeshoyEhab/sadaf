@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Io
 import Caelestia.Config
 import qs.components
 import qs.components.controls
@@ -12,88 +11,61 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: qsTr("Plugins")
-
-    property var pluginStates: ({})
-    property bool checking: true
-
-    readonly property list<var> plugins: [
+    // Tools that keep running in the background
+    readonly property list<var> background: [
         {
+            id: "copyq",
             name: "CopyQ",
             description: qsTr("Clipboard history manager"),
-            icon: "content_paste",
-            binaryName: "copyq",
-            processName: "copyq"
+            icon: "content_paste"
         },
         {
-            name: "Emote",
-            description: qsTr("Emoji picker"),
-            icon: "mood",
-            binaryName: "emote",
-            processName: "emote"
-        },
-        {
+            id: "pypr",
             name: "Pyprland",
             description: qsTr("Scratchpads, magnifier, corner helpers"),
             icon: "widgets",
-            binaryName: "pypr",
-            processName: "pypr"
+            aur: true
         },
         {
+            id: "wayscriber",
             name: "Wayscriber",
             description: qsTr("Screen laser annotation tool"),
             icon: "draw",
-            binaryName: "wayscriber",
-            processName: "wayscriber"
+            aur: true
         },
         {
+            id: "hyprland-per-window-layout",
             name: "Hyprland Per-Window Layout",
             description: qsTr("Automatic keyboard layout per window"),
             icon: "keyboard",
-            binaryName: "hyprland-per-window-layout",
-            processName: "hyprland-per-window-layout"
+            aur: true
         },
         {
+            id: "easyeffects",
             name: "EasyEffects",
             description: qsTr("Audio effects and equalizer"),
-            icon: "graphic_eq",
-            binaryName: "easyeffects",
-            processName: "easyeffects"
-        },
-        {
-            name: "Tesseract OCR",
-            description: qsTr("Optical character recognition from screenshots"),
-            icon: "document_scanner",
-            binaryName: "tesseract",
-            processName: "tesseract"
+            icon: "graphic_eq"
         }
     ]
 
-    function getStatusCheckCommand() {
-        let cmd = "";
-        for (let i = 0; i < plugins.length; i++) {
-            let p = plugins[i];
-            let bin = p.binaryName;
-            let proc = p.processName;
-            let procTrunc = proc.substring(0, 15);
-            cmd += `${bin}:${procTrunc} `;
+    // Tools that only open when their shortcut is pressed
+    readonly property list<var> onDemand: [
+        {
+            id: "emote",
+            name: "Emote",
+            description: qsTr("Emoji picker"),
+            icon: "mood",
+            aur: true
+        },
+        {
+            id: "tesseract",
+            name: "Tesseract OCR",
+            description: qsTr("Optical character recognition from screenshots"),
+            icon: "document_scanner"
         }
-        return `for pair in ${cmd.trim()}; do
-            bin="\${pair%%:*}"
-            proc="\${pair#*:}"
-            if which "$bin" >/dev/null 2>&1; then
-                if [ "$bin" = "tesseract" ]; then
-                    echo "$bin:installed"
-                elif pgrep -x "$proc" >/dev/null 2>&1; then
-                    echo "$bin:activated"
-                else
-                    echo "$bin:installed"
-                fi
-            else
-                echo "$bin:not_found"
-            fi
-        done`;
-    }
+    ]
+
+    title: qsTr("Plugins")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -101,116 +73,171 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        Process {
-            id: checker
+        Timer {
+            interval: 5000
+            repeat: true
             running: true
-            command: ["sh", "-c", root.getStatusCheckCommand()]
-            stdout: StdioCollector {
-                onStreamFinished: {
-                    let lines = text.split("\n");
-                    let newStates = {};
-                    for (let i = 0; i < lines.length; i++) {
-                        let line = lines[i].trim();
-                        if (!line) continue;
-                        let parts = line.split(":");
-                        if (parts.length === 2) {
-                            newStates[parts[0]] = parts[1];
-                        }
-                    }
-                    root.pluginStates = newStates;
-                    root.checking = false;
-                }
-            }
+            triggeredOnStart: true
+            onTriggered: Plugins.refresh()
         }
 
         SectionHeader {
             first: true
-            text: qsTr("Plugins")
-        }
-
-        StyledText {
-            Layout.fillWidth: true
-            visible: root.checking
-            text: qsTr("Checking plugins…")
-            color: Colours.palette.m3outline
-            font: Tokens.font.label.small
+            text: qsTr("Running in the background")
         }
 
         Repeater {
-            model: root.plugins
+            model: root.background
 
-            ConnectedRect {
-                id: pluginRow
-                Layout.fillWidth: true
-                implicitHeight: pluginLayout.implicitHeight + pluginLayout.anchors.margins * 2
+            PluginRow {
                 first: index === 0
-                last: index === root.plugins.length - 1
-
-                required property var modelData
-                required property int index
-
-                readonly property string state: {
-                    if (Object.keys(root.pluginStates).length === 0)
-                        return "installed";
-                    return root.pluginStates[modelData.binaryName] || "not_found";
-                }
-                readonly property bool isNotFound: state === "not_found"
-                readonly property bool isActivated: state === "activated"
-
-                RowLayout {
-                    id: pluginLayout
-
-                    anchors.fill: parent
-                    anchors.margins: Tokens.padding.medium
-                    anchors.leftMargin: Tokens.padding.largeIncreased
-                    anchors.rightMargin: Tokens.padding.largeIncreased
-                    spacing: Tokens.spacing.medium
-
-                    MaterialIcon {
-                        text: modelData.icon
-                        color: !pluginRow.isNotFound ? Colours.palette.m3onSurfaceVariant : Colours.palette.m3outline
-                        fontStyle: Tokens.font.icon.medium
-                    }
-
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 0
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: modelData.name
-                            font: Tokens.font.body.small
-                            color: !pluginRow.isNotFound ? Colours.palette.m3onSurface : Colours.palette.m3outline
-                            elide: Text.ElideRight
-                        }
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: pluginRow.isNotFound ? qsTr("Not installed") : modelData.description
-                            color: pluginRow.isNotFound ? Colours.palette.m3error : Colours.palette.m3outline
-                            font: Tokens.font.label.small
-                            elide: Text.ElideRight
-                        }
-                    }
-
-                    MaterialIcon {
-                        text: pluginRow.isNotFound ? "info" : (pluginRow.isActivated ? "check_circle" : "check_circle_outline")
-                        color: pluginRow.isNotFound ? Colours.palette.m3error : (pluginRow.isActivated ? Colours.palette.m3primary : Colours.palette.m3outline)
-                        fontStyle: Tokens.font.icon.medium
-                    }
-                }
+                last: index === root.background.length - 1
             }
         }
 
         SectionHeader {
-            text: qsTr("Install new plugins")
+            text: qsTr("Opened with a shortcut")
         }
 
-        InfoRow {
-            first: true
-            last: true
-            label: qsTr("Additional plugins can be installed via the terminal.")
-            value: qsTr("./install.sh")
+        Repeater {
+            model: root.onDemand
+
+            PluginRow {
+                first: index === 0
+                last: index === root.onDemand.length - 1
+            }
+        }
+    }
+
+    component PluginRow: ConnectedRect {
+        id: row
+
+        required property var modelData
+        required property int index
+
+        readonly property var info: Plugins.states[modelData.id] ?? null
+        readonly property string status: info?.state ?? ""
+        readonly property string login: info?.login ?? "off"
+        readonly property bool startsElsewhere: login.startsWith("own:")
+        readonly property bool needsInstall: status === "missing" || status === "broken"
+        readonly property bool canRun: status === "running" || status === "stopped"
+        readonly property bool busy: Plugins.busyId === modelData.id
+        readonly property string error: Plugins.errors[modelData.id] ?? ""
+        readonly property bool isBad: !busy && (error !== "" || status === "broken")
+
+        readonly property string statusText: {
+            if (busy) {
+                switch (Plugins.busyAction) {
+                case "start":
+                    return qsTr("Starting…");
+                case "stop":
+                    return qsTr("Stopping…");
+                case "install":
+                    return qsTr("Installing…");
+                case "install-aur":
+                    return qsTr("Continue in the terminal window");
+                }
+            }
+            if (error)
+                return error;
+            switch (status) {
+            case "missing":
+                return qsTr("Not installed");
+            case "broken":
+                return qsTr("Installed, but cannot run. Reinstall it to fix this.");
+            case "running":
+                return startsElsewhere ? qsTr("Running • started by your %1").arg(login.slice(4)) : qsTr("Running");
+            case "stopped":
+                return startsElsewhere ? qsTr("Not running, although your %1 starts it").arg(login.slice(4)) : qsTr("Not running");
+            case "ready":
+                return qsTr("Ready");
+            }
+            return qsTr("Checking…");
+        }
+
+        Layout.fillWidth: true
+        implicitHeight: layout.implicitHeight + layout.anchors.margins * 2
+
+        RowLayout {
+            id: layout
+
+            anchors.fill: parent
+            anchors.margins: Tokens.padding.medium
+            anchors.leftMargin: Tokens.padding.largeIncreased
+            anchors.rightMargin: Tokens.padding.largeIncreased
+            spacing: Tokens.spacing.medium
+
+            MaterialIcon {
+                text: row.modelData.icon
+                color: row.needsInstall ? Colours.palette.m3outline : Colours.palette.m3onSurfaceVariant
+                fontStyle: Tokens.font.icon.medium
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: row.modelData.name
+                    font: Tokens.font.body.small
+                    elide: Text.ElideRight
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: row.modelData.description
+                    color: Colours.palette.m3outline
+                    font: Tokens.font.label.small
+                    elide: Text.ElideRight
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: row.statusText
+                    textFormat: Text.PlainText
+                    color: row.isBad ? Colours.palette.m3error : row.status === "running" ? Colours.palette.m3primary : Colours.palette.m3outline
+                    font: Tokens.font.label.small
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 3
+                    elide: Text.ElideRight
+                }
+            }
+
+            TextButton {
+                visible: row.canRun && !row.startsElsewhere
+                isRound: true
+                isToggle: true
+                type: TextButton.Tonal
+                horizontalPadding: Tokens.padding.large
+                text: row.login === "on" ? qsTr("Starts at login") : qsTr("Start at login")
+                checked: row.login === "on"
+                disabled: Plugins.busyId !== ""
+                onClicked: Plugins.run("login", row.modelData.id, row.login === "on" ? "off" : "on")
+            }
+
+            StyledSwitch {
+                id: runSwitch
+
+                visible: row.canRun
+                cLayer: 2
+                checked: row.status === "running"
+                disabled: Plugins.busyId !== ""
+                onToggled: {
+                    Plugins.run(checked ? "start" : "stop", row.modelData.id, "");
+                    // Show what is, not what was asked for: starting can fail
+                    checked = Qt.binding(() => row.busy ? Plugins.busyAction === "start" : row.status === "running");
+                }
+            }
+
+            TextButton {
+                visible: row.needsInstall
+                isRound: true
+                horizontalPadding: Tokens.padding.large
+                text: row.status === "broken" ? qsTr("Reinstall") : qsTr("Install")
+                disabled: Plugins.busyId !== ""
+                onClicked: Plugins.run(row.modelData.aur ? "install-aur" : "install", row.modelData.id, "")
+            }
         }
     }
 }

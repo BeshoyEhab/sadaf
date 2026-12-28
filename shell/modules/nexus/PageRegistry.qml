@@ -59,7 +59,7 @@ QtObject {
             icon: "extension",
             description: qsTr("Manage plugins"),
             category: "system",
-            keywords: "plugin extension install"
+            keywords: "plugin extension install start stop login autostart copyq emote pyprland wayscriber easyeffects tesseract"
         },
         {
             label: qsTr("Screen lock"),

@@ -309,6 +309,10 @@ The settings app lives at `shell/modules/nexus/`. Key files:
 - `pages/bluetooth/` - BtDeviceInfo, BluetoothPairing
 - `pages/services/` - NotificationsPage
 
+### Plugins page
+
+`shell/scripts/plugins.sh` does the work (status, start, stop, login, install), `shell/services/Plugins.qml` runs it, `pages/PluginsPage.qml` only shows it. The service owns the process so closing the page cannot cut an installation short. "Start at login" is a list in `~/.config/caelestia/plugins-login` that Hyprland's `execs.lua` starts once per login; XDG autostart is not used because its systemd target is not active in this session. Tools already started by the user's `custom/execs.lua` are reported, never edited. AUR packages go through a terminal, never through `pkexec`.
+
 ## QML Conventions
 
 ### Colour tokens

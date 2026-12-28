@@ -6,7 +6,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 
 ## Do next
 - [ ] **U1** Next upstream sync plan, **due by 2027-01-11**
-- [ ] **F1** Plugins page: start/stop, start at login, install
 
 ## Updates and releases
 - [ ] **R2** List what an update contains before installing it
@@ -45,7 +44,7 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 - [ ] **F3** Hover-to-open for utilities, volume popup and session menu
 - [ ] **F4** Services page
 - [ ] **F5** Settings backup and restore
-- [ ] **F6** Per-plugin settings (after F1)
+- [ ] **F6** Per-plugin settings
 - [ ] **F7** Translations
 
 ## Polish and upkeep
@@ -72,6 +71,7 @@ Built, but never confirmed on a real desktop:
 - [ ] `Ctrl+Alt+Delete` opens the session menu
 
 ## Done recently
+- [x] **F1** Plugins page: start/stop, start at login, install
 - [x] **P1** Video wallpapers pause when covered, locked or in eco mode
 - [x] Wi-Fi: asks for the password, and shows which network you chose
 - [x] **R1** Version tags, `CHANGELOG.md` and `release.sh`

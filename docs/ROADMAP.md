@@ -7,7 +7,7 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
   M (several files), L (needs its own plan in `docs/superpowers/plans/`).
 - "Unconfirmed" means it was reported or suspected, but nobody has reproduced it.
 
-**Suggested order:** U1, F1, then whatever you feel like.
+**Suggested order:** U1, R2, R3, then whatever you feel like.
 
 ## Overview
 
@@ -28,7 +28,6 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 | **U2** | C++ colour scheme module | Medium | L |
 | **U3** | C++ notification models | Medium | L |
 | **U4** | Smaller upstream features | Medium | S to M each |
-| **F1** | Plugins page that really installs, starts and stops | High | M |
 | **F2** | New region picker with drawing tools | High | L |
 | **F3** | Hover-to-open for every panel | Medium | M |
 | **F4** | Services page | Medium | M |
@@ -120,10 +119,6 @@ popups per monitor and custom actions. Unlocks the smaller fixes `8c92a8cf`
 
 ## New features
 
-**F1. A working Plugins page.** It shows which tools are installed and running, and
-then tells you to use the terminal. Add a start/stop switch, start at login, and an
-Install button that uses the normal password window.
-
 **F2. Region picker with drawing tools.** Upstream `de243690`, `94e2e4b4`,
 `5eed782b`: select an area, draw on it, save or copy. Could replace part of the
 current grim/slurp/swappy set.
@@ -138,7 +133,6 @@ service, with a restart button for each.
 position and the `custom/` Hyprland files as one file, and import it elsewhere.
 
 **F6. Per-plugin settings.** For example EasyEffects presets or the OCR language.
-Do F1 first.
 
 **F7. Translations.** About 1,190 texts are already marked for translation, but
 there are no translation files or loading code. Arabic would also need a

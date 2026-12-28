@@ -20,6 +20,10 @@ hl.on("hyprland.start", function()
 	-- monitors exist. Covers the login race where the shell starts too early.
 	hl.exec_cmd("sleep 8 && qs -c $qsConfig ipc call videoWallpaper restore")
 
-	-- 5. Cursor
+	-- 5. Tools chosen in Settings > Plugins. Later than custom/execs.lua, so a
+	-- tool started there is already running and is left alone.
+	hl.exec_cmd("sleep 6 && ~/.config/quickshell/$qsConfig/scripts/plugins.sh login-run")
+
+	-- 6. Cursor
 	hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
 end)

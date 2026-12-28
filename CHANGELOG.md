@@ -13,6 +13,11 @@ started from Caelestia Shell 2.0.3.
 
 ## [Unreleased]
 
+### Added
+- **Settings → Plugins** can start and stop each tool, start it at login, and install or
+  reinstall it. It also notices a tool that is installed but cannot run, and says why a
+  tool did not start.
+
 ## [2.1.1] - 2026-12-28
 
 ### Changed
