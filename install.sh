@@ -1062,6 +1062,9 @@ deploy_core() {
     install_pkg qt6-wayland
     install_pkg qt6-svg
     install_pkg qt6-shadertools
+    # Video wallpapers; without it the whole wallpaper fails to load
+    install_pkg qt6-multimedia
+    install_pkg qt6-multimedia-ffmpeg
     # Wayland protocols (needed for quickshell screencopy rebuilds)
     install_pkg wayland
     install_pkg wayland-protocols
