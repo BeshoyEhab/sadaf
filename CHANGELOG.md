@@ -13,6 +13,8 @@ started from Caelestia Shell 2.0.3.
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-28
+
 ### Changed
 - **Video wallpapers** pause while the screen is locked, and "Stop video when hidden" now
   decides between pausing and stopping everywhere. Turned off, the video continues from
