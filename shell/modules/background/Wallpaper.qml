@@ -55,15 +55,19 @@ Item {
             });
     }
 
-    Component.onCompleted: {
-        if (source)
-            Qt.callLater(() => {
-                current = imgComp.createObject(this, {
-                    path: imagePathFor(source),
-                    fillMode: wallpaperFillMode()
+    // A child timer rather than Qt.callLater: it dies with this item, which is
+    // unloaded right away when mpvpaper takes over.
+    Timer {
+        interval: 0
+        running: true
+        onTriggered: {
+            if (root.source && !root.current)
+                root.current = imgComp.createObject(root, {
+                    path: root.imagePathFor(root.source),
+                    fillMode: root.wallpaperFillMode()
                 });
-                completed = true;
-            });
+            root.completed = true;
+        }
     }
 
     Video {
@@ -73,9 +77,18 @@ Item {
         // as later siblings so without this they would cover the video.
         z: 1
         anchors.fill: parent
-        visible: root.isVideo && !VideoWallpaper.externalActive
-        source: (root.isVideo && !VideoWallpaper.externalActive) ? fileUrlFor(root.source) : ""
+        readonly property bool wanted: root.isVideo && VideoWallpaper.internal
+        readonly property bool shouldPlay: wanted && !VideoWallpaper.suspended
+
+        visible: wanted
+        source: wanted ? root.fileUrlFor(root.source) : ""
         autoPlay: true
+        onShouldPlayChanged: {
+            if (shouldPlay)
+                play();
+            else if (wanted)
+                pause();
+        }
         muted: true
         volume: 0
         loops: MediaPlayer.Infinite
@@ -84,8 +97,11 @@ Item {
         opacity: 0
 
         onPlaybackStateChanged: {
-            if (playbackState === MediaPlayer.PlayingState)
-                videoFade.start();
+            if (playbackState !== MediaPlayer.PlayingState)
+                return;
+            videoFade.start();
+            if (!shouldPlay)
+                pause();
         }
 
         Anim on opacity {

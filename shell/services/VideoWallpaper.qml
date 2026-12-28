@@ -12,20 +12,35 @@ Singleton {
 
     // Cached mpvpaper presence. Pattern: Pam.qml availCommand.
     property bool available: false
+    property bool checked: false
+    // Set by Lock.qml
+    property bool locked: false
     // Last spawned command set + spawn timestamp: drives idempotence
     // (same state → verify alive instead of respawning) and shields the
     // liveness check from a spawn still inside its 0.3s kill-settle sleep.
     property var lastCmds: []
     property var pendingCheck: []
     property double lastSpawnMs: 0
-    // True when an external video is (or should be) on screen.
-    readonly property bool externalActive: available
+    // mpvpaper is the player for this wallpaper, whether or not it runs now.
+    readonly property bool external: available
         && GlobalConfig.background.wallpaperEnabled
         && GlobalConfig.background.videoBackend === "mpvpaper"
         && Wallpapers.actualCurrent !== ""
         && Images.isVideo(Wallpapers.actualCurrent)
-        && root.workspaceVisible
-        && !PowerSaver.videoBlocked
+    // The shell's own (much heavier) player: only when mpvpaper is not used,
+    // never as a stand-in while mpvpaper is stopped to save power.
+    readonly property bool internal: checked && !external
+    // Nobody can see the video, or eco mode wants it still.
+    readonly property bool suspended: root.locked || !root.workspaceVisible || PowerSaver.videoBlocked
+    // True when mpvpaper is (or should be) on screen. Suspended means killed
+    // with "Stop video when hidden", else paused on its current frame.
+    readonly property bool externalActive: external && !(suspended && GlobalConfig.background.videoAutoStop)
+    readonly property bool paused: externalActive && suspended
+    readonly property var targets: {
+        const outs = GlobalConfig.background.videoOutputs ?? {};
+        const keys = Object.keys(outs);
+        return keys.length === 0 ? ["ALL"] : keys.filter(k => outs[k]);
+    }
 
     // True unless every output's active workspace is fullscreen-covered.
     // Fail-visible: unknown Hypr state keeps the video playing (never black).
@@ -69,19 +84,24 @@ Singleton {
         }
     }
 
-    function spawnCmd(target: string, video: string): string {
-        return `mpvpaper ${root.mpvArgs()} -o "no-audio loop hwdec=auto ${root.fillArgs()}" ${target} ${root.shQuote(video)}`;
+    function socketPath(target: string): string {
+        return `${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/caelestia-video-${target}.sock`;
     }
 
-    function spawn(target: string, video: string): void {
-        Quickshell.execDetached(["sh", "-c", root.spawnCmd(target, video)]);
+    function spawnCmd(target: string, video: string): string {
+        return `mpvpaper ${root.mpvArgs()} -o "no-audio loop hwdec=auto input-ipc-server=${root.socketPath(target)} ${root.fillArgs()}" ${target} ${root.shQuote(video)}`;
+    }
+
+    // Replace whatever runs. Kill and spawn share one shell invocation, or the
+    // kill could land after the new spawn.
+    function launch(cmds: var): void {
+        const now = root.paused ? cmds.map(c => c.replace('-o "', '-o "pause ')) : cmds;
+        Quickshell.execDetached(["sh", "-c", `pkill -x mpvpaper; sleep 0.3; ${now.join(" & ")} &`]);
+        root.lastCmds = cmds.slice();
+        root.lastSpawnMs = Date.now();
     }
 
     function reconcile(): void {
-        // Kill-first, chained in ONE shell invocation per reconcile:
-        // separate kill-then-spawn execDetached calls race (the kill can
-        // land after the new spawn), blacking the wallpaper until the
-        // next change.
         // Idempotent: an already-correct instance is left alone, so
         // workspace switches (same video, same flags) don't churn.
         if (!root.externalActive) {
@@ -92,24 +112,12 @@ Singleton {
             }
             return;
         }
-        const outs = GlobalConfig.background.videoOutputs;
-        const keys = outs ? Object.keys(outs) : [];
-        const cmds = [];
-        if (keys.length === 0) {
-            cmds.push(root.spawnCmd("ALL", Wallpapers.actualCurrent));
-        } else {
-            for (const k of keys) {
-                if (outs[k])
-                    cmds.push(root.spawnCmd(k, outs[k]));
-            }
-        }
+        const cmds = root.targets.map(t => root.spawnCmd(t, t === "ALL" ? Wallpapers.actualCurrent : GlobalConfig.background.videoOutputs[t]));
         if (cmds.length === 0)
             return;
         if (cmds.join("\n") !== root.lastCmds.join("\n")) {
             console.log(`[VideoWallpaper] spawn: ${cmds.join(" ; ")}`);
-            Quickshell.execDetached(["sh", "-c", `pkill -x mpvpaper; sleep 0.3; ${cmds.join(" & ")} &`]);
-            root.lastCmds = cmds.slice();
-            root.lastSpawnMs = Date.now();
+            root.launch(cmds);
         } else {
             // Same desired state (e.g. workspace switch): respawn only if
             // the process died behind our back.
@@ -134,6 +142,10 @@ Singleton {
             return "not a video";
         if (!root.workspaceVisible)
             return "fullscreen-covered";
+        if (root.locked)
+            return "locked";
+        if (PowerSaver.videoBlocked)
+            return "eco mode";
         return "unknown";
     }
 
@@ -149,7 +161,7 @@ Singleton {
                 wins.push(`${t.lastIpcObject?.class ?? "?"}@${ws?.id ?? "?"}:fs=${t.lastIpcObject?.fullscreen ?? "?"}`);
             info.push(`${m.name}:ws=${ws?.id ?? "?"}[${wins.join(",")}]`);
         }
-        return `externalActive=${root.externalActive} workspaceVisible=${root.workspaceVisible} avail=${root.available} mons={${info.join(" ")}}`;
+        return `externalActive=${root.externalActive} paused=${root.paused} locked=${root.locked} workspaceVisible=${root.workspaceVisible} avail=${root.available} mons={${info.join(" ")}}`;
     }
 
     // All change handlers funnel through this 400ms coalescing timer:
@@ -251,6 +263,7 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 root.available = text.trim() !== "";
+                root.checked = true;
                 const wantsExternal = GlobalConfig.background.wallpaperEnabled
                     && GlobalConfig.background.videoBackend === "mpvpaper"
                     && Wallpapers.actualCurrent !== ""
@@ -258,6 +271,53 @@ Singleton {
                 if (!root.available && wantsExternal)
                     console.warn("[VideoWallpaper] mpvpaper not found, falling back to QS Video");
                 root.requestReconcile();
+            }
+        }
+    }
+
+    // Tells each running mpvpaper to pause or play through mpv's own socket.
+    Variants {
+        model: root.targets
+
+        Socket {
+            id: sock
+
+            required property string modelData
+            readonly property bool wantPaused: root.paused
+            property int triesLeft: 0
+
+            path: root.socketPath(modelData)
+
+            onWantPausedChanged: {
+                // Stopped rather than paused: there is nobody to tell.
+                triesLeft = root.externalActive ? 10 : 0;
+            }
+            onConnectedChanged: {
+                if (!connected)
+                    return;
+                write(JSON.stringify({
+                    command: ["set_property", "pause", wantPaused]
+                }) + "\n");
+                flush();
+                triesLeft = 0;
+                hangUp.start();
+            }
+
+            // A player that is still starting has no socket yet, so retry.
+            property Timer retry: Timer {
+                interval: 300
+                repeat: true
+                triggeredOnStart: true
+                running: sock.triesLeft > 0
+                onTriggered: {
+                    sock.triesLeft--;
+                    sock.connected = false;
+                    sock.connected = true;
+                }
+            }
+            property Timer hangUp: Timer {
+                interval: 100
+                onTriggered: sock.connected = false
             }
         }
     }
@@ -274,9 +334,7 @@ Singleton {
                 root.pendingCheck = [];
                 if (text.trim() === "" && cmds.length > 0 && root.externalActive && Date.now() - root.lastSpawnMs > 1500) {
                     console.log("[VideoWallpaper] respawn (process died)");
-                    Quickshell.execDetached(["sh", "-c", `pkill -x mpvpaper; sleep 0.3; ${cmds.join(" & ")} &`]);
-                    root.lastCmds = cmds;
-                    root.lastSpawnMs = Date.now();
+                    root.launch(cmds);
                 }
             }
         }

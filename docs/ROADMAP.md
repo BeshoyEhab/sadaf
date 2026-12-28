@@ -7,7 +7,7 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
   M (several files), L (needs its own plan in `docs/superpowers/plans/`).
 - "Unconfirmed" means it was reported or suspected, but nobody has reproduced it.
 
-**Suggested order:** P1, U1, F1, then whatever you feel like.
+**Suggested order:** U1, F1, then whatever you feel like.
 
 ## Overview
 
@@ -20,7 +20,6 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 | **S2** | Start the whole shell in a hidden window as a test | High | M |
 | **S3** | Make shell-script warnings fail the tests | Low | S |
 | **S4** | Confirm or close the old crash reports | Medium | M |
-| **P1** | Pause video wallpapers when they are covered | High on battery | M |
 | **P2** | Video thumbnails without starting a player | Medium | M |
 | **P3** | Visualiser power choices | High on battery | S |
 | **P4** | Performance check that catches slowdowns | Medium | M |
@@ -78,10 +77,6 @@ Try each one; fix it or close it.
 Measured in isolated copies of the shell on 2026-12-28: with the visualiser off,
 idle CPU is about 0%. With it on, about 5% of one core. The visualiser is
 therefore nearly all of the idle cost, and other idle CPU work gains very little.
-
-**P1. Pause covered video wallpapers.** Upstream `795e4350` (and `019bda23`, the
-pause animation). Matters only if you use video wallpapers. They play through
-mpvpaper here, so it needs adapting, not copying.
 
 **P2. Video thumbnails without a player.** Upstream `c0451ad8`: the wallpaper
 picker makes thumbnails without loading a video player for each one.

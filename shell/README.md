@@ -216,8 +216,9 @@ Login already runs this automatically a few seconds after the shell starts
 (see `hyprland/.config/hypr/hyprland/execs.lua`).
 
 The manager is workspace-aware: the video keeps playing across workspace
-switches (no restart) and only stops when every output's active workspace is
-fullscreen-covered; it resumes when you switch back. A crashed mpvpaper is
+switches (no restart). It stops or pauses (see `videoAutoStop`) while every
+output is covered by a fullscreen window, while the screen is locked, and in eco
+mode, and resumes afterwards. A crashed mpvpaper is
 respawned automatically within ~10s. `qs -c caelestia ipc call videoWallpaper
 debug` prints the current decision state.
 

@@ -13,12 +13,19 @@ started from Caelestia Shell 2.0.3.
 
 ## [Unreleased]
 
+### Changed
+- **Video wallpapers** pause while the screen is locked, and "Stop video when hidden" now
+  decides between pausing and stopping everywhere. Turned off, the video continues from
+  the same frame.
+
 ### Fixed
 - **Wi-Fi:** choosing a network that needs a password now asks for it, in the bar and in
   Settings. Before, it could drop your connection, fail silently and reconnect to the old
   network. Your current connection now stays up while you type the password.
 - **Wi-Fi:** the name of the network you chose is now the headline of the password box, and
   shows while connecting, so a wrong click is easy to notice.
+- **Video wallpapers:** behind a fullscreen app or in eco mode, the shell started its own,
+  heavier video player instead of saving power.
 
 ## [2.1.0] - 2026-12-28
 
