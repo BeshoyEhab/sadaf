@@ -9,10 +9,18 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("XDG_CONFIG_DIRS", home_dir .. "/.config:/etc/xdg")
 
 -- Applications
-local xdg_data_dirs_old = os.getenv("XDG_DATA_DIRS") or ""
-hl.env("XDG_DATA_DIRS",
-    home_dir ..
-    "/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share:" .. xdg_data_dirs_old)
+-- Every reload runs this again with the result of the last time, so each folder
+-- goes in once; otherwise the list grows and every app searches it repeatedly.
+local data_dirs, seen = {}, {}
+for dir in (home_dir .. "/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share:"
+    .. (os.getenv("XDG_DATA_DIRS") or "")):gmatch("[^:]+") do
+    local key = dir:gsub("(.)/+$", "%1")
+    if not seen[key] then
+        seen[key] = true
+        data_dirs[#data_dirs + 1] = dir
+    end
+end
+hl.env("XDG_DATA_DIRS", table.concat(data_dirs, ":"))
 
 -- Themes (KDE integration, not qt6ct)
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")

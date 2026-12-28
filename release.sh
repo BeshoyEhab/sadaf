@@ -23,4 +23,4 @@ echo "$new" > shell/VERSION
 git commit -q -m "release: v$new" -- CHANGELOG.md shell/VERSION
 # verbatim: git would drop the "### Added" headings as comments
 printf 'v%s\n%s\n' "$new" "$notes" | git tag -a "v$new" --cleanup=verbatim -F -
-echo "Tagged v$new. To publish it: git push origin master v$new"
+echo "Tagged v$new. To publish it: git push origin master:dev, and when the checks have merged it: git push origin v$new"

@@ -35,6 +35,8 @@ started from Caelestia Shell 2.0.3.
 - **Updating from Settings could stop halfway,** leaving a mix of old and new files: the
   shell reloads when its files change, and that ended the installer. It now runs on its own
   and reports the result after the reload.
+- **Slower with every reload:** each Hyprland reload added the same app folders to a list
+  that every program reads, up to dozens of copies. Each folder is now in it once.
 
 ## [2.1.1] - 2026-12-28
 

@@ -369,7 +369,7 @@ PageBase {
 - Push work to `dev`, not to `master`: `git push origin HEAD:dev`. When every CI job passes there, the `merge` job in `ci.yml` moves `master` to that commit. Settings and `install.sh --update` read `master`, so users only get tested code.
 - The merge is fast-forward only. If `master` has commits that `dev` lacks, merge `master` into `dev` and push again; never force-push either.
 - Every CI job must be in the merge job's `needs` (`tests/auto_merge_test.sh`).
-- After the merge, `git pull --ff-only` on `master` before `./release.sh`. The release commit and its tag are pushed to `master` directly.
+- After the merge, `git pull --ff-only` on `master` before `./release.sh`. The release commit goes through `dev` too (`git push origin master:dev`); push the tag only after the merge.
 
 ## CI and QML lint
 
