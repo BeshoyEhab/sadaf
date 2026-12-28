@@ -7,7 +7,7 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
   M (several files), L (needs its own plan in `docs/superpowers/plans/`).
 - "Unconfirmed" means it was reported or suspected, but nobody has reproduced it.
 
-**Suggested order:** R1, S1, P1, U1, F1, then whatever you feel like.
+**Suggested order:** R1, P1, U1, F1, then whatever you feel like.
 
 ## Overview
 
@@ -18,7 +18,6 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 | **R3** | "Undo last update" and "Check for problems" buttons in Settings | High | M |
 | **R4** | Live progress on the Updates page | Medium | S |
 | **R5** | Uninstall command | Medium | M |
-| **S1** | Build the plugin and check the QML in GitHub's tests | High | M |
 | **S2** | Start the whole shell in a hidden window as a test | High | M |
 | **S3** | Make shell-script warnings fail the tests | Low | S |
 | **S4** | Confirm or close the old crash reports | Medium | M |
@@ -66,10 +65,6 @@ Plugin builds take a while, so stream the last output line while it runs.
 uninstaller can remove exactly those, keep files you edited, and put back backups.
 
 ## Stability
-
-**S1. Build and QML checks on GitHub.** The GitHub tests never compile the C++
-plugin and never run `qmllint`. A broken build or a missing `import qs.services`
-is found only on a real desktop. This is the biggest gap in the tests.
 
 **S2. Start the whole shell as a test.** Run it in a nested, hidden Hyprland, open
 each panel through IPC, and fail on any `ERROR` in the log. This method was used
@@ -177,7 +172,9 @@ first thing a visitor looks for.
 working there anyway. `install.sh` replaces itself during updates, so splitting it
 needs care.
 
-**C2. Leftovers.** `task-7-report.md`, `task-8-report.md` and
+**C2. Leftovers.** Unused QML that does not load or work: `DialogRowButton.qml` and
+`DialogSelectButton.qml` (need a module this fork does not have), `AddVpnPage.qml`
+(needs upstream's newer VPN service) and `ShellState.qml`'s find helpers. Also: `task-7-report.md`, `task-8-report.md` and
 `.superpowers/sdd/2026-11-20-widget-surfaces/progress.md` are work notes tracked in
 git. Unmerged branches to review before deleting: `colourselect-rework`,
 `feat/bar-container-slice`, `fix/anchor-consistent-numbers-ui`,

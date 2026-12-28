@@ -1,0 +1,79 @@
+# Problems tests/qml_lint.py already knows about: file, category, message.
+# Most are qmllint not seeing a type that exists at runtime (Loader.item, typeof
+# guards). Real but unreachable: AddVpnPage and DialogRowButton are not linked
+# from anywhere, and ShellState's find helpers have no callers.
+# Regenerate with: tests/qml_lint.py --update
+components/controls/StyledProgressBar.qml	missing-property	Member "length" not found on type "QList<caelestia::controls::LinearIndicatorSegment*>"
+components/controls/StyledProgressBar.qml	missing-property	Member "length" not found on type "QList<caelestia::controls::LinearIndicatorSegment*>"
+components/controls/StyledProgressBar.qml	missing-property	Member "length" not found on type "QList<caelestia::controls::LinearIndicatorSegment*>"
+modules/background/DesktopClock.qml	missing-property	Member "contentHeight" not found on type "QObject"
+modules/background/DesktopClock.qml	missing-property	Member "contentWidth" not found on type "QObject"
+modules/bar/components/workspaces/SpecialWorkspaces.qml	missing-property	Member "toggleSpecial" not found on type "Hypr"
+modules/bar/components/workspaces/SpecialWorkspaces.qml	missing-property	Member "toggleSpecial" not found on type "Hypr"
+modules/bar/components/workspaces/SpecialWorkspaces.qml	missing-property	Member "trimWsName" not found on type "Hypr"
+modules/bar/components/workspaces/SpecialWorkspaces.qml	missing-property	Member "trimWsName" not found on type "Hypr"
+modules/bar/components/workspaces/Workspace.qml	missing-property	Member "ignoredTags" not found on type "caelestia::config::BarWorkspaces"
+modules/bar/components/workspaces/Workspace.qml	missing-property	Member "isToplevelIgnored" not found on type "Hypr"
+modules/bar/components/workspaces/Workspace.qml	missing-property	Member "isToplevelIgnored" not found on type "Hypr"
+modules/bar/components/workspaces/Workspace.qml	missing-property	Member "toplevelsForWs" not found on type "Hypr"
+modules/bar/components/workspaces/Workspace.qml	missing-property	Member "toplevelsForWs" not found on type "Hypr"
+modules/bar/components/workspaces/Workspace.qml	missing-property	Member "trimWsName" not found on type "Hypr"
+modules/bar/components/workspaces/Workspace.qml	missing-property	Member "trimWsName" not found on type "Hypr"
+modules/bar/popouts/Content.qml	incompatible-type	Cannot assign binding of type qs::dbus::dbusmenu::DBusMenuHandle to qs::menu::QsMenuHandle
+modules/launcher/AppList.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
+modules/launcher/AppList.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
+modules/launcher/AppList.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
+modules/launcher/WallpaperList.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
+modules/lock/NotifGroup.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
+modules/lock/NotifGroup.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
+modules/lock/PreLockDim.qml	uncreatable-type	Type PanelWindow is not creatable.
+modules/nexus/Pages.qml	missing-property	Member "currentItem" not found on type "QQuickItem"
+modules/nexus/common/DialogRowButton.qml	import	Failed to import Caelestia.I18n. Are your import paths set up properly?
+modules/nexus/common/DialogRowButton.qml	import	Warnings occurred while importing module "Caelestia.I18n":
+modules/nexus/common/DialogRowButton.qml	unqualified	"Tr" is not defined (missing import?)
+modules/nexus/pages/AddNetwork.qml	missing-property	Member "password" not found on type "QObject"
+modules/nexus/pages/network/AddVpnPage.qml	missing-property	Member "addProvider" not found on type "VPN"
+modules/nexus/pages/network/AddVpnPage.qml	missing-property	Member "deleteProvider" not found on type "VPN"
+modules/nexus/pages/network/AddVpnPage.qml	missing-property	Member "disconnecting" not found on type "VPN"
+modules/nexus/pages/network/AddVpnPage.qml	missing-property	Member "disconnecting" not found on type "VPN"
+modules/nexus/pages/network/AddVpnPage.qml	missing-property	Member "disconnecting" not found on type "VPN"
+modules/nexus/pages/network/AddVpnPage.qml	missing-property	Member "disconnectingChanged" not found on type "VPN"
+modules/nexus/pages/network/AddVpnPage.qml	missing-property	Member "disconnectingChanged" not found on type "VPN"
+modules/nexus/pages/network/AddVpnPage.qml	missing-property	Member "providers" not found on type "VPN"
+modules/nexus/pages/network/AddVpnPage.qml	missing-property	Member "selectedProvider" not found on type "VPN"
+modules/nexus/pages/network/AddVpnPage.qml	missing-property	Member "selectedProvider" not found on type "VPN"
+modules/nexus/pages/network/AddVpnPage.qml	missing-property	Member "updateProvider" not found on type "VPN"
+modules/sidebar/NotifActionList.qml	missing-property	Member "text" not found on type QQuickLoader::item with type QObject
+modules/sidebar/NotifActionList.qml	missing-property	Member "text" not found on type QQuickLoader::item with type QObject
+modules/sidebar/NotifGroupList.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
+modules/sidebar/NotifGroupList.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
+modules/surfaces/FrameSlot.qml	missing-property	Member "frames" not found on type "QQuickLinearLayout"
+modules/surfaces/PanelSurface.qml	Quick.anchor-combinations	Cannot specify left, right, and horizontalCenter anchors at the same time.
+modules/surfaces/PanelSurface.qml	missing-property	Member "frames" not found on type "QQuickLinearLayout"
+modules/surfaces/PopoverSurface.qml	incompatible-type	Cannot assign binding of type int to Edges::Flags
+modules/surfaces/PopoverSurface.qml	incompatible-type	Cannot assign binding of type int to Edges::Flags
+modules/surfaces/PopoverSurface.qml	incompatible-type	Cannot assign binding of type int to PopupAdjustment::Flags
+modules/surfaces/PopoverSurface.qml	missing-property	Member "implicitHeight" not found on type "QObject"
+modules/surfaces/PopoverSurface.qml	missing-property	Member "implicitWidth" not found on type "QObject"
+modules/workspaceoverview/OverviewGrid.qml	missing-property	Member "screen" not found on type "QObject"
+modules/workspaceoverview/OverviewGrid.qml	missing-property	Member "screen" not found on type "QObject"
+modules/workspaceoverview/OverviewGrid.qml	missing-property	Member "screen" not found on type "QObject"
+modules/workspaceoverview/OverviewGrid.qml	missing-property	Member "screen" not found on type "QObject"
+modules/workspaceoverview/Wrapper.qml	missing-property	Member "height" not found on type "QObject"
+modules/workspaceoverview/Wrapper.qml	missing-property	Member "screen" not found on type "QObject"
+modules/workspaceoverview/Wrapper.qml	missing-property	Member "width" not found on type "QObject"
+services/NotifData.qml	missing-property	Member "map" not found on type "QList<qs::service::notifications::NotificationAction*>"
+services/NotifData.qml	missing-property	Member "map" not found on type "QList<qs::service::notifications::NotificationAction*>"
+services/Notifs.qml	missing-property	Member "actions" not found on type "QObject"
+services/Notifs.qml	missing-property	Member "appIcon" not found on type "QObject"
+services/Notifs.qml	missing-property	Member "appName" not found on type "QObject"
+services/Notifs.qml	missing-property	Member "body" not found on type "QObject"
+services/Notifs.qml	missing-property	Member "expireTimeout" not found on type "QObject"
+services/Notifs.qml	missing-property	Member "hasActionIcons" not found on type "QObject"
+services/Notifs.qml	missing-property	Member "image" not found on type "QObject"
+services/Notifs.qml	missing-property	Member "resident" not found on type "QObject"
+services/Notifs.qml	missing-property	Member "summary" not found on type "QObject"
+services/Notifs.qml	missing-property	Member "urgency" not found on type "QObject"
+services/ShellState.qml	missing-property	Member "findChild" not found on type "caelestia::CUtils"
+services/ShellState.qml	missing-property	Member "findChildren" not found on type "caelestia::CUtils"
+services/ShellState.qml	missing-property	Member "findChildrenMatching" not found on type "caelestia::CUtils"

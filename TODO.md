@@ -6,7 +6,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 
 ## Do next
 - [ ] **R1** Version tags and `CHANGELOG.md`
-- [ ] **S1** GitHub tests: build the C++ plugin and run `qmllint`
 - [ ] **P1** Pause video wallpapers when covered
 - [ ] **U1** Next upstream sync plan, **due by 2027-01-11**
 - [ ] **F1** Plugins page: start/stop, start at login, install
@@ -75,6 +74,9 @@ Built, but never confirmed on a real desktop:
 - [ ] `Ctrl+Alt+Delete` opens the session menu
 
 ## Done recently
+- [x] **S1** GitHub builds the C++ plugin and lints the QML
+- [x] Bugs the lint found: Wi-Fi password window in the bar, presentation-mode shortcut,
+      two launcher switches that did nothing, a missing `qt6-multimedia` package
 - [x] `./install.sh --doctor`: finds common problems and says how to fix them
 - [x] `./install.sh --rollback`: undoes the last update
 - [x] Updates keep the files you edited

@@ -354,6 +354,15 @@ PageBase {
 - **Nix** packages everything (`shell/nix/default.nix`)
 - Run with `qs -c caelestia` from `~/.config/quickshell/caelestia/`
 
+## CI and QML lint
+
+`.github/workflows/ci.yml` runs three jobs: shell syntax, the test suites, and `build` (C++ plugin, plugin libraries load, QML lint).
+
+- `python3 tests/qml_lint.py` runs qmllint on `shell/` against the plugin in `build/qml`, with generated `qmldir` files for the `qs.*` modules. Style warnings are ignored; missing imports, unknown properties, functions, modules and config options fail. Run it after every QML change; build the plugin first if C++ changed.
+- Accepted findings are in `tests/qml_lint_known.txt`. Fix new ones; only add one (`--update`) when qmllint is wrong or the code cannot be reached, and review the diff.
+- It needs `quickshell-git`'s type files. CI builds the commit in `QUICKSHELL_REV` once and caches them; the packaged 0.3.2 describes too few types.
+- A type name can mean the `qs.services` singleton: in `modules/bar/popouts/Content.qml`, `as Network` was always null. Use `LocalPopouts.Network`.
+
 ## Install & Update Scripts
 
 `install.sh` is the single setup script. `update.sh` is a compat stub that just

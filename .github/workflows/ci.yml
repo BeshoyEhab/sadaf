@@ -57,3 +57,76 @@ jobs:
           useradd -m tester
           chown -R tester: "$GITHUB_WORKSPACE"
           runuser -u tester -- env HOME=/home/tester bash tests/run.sh
+
+  # Compile the C++ plugin and lint the QML against it.
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    defaults:
+      run:
+        shell: bash -e {0}
+    env:
+      CCACHE_DIR: /ccache
+      CCACHE_COMPILERCHECK: "%compiler% --version"
+      CCACHE_SLOPPINESS: pch_defines,time_macros
+      # What quickshell-git installs. The packaged 0.3.2 describes too few of its
+      # types to lint against. Raise this when the shell needs a newer one.
+      QUICKSHELL_REV: 9b0f339b19057f4731bf3b48293307d7ef241671
+    steps:
+      - name: Install build dependencies
+        run: |
+          pacman-key --init
+          pacman-key --populate archlinux
+          pacman -Syu --noconfirm --needed base-devel git python cmake ninja meson ccache \
+            qt6-base qt6-declarative qt6-shadertools qt6-svg qt6-wayland qt6-multimedia \
+            libqalculate libpipewire pipewire aubio fftw iniparser vulkan-headers \
+            cli11 cpptrace jemalloc libdrm libxcb mesa pam polkit spirv-tools wayland-protocols
+
+      - uses: actions/checkout@v4
+
+      # libcava is only in the AUR. Same release as the package, pinned by commit.
+      - name: Build libcava
+        run: |
+          git init -q /tmp/cava && cd /tmp/cava
+          git fetch -q --depth 1 https://github.com/LukashonakV/cava f03278ef9e5e7948fb206453d2f02758f8db216c
+          git checkout -q FETCH_HEAD
+          meson setup build --prefix=/usr --buildtype=release -Dbuild_target=lib
+          meson install -C build
+
+      - uses: actions/cache@v4
+        with:
+          path: /ccache
+          key: ccache-${{ github.sha }}
+          restore-keys: ccache-
+
+      - name: Build the plugin
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache "-DENABLE_MODULES=plugin;m3shapes"
+          cmake --build build
+
+      - name: Plugin libraries load
+        run: QML_LINT_REQUIRED=1 bash tests/plugin_load_test.sh
+
+      # qmllint only reads the type files, so that is all the cache keeps.
+      - id: quickshell
+        uses: actions/cache@v4
+        with:
+          path: /usr/lib/qt6/qml/Quickshell
+          key: quickshell-types-${{ env.QUICKSHELL_REV }}
+
+      - name: Build Quickshell
+        if: steps.quickshell.outputs.cache-hit != 'true'
+        run: |
+          git init -q /tmp/qs && cd /tmp/qs
+          git fetch -q --depth 1 https://github.com/quickshell-mirror/quickshell "$QUICKSHELL_REV"
+          git checkout -q FETCH_HEAD
+          cmake -GNinja -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+            -DINSTALL_QML_PREFIX=lib/qt6/qml -DDISTRIBUTOR=custom-caelestia-ci
+          cmake --build build
+          cmake --install build
+
+      - name: Lint QML
+        run: QML_LINT_REQUIRED=1 bash tests/qml_lint_test.sh
