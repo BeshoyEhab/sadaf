@@ -30,13 +30,24 @@ function scheduled(mode, now, sun, hours) {
     return useSun ? inRange(now, start, end) : inRange(now, minutes(hours.from), minutes(hours.to));
 }
 
+// Strength 0-1 <-> temperature: 0 is the weakest (6000 K), 1 the warmest.
+const COOL = 6000, WARM = 1500;
+
+function strength(temperature) {
+    return (COOL - temperature) / (COOL - WARM);
+}
+
+function temperatureFor(level) {
+    return Math.round((COOL - Math.min(1, Math.max(0, level)) * (COOL - WARM)) / 50) * 50;
+}
+
 // Saved settings, with anything missing or odd replaced by the default.
 function clean(raw) {
     const s = raw && typeof raw === "object" ? raw : {};
     const temp = Math.round(Number(s.temperature));
     return {
         mode: ["off", "always", "sun", "hours"].includes(s.mode) ? s.mode : "off",
-        temperature: temp >= 1500 && temp <= 6000 ? temp : 4500,
+        temperature: temp >= WARM && temp <= COOL ? temp : 4500,
         from: minutes(s.from) >= 0 ? s.from : "20:00",
         to: minutes(s.to) >= 0 ? s.to : "07:00"
     };

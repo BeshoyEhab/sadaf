@@ -8,6 +8,7 @@ import Caelestia.Config
 import qs.components
 import qs.components.controls
 import qs.services
+import qs.utils
 import qs.modules.nexus
 import qs.modules.bar.popouts as BarPopouts
 
@@ -71,6 +72,43 @@ StyledRect {
         QuickToggleRow {
             visible: root.needExtraRow
             model: root.needExtraRow ? root.quickToggles.slice(root.splitIndex) : []
+        }
+
+        // Night light strength, only while it is on
+        RowLayout {
+            visible: NightLight.active
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.medium
+
+            MaterialIcon {
+                text: "nightlight"
+                color: Colours.palette.m3onSurfaceVariant
+                fontStyle: Tokens.font.icon.medium
+            }
+
+            StyledSlider {
+                Layout.fillWidth: true
+                implicitHeight: Tokens.padding.medium * 2
+                radius: Tokens.rounding.small
+                value: NightLight.strength
+                onInteraction: v => NightLight.setStrength(v)
+            }
+
+            StyledText {
+                Layout.preferredWidth: strengthWidth.width
+                horizontalAlignment: Text.AlignRight
+                text: Strings.percent(NightLight.strength)
+                color: Colours.palette.m3onSurfaceVariant
+                font: Tokens.font.body.small
+            }
+
+            // Keeps the slider still while the number grows
+            TextMetrics {
+                id: strengthWidth
+
+                text: Strings.percent(1)
+                font: Tokens.font.body.small
+            }
         }
     }
 

@@ -26,6 +26,17 @@ Singleton {
     property var override: undefined
     readonly property bool active: available && (override ?? scheduled)
 
+    // 0 to 1, how warm the screen gets
+    readonly property real strength: Schedule.strength(settings.temperature)
+    // Shows a strength being chosen for a moment, also while the light is off
+    readonly property bool previewing: previewTimer.running
+    readonly property bool shown: active || (available && previewing)
+
+    function setStrength(level: real): void {
+        previewTimer.restart();
+        set("temperature", Schedule.temperatureFor(level));
+    }
+
     function set(key: string, value: var): void {
         // A half-typed time: keep the old one
         if ((key === "from" || key === "to") && Schedule.minutes(value) < 0)
@@ -35,6 +46,11 @@ Singleton {
         settings = Schedule.clean(next);
         if (key === "mode")
             override = undefined;
+        // A slider sends many values a second; save the last one
+        saveTimer.restart();
+    }
+
+    function save(): void {
         file.setText(JSON.stringify(settings, null, 4));
     }
 
@@ -58,17 +74,33 @@ Singleton {
         }
         // Built here, not bound: a binding on "active" still has the old value
         // while onActiveChanged runs.
-        const wish = available && (override ?? scheduled) ? settings.temperature.toString() : "off";
+        const wish = available && (previewTimer.running || (override ?? scheduled)) ? settings.temperature.toString() : "off";
         applyProc.command = ["sh", "-c", applyProc.script, "sh", wish];
         applyProc.running = true;
     }
 
     onScheduledChanged: override = undefined
-    onActiveChanged: apply()
-    onSettingsChanged: if (active)
+    onShownChanged: apply()
+    onSettingsChanged: if (shown)
         apply()
 
     Component.onCompleted: tick()
+
+    Component.onDestruction: if (saveTimer.running)
+        save()
+
+    Timer {
+        id: saveTimer
+
+        interval: 400
+        onTriggered: root.save()
+    }
+
+    Timer {
+        id: previewTimer
+
+        interval: 1500
+    }
 
     Timer {
         interval: 30000
@@ -145,8 +177,13 @@ Singleton {
             return root.active;
         }
 
+        // 0 to 100
+        function setStrength(percent: int): void {
+            root.setStrength(percent / 100);
+        }
+
         function state(): string {
-            return `active=${root.active} mode=${root.settings.mode} temperature=${root.settings.temperature} available=${root.available}`;
+            return `active=${root.active} mode=${root.settings.mode} temperature=${root.settings.temperature} strength=${Math.round(root.strength * 100)} available=${root.available}`;
         }
 
         target: "nightLight"

@@ -6,6 +6,7 @@ import Caelestia.Services
 import qs.components
 import qs.components.controls
 import qs.services
+import qs.utils
 import qs.modules.nexus.common
 
 PageBase {
@@ -123,7 +124,6 @@ PageBase {
 
         SelectRow {
             first: true
-            last: NightLight.settings.mode === "off"
             label: qsTr("Night light")
             subtext: !NightLight.available ? qsTr("Needs the hyprsunset package") : NightLight.settings.mode === "sun" && Weather.cc ? qsTr("Warmer colours from %1 to %2").arg(Weather.sunset).arg(Weather.sunrise) : qsTr("Warmer colours, easier on the eyes in the evening")
             menuItems: root.nightItems
@@ -149,17 +149,14 @@ PageBase {
             onEditingFinished: v => NightLight.set("to", v)
         }
 
-        StepperRow {
-            visible: NightLight.settings.mode !== "off"
+        SliderRow {
             last: true
-            label: qsTr("Colour temperature")
-            // TRANSLATORS: K is the kelvin unit, leave it untranslated
-            subtext: qsTr("Lower is warmer (K)")
-            value: NightLight.settings.temperature
-            from: 1500
-            to: 6000
-            stepSize: 250
-            onMoved: v => NightLight.set("temperature", v)
+            label: qsTr("Strength")
+            subtext: qsTr("How warm the screen gets. Moving this shows it for a moment.")
+            valueLabel: Strings.percent(NightLight.strength)
+            value: NightLight.strength
+            enabled: NightLight.available
+            onMoved: v => NightLight.setStrength(v)
         }
 
         RegularExpressionValidator {

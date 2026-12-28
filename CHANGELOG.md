@@ -22,7 +22,8 @@ started from Caelestia Shell 2.0.3.
 - **Battery charge limit** (Settings → Services → Battery): stop charging at 60 to 90% so
   the battery lasts more years. Only on laptops that support it.
 - **Night light** (Settings → Services): warmer colours from sunset to sunrise, at chosen
-  hours or always. A quick toggle can be added in Settings → Panels → Utilities.
+  hours or always. A strength slider sets how warm. A quick toggle can be added in
+  Settings → Panels → Utilities; the slider appears under it while the light is on.
 
 ### Fixed
 - **Updating from Settings could stop halfway,** leaving a mix of old and new files: the

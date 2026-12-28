@@ -28,5 +28,7 @@ eq("same start and end: never", on("hours", "20:00", sun, { from: "20:00", to: "
 eq("off and always", [on("off", "23:00"), on("always", "12:00"), on("bogus", "23:00")], [false, true, false]);
 eq("empty settings get defaults", ctx.clean(null), { mode: "off", temperature: 4500, from: "20:00", to: "07:00" });
 eq("odd settings are repaired one by one", ctx.clean({ mode: "sun", temperature: 99999, from: "x", to: "06:15" }), { mode: "sun", temperature: 4500, from: "20:00", to: "06:15" });
+eq("strength: weakest, warmest, middle", [6000, 1500, 3750].map(ctx.strength), [0, 1, 0.5]);
+eq("strength back to temperature", [0, 1, 0.5, -3, 9].map(ctx.temperatureFor), [6000, 1500, 3750, 6000, 1500]);
 console.log(`RESULT: ${failed} failed`);
 process.exit(failed ? 1 : 0);
