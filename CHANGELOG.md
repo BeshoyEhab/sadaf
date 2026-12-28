@@ -13,6 +13,8 @@ started from Caelestia Shell 2.0.3.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-28
+
 The first tagged version. It covers the work since the project began in June 2026.
 
 ### Added
