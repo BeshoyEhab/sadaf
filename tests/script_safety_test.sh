@@ -101,8 +101,15 @@ for s in deploy.sh restart.sh tests/run.sh tests/script_safety_test.sh; do
     fi
 done
 
+if grep -q '^exec .*/shell/scripts/start_shell.sh" --restart$' "$REPO_DIR/restart.sh"; then
+    echo "  PASS restart.sh leaves stopping and starting to start_shell.sh"
+else
+    echo "  FAIL restart.sh does not use start_shell.sh (a broken update would not be undone)"
+    FAIL=1
+fi
+
 echo "-- killall must not abort the script under set -e --"
-for s in deploy.sh restart.sh; do
+for s in deploy.sh; do
     if grep -qE '^killall qs.*\|\|[[:space:]]*true' "$REPO_DIR/$s"; then
         echo "  PASS $s killall guarded"
     else

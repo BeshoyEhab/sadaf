@@ -54,6 +54,8 @@ What changed in each version is in [`CHANGELOG.md`](CHANGELOG.md); `./install.sh
 
 `./install.sh --rollback` undoes the last update: configs and the C++ plugin go back, files you edited since then are left alone, and the last 3 updates can be undone one after another. It does not touch installed packages, files in `/etc`, or the repo itself, so the next `--update` applies the new version again.
 
+This also happens by itself: the first start after an update is watched for 12 seconds, and if the shell dies twice in a row, the update is undone and the old version starts. A version undone this way is not installed again until there is a newer one or you confirm it in a terminal.
+
 During an update, a file you edited is kept unless the repo version of that same file changed too. Then you are asked, or, with `--non-interactive` (what the Settings app uses), yours is kept. If you choose the repo version, yours is saved next to it as `<file>.bak-<timestamp>`. Files listed in `.updateignore` are never touched.
 
 You can skip files from updates via `.updateignore`. The script reads from:

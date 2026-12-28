@@ -9,7 +9,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 
 ## Updates and releases
 - [ ] **R5** `./install.sh --uninstall`
-- [ ] **R6** Automatic undo when the shell does not start after an update
 
 ## Stability
 - [ ] **S2** Start the whole shell in a hidden window as a test
@@ -77,6 +76,7 @@ Built, but never confirmed on a real desktop:
 - [ ] `Ctrl+Alt+Delete` opens the session menu
 
 ## Done recently
+- [x] **R6** Automatic undo when the shell does not start after an update
 - [x] **F8** Battery charge limit
 - [x] **F9** Night light
 - [x] **R2, R3, R4** Updates page: what is new, live progress, undo, check for problems

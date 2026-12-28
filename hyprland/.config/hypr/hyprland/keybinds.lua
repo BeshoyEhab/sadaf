@@ -36,7 +36,7 @@ hl.bind("SUPER + SHIFT + E", hl.dsp.global("caelestia:arrange"), { description =
 hl.bind("SUPER + Slash", hl.dsp.global("caelestia:cheatsheet"), { description = "Shell: Toggle cheat sheet" })
 hl.bind("SUPER + SHIFT + Slash", hl.dsp.exec_cmd("qs -c $qsConfig ipc call drawers toggle osd"), { description = "Shell: Toggle OSD" })
 -- Restart widgets
-hl.bind("CTRL + SUPER + R", hl.dsp.exec_cmd("killall qs quickshell; qs -c $qsConfig &"),
+hl.bind("CTRL + SUPER + R", hl.dsp.exec_cmd("s=~/.config/quickshell/$qsConfig/scripts/start_shell.sh; if [ -x $s ]; then $s --restart; else killall qs quickshell; qs -c $qsConfig & fi"),
     { description = "Shell: Restart widgets" })
 
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(qsIpcCall .. " brightness set +5% || brightnessctl s 5%+"),

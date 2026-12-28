@@ -419,6 +419,8 @@ Install sections:
 
 9. **Settings never runs a file-changing command through a `Process`.** Deploying makes the shell reload, which drops the output pipe. `shell/services/Updates.qml` runs it in its own session and reads the state from `$XDG_RUNTIME_DIR/caelestia-update`; `survive_lost_output` in `install.sh` covers other callers. `tests/settings_update_test.sh` reproduces the reload.
 
+10. **Start the shell only through `shell/scripts/start_shell.sh`.** The first start after an update is a trial (`trial` in the newest rollback journal). Two failed starts in a row undo the update; a proven update is never undone. Exit code 255 means a broken file, an early crash **or a logout**, so the script checks that Hyprland still answers before it counts a failure. Do not judge an update by the live reload: Quickshell can miss the last change. `tests/auto_undo_test.sh` covers this.
+
 ### .updateignore
 File patterns to skip during updates. Read from repo root + user config dirs.
 Defaults: `custom/`, `monitors.lua`, `monitors.conf`, `shell.json`, `shell.json.bak`

@@ -255,7 +255,7 @@ PageBase {
             disabled: root.busy
             onClicked: {
                 // Detached: this kills the shell that is running the command.
-                Quickshell.execDetached(["sh", "-c", "qs kill -c caelestia; sleep 0.5; exec qs -c caelestia -n -d"]);
+                Quickshell.execDetached(["setsid", "-f", Quickshell.shellPath("scripts/start_shell.sh"), "--restart"]);
             }
         }
 

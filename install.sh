@@ -683,6 +683,9 @@ deploy_files() {
 # state is old (had a copy) or new, and "-" stands for "deleted". The hash is
 # how --rollback tells our file from one you edited since. Files in /etc and
 # packages are not covered.
+# "trial" there means: the shell has not been started with this update yet. When
+# it does not start, shell/scripts/start_shell.sh undoes the update; "pid" keeps
+# it from doing so while the update still runs.
 ROLLBACK_ROOT="${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/rollback"
 ROLLBACK_KEEP=3
 PLUGIN_DIR="${PLUGIN_DIR:-/usr/lib/qt6/qml}"
@@ -696,6 +699,9 @@ journal_begin() {
     mkdir -p "$dir/files" || { warn "Cannot write $ROLLBACK_ROOT; this run cannot be rolled back."; return 0; }
     JOURNAL_DIR="$dir"
     JOURNALED=()
+    # From the start: an update that is cut off halfway can be undone too.
+    touch "$dir/trial"
+    echo $$ > "$dir/pid"
 }
 
 # Call right before writing. $1 = target, $2 = file that will be put there
@@ -727,6 +733,33 @@ journal_plugin() {
     fi
 }
 
+# What exactly is in this folder: the commit, and any changes on top of it.
+version_id() {
+    local head
+    head=$(git -C "$REPO_DIR" rev-parse HEAD 2>/dev/null) || return 0
+    [[ -n "$head" ]] || return 0
+    echo "$head-$({ git -C "$REPO_DIR" diff HEAD; git -C "$REPO_DIR" status --porcelain; } 2>/dev/null | sha256sum | cut -c1-12)"
+}
+
+# start_shell.sh undid this very version because it does not start: do not put
+# it back unless somebody says so.
+refuse_undone_version() {
+    local undone="$ROLLBACK_ROOT/undone" id reason answer
+    [[ -s "$undone" ]] || return 0
+    id=$(sed -n 1p "$undone"); reason=$(sed -n 2p "$undone")
+    if [[ -n "$id" && "$id" == "$(version_id)" ]]; then
+        warn "This version was installed before and undone, because the shell did not start:"
+        echo "    $reason"
+        [[ "$DRY_RUN" == true ]] && return 0
+        if [[ "$NON_INTERACTIVE" == true ]] || ! has_tty; then
+            err "This version did not start last time ($reason). Wait for a newer one, or run ./install.sh --update in a terminal to try it again."
+        fi
+        read -r -p "  Install it anyway? [y/N] " answer </dev/tty || answer=""
+        [[ "${answer,,}" == y* ]] || { echo "Nothing was changed."; exit 0; }
+    fi
+    [[ "$DRY_RUN" == true ]] || rm -f "$undone"
+}
+
 # Newest first; runs that changed nothing are not listed.
 _journals() {
     local d
@@ -738,6 +771,11 @@ _journals() {
 journal_finish() {
     [[ -n "$JOURNAL_DIR" ]] || return 0
     [[ -s "$JOURNAL_DIR/journal" || -s "$JOURNAL_DIR/plugin.tar.gz" ]] || rm -rf "$JOURNAL_DIR"
+    rm -f "$JOURNAL_DIR/pid"
+    # An update of other files cannot be why the shell does not start.
+    if [[ ! -s "$JOURNAL_DIR/plugin.tar.gz" ]] && ! grep -qsF "$HOME/.config/quickshell/caelestia/" "$JOURNAL_DIR/journal"; then
+        rm -f "$JOURNAL_DIR/trial"
+    fi
     JOURNAL_DIR=""
     local old
     while IFS= read -r old; do rm -rf "$old"; done < <(_journals | tail -n +$((ROLLBACK_KEEP + 1)))
@@ -1794,7 +1832,10 @@ ensure_sudo() {
 
 # Everything after the core packages, for the sections that are switched on.
 install_sections() {
+    refuse_undone_version
     journal_begin
+    # --no-install only copies files; it does not even look at git
+    if [[ -n "$JOURNAL_DIR" && "$NO_INSTALL" != true ]]; then version_id > "$JOURNAL_DIR/id"; fi
     [[ "${SEL[hyprland]}" == 1 ]] && deploy_hyprland
     [[ "${SEL[shell_extras]}" == 1 ]] && deploy_shell_extras
     if [[ "${SEL[quickshell]}" == 1 ]]; then
@@ -1841,10 +1882,12 @@ cmd_update() {
 
     # --dry-run promises "change nothing": never touch the host repo's git state.
     [[ "$DRY_RUN" != true ]] && git_pull_latest
+    refuse_undone_version
     [[ "$BACKUP" == true ]] && backup_targets
     journal_begin
     if [[ -n "$JOURNAL_DIR" ]]; then
         git -C "$REPO_DIR" log -1 --format='%h %s' > "$JOURNAL_DIR/version" 2>/dev/null || true
+        version_id > "$JOURNAL_DIR/id"
     fi
 
     # User-passed --no-install also skips the plugin build (show_usage's
@@ -2054,6 +2097,9 @@ _doctor_config() {
         done < "$mf"
     done < <(find "$HOME/.config" "$HOME/.local/share/bin" -maxdepth 4 -name .deploy-manifest 2>/dev/null)
     [[ "$gone" -gt 0 ]] && _doc_problem "$gone installed files are missing, e.g. $first" "./install.sh --update"
+    if [[ -s "$ROLLBACK_ROOT/undone" ]]; then
+        _doc_note "The last update was undone because the shell did not start: $(sed -n 2p "$ROLLBACK_ROOT/undone")" "update again when there is a newer version"
+    fi
     [[ -n "$conflicted" ]] && _doc_problem "Merge conflict markers in $conflicted" "fix that file, or: ./install.sh --rollback"
 
     while IFS= read -r rel; do

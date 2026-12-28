@@ -19,6 +19,9 @@ started from Caelestia Shell 2.0.3.
   tool did not start.
 - **Settings → Updates** lists what an update contains, shows progress while it runs, and
   has "Check for problems" and "Undo last update".
+- **Automatic undo**: when the shell does not start after an update, the version before
+  comes back by itself and a message says why. The broken version is not installed again
+  unless you confirm it in a terminal.
 - **Battery charge limit** (Settings → Services → Battery): stop charging at 60 to 90% so
   the battery lasts more years. Only on laptops that support it.
 - **Night light** (Settings → Services): warmer colours from sunset to sunrise, at chosen

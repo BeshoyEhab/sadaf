@@ -7,7 +7,7 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
   M (several files), L (needs its own plan in `docs/superpowers/plans/`).
 - "Unconfirmed" means it was reported or suspected, but nobody has reproduced it.
 
-**Suggested order:** U1, R6, S2, then whatever you feel like.
+**Suggested order:** U1, S2, then whatever you feel like.
 
 ## Overview
 
@@ -31,7 +31,6 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 | **F5** | Settings backup and restore | Medium | S |
 | **F6** | Per-plugin settings | Low | L |
 | **F7** | Translations | Medium | L |
-| **R6** | Automatic undo when the shell does not start after an update | High | M |
 | **F10** | Translate text from the screen | High | M |
 | **F11** | Files and open windows in the launcher | High | M |
 | **F12** | Task manager in the dashboard | Medium | M |
@@ -141,9 +140,9 @@ Sources: [end-4](https://github.com/end-4/dots-hyprland),
 [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell),
 [iNiR](https://github.com/snowarch/iNiR), [end4-pC](https://github.com/pctrade/end4-pC).
 
-**R6. Automatic undo.** After an update, start the new shell and watch it for some
-seconds. If it does not stay up, run the existing rollback and say so. *iNiR* does
-this. Builds on `--rollback`; must never trigger because of an unrelated crash.
+**R6. Automatic undo. Done.** `scripts/start_shell.sh` starts the shell everywhere
+(login, `restart.sh`, `CTRL+SUPER+R`, Settings) and undoes an update that does not
+start. *iNiR* does this too. Not covered: a shell that runs but looks wrong.
 
 **F8. Battery charge limit. Done.** `scripts/battery_limit.sh` writes the level and a
 small systemd service that sets it again at every start, because many laptops forget
