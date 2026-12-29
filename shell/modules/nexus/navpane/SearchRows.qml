@@ -651,6 +651,55 @@ QtObject {
             page: 5,
             subs: [1],
             title: qsTranslate("DashboardPanel", "Dashboard"),
+            label: qsTranslate("DashboardCards", "Weather"),
+            sub: ""
+        },
+        {
+            page: 5,
+            subs: [1],
+            title: qsTranslate("DashboardPanel", "Dashboard"),
+            label: qsTranslate("DashboardCards", "You and your system"),
+            sub: ""
+        },
+        {
+            page: 5,
+            subs: [1],
+            title: qsTranslate("DashboardPanel", "Dashboard"),
+            label: qsTranslate("DashboardCards", "Date and time"),
+            sub: ""
+        },
+        {
+            page: 5,
+            subs: [1],
+            title: qsTranslate("DashboardPanel", "Dashboard"),
+            label: qsTranslate("DashboardCards", "Calendar"),
+            sub: ""
+        },
+        {
+            page: 5,
+            subs: [1],
+            title: qsTranslate("DashboardPanel", "Dashboard"),
+            label: qsTranslate("DashboardCards", "Usage"),
+            sub: ""
+        },
+        {
+            page: 5,
+            subs: [1],
+            title: qsTranslate("DashboardPanel", "Dashboard"),
+            label: qsTranslate("DashboardPanel", "Music card"),
+            sub: ""
+        },
+        {
+            page: 5,
+            subs: [1],
+            title: qsTranslate("DashboardPanel", "Dashboard"),
+            label: qsTranslate("DashboardPanel", "Wide row"),
+            sub: ""
+        },
+        {
+            page: 5,
+            subs: [1],
+            title: qsTranslate("DashboardPanel", "Dashboard"),
             label: qsTranslate("DashboardPanel", "Battery"),
             sub: ""
         },

@@ -7,10 +7,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 
 ## 1. First
 - [ ] **A4** Look at everything in light mode, on two screens, and on the lock screen
-- [ ] **D10** Movable cards ([plan](docs/superpowers/plans/2026-12-28-movable-cards.md))
-  - [x] Order of the quick toggles
-  - [x] Cards of the utilities panel
-  - [ ] Cards of the dashboard
 - [ ] **U1** Next upstream sync plan, **due by 2027-01-11**
 - [ ] **A2** Text size and high contrast
 - [ ] **D5** Names for screen readers (written in `fix/stability-batch`, not merged)
@@ -99,6 +95,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Panels → Keyboard shortcuts
 
 ## Done recently
+- [x] **D10** Movable cards: quick toggles, utilities panel, dashboard ([plan](docs/superpowers/plans/2026-12-28-movable-cards.md))
 - [x] **P6** Less work when idle: visualiser and microphone
 - [x] Arrange mode: settings of a widget by clicking it; Settings comes back afterwards
 - [x] **A3** Reorder lists with the keyboard

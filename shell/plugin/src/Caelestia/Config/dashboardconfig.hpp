@@ -41,6 +41,16 @@ class DashboardConfig : public ConfigObject {
     CONFIG_GLOBAL_PROPERTY(int, hoverHeight, 10)
     CONFIG_GLOBAL_PROPERTY(bool, showHoverIndicator, true)
     CONFIG_SUBOBJECT(DashboardPerformance, performance)
+    CONFIG_PROPERTY(QVariantList, cards,
+        {
+            vmap({ { u"id"_s, u"weather"_s }, { u"enabled"_s, true } }),
+            vmap({ { u"id"_s, u"user"_s }, { u"enabled"_s, true } }),
+            vmap({ { u"id"_s, u"dateTime"_s }, { u"enabled"_s, true } }),
+            vmap({ { u"id"_s, u"calendar"_s }, { u"enabled"_s, true } }),
+            vmap({ { u"id"_s, u"resources"_s }, { u"enabled"_s, true } }),
+        })
+    CONFIG_PROPERTY(QString, mediaSide, u"right"_s) // right, left or hidden
+    CONFIG_PROPERTY(QString, wideRow, u"top"_s) // top or bottom
     CONFIG_GLOBAL_PROPERTY(int, positioningEdge, 2)
 
 public:

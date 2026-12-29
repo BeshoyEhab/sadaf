@@ -331,7 +331,8 @@ From outside Settings, name a page by its id, or a sub-page listed in `NexusStat
   is only for refresh times and hardware overrides.
 - Lists that people put in order use `common/ListEditor.qml` (drag, Alt+arrows, search) and
   `utils/CardOrder.js`, which completes and cleans a saved list. A fixed set with an order and
-  switches is one `OrderEditor { source: QuickToggles }` (or `UtilityCards`).
+  switches is one `OrderEditor { source: QuickToggles }` (or `UtilityCards`, `DashboardCards.wide`,
+  `DashboardCards.tall`).
   Cards of the utilities panel: `services/UtilityCards.qml`.
 - `common/HoverArea.qml` holds the "Opening with the mouse" rows of every panel.
 - To open a window of the shell from Settings, use `nState.visit(name, page, open)`. It remembers

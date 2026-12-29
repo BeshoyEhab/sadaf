@@ -14,6 +14,8 @@ started from Caelestia Shell 2.0.3.
 ## [Unreleased]
 
 ### Added
+- **Dashboard cards:** choose which ones you see and in which order, put the music on the left or
+  the right, and swap the two rows. In Settings → Panels → Dashboard.
 - **Arrange widgets:** click a part of the bar for its settings, to remove it or to change the
   size of a spacer. A line explains what you can do, and a Done button leaves.
 - **Settings comes back:** after arranging widgets or screens, or closing the shortcut list,

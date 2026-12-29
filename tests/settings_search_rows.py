@@ -46,8 +46,12 @@ def literal(own, names):
 
 def listed(service):
     """Rows of a list that is made from a service, such as the quick toggles."""
+    service, _, part = service.partition(".")
     text = (NEXUS.parent.parent / f"services/{service}.qml").read_text(encoding="utf-8")
-    names, hints = (dict(re.findall(r"^\s*(\w+): " + STRING, re.search(prop + r": \(\{(.*?)\}\)", text, re.S)[1], re.M)) for prop in ("names", "hints"))
+    if part:  # one of several lists, such as DashboardCards.wide
+        text = text[re.search(rf"property \w+ {part}:", text).end():]
+    found = (re.search(prop + r": \(\{(.*?)\}\)", text, re.S) for prop in ("names", "hints"))
+    names, hints = (dict(re.findall(r"^\s*(\w+): " + STRING, m[1], re.M)) if m else {} for m in found)
     for key, label in names.items():
         yield service, label, hints.get(key, "")
 
@@ -56,7 +60,7 @@ def rows(name, seen=()):
     text = files[name].read_text(encoding="utf-8")
     kinds = ROWS | {made for made, base in re.findall(r"component (\w+): (\w+) \{", text) if base in ROWS}
     for kind, own in blocks(text):
-        service = re.search(r"^\s*source: (\w+)\s*$", own, re.M) if kind == "OrderEditor" else None
+        service = re.search(r"^\s*source: ([\w.]+)\s*$", own, re.M) if kind == "OrderEditor" else None
         if service:
             yield from listed(service[1])
         elif kind in kinds:

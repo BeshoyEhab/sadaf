@@ -111,19 +111,19 @@ Each step is its own update: tested, installed, and committed when you say so.
 
 ### Step 3: cards of the dashboard
 
-- [ ] The three keys in `dashboardconfig.hpp`; build the plugin.
-- [ ] `Dash.qml`: two rows and a side instead of the grid. The calendar takes the space that
+- [x] The three keys in `dashboardconfig.hpp`; build the plugin.
+- [x] `Dash.qml`: two rows and a side instead of the grid. The calendar takes the space that
       is left; without it the other cards of the row share it. Measure the calendar's
       smallest width first and keep it as a minimum.
-- [ ] `DashboardPanel.qml`: the two lists and the two choices, "Reset order".
-- [ ] The line for an empty tab.
+- [x] `DashboardPanel.qml`: the two lists and the two choices, "Reset order".
+- [x] The line for an empty tab.
 
 ### In every step
 
-- [ ] `settings_search_rows.py --update`. Rows inside a list must be found by the search, as
+- [x] `settings_search_rows.py --update`. Rows inside a list must be found by the search, as
       the switches are today.
-- [ ] CHANGELOG, TODO, ROADMAP, AGENTS.
-- [ ] Lint, all suites, the whole-shell test.
+- [x] CHANGELOG, TODO, ROADMAP, AGENTS.
+- [x] Lint, all suites, the whole-shell test.
 
 ## How it is checked
 

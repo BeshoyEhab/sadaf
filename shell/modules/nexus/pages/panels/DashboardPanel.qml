@@ -78,6 +78,80 @@ PageBase {
             onToggled: GlobalConfig.dashboard.showWeather = checked
         }
 
+        // Cards
+        SectionHeader {
+            text: qsTr("Cards in the wide row")
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            Layout.leftMargin: Tokens.padding.small
+            Layout.bottomMargin: Tokens.spacing.small
+            text: qsTr("Drag to change the order, or press Alt with the up or down arrow.")
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.label.small
+            wrapMode: Text.WordWrap
+        }
+
+        OrderEditor {
+            Layout.fillWidth: true
+            source: DashboardCards.wide
+        }
+
+        SectionHeader {
+            text: qsTr("Cards in the other row")
+        }
+
+        OrderEditor {
+            Layout.fillWidth: true
+            source: DashboardCards.tall
+        }
+
+        SectionHeader {
+            text: qsTr("Places")
+        }
+
+        SelectRow {
+            first: true
+            label: qsTr("Music card")
+            menuItems: [
+                MenuItem {
+                    text: qsTr("Right")
+                    icon: "align_horizontal_right"
+                    onClicked: GlobalConfig.dashboard.mediaSide = "right"
+                },
+                MenuItem {
+                    text: qsTr("Left")
+                    icon: "align_horizontal_left"
+                    onClicked: GlobalConfig.dashboard.mediaSide = "left"
+                },
+                MenuItem {
+                    text: qsTr("Hidden")
+                    icon: "visibility_off"
+                    onClicked: GlobalConfig.dashboard.mediaSide = "hidden"
+                }
+            ]
+            active: menuItems[Math.max(0, ["right", "left", "hidden"].indexOf(GlobalConfig.dashboard.mediaSide))]
+        }
+
+        SelectRow {
+            last: true
+            label: qsTr("Wide row")
+            menuItems: [
+                MenuItem {
+                    text: qsTr("Top")
+                    icon: "align_vertical_top"
+                    onClicked: GlobalConfig.dashboard.wideRow = "top"
+                },
+                MenuItem {
+                    text: qsTr("Bottom")
+                    icon: "align_vertical_bottom"
+                    onClicked: GlobalConfig.dashboard.wideRow = "bottom"
+                }
+            ]
+            active: menuItems[Math.max(0, ["top", "bottom"].indexOf(GlobalConfig.dashboard.wideRow))]
+        }
+
         // Performance widgets
         SectionHeader {
             text: qsTr("On the Performance tab")

@@ -15,7 +15,6 @@ U1 has a date: 2027-01-11.
 | ID | What | Value | Size |
 |---|---|---|---|
 | **A4** | Check light mode, two screens and the lock screen | High | M |
-| **D10** | Movable cards in the dashboard and utilities | High | L |
 | **U1** | Keep up with upstream every 14 days | High | S each time |
 | **A2** | Text size and high contrast | High | M |
 | **D5** | Names for screen readers | Medium | M |
@@ -256,11 +255,6 @@ keyboard layout and lock keys have no link, because Settings has no page for the
 **D8. Quick toggles. Done.** The names are in `names` in `utilities/cards/Toggles.qml`.
 
 **D9. Small faults** seen in the review of 2026-12-28. **Done.**
-
-**D10. Movable cards.** The bar's widgets can already be arranged with `SUPER+SHIFT+E`.
-The same for the cards of the dashboard and utilities panel, and the order of the quick
-toggles. Steps 1 and 2 of 3 (quick toggles, utilities panel) are done. Plan:
-`docs/superpowers/plans/2026-12-28-movable-cards.md`.
 
 **D3. Screenshots.** The README has no pictures. For a desktop project that is the
 first thing a visitor looks for.
