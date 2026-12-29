@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "../../../components/KeyboardArea.js" as KeyboardArea
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -14,6 +15,8 @@ ListView {
 
     property alias values: valuesModel.values
     property bool first
+    property bool last
+    property bool removable: true
 
     signal itemMoved(from: int, to: int)
     signal itemRemoved(index: int)
@@ -27,8 +30,72 @@ ListView {
         return false;
     }
 
+    function hintFor(item: var): string {
+        return "";
+    }
+
+    // Again even when it has the keyboard already, so that Settings scrolls to it
+    function focusRow(index: int): void {
+        forceLayout();
+        const row = itemAtIndex(index);
+        if (!row)
+            return;
+        row.focus = false;
+        row.forceActiveFocus(Qt.TabFocusReason);
+    }
+
     function dampOvershoot(overshoot: real, maxOvershoot: real): real {
         return overshoot / (1 + overshoot / maxOvershoot);
+    }
+
+    // A change goes to the config and comes back as new values, sometimes later and with
+    // new rows. Until then the numbers of the rows are the old ones.
+    property bool waiting
+
+    function keepOn(row: int): void {
+        waiting = true;
+        settled.row = row;
+        settled.restart();
+    }
+
+    function removeRow(index: int): void {
+        keepOn(Math.max(0, Math.min(index, count - 2)));
+        itemRemoved(index);
+    }
+
+    Connections {
+        function onValuesChanged(): void {
+            if (!root.waiting)
+                return;
+            Qt.callLater(() => {
+                root.waiting = false;
+                root.focusRow(settled.row);
+            });
+        }
+
+        target: valuesModel
+    }
+
+    // The row slides to its new place; scroll there once it has arrived
+    Timer {
+        id: settled
+
+        property int row
+
+        interval: Tokens.anim.durations.expressiveDefaultSpatial + 50
+        onTriggered: {
+            root.waiting = false;
+            if (root.itemAtIndex(row)?.activeFocus)
+                root.focusRow(row);
+        }
+    }
+
+    // One stop for Tab, which then goes through the rows as they are shown. Left to
+    // itself it would follow the order in which they were made.
+    activeFocusOnTab: count > 0
+    onActiveFocusChanged: {
+        if (activeFocus && Window.activeFocusItem === root)
+            focusRow(0);
     }
 
     Layout.fillWidth: true
@@ -94,13 +161,76 @@ ListView {
         id: item
 
         required property var modelData
+        readonly property bool keyboardOnly: true // A click does not focus it, see Nexus
         property bool held
         property point pressPos
         property int pressIndex
         property real lastMoveY
 
         property real topRadius: root?.first && DelegateModel.itemsIndex === 0 ? Tokens.rounding.extraLarge : Tokens.rounding.extraSmall
+        property real bottomRadius: root?.last && DelegateModel.itemsIndex === root.count - 1 ? Tokens.rounding.extraLarge : Tokens.rounding.extraSmall
         property real radiusLerpProg
+
+        function moveBy(step: int): void {
+            const from = DelegateModel.itemsIndex;
+            const to = from + step;
+            if (to < 0 || to >= root.count)
+                return;
+            root.keepOn(to);
+            root.itemMoved(from, to);
+        }
+
+        function flip(): void {
+            const at = DelegateModel.itemsIndex;
+            root.keepOn(at);
+            root.itemToggled(at, !enabledSwitch.checked);
+        }
+
+        function step(forward: bool): void {
+            const to = DelegateModel.itemsIndex + (forward ? 1 : -1);
+            settled.stop();
+            if (to >= 0 && to < root.count) {
+                root.focusRow(to);
+                return;
+            }
+            let next = item;
+            for (let n = 0; n < 200; n++) {
+                next = next.nextItemInFocusChain(forward);
+                if (next !== root && !KeyboardArea.isInside(next, root))
+                    break;
+            }
+            next.forceActiveFocus(forward ? Qt.TabFocusReason : Qt.BacktabFocusReason);
+        }
+
+        Accessible.role: Accessible.CheckBox
+        Accessible.name: qsTr("%1, %2 of %3").arg(label.text).arg(DelegateModel.itemsIndex + 1).arg(root?.count ?? 0)
+        Accessible.description: qsTr("Alt with the up or down arrow moves it")
+        Accessible.checkable: true
+        Accessible.checked: enabledSwitch.checked
+        Accessible.onToggleAction: flip()
+        Accessible.onPressAction: flip()
+
+        Keys.onPressed: event => {
+            const by = event.key === Qt.Key_Up ? -1 : event.key === Qt.Key_Down ? 1 : 0;
+            if (root.waiting && event.key !== Qt.Key_Escape) {
+                event.accepted = true; // The rows are not in their new places yet
+                return;
+            }
+            if (by !== 0 && event.modifiers & Qt.AltModifier)
+                moveBy(by);
+            else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
+                item.step(event.key === Qt.Key_Tab);
+            else if (event.key === Qt.Key_Delete && root.removable)
+                root.removeRow(DelegateModel.itemsIndex);
+            else if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                flip();
+            else
+                return;
+            event.accepted = true;
+        }
+
+        Component.onCompleted: SearchIndex.registerRow(item, () => label.text, () => hint.text)
+        Component.onDestruction: SearchIndex.unregisterRow(item)
 
         function lerpRadius(a: real, b: real): real {
             return a + (b - a) * radiusLerpProg;
@@ -142,6 +272,12 @@ ListView {
             }
         }
 
+        Behavior on bottomRadius {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+
         StyledRect {
             id: placeholder
 
@@ -150,6 +286,8 @@ ListView {
             radius: Tokens.rounding.extraSmall
             topLeftRadius: item.topRadius
             topRightRadius: item.topRadius
+            bottomLeftRadius: item.bottomRadius
+            bottomRightRadius: item.bottomRadius
             opacity: 0
         }
 
@@ -238,6 +376,8 @@ ListView {
                 radius: itemBg.radius
                 topLeftRadius: itemBg.topLeftRadius
                 topRightRadius: itemBg.topRightRadius
+                bottomLeftRadius: itemBg.bottomLeftRadius
+                bottomRightRadius: itemBg.bottomRightRadius
                 level: 3
                 opacity: 0
             }
@@ -250,6 +390,8 @@ ListView {
                 radius: item.lerpRadius(Tokens.rounding.extraSmall, Tokens.rounding.large)
                 topLeftRadius: item.lerpRadius(item.topRadius, Tokens.rounding.large)
                 topRightRadius: item.lerpRadius(item.topRadius, Tokens.rounding.large)
+                bottomLeftRadius: item.lerpRadius(item.bottomRadius, Tokens.rounding.large)
+                bottomRightRadius: item.lerpRadius(item.bottomRadius, Tokens.rounding.large)
             }
 
             MouseArea {
@@ -265,6 +407,8 @@ ListView {
                     radius: itemBg.radius
                     topLeftRadius: itemBg.topLeftRadius
                     topRightRadius: itemBg.topRightRadius
+                    bottomLeftRadius: itemBg.bottomLeftRadius
+                    bottomRightRadius: itemBg.bottomRightRadius
                     color: Colours.palette.m3onSurface
                     opacity: parent.containsMouse && !item.held ? 0.08 : 0
 
@@ -294,13 +438,29 @@ ListView {
                     fontStyle: Tokens.font.icon.medium
                 }
 
-                StyledText {
-                    id: label
-
+                ColumnLayout {
                     Layout.fillWidth: true
-                    text: root.labelFor(item.modelData)
-                    color: Qt.alpha(Colours.palette.m3onSurface, enabledSwitch.checked ? 1 : 0.5)
-                    elide: Text.ElideRight
+                    spacing: 0
+
+                    StyledText {
+                        id: label
+
+                        Layout.fillWidth: true
+                        text: root.labelFor(item.modelData)
+                        color: Qt.alpha(Colours.palette.m3onSurface, enabledSwitch.checked ? 1 : 0.5)
+                        elide: Text.ElideRight
+                    }
+
+                    StyledText {
+                        id: hint
+
+                        Layout.fillWidth: true
+                        visible: text !== ""
+                        text: root.hintFor(item.modelData)
+                        color: Colours.palette.m3onSurfaceVariant
+                        font: Tokens.font.label.small
+                        elide: Text.ElideRight
+                    }
                 }
 
                 StyledSwitch {
@@ -308,10 +468,13 @@ ListView {
 
                     checked: root.toggledFor(item.modelData)
                     font: Tokens.font.icon.medium
+                    activeFocusOnTab: false // The row does the same
+                    Accessible.ignored: true
                     onToggled: root.itemToggled(item.DelegateModel.itemsIndex, checked)
                 }
 
                 IconButton {
+                    visible: root.removable
                     type: IconButton.Text
                     isRound: true
                     icon: "delete"
@@ -322,6 +485,15 @@ ListView {
 
                     onClicked: root.itemRemoved(item.DelegateModel.itemsIndex)
                 }
+            }
+
+            FocusRing {
+                shown: item.activeFocus
+                ringColour: Colours.palette.m3onSurface
+                topLeftRadius: itemBg.topLeftRadius
+                topRightRadius: itemBg.topRightRadius
+                bottomLeftRadius: itemBg.bottomLeftRadius
+                bottomRightRadius: itemBg.bottomRightRadius
             }
         }
     }

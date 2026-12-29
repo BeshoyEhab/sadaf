@@ -1,6 +1,6 @@
 # Movable cards (D10, with A3)
 
-Status: approved on 2026-12-29. Step 1 is being built.
+Status: approved on 2026-12-29. Step 1 is done.
 
 ## Goal
 
@@ -92,14 +92,14 @@ Each step is its own update: tested, installed, and committed when you say so.
 
 ### Step 1: order of the quick toggles, lists by keyboard (also finishes A3)
 
-- [ ] `shell/utils/CardOrder.js` and `tests/card_order_test.js` (test first; register in
+- [x] `shell/utils/CardOrder.js` and `tests/card_order_test.js` (test first; register in
       `tests/run.sh`): merge a saved list with the defaults, move an entry.
-- [ ] `ListEditor.qml`: `removable` (default true), focus ring, Alt+Up/Down, Space, names for
+- [x] `ListEditor.qml`: `removable` (default true), focus ring, Alt+Up/Down, Space, names for
       screen readers. The bar's status icons get the keyboard too.
-- [ ] `UtilitiesPanel.qml`: one list for the quick toggles, with keep awake in it, and
+- [x] `UtilitiesPanel.qml`: one list for the quick toggles, with keep awake in it, and
       "Reset order". Writing keeps the order.
-- [ ] `Toggles.qml`: keep awake at its saved place; last when it has none.
-- [ ] The names of the toggles are kept once and used by the panel and by Settings.
+- [x] `Toggles.qml`: keep awake at its saved place; last when it has none.
+- [x] The names of the toggles are kept once and used by the panel and by Settings.
 
 ### Step 2: cards of the utilities panel
 

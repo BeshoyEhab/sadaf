@@ -1001,13 +1001,6 @@ QtObject {
             page: 5,
             subs: [5],
             title: qsTranslate("UtilitiesPanel", "Utilities"),
-            label: qsTranslate("UtilitiesPanel", "Keep awake"),
-            sub: qsTranslate("UtilitiesPanel", "Show the keep awake button")
-        },
-        {
-            page: 5,
-            subs: [5],
-            title: qsTranslate("UtilitiesPanel", "Utilities"),
             label: qsTranslate("UtilitiesPanel", "Screen recorder"),
             sub: qsTranslate("UtilitiesPanel", "Show the screen recorder")
         },
@@ -1017,6 +1010,76 @@ QtObject {
             title: qsTranslate("UtilitiesPanel", "Utilities"),
             label: qsTranslate("UtilitiesPanel", "Quick toggles"),
             sub: qsTranslate("UtilitiesPanel", "Show the quick toggles card")
+        },
+        {
+            page: 5,
+            subs: [5],
+            title: qsTranslate("UtilitiesPanel", "Utilities"),
+            label: qsTranslate("QuickToggles", "Wi-Fi"),
+            sub: ""
+        },
+        {
+            page: 5,
+            subs: [5],
+            title: qsTranslate("UtilitiesPanel", "Utilities"),
+            label: qsTranslate("QuickToggles", "Bluetooth"),
+            sub: ""
+        },
+        {
+            page: 5,
+            subs: [5],
+            title: qsTranslate("UtilitiesPanel", "Utilities"),
+            label: qsTranslate("QuickToggles", "Microphone"),
+            sub: ""
+        },
+        {
+            page: 5,
+            subs: [5],
+            title: qsTranslate("UtilitiesPanel", "Utilities"),
+            label: qsTranslate("QuickToggles", "Settings"),
+            sub: qsTranslate("QuickToggles", "Opens this window")
+        },
+        {
+            page: 5,
+            subs: [5],
+            title: qsTranslate("UtilitiesPanel", "Utilities"),
+            label: qsTranslate("QuickToggles", "Game mode"),
+            sub: ""
+        },
+        {
+            page: 5,
+            subs: [5],
+            title: qsTranslate("UtilitiesPanel", "Utilities"),
+            label: qsTranslate("QuickToggles", "Eco mode"),
+            sub: qsTranslate("QuickToggles", "Fewer effects, longer battery life")
+        },
+        {
+            page: 5,
+            subs: [5],
+            title: qsTranslate("UtilitiesPanel", "Utilities"),
+            label: qsTranslate("QuickToggles", "Night light"),
+            sub: qsTranslate("QuickToggles", "Warmer colours until the schedule changes them")
+        },
+        {
+            page: 5,
+            subs: [5],
+            title: qsTranslate("UtilitiesPanel", "Utilities"),
+            label: qsTranslate("QuickToggles", "Do not disturb"),
+            sub: ""
+        },
+        {
+            page: 5,
+            subs: [5],
+            title: qsTranslate("UtilitiesPanel", "Utilities"),
+            label: qsTranslate("QuickToggles", "VPN"),
+            sub: qsTranslate("QuickToggles", "Shown once a VPN is set up under Network")
+        },
+        {
+            page: 5,
+            subs: [5],
+            title: qsTranslate("UtilitiesPanel", "Utilities"),
+            label: qsTranslate("QuickToggles", "Keep awake"),
+            sub: qsTranslate("QuickToggles", "The screen does not turn off or lock")
         },
         {
             page: 5,

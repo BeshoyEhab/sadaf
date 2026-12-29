@@ -58,14 +58,16 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
   - [ ] Long descriptions are cut off and cannot be read in full
   - [ ] Status icons: the delete button sits next to the on/off switch
   - [ ] Moving the taskbar to another edge needs a restart
-- [ ] **D10** Move the cards in the dashboard and utilities, and choose the order of quick toggles
+- [ ] **D10** Movable cards ([plan](docs/superpowers/plans/2026-12-28-movable-cards.md))
+  - [x] Order of the quick toggles
+  - [ ] Cards of the utilities panel
+  - [ ] Cards of the dashboard
 - [ ] **D3** Screenshots in the README
 
 ## Accessibility
 - [ ] **D5** Names for screen readers (written in `fix/stability-batch`, not merged)
 - [ ] **A1** Less motion
 - [ ] **A2** Text size and high contrast
-- [ ] **A3** Reorder lists with the keyboard
 - [ ] **A4** Look at everything in light mode, on two screens, and on the lock screen
 
 ## Upkeep
@@ -95,6 +97,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Panels → Keyboard shortcuts
 
 ## Done recently
+- [x] **A3** Reorder lists with the keyboard
 - [x] **D9** Small faults in the arrange mode, displays, session, recorder and shortcut windows
 - [x] **D8** Names under the quick toggles
 - [x] **D7** Bar popouts: same headings, plainer words, "Open settings" wherever there is a page

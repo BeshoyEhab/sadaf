@@ -31,7 +31,7 @@ Item {
         if (!item || !KeyboardArea.isInside(item, root))
             return;
         const layer = item as StateLayer;
-        if (layer ? layer.pointerFocus : ![Qt.TabFocusReason, Qt.BacktabFocusReason].includes((item as Control)?.focusReason ?? (item as TextField)?.focusReason))
+        if (layer ? layer.pointerFocus : !KeyboardArea.onlyByKeyboard(item) && ![Qt.TabFocusReason, Qt.BacktabFocusReason].includes((item as Control)?.focusReason ?? (item as TextField)?.focusReason))
             return;
         for (let p = item.parent; p && p !== root; p = p.parent) {
             const view = p as Flickable;

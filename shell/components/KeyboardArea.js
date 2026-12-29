@@ -16,3 +16,8 @@ function isInside(item, ancestor) {
             return true;
     return false;
 }
+
+// Rows that a click does not focus say so with `keyboardOnly: true`
+function onlyByKeyboard(item) {
+    return item.keyboardOnly === true;
+}

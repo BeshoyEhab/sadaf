@@ -1,7 +1,10 @@
 pragma ComponentBehavior: Bound
 
+import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
+import qs.components
+import qs.services
 import qs.modules.nexus.common
 
 PageBase {
@@ -70,6 +73,16 @@ PageBase {
             text: qsTr("Visible icons")
         }
 
+        StyledText {
+            Layout.fillWidth: true
+            Layout.leftMargin: Tokens.padding.small
+            Layout.bottomMargin: Tokens.spacing.small
+            text: qsTr("Drag to change the order, or press Alt with the up or down arrow.")
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.label.small
+            wrapMode: Text.WordWrap
+        }
+
         ListEditor {
             function labelFor(item: var): string {
                 return root.labelForId(item.id);
@@ -81,6 +94,7 @@ PageBase {
 
             z: 1
             first: true
+            last: true
             values: Config.bar.status.statusIcons ?? []
             onItemMoved: (from, to) => root.moveEntry(from, to)
             onItemRemoved: index => root.removeEntry(index)

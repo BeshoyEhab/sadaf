@@ -18,50 +18,12 @@ StyledRect {
     required property DrawerVisibilities visibilities
     required property BarPopouts.Wrapper popouts
 
-    // Read GlobalConfig, NOT Config: once this key exists in shell.json
-    // the per-screen overlay shadows it and stops syncing global writes,
-    // so the drawer would never add/remove buttons after a Nexus change.
-    // Array.from tolerates non-array list wrappers where Array.isArray
-    // would read everything as off.
-    readonly property var quickToggles: {
-        const seenIds = new Set();
-        const all = GlobalConfig.utilities.quickToggles;
-        const list = all && Config.utilities.cards.quickToggles ? Array.from(all) : [];
-
-        const shown = list.filter(item => {
-            if (!(item.enabled ?? true))
-                return false;
-
-            if (seenIds.has(item.id)) {
-                return false;
-            }
-
-            if (item.id === "vpn") {
-                return GlobalConfig.utilities.vpn.provider.some(p => typeof p === "object" ? (p.enabled === true) : false);
-            }
-
-            seenIds.add(item.id);
-            return true;
-        });
-        // Has its own setting, from when it was a card
-        if (Config.utilities.cards.keepAwake)
-            shown.push({
-                id: "keepAwake"
-            });
-        return shown;
-    }
-    readonly property var names: ({
-            wifi: qsTr("Wi-Fi"),
-            bluetooth: qsTr("Bluetooth"),
-            mic: qsTr("Microphone"),
-            settings: qsTr("Settings"),
-            gameMode: qsTr("Game mode"),
-            eco: qsTr("Eco mode"),
-            nightLight: qsTr("Night light"),
-            dnd: qsTr("Do not disturb"),
-            keepAwake: qsTr("Keep awake"),
-            vpn: qsTr("VPN")
-        })
+    // Keep awake may be on its own here, when the others are switched off
+    readonly property var quickToggles: QuickToggles.list.filter(t => {
+        if (!t.enabled || (t.id !== "keepAwake" && !Config.utilities.cards.quickToggles))
+            return false;
+        return t.id !== "vpn" || GlobalConfig.utilities.vpn.provider.some(p => typeof p === "object" ? (p.enabled === true) : false);
+    })
     // Up to four in a row, spread evenly: seven become 4 + 3, five 3 + 2
     readonly property var rows: {
         const all = quickToggles;
@@ -161,7 +123,7 @@ StyledRect {
                         roleValue: "wifi"
                         delegate: Toggle {
                             icon: "wifi"
-                            tooltip: root.names.wifi
+                            tooltip: QuickToggles.names.wifi
                             checked: Nmcli.wifiEnabled
                             onClicked: Nmcli.toggleWifi()
                         }
@@ -170,7 +132,7 @@ StyledRect {
                         roleValue: "bluetooth"
                         delegate: Toggle {
                             icon: "bluetooth"
-                            tooltip: root.names.bluetooth
+                            tooltip: QuickToggles.names.bluetooth
                             checked: Bluetooth.defaultAdapter?.enabled ?? false // qmllint disable unresolved-type
                             onClicked: {
                                 const adapter = Bluetooth.defaultAdapter; // qmllint disable unresolved-type
@@ -183,7 +145,7 @@ StyledRect {
                         roleValue: "mic"
                         delegate: Toggle {
                             icon: "mic"
-                            tooltip: root.names.mic
+                            tooltip: QuickToggles.names.mic
                             checked: !Audio.sourceMuted
                             onClicked: {
                                 const audio = Audio.source?.audio;
@@ -196,7 +158,7 @@ StyledRect {
                         roleValue: "settings"
                         delegate: Toggle {
                             icon: "settings"
-                            tooltip: root.names.settings
+                            tooltip: QuickToggles.names.settings
                             inactiveOnColour: Colours.palette.m3onSurfaceVariant
                             isToggle: false
                             onClicked: {
@@ -209,7 +171,7 @@ StyledRect {
                         roleValue: "gameMode"
                         delegate: Toggle {
                             icon: "gamepad"
-                            tooltip: root.names.gameMode
+                            tooltip: QuickToggles.names.gameMode
                             checked: GameMode.enabled
                             onClicked: GameMode.enabled = !GameMode.enabled
                         }
@@ -218,7 +180,7 @@ StyledRect {
                         roleValue: "eco"
                         delegate: Toggle {
                             icon: "energy_savings_leaf"
-                            tooltip: root.names.eco
+                            tooltip: QuickToggles.names.eco
                             checked: PowerSaver.ecoActive
                             onClicked: PowerSaver.ecoActive ? PowerSaver.disable() : PowerSaver.enable()
                         }
@@ -227,7 +189,7 @@ StyledRect {
                         roleValue: "nightLight"
                         delegate: Toggle {
                             icon: "nightlight"
-                            tooltip: root.names.nightLight
+                            tooltip: QuickToggles.names.nightLight
                             checked: NightLight.active
                             onClicked: NightLight.toggle()
                         }
@@ -236,7 +198,7 @@ StyledRect {
                         roleValue: "dnd"
                         delegate: Toggle {
                             icon: "notifications_off"
-                            tooltip: root.names.dnd
+                            tooltip: QuickToggles.names.dnd
                             checked: Notifs.dnd
                             onClicked: Notifs.dnd = !Notifs.dnd
                         }
@@ -245,7 +207,7 @@ StyledRect {
                         roleValue: "keepAwake"
                         delegate: Toggle {
                             icon: "coffee"
-                            tooltip: IdleInhibitor.enabled ? qsTr("Keep awake, active since %1").arg(Qt.formatTime(IdleInhibitor.enabledSince, GlobalConfig.services.useTwelveHourClock ? "hh:mm a" : "hh:mm")) : root.names.keepAwake
+                            tooltip: IdleInhibitor.enabled ? qsTr("Keep awake, active since %1").arg(Qt.formatTime(IdleInhibitor.enabledSince, GlobalConfig.services.useTwelveHourClock ? "hh:mm a" : "hh:mm")) : QuickToggles.names.keepAwake
                             checked: IdleInhibitor.enabled
                             onClicked: IdleInhibitor.enabled = !IdleInhibitor.enabled
                         }
@@ -254,7 +216,7 @@ StyledRect {
                         roleValue: "vpn"
                         delegate: Toggle {
                             icon: "vpn_key"
-                            tooltip: root.names.vpn
+                            tooltip: QuickToggles.names.vpn
                             checked: VPN.connected && VPN.status.state !== "needs-auth" && VPN.status.state !== "error"
                             enabled: !VPN.connecting
                             isToggle: VPN.status.state !== "needs-auth" && VPN.status.state !== "error"
@@ -282,7 +244,7 @@ StyledRect {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1 // All the same, like the buttons above
                     horizontalAlignment: Text.AlignHCenter
-                    text: root.names[toggleRow.model[index]?.id] ?? ""
+                    text: QuickToggles.names[toggleRow.model[index]?.id] ?? ""
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.label.small
                     fontSizeMode: Text.HorizontalFit
