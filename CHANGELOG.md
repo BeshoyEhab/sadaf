@@ -33,7 +33,8 @@ started from Caelestia Shell 2.0.3.
 - **Shortcut list:** "Show all" replaces "Unlabeled". The session menu's picture is above the buttons.
 - **Quick toggles** in the utilities panel have their names below them, and you choose their order
   in Settings → Panels → Utilities: drag them, or press Alt with the up or down arrow. The list of
-  status icons works with the keyboard too.
+  status icons works with the keyboard too. The cards of that panel can be put in order and
+  switched off in the same place.
 - **Popouts of the bar** share one look: name and switch on top, "Open settings" at the bottom,
   which leads to the right page. Sound shows the volume first.
 - **Dashboard:** the rings say what they measure and how much is used, the time since the start

@@ -39,27 +39,6 @@ PageBase {
             text: qsTr("Cards")
         }
 
-        ToggleRow {
-            first: true
-            text: qsTr("Screen recorder")
-            subtext: qsTr("Show the screen recorder")
-            checked: Config.utilities.cards.recorder
-            onToggled: GlobalConfig.utilities.cards.recorder = checked
-        }
-
-        ToggleRow {
-            last: true
-            text: qsTr("Quick toggles")
-            subtext: qsTr("Show the quick toggles card")
-            checked: Config.utilities.cards.quickToggles
-            onToggled: GlobalConfig.utilities.cards.quickToggles = checked
-        }
-
-        // Quick toggles
-        SectionHeader {
-            text: qsTr("Quick toggles")
-        }
-
         StyledText {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.small
@@ -68,6 +47,41 @@ PageBase {
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.label.small
             wrapMode: Text.WordWrap
+        }
+
+        ListEditor {
+            function labelFor(item: var): string {
+                return UtilityCards.names[item.id] ?? item.id;
+            }
+
+            function hintFor(item: var): string {
+                return UtilityCards.hints[item.id] ?? "";
+            }
+
+            function toggledFor(item: var): bool {
+                return item.enabled;
+            }
+
+            z: 1
+            first: true
+            last: UtilityCards.usualOrder
+            removable: false
+            values: UtilityCards.list
+            onItemMoved: (from, to) => UtilityCards.move(from, to)
+            onItemToggled: (index, checked) => UtilityCards.setEnabled(UtilityCards.list[index].id, checked)
+        }
+
+        RowButton {
+            visible: !UtilityCards.usualOrder
+            last: true
+            icon: "restart_alt"
+            text: qsTr("Back to the usual order")
+            onClicked: UtilityCards.resetOrder()
+        }
+
+        // Quick toggles
+        SectionHeader {
+            text: qsTr("Quick toggles")
         }
 
         ListEditor {

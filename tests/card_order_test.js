@@ -34,4 +34,8 @@ eq("the list itself is not changed", show(usual), "a+ b+ c- d+");
 eq("switch one", show(ctx.setEnabled(usual, "c", true)), "a+ b+ c+ d+");
 eq("usual order", [ctx.sameOrder(usual, D), ctx.sameOrder(ctx.move(usual, 0, 1), D)], [true, false]);
 eq("reset keeps the switches", show(ctx.reset(ctx.setEnabled(ctx.move(usual, 0, 3), "b", false), D)), "a+ b- c- d+");
+// Cards that share one box while they are neighbours
+const groups = ids => ctx.groups(ids, ["f", "r"]).map(g => g.join("+")).join(" ");
+for (const [ids, want] of [["qfr", "q f+r"], ["qrf", "q r+f"], ["fqr", "f q r"], ["rqf", "r q f"], ["frq", "f+r q"], ["rfq", "r+f q"], ["qf", "q f"], ["fr", "f+r"], ["q", "q"], ["", ""]])
+  eq(`boxes for "${ids}"`, groups(ids.split("").filter(c => c)), want);
 process.exit(failed ? 1 : 0);

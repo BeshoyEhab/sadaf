@@ -7,51 +7,65 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
   M (several files), L (needs its own plan in `docs/superpowers/plans/`).
 - "Unconfirmed" means it was reported or suspected, but nobody has reproduced it.
 
-**Suggested order:** D10 (movable cards), D5 and A1 to A4.
+The table is in the order to work in, the most important first; `TODO.md` has the same order.
 U1 has a date: 2027-01-11.
 
 ## Overview
 
 | ID | What | Value | Size |
 |---|---|---|---|
-| **R5** | Uninstall command | Medium | M |
-| **S3** | Make shell-script warnings fail the tests | Low | S |
-| **S4** | Confirm or close the old crash reports | Medium | M |
-| **S5** | Warnings when a settings page closes | Low | S |
-| **P2** | Video thumbnails without starting a player | Medium | M |
-| **P4** | Performance check that catches slowdowns | Medium | M |
-| **P5** | Find where the remaining memory goes | Medium | M |
+| **P6** | Less work when idle: visualiser and microphone | High | S |
+| **A4** | Check light mode, two screens and the lock screen | High | M |
+| **D10** | Movable cards in the dashboard and utilities | High | L |
 | **U1** | Keep up with upstream every 14 days | High | S each time |
-| **U2** | C++ colour scheme module | Medium | L |
-| **U3** | C++ notification models | Medium | L |
-| **U4** | Smaller upstream features | Medium | S to M each |
+| **A2** | Text size and high contrast | High | M |
+| **D5** | Names for screen readers | Medium | M |
+| **P5** | Find where the remaining memory goes | High | M |
+| **B1** | Open and pinned apps in the bar | High | L |
+| **I1** | Show when an app uses the microphone, camera or screen | High | M |
+| **H1** | Welcome on the first start | High | M |
+| **D2** | Settings: the rest of the layout | Medium | M |
+| **D1** | Settings pages: retry buttons, loading and empty states | Medium | S |
+| **D3** | Screenshots in the README | High for visitors | S |
+| **C3** | License file at the top of the repo | Medium | S |
 | **F2** | New region picker with drawing tools | High | L |
+| **F10** | Translate text from the screen | High | M |
+| **W1** | Wi-Fi: share a network with a QR code | Medium | S |
+| **W2** | Wi-Fi hotspot | Medium | M |
+| **W3** | Wi-Fi: mark a network as limited data; airplane mode | Medium | S |
+| **T1** | Dark or light: quick toggle and by time of day | Medium | S |
+| **A1** | Less motion | Medium | S |
+| **A5** | Buttons at least 24 pixels large | Medium | S |
+| **F5** | Settings backup and restore | Medium | S |
+| **E1** | Settings: put a single setting back to its default | Medium | M |
+| **B2** | Right-click menu on every part of the bar | Medium | M |
+| **N1** | Answer a message from its notification | Medium | M |
 | **F3** | Hover-to-open for every panel | Medium | M |
 | **F4** | State and restart button for system services | Medium | M |
-| **F5** | Settings backup and restore | Medium | S |
-| **F6** | Per-plugin settings | Low | L |
-| **F7** | Translations | Medium | L |
-| **F10** | Translate text from the screen | High | M |
+| **S4** | Confirm or close the old crash reports | Medium | M |
+| **P4** | Performance check that catches slowdowns | Medium | M |
+| **C8** | One way to add a card to a panel | Medium | M |
+| **K1** | Change keyboard shortcuts in Settings | Medium | L |
 | **F12** | Task manager in the dashboard | Medium | M |
 | **F14** | Calendar events in the dashboard | Medium | M |
 | **F15** | Looks you can save and share | Medium | M |
 | **F16** | Dim windows that are suddenly bright | Medium | M |
+| **P2** | Video thumbnails without starting a player | Medium | M |
+| **R5** | Uninstall command | Medium | M |
+| **U4** | Smaller upstream features | Medium | S to M each |
+| **U3** | C++ notification models | Medium | L |
+| **U2** | C++ colour scheme module | Medium | L |
+| **F7** | Translations | Medium | L |
 | **F17** | Phone link | Medium | L |
-| **D1** | Settings pages: retry buttons, loading and empty states | Medium | S |
-| **D2** | Settings: the rest of the layout | Medium | M |
-| **D10** | Movable cards in the dashboard and utilities | High | L |
-| **D3** | Screenshots in the README | High for visitors | S |
-| **D5** | Names for screen readers | Medium | M |
-| **A1** | Less motion | Medium | S |
-| **A2** | Text size and high contrast | High | M |
-| **A4** | Check light mode, two screens and the lock screen | High | M |
-| **C1** | Split the two biggest files | Low | L |
+| **S3** | Make shell-script warnings fail the tests | Low | S |
+| **S5** | Warnings when a settings page closes | Low | S |
 | **C2** | Remove leftovers from the repo | Low | S |
-| **C3** | License file at the top of the repo | Medium | S |
-| **C4** | Smaller download | Low | S |
-| **C5** | One meaning per component name | Low | M |
+| **C1** | Split the two biggest files | Low | L |
 | **C6** | One list of settings pages | Low | M |
+| **C5** | One meaning per component name | Low | M |
 | **C7** | Shared click areas | Low | M |
+| **C4** | Smaller download | Low | S |
+| **F6** | Per-plugin settings | Low | L |
 
 ## Updates and releases
 
@@ -97,6 +111,12 @@ clock blur that doubled every redraw would have been caught by it.
 was seen. Wallpaper, visualiser, notifications, tray and media made little
 difference when switched off, so the next step is measuring the Qt and graphics
 driver share before changing anything.
+
+**P6. Idle work.** Measured on the live desktop on 2026-12-29 with the music paused: 8 to 10%
+of one core and about 25 pictures drawn per second. Auto-hide of the visualiser was off and its
+microphone option on, so it drew behind windows and kept the microphone open. That is the likely
+cause; confirm it by switching the visualiser off. Then: close the microphone while no visualiser
+can be seen, and say in Settings what the two switches cost.
 
 ## Following upstream
 
@@ -194,6 +214,43 @@ night. Needs a way to measure brightness without reading the screen all the time
 **F17. Phone link.** Phone notifications, battery and file sharing through KDE Connect.
 Large: pairing, permissions and a page of its own.
 
+### Ideas from the review of 2026-12-29
+
+From other desktops' release notes and design guides; missing here when checked in the code.
+
+**B1. Open and pinned apps in the bar.** The bar shows workspaces and the active window, but
+not which apps are open. As a widget for the arrange mode, so nobody gets it unasked.
+*KDE* and *Noctalia* have pinned apps that can be dragged.
+
+**B2. Right-click menus in the bar.** Only tray icons and workspaces answer a right click.
+A small menu ("Settings for this", "Hide") on each part. *Noctalia* has this.
+
+**W1. Share Wi-Fi.** A QR code on the page of a saved network. The password must only be read
+when the button is pressed. *GNOME* and *KDE* have this.
+
+**W2. Hotspot.** `nmcli device wifi hotspot`, with name, password and the code from W1. Show it
+only when the Wi-Fi card can do it, and say that Wi-Fi itself may disconnect.
+
+**W3. Limited data and airplane mode.** NetworkManager's "metered" switch per network, and one
+quick toggle for all radios.
+
+**H1. Welcome.** After the first start: the five main shortcuts, wallpaper, bar edge, Wi-Fi. It
+must be possible to skip it and to open it again.
+
+**I1. In use.** A dot in the bar while an app records the microphone, camera or screen, with the
+app's name. PipeWire knows the streams; our own visualiser must be named or left out honestly.
+
+**T1. Dark or light.** `Colours.setMode` exists; add a quick toggle and a schedule that shares
+`NightLight.js`. *KDE Plasma 6.7* added the toggle.
+
+**N1. Answer in the notification.** For apps that offer it (inline reply).
+
+**K1. Change shortcuts.** The list is read-only today. Write to the user's `custom/` file only,
+and warn when a key is taken.
+
+**E1. Default for one setting.** A small button on rows that were changed. Undoing a mistake now
+means remembering the old value.
+
 ## Design
 
 **D1. Retry, loading and empty states.** Network has a retry; Bluetooth has no
@@ -216,7 +273,7 @@ keyboard layout and lock keys have no link, because Settings has no page for the
 
 **D10. Movable cards.** The bar's widgets can already be arranged with `SUPER+SHIFT+E`.
 The same for the cards of the dashboard and utilities panel, and the order of the quick
-toggles. Step 1 of 3 (quick toggles) is done. Plan:
+toggles. Steps 1 and 2 of 3 (quick toggles, utilities panel) are done. Plan:
 `docs/superpowers/plans/2026-12-28-movable-cards.md`.
 
 **D3. Screenshots.** The README has no pictures. For a desktop project that is the
@@ -238,6 +295,9 @@ it through `appearance.anim.durations.scale`; the two must not undo each other.
 greys. Panels with fixed sizes need checking with large text.
 
 **A3. Reordering. Done.** Alt+Up and Alt+Down, in `nexus/common/ListEditor.qml`.
+
+**A5. Size of buttons.** WCAG 2.2 asks for at least 24 by 24 pixels. Measure the small ones
+(tray, status icons, the arrows of number fields) with a test.
 
 **A4. Unchecked looks.** The review used dark mode on one screen. Light mode, several
 screens, the lock screen and the page of a connected Bluetooth device were not looked at.
@@ -271,6 +331,10 @@ simpler, but it must not load the pages before Settings opens.
 
 **C7. Shared click areas.** 38 files use a plain `MouseArea` for clicks. `StateLayer` gives
 the same hover, press and keyboard behaviour everywhere.
+
+**C8. Cards in one way.** With D10 finished, the panels have an order and switches but each draws
+its cards by its own code. One small list per panel (id, name, component) would make a new card one
+entry, as `WidgetRegistry` does for the bar.
 
 ## Decided against
 

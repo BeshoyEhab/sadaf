@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
@@ -12,9 +14,15 @@ StyledRect {
     required property var props
     required property DrawerVisibilities visibilities
 
-    readonly property bool hasFocus: FocusTimer.settings.card
-    readonly property bool hasRecorder: Config.utilities.cards.recorder ?? true
-    readonly property real nonAnimHeight: (hasFocus ? focus.implicitHeight : 0) + ((recorder.item as Record)?.nonAnimHeight ?? 0) + (hasFocus && hasRecorder ? layout.spacing : 0) + Tokens.padding.large * 2
+    required property var cards // "focusTimer", "recorder" or both, in their order
+    readonly property real nonAnimHeight: {
+        let height = Math.max(0, repeater.count - 1) * layout.spacing + Tokens.padding.large * 2;
+        for (let i = 0; i < repeater.count; i++) {
+            const item = (repeater.itemAt(i) as Loader)?.item;
+            height += (item as Record)?.nonAnimHeight ?? (item as Item)?.implicitHeight ?? 0;
+        }
+        return height;
+    }
 
     implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
 
@@ -30,34 +38,44 @@ StyledRect {
         anchors.margins: Tokens.padding.large
         spacing: Tokens.spacing.medium
 
-        Loader {
-            id: focus
+        Repeater {
+            id: repeater
 
-            Layout.fillWidth: true
-            Layout.preferredHeight: implicitHeight
-            active: root.hasFocus
-            visible: active
-            clip: true
+            model: root.cards.length
 
-            sourceComponent: BarPopouts.FocusTimerView {}
+            Loader {
+                id: tool
 
-            // Its progress bar comes and goes
-            Behavior on Layout.preferredHeight {
-                Anim {}
+                required property int index
+                readonly property bool isFocus: root.cards[index] === "focusTimer"
+
+                Layout.fillWidth: true
+                Layout.preferredHeight: implicitHeight
+                clip: isFocus
+                sourceComponent: isFocus ? focusComp : recorderComp
+
+                // The progress bar of the timer comes and goes
+                Behavior on Layout.preferredHeight {
+                    enabled: tool.isFocus
+
+                    Anim {}
+                }
             }
         }
+    }
 
-        Loader {
-            id: recorder
+    Component {
+        id: focusComp
 
-            Layout.fillWidth: true
-            active: root.hasRecorder
-            visible: active
+        BarPopouts.FocusTimerView {}
+    }
 
-            sourceComponent: Record {
-                props: root.props
-                visibilities: root.visibilities
-            }
+    Component {
+        id: recorderComp
+
+        Record {
+            props: root.props
+            visibilities: root.visibilities
         }
     }
 }

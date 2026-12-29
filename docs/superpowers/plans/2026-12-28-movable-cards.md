@@ -1,6 +1,6 @@
 # Movable cards (D10, with A3)
 
-Status: approved on 2026-12-29. Step 1 is done.
+Status: approved on 2026-12-29. Steps 1 and 2 are done.
 
 ## Goal
 
@@ -103,10 +103,10 @@ Each step is its own update: tested, installed, and committed when you say so.
 
 ### Step 2: cards of the utilities panel
 
-- [ ] `utilities.cardOrder` in `utilitiesconfig.hpp`; build the plugin.
-- [ ] `CardOrder.js`: group neighbours that share a card; tests for all six orders.
-- [ ] `Content.qml` draws the groups; `nonAnimHeight` is the sum of what is shown.
-- [ ] `UtilitiesPanel.qml`: the list replaces the three switches and writes the settings that
+- [x] `utilities.cardOrder` in `utilitiesconfig.hpp`; build the plugin.
+- [x] `CardOrder.js`: group neighbours that share a card; tests for all six orders.
+- [x] `Content.qml` draws the groups; `nonAnimHeight` is the sum of what is shown.
+- [x] `UtilitiesPanel.qml`: the list replaces the three switches and writes the settings that
       exist now, so the focus timer's own page stays right.
 
 ### Step 3: cards of the dashboard

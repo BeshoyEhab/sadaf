@@ -44,6 +44,18 @@ function sameOrder(a, b) {
     return a.length === b.length && a.every((e, n) => e.id === b[n].id);
 }
 
+// The ids in boxes: neighbours that are both in `shared` stand in one box
+function groups(ids, shared) {
+    const out = [];
+    ids.forEach((id, n) => {
+        if (n > 0 && shared.includes(id) && shared.includes(ids[n - 1]))
+            out[out.length - 1].push(id);
+        else
+            out.push([id]);
+    });
+    return out;
+}
+
 // The usual order, keeping what is switched on
 function reset(list, defaults) {
     return defaults.map(d => ({ id: d.id, enabled: list.find(e => e.id === d.id)?.enabled ?? d.enabled }));

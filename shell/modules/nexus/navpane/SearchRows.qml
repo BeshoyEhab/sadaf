@@ -1001,15 +1001,22 @@ QtObject {
             page: 5,
             subs: [5],
             title: qsTranslate("UtilitiesPanel", "Utilities"),
-            label: qsTranslate("UtilitiesPanel", "Screen recorder"),
-            sub: qsTranslate("UtilitiesPanel", "Show the screen recorder")
+            label: qsTranslate("UtilityCards", "Quick toggles"),
+            sub: qsTranslate("UtilityCards", "The buttons chosen below")
         },
         {
             page: 5,
             subs: [5],
             title: qsTranslate("UtilitiesPanel", "Utilities"),
-            label: qsTranslate("UtilitiesPanel", "Quick toggles"),
-            sub: qsTranslate("UtilitiesPanel", "Show the quick toggles card")
+            label: qsTranslate("UtilityCards", "Focus timer"),
+            sub: qsTranslate("UtilityCards", "Work periods with breaks between them")
+        },
+        {
+            page: 5,
+            subs: [5],
+            title: qsTranslate("UtilitiesPanel", "Utilities"),
+            label: qsTranslate("UtilityCards", "Screen recorder"),
+            sub: ""
         },
         {
             page: 5,

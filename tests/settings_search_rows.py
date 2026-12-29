@@ -44,20 +44,21 @@ def literal(own, names):
     return m[1] if m else ""
 
 
-def toggles():
-    """The quick toggles: their page is a list made from the service."""
-    text = (NEXUS.parent.parent / "services/QuickToggles.qml").read_text(encoding="utf-8")
+def listed(service):
+    """Rows of a list that is made from a service, such as the quick toggles."""
+    text = (NEXUS.parent.parent / f"services/{service}.qml").read_text(encoding="utf-8")
     names, hints = (dict(re.findall(r"^\s*(\w+): " + STRING, re.search(prop + r": \(\{(.*?)\}\)", text, re.S)[1], re.M)) for prop in ("names", "hints"))
     for key, label in names.items():
-        yield "QuickToggles", label, hints.get(key, "")
+        yield service, label, hints.get(key, "")
 
 
 def rows(name, seen=()):
     text = files[name].read_text(encoding="utf-8")
     kinds = ROWS | {made for made, base in re.findall(r"component (\w+): (\w+) \{", text) if base in ROWS}
     for kind, own in blocks(text):
-        if kind == "ListEditor" and "QuickToggles.list" in own:
-            yield from toggles()
+        service = re.search(r"values: (QuickToggles|UtilityCards)\.list", own) if kind == "ListEditor" else None
+        if service:
+            yield from listed(service[1])
         elif kind in kinds:
             label = literal(own, ["label", "text"])
             if label:

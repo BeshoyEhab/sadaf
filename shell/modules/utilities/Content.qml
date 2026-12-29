@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import "cards"
 import QtQuick
 import QtQuick.Layouts
@@ -14,7 +16,17 @@ Item {
     required property BarPopouts.Wrapper popouts
     required property matrix4x4 deformMatrix
 
-    readonly property real nonAnimHeight: ((toggles.item as Toggles)?.implicitHeight ?? 0) + ((tools.item as Tools)?.nonAnimHeight ?? 0) + (toggles.active && tools.active ? layout.spacing : 0)
+    readonly property var boxes: UtilityCards.boxes({
+        quickToggles: Config.utilities.cards.quickToggles || Config.utilities.cards.keepAwake,
+        focusTimer: FocusTimer.settings.card,
+        recorder: Config.utilities.cards.recorder
+    })
+    readonly property real nonAnimHeight: {
+        let height = Math.max(0, repeater.count - 1) * layout.spacing;
+        for (let i = 0; i < repeater.count; i++)
+            height += (repeater.itemAt(i) as Box)?.nonAnimHeight ?? 0;
+        return height;
+    }
 
     implicitWidth: layout.implicitWidth
     implicitHeight: layout.implicitHeight
@@ -25,35 +37,48 @@ Item {
         anchors.fill: parent
         spacing: Tokens.spacing.medium
 
-        Loader {
-            id: toggles
+        Repeater {
+            id: repeater
 
-            Layout.fillWidth: true
-            active: Config.utilities.cards.quickToggles || Config.utilities.cards.keepAwake
-            visible: active
+            model: root.boxes.length
 
-            sourceComponent: Toggles {
-                visibilities: root.visibilities
-                popouts: root.popouts
-            }
-        }
-
-        Loader {
-            id: tools
-
-            Layout.fillWidth: true
-            active: FocusTimer.settings.card || Config.utilities.cards.recorder
-            visible: active
-
-            sourceComponent: Tools {
-                props: root.props
-                visibilities: root.visibilities
-            }
+            Box {}
         }
     }
 
     RecordingDeleteModal {
         props: root.props
         deformMatrix: root.deformMatrix
+    }
+
+    component Box: Loader {
+        id: box
+
+        required property int index
+        readonly property var cards: root.boxes[index] ?? []
+        readonly property bool isToggles: cards[0] === "quickToggles"
+        readonly property real nonAnimHeight: (item as Tools)?.nonAnimHeight ?? (item as Item)?.implicitHeight ?? 0
+
+        Layout.fillWidth: true
+        sourceComponent: isToggles ? togglesComp : toolsComp
+
+        Component {
+            id: togglesComp
+
+            Toggles {
+                visibilities: root.visibilities
+                popouts: root.popouts
+            }
+        }
+
+        Component {
+            id: toolsComp
+
+            Tools {
+                cards: box.cards
+                props: root.props
+                visibilities: root.visibilities
+            }
+        }
     }
 }

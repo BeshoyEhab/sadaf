@@ -1,56 +1,26 @@
 # TODO
 
 Open tasks. The IDs are explained in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+The most important tasks come first.
 Tick a box when the change is merged, and add new ideas to both files.
 The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-06.md).
 
-## Do next
+## 1. First
+- [ ] **P6** Less work when idle: visualiser and microphone
+- [ ] **A4** Look at everything in light mode, on two screens, and on the lock screen
+- [ ] **D10** Movable cards ([plan](docs/superpowers/plans/2026-12-28-movable-cards.md))
+  - [x] Order of the quick toggles
+  - [x] Cards of the utilities panel
+  - [ ] Cards of the dashboard
 - [ ] **U1** Next upstream sync plan, **due by 2027-01-11**
+- [ ] **A2** Text size and high contrast
+- [ ] **D5** Names for screen readers (written in `fix/stability-batch`, not merged)
 
-## Updates and releases
-- [ ] **R5** `./install.sh --uninstall`
-
-## Stability
-- [ ] **S3** Fix `shellcheck` warnings and make them blocking
-- [ ] **S5** Warnings when a settings page closes ("Binding loop")
-- [ ] **S4** Old crash reports: try each, then fix or close
-  - [ ] Disabling a monitor (#1584)
-  - [ ] Killing a window with several monitors (#471)
-  - [ ] Weather behind a VPN (#1069)
-  - [ ] Media bar with YouTube (#1594)
-
-## Lighter
-- [ ] **P2** Video thumbnails without starting a player
-- [ ] **P4** `tests/perf.sh` to catch slowdowns
+## 2. Next: what you notice most
 - [ ] **P5** Find where the remaining memory goes
-
-## Upstream
-- [ ] **U2** Plan the C++ colour scheme module
-- [ ] **U3** Plan the C++ notification models
-- [ ] **U4** Smaller features
-  - [ ] Lock again after a shell crash
-  - [ ] Setting to turn the lock off completely
-  - [ ] Rounded screen corners
-  - [ ] Settings page for the volume/brightness popup
-  - [ ] Better file picker
-  - [ ] Video profile pictures
-
-## Features
-- [ ] **F2** Region picker with drawing tools
-- [ ] **F3** Hover-to-open for utilities, volume popup and session menu
-- [ ] **F4** State and restart button for sound, Bluetooth and network
-- [ ] **F5** Settings backup and restore
-- [ ] **F6** Per-plugin settings
-- [ ] **F7** Translations
-- [ ] **F10** Translate text from the screen
-- [ ] **F12** Task manager in the dashboard
-- [ ] **F14** Calendar events in the dashboard
-- [ ] **F15** Looks you can save and share (with F5)
-- [ ] **F16** Dim windows that are suddenly bright
-- [ ] **F17** Phone link
-
-## Design
-- [ ] **D1** Bluetooth: retry when scanning fails; loading and empty states elsewhere
+- [ ] **B1** Open and pinned apps in the bar
+- [ ] **I1** Show when an app uses the microphone, camera or screen
+- [ ] **H1** Welcome on the first start
 - [ ] **D2** Settings: the rest of the layout
   - [ ] Notifications page: plainer words, seconds instead of milliseconds
   - [ ] Network page: section headings; round corners on first and last rows (Sound, pairing)
@@ -58,26 +28,63 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
   - [ ] Long descriptions are cut off and cannot be read in full
   - [ ] Status icons: the delete button sits next to the on/off switch
   - [ ] Moving the taskbar to another edge needs a restart
-- [ ] **D10** Movable cards ([plan](docs/superpowers/plans/2026-12-28-movable-cards.md))
-  - [x] Order of the quick toggles
-  - [ ] Cards of the utilities panel
-  - [ ] Cards of the dashboard
+- [ ] **D1** Bluetooth: retry when scanning fails; loading and empty states elsewhere
 - [ ] **D3** Screenshots in the README
-
-## Accessibility
-- [ ] **D5** Names for screen readers (written in `fix/stability-batch`, not merged)
-- [ ] **A1** Less motion
-- [ ] **A2** Text size and high contrast
-- [ ] **A4** Look at everything in light mode, on two screens, and on the lock screen
-
-## Upkeep
-- [ ] **C1** Split `install.sh` and `Nmcli.qml`
-- [ ] **C2** Remove leftover notes and old branches
 - [ ] **C3** License file at the top of the repo
-- [ ] **C4** Smaller download
-- [ ] **C5** One meaning per component name
+- [ ] **F2** Region picker with drawing tools
+- [ ] **F10** Translate text from the screen
+
+## 3. Then: useful, mostly small
+- [ ] **W1** Wi-Fi: share a network with a QR code
+- [ ] **W2** Wi-Fi hotspot
+- [ ] **W3** Wi-Fi: mark a network as limited data; airplane mode
+- [ ] **T1** Dark or light: quick toggle and by time of day
+- [ ] **A1** Less motion
+- [ ] **A5** Buttons at least 24 pixels large
+- [ ] **F5** Settings backup and restore
+- [ ] **E1** Settings: put a single setting back to its default
+- [ ] **B2** Right-click menu on every part of the bar
+- [ ] **N1** Answer a message from its notification
+- [ ] **F3** Hover-to-open for utilities, volume popup and session menu
+- [ ] **F4** State and restart button for sound, Bluetooth and network
+- [ ] **S4** Old crash reports: try each, then fix or close
+  - [ ] Disabling a monitor (#1584)
+  - [ ] Killing a window with several monitors (#471)
+  - [ ] Weather behind a VPN (#1069)
+  - [ ] Media bar with YouTube (#1594)
+- [ ] **P4** `tests/perf.sh` to catch slowdowns
+- [ ] **C8** One way to add a card to a panel
+
+## 4. Later: bigger or less urgent
+- [ ] **K1** Change keyboard shortcuts in Settings
+- [ ] **F12** Task manager in the dashboard
+- [ ] **F14** Calendar events in the dashboard
+- [ ] **F15** Looks you can save and share (with F5)
+- [ ] **F16** Dim windows that are suddenly bright
+- [ ] **P2** Video thumbnails without starting a player
+- [ ] **R5** `./install.sh --uninstall`
+- [ ] **U4** Smaller features
+  - [ ] Lock again after a shell crash
+  - [ ] Setting to turn the lock off completely
+  - [ ] Rounded screen corners
+  - [ ] Settings page for the volume/brightness popup
+  - [ ] Better file picker
+  - [ ] Video profile pictures
+- [ ] **U3** Plan the C++ notification models
+- [ ] **U2** Plan the C++ colour scheme module
+- [ ] **F7** Translations
+- [ ] **F17** Phone link
+
+## 5. Upkeep, when working nearby
+- [ ] **S3** Fix `shellcheck` warnings and make them blocking
+- [ ] **S5** Warnings when a settings page closes ("Binding loop")
+- [ ] **C2** Remove leftover notes and old branches
+- [ ] **C1** Split `install.sh` and `Nmcli.qml`
 - [ ] **C6** One list of settings pages instead of two
+- [ ] **C5** One meaning per component name
 - [ ] **C7** Shared click areas instead of 38 separate ones
+- [ ] **C4** Smaller download
+- [ ] **F6** Per-plugin settings
 
 ## Try by hand
 Built, but never confirmed on a real desktop:

@@ -3,6 +3,7 @@
 #include "configobject.hpp"
 
 #include <qstring.h>
+#include <qstringlist.h>
 #include <qvariant.h>
 
 namespace caelestia::config {
@@ -66,6 +67,7 @@ class UtilitiesConfig : public ConfigObject {
     CONFIG_SUBOBJECT(UtilitiesToasts, toasts)
     CONFIG_SUBOBJECT(UtilitiesVpn, vpn)
     CONFIG_SUBOBJECT(UtilitiesCards, cards)
+    CONFIG_PROPERTY(QStringList, cardOrder, { u"quickToggles"_s, u"focusTimer"_s, u"recorder"_s })
     CONFIG_PROPERTY(QVariantList, quickToggles,
         {
             vmap({ { u"id"_s, u"wifi"_s }, { u"enabled"_s, true } }),
