@@ -358,7 +358,15 @@ grep -q 'function closeAll' "$FACTORY" 2>/dev/null \
     && grep -q 'Component.onDestruction: WindowFactory.forget' "${FACTORY%/*}/NexusWindow.qml" 2>/dev/null \
     && pass "WindowFactory tracks and closes its windows" \
     || fail "WindowFactory cannot close all Nexus windows"
-grep -q 'LayoutEditor.toggle' "$PANELS_PAGE" 2>/dev/null \
+places=$(sed -n '/function openPlace/,/^    }/p' "$REPO_DIR/shell/modules/nexus/NexusState.qml")
+missing=""
+for place in $(grep -oP '^\s+settings: "\K\w+' "$REPO_DIR/shell/modules/widgets/WidgetRegistry.js"); do
+    grep -q "$place: \[" <<<"$places" || missing+=" $place"
+done
+[[ -z "$missing" ]] \
+    && pass "every widget's settings page is a known place" \
+    || fail "widgets name unknown settings places:$missing"
+grep -q 'visit("arrange".*LayoutEditor.enter' "$PANELS_PAGE" 2>/dev/null \
     && pass "Nexus offers an arrange row" \
     || fail "Nexus has no arrange entry"
 grep -q 'caelestia:arrange' "$KEYBINDS" 2>/dev/null \

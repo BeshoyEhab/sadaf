@@ -47,13 +47,34 @@ QtObject {
     function openPlace(place: string): void {
         const [id, sub] = ({
                 battery: ["power", 1],
-                focustimer: ["notifications", 1]
+                focustimer: ["notifications", 1],
+                launcher: ["panels", 3],
+                barWorkspaces: ["panels", 6],
+                barWindow: ["panels", 7],
+                barTray: ["panels", 8],
+                barIcons: ["panels", 9],
+                barClock: ["panels", 10]
             })[place] ?? [place, 0];
         currentPageIdx = Math.max(0, PageRegistry.pages.findIndex(p => p.id === id));
         if (sub > 0)
             openSubPage(sub);
     }
 
+    // Opens another window in place of Settings, which returns to this spot when that
+    // one closes (Shortcuts.qml). `open` answers false when it could not.
+    function visit(window: string, page: PageBase, open: var): void {
+        WindowFactory.left = {
+            window: window,
+            page: currentPageIdx,
+            subs: subPageIdxStack.slice(),
+            y: page.flickable.contentY
+        };
+        close();
+        if (open() === false)
+            WindowFactory.comeBack(window);
+    }
+
+    // A row the search found, or with `y` a place on the page
     function gotoRow(e: var): void {
         // Pages opens the sub-page and scrolls once the page is loaded
         const samePage = currentPageIdx === e.page;

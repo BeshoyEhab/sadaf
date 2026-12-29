@@ -19,6 +19,7 @@ var REGIONS = {
 var WIDGETS = [
     {
         id: "logo",
+        settings: "launcher", // See NexusState.openPlace
         name: "Logo",
         description: "Launcher button",
         icon: "apps",
@@ -34,6 +35,7 @@ var WIDGETS = [
     },
     {
         id: "workspaces",
+        settings: "barWorkspaces", // See NexusState.openPlace
         name: "Workspaces",
         description: "Workspace switcher",
         icon: "workspaces",
@@ -49,6 +51,7 @@ var WIDGETS = [
     },
     {
         id: "activeWindow",
+        settings: "barWindow", // See NexusState.openPlace
         name: "Active window",
         description: "Title of the focused window",
         icon: "web_asset",
@@ -64,6 +67,7 @@ var WIDGETS = [
     },
     {
         id: "tray",
+        settings: "barTray", // See NexusState.openPlace
         name: "System tray",
         description: "Tray icons and their menus",
         icon: "notifications",
@@ -79,6 +83,7 @@ var WIDGETS = [
     },
     {
         id: "clock",
+        settings: "barClock", // See NexusState.openPlace
         name: "Clock",
         description: "Time and date",
         icon: "schedule",
@@ -94,6 +99,7 @@ var WIDGETS = [
     },
     {
         id: "statusIcons",
+        settings: "barIcons", // See NexusState.openPlace
         name: "Status icons",
         description: "Battery, network, audio and other indicators",
         icon: "battery_android_full",
@@ -130,7 +136,7 @@ var WIDGETS = [
         category: "helper",
         role: "structure",
         singleton: false,
-        defaultOptions: { size: 0 },
+        defaultOptions: { size: 16 },
         allowHelpers: false,
         compositeOf: [],
         wantsFocus: false,

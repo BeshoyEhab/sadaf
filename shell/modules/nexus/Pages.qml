@@ -90,6 +90,7 @@ Item {
         }
         scrollTimer.target = target;
         scrollTimer.attempts = 0;
+        scrollTimer.lastHeight = -1;
         scrollTimer.start();
     }
 
@@ -132,8 +133,9 @@ Item {
     // Center the visible sub-page's flickable on item. False = retry later
     // (row not registered yet or layout not ready).
     function tryCenter(target: var): bool {
-        const item = root.findRowItem(target);
-        if (!item || !item.mapToItem)
+        const place = target.y !== undefined;
+        const item = place ? null : root.findRowItem(target);
+        if (!place && (!item || !item.mapToItem))
             return false;
         // currentItem is the StackPage (StackView); the visible PageBase
         // with the flickable is its currentItem.
@@ -146,6 +148,15 @@ Item {
             return false;
         if ((flick.height ?? 0) <= 0)
             return false;
+        // The rows are still finding their height
+        if (flick.contentHeight !== scrollTimer.lastHeight) {
+            scrollTimer.lastHeight = flick.contentHeight;
+            return false;
+        }
+        if (place) {
+            flick.contentY = Math.min(target.y, Math.max(0, flick.contentHeight - flick.height));
+            return true;
+        }
         let p = null;
         try {
             p = item.mapToItem(flick.contentItem, 0, 0);
@@ -168,6 +179,7 @@ Item {
         repeat: true
         property var target: null
         property int attempts: 0
+        property real lastHeight: -1
         onTriggered: {
             attempts++;
             if (!target) {

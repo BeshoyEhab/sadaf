@@ -199,4 +199,14 @@ eq(taken.item, null, "missing ref yields no item");
 eq(JSON.stringify(taken.layout.surfaces), JSON.stringify(L.normalize(migrated).surfaces),
    "missing ref leaves the layout untouched");
 
+eq(L.placedTypes(L.emptyLayout()).length, 0, "nothing is placed in an empty layout");
+eq(L.placedTypes(toWin).filter(t => t === "clock").length, 1, "a widget in a window counts as placed");
+eq(L.placedTypes(removedLogo).includes("logo"), false, "a removed widget can be added again");
+const withSpacer = L.addWidgetToFrame(migrated, "spacer", "start", 0);
+const sized = L.setWidgetOption(withSpacer, { surfaceId: "shell", region: "start", instance: "spacer" }, "size", 40);
+eq(L.frameSurface(sized).regions.start[0].options.size, 40, "setWidgetOption stores the option");
+eq(L.frameSurface(withSpacer).regions.start[0].options.size, undefined, "setWidgetOption does not mutate its input");
+eq(JSON.stringify(L.setWidgetOption(migrated, { surfaceId: "gone", region: "", instance: "x" }, "size", 1).surfaces),
+   JSON.stringify(L.normalize(migrated).surfaces), "an option for a missing widget is a no-op");
+
 console.log("\nlayout_schema_test: all assertions passed");

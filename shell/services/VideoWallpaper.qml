@@ -13,8 +13,6 @@ Singleton {
     // Cached mpvpaper presence. Pattern: Pam.qml availCommand.
     property bool available: false
     property bool checked: false
-    // Set by Lock.qml
-    property bool locked: false
     // Last spawned command set + spawn timestamp: drives idempotence
     // (same state → verify alive instead of respawning) and shields the
     // liveness check from a spawn still inside its 0.3s kill-settle sleep.
@@ -31,7 +29,7 @@ Singleton {
     // never as a stand-in while mpvpaper is stopped to save power.
     readonly property bool internal: checked && !external
     // Nobody can see the video, or eco mode wants it still.
-    readonly property bool suspended: root.locked || !root.workspaceVisible || PowerSaver.videoBlocked
+    readonly property bool suspended: !DesktopView.visible || PowerSaver.videoBlocked
     // True when mpvpaper is (or should be) on screen. Suspended means killed
     // with "Stop video when hidden", else paused on its current frame.
     readonly property bool externalActive: external && !(suspended && GlobalConfig.background.videoAutoStop)
@@ -40,30 +38,6 @@ Singleton {
         const outs = GlobalConfig.background.videoOutputs ?? {};
         const keys = Object.keys(outs);
         return keys.length === 0 ? ["ALL"] : keys.filter(k => outs[k]);
-    }
-
-    // True unless every output's active workspace is fullscreen-covered.
-    // Fail-visible: unknown Hypr state keeps the video playing (never black).
-    // Fullscreen = Hyprland IPC fullscreen 2/3 (maximized alone still shows
-    // the wallpaper through gaps, so it keeps playing).
-    function workspaceCovered(ws): bool {
-        const tls = ws?.toplevels?.values ?? [];
-        for (const t of tls) {
-            if ((t.lastIpcObject?.fullscreen ?? 0) >= 2)
-                return true;
-        }
-        return false;
-    }
-
-    readonly property bool workspaceVisible: {
-        const mons = Hypr.monitors?.values ?? [];
-        if (mons.length === 0)
-            return true;
-        for (const m of mons) {
-            if (!root.workspaceCovered(m.activeWorkspace))
-                return true;
-        }
-        return false;
     }
 
     function shQuote(s: string): string {
@@ -140,10 +114,8 @@ Singleton {
             return "backend=qs";
         if (Wallpapers.actualCurrent === "" || !Images.isVideo(Wallpapers.actualCurrent))
             return "not a video";
-        if (!root.workspaceVisible)
-            return "fullscreen-covered";
-        if (root.locked)
-            return "locked";
+        if (!DesktopView.visible)
+            return DesktopView.locked ? "locked" : "fullscreen-covered";
         if (PowerSaver.videoBlocked)
             return "eco mode";
         return "unknown";
@@ -161,7 +133,7 @@ Singleton {
                 wins.push(`${t.lastIpcObject?.class ?? "?"}@${ws?.id ?? "?"}:fs=${t.lastIpcObject?.fullscreen ?? "?"}`);
             info.push(`${m.name}:ws=${ws?.id ?? "?"}[${wins.join(",")}]`);
         }
-        return `externalActive=${root.externalActive} paused=${root.paused} locked=${root.locked} workspaceVisible=${root.workspaceVisible} avail=${root.available} mons={${info.join(" ")}}`;
+        return `externalActive=${root.externalActive} paused=${root.paused} locked=${DesktopView.locked} visible=${DesktopView.visible} avail=${root.available} mons={${info.join(" ")}}`;
     }
 
     // All change handlers funnel through this 400ms coalescing timer:
@@ -229,7 +201,7 @@ Singleton {
     }
 
     // Workspace visibility: fullscreen flips and workspace switches.
-    // (workspaceVisible binding edges also fire onExternalActiveChanged.)
+    // (DesktopView.visible binding edges also fire onExternalActiveChanged.)
     Connections {
         function onToplevelDataChanged(): void {
             root.requestReconcile();

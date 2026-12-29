@@ -14,7 +14,6 @@ U1 has a date: 2027-01-11.
 
 | ID | What | Value | Size |
 |---|---|---|---|
-| **P6** | Less work when idle: visualiser and microphone | High | S |
 | **A4** | Check light mode, two screens and the lock screen | High | M |
 | **D10** | Movable cards in the dashboard and utilities | High | L |
 | **U1** | Keep up with upstream every 14 days | High | S each time |
@@ -30,13 +29,12 @@ U1 has a date: 2027-01-11.
 | **C3** | License file at the top of the repo | Medium | S |
 | **F2** | New region picker with drawing tools | High | L |
 | **F10** | Translate text from the screen | High | M |
-| **W1** | Wi-Fi: share a network with a QR code | Medium | S |
-| **W2** | Wi-Fi hotspot | Medium | M |
+| **W1** | Wi-Fi: hotspot, and share a network with a QR code | Medium | M |
 | **W3** | Wi-Fi: mark a network as limited data; airplane mode | Medium | S |
 | **T1** | Dark or light: quick toggle and by time of day | Medium | S |
 | **A1** | Less motion | Medium | S |
 | **A5** | Buttons at least 24 pixels large | Medium | S |
-| **F5** | Settings backup and restore | Medium | S |
+| **F5** | Save, restore and share settings and looks | Medium | M |
 | **E1** | Settings: put a single setting back to its default | Medium | M |
 | **B2** | Right-click menu on every part of the bar | Medium | M |
 | **N1** | Answer a message from its notification | Medium | M |
@@ -48,21 +46,18 @@ U1 has a date: 2027-01-11.
 | **K1** | Change keyboard shortcuts in Settings | Medium | L |
 | **F12** | Task manager in the dashboard | Medium | M |
 | **F14** | Calendar events in the dashboard | Medium | M |
-| **F15** | Looks you can save and share | Medium | M |
 | **F16** | Dim windows that are suddenly bright | Medium | M |
 | **P2** | Video thumbnails without starting a player | Medium | M |
 | **R5** | Uninstall command | Medium | M |
 | **U4** | Smaller upstream features | Medium | S to M each |
-| **U3** | C++ notification models | Medium | L |
-| **U2** | C++ colour scheme module | Medium | L |
+| **U2** | C++ colour scheme and notification modules | Medium | L |
 | **F7** | Translations | Medium | L |
 | **F17** | Phone link | Medium | L |
 | **S3** | Make shell-script warnings fail the tests | Low | S |
 | **S5** | Warnings when a settings page closes | Low | S |
 | **C2** | Remove leftovers from the repo | Low | S |
 | **C1** | Split the two biggest files | Low | L |
-| **C6** | One list of settings pages | Low | M |
-| **C5** | One meaning per component name | Low | M |
+| **C5** | One meaning per component name, one list of settings pages | Low | M |
 | **C7** | Shared click areas | Low | M |
 | **C4** | Smaller download | Low | S |
 | **F6** | Per-plugin settings | Low | L |
@@ -112,23 +107,16 @@ was seen. Wallpaper, visualiser, notifications, tray and media made little
 difference when switched off, so the next step is measuring the Qt and graphics
 driver share before changing anything.
 
-**P6. Idle work.** Measured on the live desktop on 2026-12-29 with the music paused: 8 to 10%
-of one core and about 25 pictures drawn per second. Auto-hide of the visualiser was off and its
-microphone option on, so it drew behind windows and kept the microphone open. That is the likely
-cause; confirm it by switching the visualiser off. Then: close the microphone while no visualiser
-can be seen, and say in Settings what the two switches cost.
-
 ## Following upstream
 
 **U1. Regular syncs.** The rule is at most 14 days between plans. The last one is
 2026-12-28, so **the next is due by 2027-01-11**. `shell/upstream` is still based
-on `d88fc0a1` and cannot move until U2 and U3 are planned.
+on `d88fc0a1` and cannot move until U2 is planned.
 
-**U2. C++ colour scheme module.** `d7da41fd`, `a16c9a39`, `2db5a09b`, `23152036`:
+**U2. C++ colour scheme and notification modules.** `d7da41fd`, `a16c9a39`, `2db5a09b`, `23152036`:
 colours computed inside the shell instead of by the `caelestia` command, with all
 the dynamic scheme types.
-
-**U3. C++ notification models.** `db5a1e57`, `5c96659b`, `bad3e455`, `7490f463`:
+Notifications: `db5a1e57`, `5c96659b`, `bad3e455`, `7490f463`:
 popups per monitor and custom actions. Unlocks the smaller fixes `8c92a8cf`
 (clicking a notification), `6dfba122` (long text) and `6243d2dd` (image changes).
 
@@ -153,8 +141,12 @@ their hover edge. The utilities panel, volume popup and session menu cannot.
 **F4. System services.** Show the state of sound, Bluetooth, network and the idle
 service, with a restart button for each.
 
-**F5. Settings backup and restore.** Export `shell.json`, the bar layout, the clock
+**F5. Save, restore and share.** Export `shell.json`, the bar layout, the clock
 position and the `custom/` Hyprland files as one file, and import it elsewhere.
+Also only the looks (bar layout, colours, clock) as one file, and
+loading someone else's. Personal paths, keys and
+commands must be removed on export, and an imported file must never be able to run a
+command. *end4-pC* has a gallery of these.
 
 **F6. Per-plugin settings.** For example EasyEffects presets or the OCR language.
 
@@ -202,11 +194,6 @@ switches off the "do not disturb" that it switched on itself. IPC target `focusT
 calendar files (as `khal` does) avoids handling account passwords here.
 *DankMaterialShell* has calendar sync.
 
-**F15. Looks you can save and share.** Bar layout, colours and clock as one file, and
-loading someone else's. Shares its file format with F5. Personal paths, keys and
-commands must be removed on export, and an imported file must never be able to run a
-command. *end4-pC* has a gallery of these.
-
 **F16. Dim bright windows.** Soften a window that suddenly turns the screen white at
 night. Needs a way to measure brightness without reading the screen all the time.
 *end-4* calls it anti-flashbang.
@@ -227,8 +214,7 @@ A small menu ("Settings for this", "Hide") on each part. *Noctalia* has this.
 
 **W1. Share Wi-Fi.** A QR code on the page of a saved network. The password must only be read
 when the button is pressed. *GNOME* and *KDE* have this.
-
-**W2. Hotspot.** `nmcli device wifi hotspot`, with name, password and the code from W1. Show it
+The hotspot: `nmcli device wifi hotspot`, with name, password and the same code. Show it
 only when the Wi-Fi card can do it, and say that Wi-Fi itself may disconnect.
 
 **W3. Limited data and airplane mode.** NetworkManager's "metered" switch per network, and one
@@ -321,11 +307,10 @@ GitHub does not show one. Add one that fits the upstream projects used here.
 **C4. Smaller download.** `shell/upstream` is 14 MB and the default wallpaper 5.4 MB.
 The upstream copy is needed for syncing, but could live on its own branch.
 
-**C5. Component names.** 12 file names exist in more than one folder, so the import decides which
+**C5. Names and page list.** 12 file names exist in more than one folder, so the import decides which
 one a page gets. That already caused a bug (`Network` in the bar popout). Rename the
 custom ones; leave upstream's alone to keep syncing easy.
-
-**C6. One list of settings pages.** `PageRegistry.qml` (names) and `PageCompRegistry.qml`
+`PageRegistry.qml` (names) and `PageCompRegistry.qml`
 (contents) must have the same order; the search test compares them. One list would be
 simpler, but it must not load the pages before Settings opens.
 

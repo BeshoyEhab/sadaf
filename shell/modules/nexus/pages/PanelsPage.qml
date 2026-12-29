@@ -55,10 +55,7 @@ PageBase {
             icon: "dashboard_customize"
             label: qsTr("Arrange widgets")
             status: qsTr("Drag widgets around the desktop")
-            onClicked: {
-                root.nState.close();
-                LayoutEditor.toggle();
-            }
+            onClicked: root.nState.visit("arrange", root, () => LayoutEditor.enter() === "ok")
         }
 
         NavRow {
@@ -66,10 +63,7 @@ PageBase {
             icon: "keyboard"
             label: qsTr("Keyboard shortcuts")
             status: qsTr("See all of them")
-            onClicked: {
-                root.nState.close();
-                KeybindsModel.showRequested();
-            }
+            onClicked: root.nState.visit("keybinds", root, () => KeybindsModel.showRequested())
         }
 
         SectionHeader {

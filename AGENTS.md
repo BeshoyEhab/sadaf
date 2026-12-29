@@ -139,6 +139,9 @@ Rules that must not regress:
 9. **The editor is modal.** Entering sets the dock's layer to `Overlay` and refuses while a fullscreen window is on the focused workspace; `Shortcuts.qml` closes Nexus on entry (`WindowFactory.closeAll`) so the floating toplevel cannot sit over the canvas, and that is why `LayoutEditor` never imports the Nexus module.
 10. **Palette/trash geometry is single-source.** The editor computes the rects, the canvas draws them, and `actionFor` gives them to the drop resolver as chrome/trash.
 
+11. **A click selects.** `LayoutEditor.selected` opens `LayoutWidgetCard` (settings page, remove, size). The page is the registry's `settings`, a name from `NexusState.openPlace`. The palette leaves out a `singleton` that is already placed.
+12. **Only real fullscreen refuses the editor** (`Hypr.hasFullscreen`), with a toast. A maximised window is fine, and `showMessage` before `active` is never seen.
+
 Visible-to-raw indexing: `itemsFor` renders only enabled items, so the nth visible widget is not the nth stored item. Every write converts with `rawIndexFor` (`LayoutDrop.js`) instead of using the visible index directly.
 
 ### Display switcher (SUPER+P)
@@ -210,6 +213,12 @@ Rules that keep it from flickering again:
 - When the DB settles **while the launcher is open**, `Apps.expandPreview()` fills each preview row's `entry` and appends the remaining real entries. The preview row objects are kept (same identity), so the visible delegates are not rebuilt — replacing them would re-create the icons and blink the first screen.
 - Order: preview rows keep their order, the rest follow AppDb. A preview id that no longer exists is skipped by the merge; a newly installed app is appended.
 - The preview order therefore equals the first rows of the previous session; it converges to the live order on the next settle, and nothing moves mid-open.
+
+## Idle work
+
+- `Hypr.hasFullscreen(workspace)`, `isFullscreenOnMonitor` and `isFullscreenOn(screen)` are the only fullscreen checks; do not read `lastIpcObject.fullscreen` elsewhere.
+- `services/DesktopView.qml` says whether anyone can see the desktop (lock screen, fullscreen). Everything drawn there (video, visualiser, seconds of the clock) rests on it.
+- `audiocollector.cpp` sleeps in the PipeWire loop and is woken by an event (`stop()`, `setMic()`); no timers. The microphone stream exists only while a `CavaProvider` with `mic: true` is in use. `CavaProcessor` skips its work when it hears nothing and the bars are down.
 
 ## Workspace identity (Hyprland 0.57)
 
@@ -321,11 +330,13 @@ From outside Settings, name a page by its id, or a sub-page listed in `NexusStat
 - There is no "Services" page: a setting goes where someone would look for it. `AdvancedPage`
   is only for refresh times and hardware overrides.
 - Lists that people put in order use `common/ListEditor.qml` (drag, Alt+arrows, search) and
-  `utils/CardOrder.js`, which completes and cleans a saved list. Quick toggles: `services/QuickToggles.qml`.
+  `utils/CardOrder.js`, which completes and cleans a saved list. A fixed set with an order and
+  switches is one `OrderEditor { source: QuickToggles }` (or `UtilityCards`).
   Cards of the utilities panel: `services/UtilityCards.qml`.
 - `common/HoverArea.qml` holds the "Opening with the mouse" rows of every panel.
-- To open a window of the shell from Settings, use a signal on its service
-  (`Displays.showRequested`, `KeybindsModel.showRequested`).
+- To open a window of the shell from Settings, use `nState.visit(name, page, open)`. It remembers
+  the page and scroll position; `Shortcuts.qml` calls `WindowFactory.comeBack(name)` when that
+  window closes (`Displays.windowClosed`, `KeybindsModel.windowClosed`, `LayoutEditor.left`).
 - Write labels for people: no config words, one unit per page, "0 means never".
 
 ### Search, keyboard and text boxes

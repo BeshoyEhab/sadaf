@@ -12,6 +12,11 @@ Scope {
 
     property bool opened: false
 
+    onOpenedChanged: {
+        if (!opened)
+            Displays.windowClosed();
+    }
+
     function show(): void {
         root.retries = 0;
         Displays.refresh();

@@ -10,6 +10,7 @@ FloatingWindow {
     id: win
 
     property string place // See NexusState.openPlace
+    property var row: null // See NexusState.gotoRow
 
     color: Colours.tPalette.m3surface
     surfaceFormat.opaque: false
@@ -43,6 +44,8 @@ FloatingWindow {
         Component.onCompleted: {
             if (win.place)
                 nState.openPlace(win.place);
+            if (win.row)
+                Qt.callLater(nState.gotoRow, win.row); // After the first page, which would drop it
         }
         onClose: win.destroy()
     }

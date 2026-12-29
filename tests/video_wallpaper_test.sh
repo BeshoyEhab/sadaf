@@ -9,11 +9,11 @@ fi
 PASS=0; FAIL=0
 T="$(mktemp -d)"; trap 'touch "$T/quit"; sleep 0.3; rm -rf "$T"' EXIT
 mkdir -p "$T/bin" "$T/app/services" "$T/app/utils"
-cp "$DIR/shell/services/VideoWallpaper.qml" "$T/app/services/"; cp "$DIR/shell/utils/Images.qml" "$T/app/utils/"
+cp "$DIR/shell/services/"{VideoWallpaper,DesktopView}.qml "$T/app/services/"; cp "$DIR/shell/utils/Images.qml" "$T/app/utils/"
 stub() { printf 'pragma Singleton\nimport QtQuick\nimport Quickshell\nSingleton { %s }\n' "$2" > "$T/app/services/$1.qml"; }
 stub Wallpapers 'property string actualCurrent: "/v/a.mp4"'
 stub PowerSaver 'property bool videoBlocked: false'
-stub Hypr 'property var monitors: null; property var focusedWorkspace: null; signal toplevelDataChanged'
+stub Hypr 'property var monitors: null; property var focusedWorkspace: null; function hasFullscreen(ws) { return false; } function monitorFor(s) { return null; } signal toplevelDataChanged'
 
 cat > "$T/app/shell.qml" <<'Q'
 import QtQuick
@@ -27,8 +27,8 @@ ShellRoot {
     property int step: 0
     readonly property var steps: [
         () => {},
-        () => VideoWallpaper.locked = true,
-        () => VideoWallpaper.locked = false,
+        () => DesktopView.locked = true,
+        () => DesktopView.locked = false,
         () => PowerSaver.videoBlocked = true,
         () => Wallpapers.actualCurrent = "/v/b.mp4",
         () => PowerSaver.videoBlocked = false,

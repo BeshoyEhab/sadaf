@@ -22,7 +22,7 @@ Scope {
     }
 
     Binding {
-        target: VideoWallpaper
+        target: DesktopView
         property: "locked"
         value: lock.locked
     }

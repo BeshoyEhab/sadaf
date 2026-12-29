@@ -56,7 +56,7 @@ def rows(name, seen=()):
     text = files[name].read_text(encoding="utf-8")
     kinds = ROWS | {made for made, base in re.findall(r"component (\w+): (\w+) \{", text) if base in ROWS}
     for kind, own in blocks(text):
-        service = re.search(r"values: (QuickToggles|UtilityCards)\.list", own) if kind == "ListEditor" else None
+        service = re.search(r"^\s*source: (\w+)\s*$", own, re.M) if kind == "OrderEditor" else None
         if service:
             yield from listed(service[1])
         elif kind in kinds:

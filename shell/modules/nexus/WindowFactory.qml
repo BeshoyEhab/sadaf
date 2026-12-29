@@ -16,7 +16,16 @@ Singleton {
     // here (or Nexus anywhere outside this folder) would undo that.
     property Component windowComp: null
 
+    // Where Settings was when it opened another window: {window, page, subs, y}
+    property var left: null
+
+    function comeBack(from: string): void {
+        if (left?.window === from)
+            create(null, { row: left });
+    }
+
     function create(parent: Item, props: var): void {
+        left = null;
         if (!windowComp)
             windowComp = Qt.createComponent("NexusWindow.qml");
         if (windowComp.status === Component.Error) {

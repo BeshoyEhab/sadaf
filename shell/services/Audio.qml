@@ -176,6 +176,8 @@ Singleton {
     CavaProvider {
         id: cava
 
+        // Nothing to hear from a muted microphone, and none of it is opened then
+        mic: GlobalConfig.background.visualiser.mic && !root.sourceMuted
         bars: PowerSaver.ecoActive ? PowerSaver.ecoVisualiserBars : GlobalConfig.services.visualiserBars
     }
 

@@ -77,11 +77,7 @@ Singleton {
     }
 
     function hasFullscreen(): bool {
-        for (const monitor of Hypr.monitors.values) {
-            if (monitor?.activeWorkspace?.toplevels.values.some(t => t.lastIpcObject.fullscreen > 1))
-                return true;
-        }
-        return false;
+        return Hypr.monitors.values.some(m => Hypr.hasFullscreen(m?.activeWorkspace));
     }
 
     function shouldShowPopup(): bool {

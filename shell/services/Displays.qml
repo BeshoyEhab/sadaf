@@ -10,6 +10,7 @@ Singleton {
     id: root
 
     signal showRequested // Settings asks for the window
+    signal windowClosed // and returns after it
 
     readonly property string monitorsPath: `${Paths.home}/.config/hypr/monitors.lua`
     readonly property string workspacesPath: `${Paths.home}/.config/hypr/workspaces.lua`

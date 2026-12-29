@@ -21,6 +21,7 @@ public slots:
 
 protected:
     virtual void process() = 0;
+    void setQuiet(bool quiet); // Looks for sound less often until there is some
 
 private:
     QTimer* m_timer = nullptr;
@@ -37,12 +38,11 @@ protected:
     AudioProcessor* m_processor;
 
     void init();
+    void start() override;
+    void stop() override;
 
 private:
     QThread* m_thread;
-
-    void start() override;
-    void stop() override;
 };
 
 } // namespace caelestia::services

@@ -8,6 +8,7 @@ Singleton {
     id: root
 
     signal showRequested // Settings asks for the window
+    signal windowClosed // and returns after it
 
     // Groups shaped by Keybinds.group(): [{ category, binds: [{ combo, action }] }]
     property var groups: []

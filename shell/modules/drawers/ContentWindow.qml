@@ -22,7 +22,7 @@ StyledWindow {
 
     readonly property HyprlandMonitor monitor: Hypr.monitorFor(screen)
     readonly property bool hasSpecialWorkspace: Hypr.specialNameFor(monitor) !== ""
-    readonly property bool hasFullscreenOnNormalWs: monitor?.activeWorkspace?.toplevels.values.some(t => (t.lastIpcObject?.fullscreen ?? 0) > 1) ?? false
+    readonly property bool hasFullscreenOnNormalWs: Hypr.hasFullscreen(monitor?.activeWorkspace)
     readonly property bool hasFullscreen: Hypr.isFullscreenOn(screen)
 
     property real fsTransitionProg: hasFullscreen ? 1 : 0

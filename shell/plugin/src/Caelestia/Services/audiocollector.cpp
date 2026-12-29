@@ -1,16 +1,12 @@
 #include "audiocollector.hpp"
 
-#include "../Config/backgroundconfig.hpp"
-#include "../Config/config.hpp"
 #include "service.hpp"
 #include <algorithm>
 #include <mutex>
 #include <pipewire/pipewire.h>
 #include <qloggingcategory.h>
-#include <qmutex.h>
 #include <spa/param/audio/format-utils.h>
 #include <span>
-#include <stop_token>
 #include <vector>
 
 Q_LOGGING_CATEGORY(lcAc, "caelestia.services.ac", QtInfoMsg)
@@ -18,181 +14,168 @@ Q_LOGGING_CATEGORY(lcAcWorker, "caelestia.services.ac.worker", QtInfoMsg)
 
 namespace caelestia::services {
 
-PipeWireWorker::PipeWireWorker(std::stop_token token, AudioCollector* collector, bool micEnabled)
-    : m_loop(nullptr)
-    , m_stream(nullptr)
-    , m_micStream(nullptr)
-    , m_timer(nullptr)
-    , m_idle(true)
-    , m_token(token)
-    , m_collector(collector)
-    , m_micEnabled(micEnabled) {
+PipeWireWorker::PipeWireWorker(AudioCollector& collector)
+    : m_collector(collector)
+    , m_loop(nullptr)
+    , m_wake(nullptr) {
     pw_init(nullptr, nullptr);
 
     m_loop = pw_main_loop_new(nullptr);
     if (!m_loop) {
         qCWarning(lcAcWorker) << "init: failed to create PipeWire main loop";
-        pw_deinit();
         return;
     }
 
-    timespec timeout = { 0, 10 * SPA_NSEC_PER_MSEC };
-    m_timer = pw_loop_add_timer(pw_main_loop_get_loop(m_loop), handleTimeout, this);
-    if (!m_timer) {
-        qCWarning(lcAcWorker) << "init: failed to create timer";
+    m_wake = pw_loop_add_event(
+        pw_main_loop_get_loop(m_loop),
+        [](void* data, uint64_t) {
+            static_cast<PipeWireWorker*>(data)->handleWake();
+        },
+        this);
+    if (!m_wake) {
+        qCWarning(lcAcWorker) << "init: failed to create wake event";
+    }
+}
+
+PipeWireWorker::~PipeWireWorker() {
+    if (m_loop) {
         pw_main_loop_destroy(m_loop);
-        pw_deinit();
-        return;
     }
-    pw_loop_update_timer(pw_main_loop_get_loop(m_loop), m_timer, &timeout, &timeout, false);
-
-    m_stream = createStream("caelestia-shell", true, m_eventsMonitor);
-    if (!m_stream) {
-        pw_main_loop_destroy(m_loop);
-        pw_deinit();
-        return;
-    }
-
-    // Microphone capture is opt-in (it lights the mic indicator): only
-    // created when enabled. WirePlumber auto-links the stream to the
-    // default source since it is not a sink capture.
-    if (m_micEnabled) {
-        m_micStream = createStream("caelestia-shell-mic", false, m_eventsMic);
-        if (!m_micStream)
-            qCWarning(lcAcWorker) << "init: mic stream failed, continuing monitor-only";
-    }
-
-    pw_main_loop_run(m_loop);
-
-    if (m_micStream)
-        pw_stream_destroy(m_micStream);
-    pw_stream_destroy(m_stream);
-    pw_main_loop_destroy(m_loop);
     pw_deinit();
 }
 
-pw_stream* PipeWireWorker::createStream(const char* name, bool captureSink, pw_stream_events& events) {
-    auto props = pw_properties_new(
+void PipeWireWorker::run() {
+    // Without the event nothing could end the loop
+    if (!m_wake || !m_monitor.open()) {
+        return;
+    }
+
+    wake(); // For a stop or a microphone asked for before the loop runs
+    pw_main_loop_run(m_loop);
+
+    m_mic.close();
+    m_monitor.close();
+}
+
+void PipeWireWorker::stop() {
+    m_stopping = true;
+    wake();
+}
+
+void PipeWireWorker::update() {
+    wake();
+}
+
+void PipeWireWorker::wake() {
+    if (m_wake) {
+        pw_loop_signal_event(pw_main_loop_get_loop(m_loop), m_wake);
+    }
+}
+
+void PipeWireWorker::handleWake() {
+    if (m_stopping) {
+        pw_main_loop_quit(m_loop);
+    } else if (!m_collector.mic()) {
+        m_mic.close();
+    } else if (!m_mic.handle && !m_mic.open()) {
+        qCWarning(lcAcWorker) << "mic stream failed, continuing monitor-only";
+    }
+}
+
+bool PipeWireWorker::Stream::open() {
+    const char* const name = mic ? "caelestia-shell-mic" : "caelestia-shell";
+
+    auto* const props = pw_properties_new(
         PW_KEY_MEDIA_TYPE, "Audio", PW_KEY_MEDIA_CATEGORY, "Capture", PW_KEY_MEDIA_ROLE, "Music", nullptr);
-    if (captureSink)
+    // Without this, WirePlumber links the stream to the default microphone
+    if (!mic) {
         pw_properties_set(props, PW_KEY_STREAM_CAPTURE_SINK, "true");
+    }
     pw_properties_set(props, PW_KEY_NODE_PASSIVE, "true");
     pw_properties_set(props, PW_KEY_NODE_VIRTUAL, "true");
     pw_properties_set(props, PW_KEY_STREAM_DONT_REMIX, "false");
     pw_properties_set(props, "channelmix.upmix", "true");
 
-    // NOTE: buffer/params/events must outlive the async connect negotiation,
-    // so they live in member storage (m_paramBuffer/m_params), not on a
-    // helper stack frame: a previous revision kept them local to this
-    // function and segfaulted inside pw_main_loop_run.
-    spa_pod_builder_init(&m_paramBuilder, m_paramBuffer.data(), static_cast<quint32>(m_paramBuffer.size()));
+    events.version = PW_VERSION_STREAM_EVENTS;
+    events.state_changed = [](void* data, pw_stream_state, pw_stream_state state, const char*) {
+        static_cast<Stream*>(data)->stateChanged(state);
+    };
+    events.process = [](void* data) {
+        static_cast<Stream*>(data)->process();
+    };
+
+    handle = pw_stream_new_simple(pw_main_loop_get_loop(worker.m_loop), name, props, &events, this);
+    if (!handle) {
+        qCWarning(lcAcWorker) << "init: failed to create stream" << name;
+        return false;
+    }
 
     spa_audio_info_raw info{};
     info.format = SPA_AUDIO_FORMAT_S16;
     info.rate = ac::SAMPLE_RATE;
     info.channels = 1;
 
-    m_params[0] = spa_format_audio_raw_build(&m_paramBuilder, SPA_PARAM_EnumFormat, &info);
+    spa_pod_builder builder;
+    spa_pod_builder_init(&builder, formatBuffer.data(), static_cast<quint32>(formatBuffer.size()));
+    const spa_pod* params[] = { spa_format_audio_raw_build(&builder, SPA_PARAM_EnumFormat, &info) };
 
-    events.version = PW_VERSION_STREAM_EVENTS;
-    events.state_changed = [](void* data, pw_stream_state, pw_stream_state state, const char*) {
-        auto* self = static_cast<PipeWireWorker*>(data);
-        self->streamStateChanged(state);
-    };
-    if (captureSink) {
-        events.process = [](void* data) {
-            auto* self = static_cast<PipeWireWorker*>(data);
-            self->processStream(self->m_stream, false);
-        };
-    } else {
-        events.process = [](void* data) {
-            auto* self = static_cast<PipeWireWorker*>(data);
-            if (self->m_micStream)
-                self->processStream(self->m_micStream, true);
-        };
-    }
-
-    pw_stream* stream =
-        pw_stream_new_simple(pw_main_loop_get_loop(m_loop), name, props, &events, this);
-    if (!stream) {
-        qCWarning(lcAcWorker) << "init: failed to create stream" << name;
-        return nullptr;
-    }
-
-    const int success = pw_stream_connect(stream, PW_DIRECTION_INPUT, PW_ID_ANY,
+    const int success = pw_stream_connect(handle, PW_DIRECTION_INPUT, PW_ID_ANY,
         static_cast<pw_stream_flags>(
             PW_STREAM_FLAG_AUTOCONNECT | PW_STREAM_FLAG_MAP_BUFFERS | PW_STREAM_FLAG_RT_PROCESS),
-        m_params, 1);
+        params, 1);
     if (success < 0) {
         qCWarning(lcAcWorker) << "init: failed to connect stream" << name;
-        pw_stream_destroy(stream);
-        return nullptr;
+        close();
+        return false;
     }
 
-    return stream;
+    return true;
 }
 
-void PipeWireWorker::handleTimeout(void* data, uint64_t expirations) {
-    auto* self = static_cast<PipeWireWorker*>(data);
-
-    if (self->m_token.stop_requested()) {
-        pw_main_loop_quit(self->m_loop);
+void PipeWireWorker::Stream::close() {
+    if (!handle) {
         return;
     }
 
-    if (!self->m_idle) {
-        if (expirations < 10) {
-            self->m_collector->clearBuffer();
+    pw_stream_destroy(handle);
+    handle = nullptr;
+    if (mic) {
+        worker.m_collector.clearMic();
+    }
+}
+
+void PipeWireWorker::Stream::stateChanged(pw_stream_state state) {
+    if (state == PW_STREAM_STATE_PAUSED) {
+        // Nothing arrives any more, and the last sound must not stay
+        if (mic) {
+            worker.m_collector.clearMic();
         } else {
-            self->m_idle = true;
-            timespec timeout = { 0, 500 * SPA_NSEC_PER_MSEC };
-            pw_loop_update_timer(pw_main_loop_get_loop(self->m_loop), self->m_timer, &timeout, &timeout, false);
+            worker.m_collector.clear();
+        }
+    } else if (state == PW_STREAM_STATE_ERROR && !mic) {
+        pw_main_loop_quit(worker.m_loop);
+    }
+}
+
+// On PipeWire's realtime thread
+void PipeWireWorker::Stream::process() {
+    pw_buffer* const buffer = pw_stream_dequeue_buffer(handle);
+    if (!buffer) {
+        return;
+    }
+
+    const auto& data = buffer->buffer->datas[0];
+    if (data.data && data.chunk) {
+        const auto* const samples = static_cast<const qint16*>(data.data);
+        const quint32 count = data.chunk->size / sizeof(qint16);
+        if (mic) {
+            worker.m_collector.loadMicChunk(samples, count);
+        } else {
+            worker.m_collector.loadChunk(samples, count);
         }
     }
-}
 
-void PipeWireWorker::streamStateChanged(pw_stream_state state) {
-    m_idle = false;
-    switch (state) {
-    case PW_STREAM_STATE_PAUSED: {
-        timespec timeout = { 0, 10 * SPA_NSEC_PER_MSEC };
-        pw_loop_update_timer(pw_main_loop_get_loop(m_loop), m_timer, &timeout, &timeout, false);
-        break;
-    }
-    case PW_STREAM_STATE_STREAMING:
-        pw_loop_update_timer(pw_main_loop_get_loop(m_loop), m_timer, nullptr, nullptr, false);
-        break;
-    case PW_STREAM_STATE_ERROR:
-        pw_main_loop_quit(m_loop);
-        break;
-    default:
-        break;
-    }
-}
-
-void PipeWireWorker::processStream(pw_stream* stream, bool mic) {
-    if (m_token.stop_requested()) {
-        pw_main_loop_quit(m_loop);
-        return;
-    }
-
-    pw_buffer* const buffer = pw_stream_dequeue_buffer(stream);
-    if (buffer == nullptr) {
-        return;
-    }
-
-    const spa_buffer* buf = buffer->buffer;
-    const auto* chunk = buf ? buf->datas[0].chunk : nullptr;
-    const qint16* samples = buf ? reinterpret_cast<const qint16*>(buf->datas[0].data) : nullptr;
-    if (samples != nullptr && chunk != nullptr) {
-        const quint32 count = chunk->size / sizeof(qint16);
-        if (mic)
-            m_collector->loadMicChunk(samples, count);
-        else
-            m_collector->loadChunk(samples, count);
-    }
-
-    pw_stream_queue_buffer(stream, buffer);
+    pw_stream_queue_buffer(handle, buffer);
 }
 
 AudioCollector& AudioCollector::instance() {
@@ -200,13 +183,23 @@ AudioCollector& AudioCollector::instance() {
     return instance;
 }
 
-void AudioCollector::clearBuffer() {
-    {
-        const std::scoped_lock lock(m_samplesLock);
-        m_samples.clear();
-        m_discardPending.store(true, std::memory_order_release);
-    }
+bool AudioCollector::mic() const {
+    return m_mic;
+}
 
+void AudioCollector::setMic(bool mic) {
+    if (m_mic.exchange(mic) != mic && m_worker) {
+        m_worker->update();
+    }
+}
+
+void AudioCollector::clear() {
+    const std::scoped_lock lock(m_samplesLock);
+    m_samples.clear();
+    m_discardPending.store(true, std::memory_order_release);
+}
+
+void AudioCollector::clearMic() {
     auto* micWrite = m_micWriteBuffer.load(std::memory_order_relaxed);
     std::fill(micWrite->begin(), micWrite->end(), 0.0f);
 
@@ -303,34 +296,22 @@ AudioCollector::~AudioCollector() {
 }
 
 void AudioCollector::start() {
-    if (!m_connected) {
-        m_connected = true;
-        // Mic capture needs its own stream: rebuild the worker when toggled.
-        connect(config::GlobalConfig::instance()->background()->visualiser(), &config::BackgroundVisualiser::micChanged,
-            this, [this] {
-                if (m_thread.joinable()) {
-                    stop();
-                    start();
-                }
-            });
-    }
-
-    if (m_thread.joinable()) {
+    if (m_worker) {
         return;
     }
 
-    clearBuffer();
+    clear();
+    clearMic();
 
-    const bool mic = config::GlobalConfig::instance()->background()->visualiser()->mic();
-    m_thread = std::jthread([this, mic](std::stop_token token) {
-        PipeWireWorker worker(token, this, mic);
-    });
+    m_worker = std::make_unique<PipeWireWorker>(*this);
+    m_thread = std::thread(&PipeWireWorker::run, m_worker.get());
 }
 
 void AudioCollector::stop() {
-    if (m_thread.joinable()) {
-        m_thread.request_stop();
+    if (m_worker) {
+        m_worker->stop();
         m_thread.join();
+        m_worker.reset();
     }
 }
 

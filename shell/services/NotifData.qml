@@ -42,17 +42,7 @@ QtObject {
     property list<var> actions
 
     // Only matters while the popup counts down
-    readonly property bool hasFullscreen: {
-        if (!popup)
-            return false;
-        const monitor = Hypr.focusedMonitor;
-        const specialName = Hypr.specialNameFor(monitor);
-        if (specialName) {
-            const specialWs = Hypr.workspaces.values.find(ws => ws.name === specialName);
-            return specialWs?.toplevels.values.some(t => t.lastIpcObject.fullscreen > 1) ?? false;
-        }
-        return monitor?.activeWorkspace?.toplevels.values.some(t => t.lastIpcObject.fullscreen > 1) ?? false;
-    }
+    readonly property bool hasFullscreen: popup && Hypr.isFullscreenOnMonitor(Hypr.focusedMonitor)
 
     // What this notification is about, and what follows from it (NotifRules.js)
     readonly property var rule: NotifRules.classify({

@@ -1,7 +1,5 @@
 #include "cavaprovider.hpp"
 
-#include "../Config/backgroundconfig.hpp"
-#include "../Config/config.hpp"
 #include "audiocollector.hpp"
 #include "audioprovider.hpp"
 #include <cava/cavacore.h>
@@ -39,7 +37,7 @@ void CavaProcessor::process() {
     // Mix microphone input sample-wise (loudest wins, sign preserved) when
     // enabled. The mic stream only exists while the option is on; silence
     // otherwise leaves the monitor signal untouched.
-    if (config::GlobalConfig::instance()->background()->visualiser()->mic()) {
+    if (AudioCollector::instance().mic()) {
         const int micCount = static_cast<int>(
             AudioCollector::instance().readMicChunk(m_micIn, static_cast<quint32>(std::max(count, 0))));
         const int n = std::min(count, micCount);
@@ -48,6 +46,19 @@ void CavaProcessor::process() {
                 if (std::fabs(m_micIn[i]) > std::fabs(m_in[i]))
                     m_in[i] = m_micIn[i];
         }
+    }
+
+    // Nothing to hear and the bars are down: they stay as they are
+    const bool quiet = isQuiet(count);
+    setQuiet(quiet);
+    if (quiet) {
+        if (std::ranges::any_of(m_values, [](double value) {
+                return value > 0.0;
+            })) {
+            m_values.fill(0.0);
+            emit valuesChanged(m_values);
+        }
+        return;
     }
 
     // Process in data via cava
@@ -80,6 +91,16 @@ void CavaProcessor::process() {
         m_values = values;
         emit valuesChanged(m_values);
     }
+}
+
+bool CavaProcessor::isQuiet(qsizetype count) const {
+    return std::all_of(m_in, m_in + count,
+               [](double sample) {
+                   return std::fabs(sample) < 1e-4;
+               }) &&
+           std::ranges::all_of(m_values, [](double value) {
+               return value < 1e-3;
+           });
 }
 
 void CavaProcessor::setBars(int bars) {
@@ -151,6 +172,34 @@ void CavaProvider::setBars(int bars) {
 
     QMetaObject::invokeMethod(
         static_cast<CavaProcessor*>(m_processor), &CavaProcessor::setBars, Qt::QueuedConnection, bars);
+}
+
+bool CavaProvider::mic() const {
+    return m_mic;
+}
+
+void CavaProvider::setMic(bool mic) {
+    if (m_mic == mic) {
+        return;
+    }
+
+    m_mic = mic;
+    emit micChanged();
+    if (m_active) {
+        AudioCollector::instance().setMic(mic);
+    }
+}
+
+void CavaProvider::start() {
+    m_active = true;
+    AudioProvider::start();
+    AudioCollector::instance().setMic(m_mic);
+}
+
+void CavaProvider::stop() {
+    m_active = false;
+    AudioCollector::instance().setMic(false);
+    AudioProvider::stop();
 }
 
 QVector<double> CavaProvider::values() const {

@@ -19,8 +19,15 @@ AudioProcessor::~AudioProcessor() {
 
 void AudioProcessor::init() {
     m_timer = new QTimer(this);
-    m_timer->setInterval(static_cast<int>(ac::CHUNK_SIZE * 1000.0 / ac::SAMPLE_RATE));
+    setQuiet(false);
     connect(m_timer, &QTimer::timeout, this, &AudioProcessor::process);
+}
+
+void AudioProcessor::setQuiet(bool quiet) {
+    const int interval = quiet ? 50 : static_cast<int>(ac::CHUNK_SIZE * 1000.0 / ac::SAMPLE_RATE);
+    if (m_timer->interval() != interval) {
+        m_timer->setInterval(interval);
+    }
 }
 
 void AudioProcessor::start() {

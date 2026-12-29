@@ -49,34 +49,9 @@ PageBase {
             wrapMode: Text.WordWrap
         }
 
-        ListEditor {
-            function labelFor(item: var): string {
-                return UtilityCards.names[item.id] ?? item.id;
-            }
-
-            function hintFor(item: var): string {
-                return UtilityCards.hints[item.id] ?? "";
-            }
-
-            function toggledFor(item: var): bool {
-                return item.enabled;
-            }
-
-            z: 1
-            first: true
-            last: UtilityCards.usualOrder
-            removable: false
-            values: UtilityCards.list
-            onItemMoved: (from, to) => UtilityCards.move(from, to)
-            onItemToggled: (index, checked) => UtilityCards.setEnabled(UtilityCards.list[index].id, checked)
-        }
-
-        RowButton {
-            visible: !UtilityCards.usualOrder
-            last: true
-            icon: "restart_alt"
-            text: qsTr("Back to the usual order")
-            onClicked: UtilityCards.resetOrder()
+        OrderEditor {
+            Layout.fillWidth: true
+            source: UtilityCards
         }
 
         // Quick toggles
@@ -84,34 +59,9 @@ PageBase {
             text: qsTr("Quick toggles")
         }
 
-        ListEditor {
-            function labelFor(item: var): string {
-                return QuickToggles.names[item.id] ?? item.id;
-            }
-
-            function hintFor(item: var): string {
-                return QuickToggles.hints[item.id] ?? "";
-            }
-
-            function toggledFor(item: var): bool {
-                return item.enabled;
-            }
-
-            z: 1
-            first: true
-            last: QuickToggles.usualOrder
-            removable: false
-            values: QuickToggles.list
-            onItemMoved: (from, to) => QuickToggles.move(from, to)
-            onItemToggled: (index, checked) => QuickToggles.setEnabled(QuickToggles.list[index].id, checked)
-        }
-
-        RowButton {
-            visible: !QuickToggles.usualOrder
-            last: true
-            icon: "restart_alt"
-            text: qsTr("Back to the usual order")
-            onClicked: QuickToggles.resetOrder()
+        OrderEditor {
+            Layout.fillWidth: true
+            source: QuickToggles
         }
     }
 }

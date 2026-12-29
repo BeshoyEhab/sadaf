@@ -6,7 +6,6 @@ Tick a box when the change is merged, and add new ideas to both files.
 The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-06.md).
 
 ## 1. First
-- [ ] **P6** Less work when idle: visualiser and microphone
 - [ ] **A4** Look at everything in light mode, on two screens, and on the lock screen
 - [ ] **D10** Movable cards ([plan](docs/superpowers/plans/2026-12-28-movable-cards.md))
   - [x] Order of the quick toggles
@@ -35,13 +34,12 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 - [ ] **F10** Translate text from the screen
 
 ## 3. Then: useful, mostly small
-- [ ] **W1** Wi-Fi: share a network with a QR code
-- [ ] **W2** Wi-Fi hotspot
+- [ ] **W1** Wi-Fi: hotspot, and share a network with a QR code
 - [ ] **W3** Wi-Fi: mark a network as limited data; airplane mode
 - [ ] **T1** Dark or light: quick toggle and by time of day
 - [ ] **A1** Less motion
 - [ ] **A5** Buttons at least 24 pixels large
-- [ ] **F5** Settings backup and restore
+- [ ] **F5** Save, restore and share settings and looks
 - [ ] **E1** Settings: put a single setting back to its default
 - [ ] **B2** Right-click menu on every part of the bar
 - [ ] **N1** Answer a message from its notification
@@ -59,7 +57,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 - [ ] **K1** Change keyboard shortcuts in Settings
 - [ ] **F12** Task manager in the dashboard
 - [ ] **F14** Calendar events in the dashboard
-- [ ] **F15** Looks you can save and share (with F5)
 - [ ] **F16** Dim windows that are suddenly bright
 - [ ] **P2** Video thumbnails without starting a player
 - [ ] **R5** `./install.sh --uninstall`
@@ -70,8 +67,7 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
   - [ ] Settings page for the volume/brightness popup
   - [ ] Better file picker
   - [ ] Video profile pictures
-- [ ] **U3** Plan the C++ notification models
-- [ ] **U2** Plan the C++ colour scheme module
+- [ ] **U2** Plan the C++ colour scheme and notification modules
 - [ ] **F7** Translations
 - [ ] **F17** Phone link
 
@@ -80,8 +76,7 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 - [ ] **S5** Warnings when a settings page closes ("Binding loop")
 - [ ] **C2** Remove leftover notes and old branches
 - [ ] **C1** Split `install.sh` and `Nmcli.qml`
-- [ ] **C6** One list of settings pages instead of two
-- [ ] **C5** One meaning per component name
+- [ ] **C5** One meaning per component name, one list of settings pages
 - [ ] **C7** Shared click areas instead of 38 separate ones
 - [ ] **C4** Smaller download
 - [ ] **F6** Per-plugin settings
@@ -104,6 +99,8 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Panels → Keyboard shortcuts
 
 ## Done recently
+- [x] **P6** Less work when idle: visualiser and microphone
+- [x] Arrange mode: settings of a widget by clicking it; Settings comes back afterwards
 - [x] **A3** Reorder lists with the keyboard
 - [x] **D9** Small faults in the arrange mode, displays, session, recorder and shortcut windows
 - [x] **D8** Names under the quick toggles

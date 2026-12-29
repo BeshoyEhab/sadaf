@@ -602,6 +602,27 @@ function moveWidget(layout, ref, target) {
     return insertWidget(taken.layout, taken.item, target);
 }
 
+function placedTypes(layout) {
+    var types = [];
+    layout.surfaces.forEach(function (s) {
+        s.items.concat(s.regions.start, s.regions.center, s.regions.end).forEach(function (item) {
+            if (item.enabled)
+                types.push(item.type);
+        });
+    });
+    return types;
+}
+
+function setWidgetOption(layout, ref, key, value) {
+    var base = normalize(layout);
+    var surface = surfaceById(base, ref && ref.surfaceId);
+    var list = surface ? listFor(surface, ref.region) : null;
+    var at = list ? findInstance(list, ref.instance) : -1;
+    if (at >= 0)
+        list[at].options[key] = value;
+    return base;
+}
+
 function removeWidget(layout, ref) {
     return takeWidget(layout, ref).layout;
 }

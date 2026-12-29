@@ -12,7 +12,7 @@ Scope {
     id: root
 
     property bool launcherInterrupted
-    readonly property bool hasFullscreen: Hypr.focusedWorkspace?.toplevels.values.some(t => (t.lastIpcObject?.fullscreen ?? 0) > 1) ?? false
+    readonly property bool hasFullscreen: Hypr.hasFullscreen(Hypr.focusedWorkspace)
     // Panels stay usable over fullscreen only when opted in
     readonly property bool blockFullscreen: root.hasFullscreen && !Config.general.showOverFullscreen
 
@@ -44,6 +44,30 @@ Scope {
 
         function onEntered() {
             WindowFactory.closeAll();
+        }
+
+        function onSettingsRequested(place: string): void {
+            WindowFactory.create(null, { place });
+        }
+
+        function onLeft(): void {
+            WindowFactory.comeBack("arrange");
+        }
+    }
+
+    Connections {
+        target: Displays
+
+        function onWindowClosed(): void {
+            WindowFactory.comeBack("displays");
+        }
+    }
+
+    Connections {
+        target: KeybindsModel
+
+        function onWindowClosed(): void {
+            WindowFactory.comeBack("keybinds");
         }
     }
 

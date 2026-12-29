@@ -97,6 +97,8 @@ Scope {
     }
 
     onOpenedChanged: {
+        if (!root.opened)
+            KeybindsModel.windowClosed();
         if (root.opened)
             KeybindsModel.query = "";
     }

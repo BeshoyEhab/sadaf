@@ -33,6 +33,7 @@ private:
     QVector<double> m_values;
     QVector<double> m_scratch;
 
+    [[nodiscard]] bool isQuiet(qsizetype count) const;
     void reload();
     void initCava();
     void cleanup();
@@ -44,6 +45,9 @@ class CavaProvider : public AudioProvider {
 
     Q_PROPERTY(int bars READ bars WRITE setBars NOTIFY barsChanged)
 
+    // Listen to the microphone too, while the values are in use
+    Q_PROPERTY(bool mic READ mic WRITE setMic NOTIFY micChanged)
+
     Q_PROPERTY(QVector<double> values READ values NOTIFY valuesChanged)
 
 public:
@@ -52,16 +56,24 @@ public:
     [[nodiscard]] int bars() const;
     void setBars(int bars);
 
+    [[nodiscard]] bool mic() const;
+    void setMic(bool mic);
+
     [[nodiscard]] QVector<double> values() const;
 
 signals:
     void barsChanged();
+    void micChanged();
     void valuesChanged();
 
 private:
     int m_bars;
+    bool m_mic = false;
+    bool m_active = false;
     QVector<double> m_values;
 
+    void start() override;
+    void stop() override;
     void updateValues(const QVector<double>& values);
 };
 

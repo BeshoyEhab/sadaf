@@ -1,5 +1,4 @@
 import QtQuick
-import Caelestia.Config
 
 Item {
     id: root
@@ -8,7 +7,7 @@ Item {
     property var host
     property string orientation: "vertical"
 
-    readonly property int size: item?.options?.size ?? Tokens.spacing.medium
+    readonly property int size: item?.options?.size ?? 16
 
     implicitWidth: size
     implicitHeight: size

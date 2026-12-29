@@ -14,6 +14,10 @@ started from Caelestia Shell 2.0.3.
 ## [Unreleased]
 
 ### Added
+- **Arrange widgets:** click a part of the bar for its settings, to remove it or to change the
+  size of a spacer. A line explains what you can do, and a Done button leaves.
+- **Settings comes back:** after arranging widgets or screens, or closing the shortcut list,
+  Settings opens again where you left it.
 - **Hints:** rest the mouse on any button that only shows an icon to read what it does.
 - **Launcher:** typing also finds open windows and files. Enter jumps to the window or
   opens the file. Both can be switched off in Settings → Panels → Launcher.
@@ -30,7 +34,9 @@ started from Caelestia Shell 2.0.3.
   The list of keyboard shortcuts can be opened from Settings → Panels.
 
 ### Changed
-- **Shortcut list:** "Show all" replaces "Unlabeled". The session menu's picture is above the buttons.
+- **Less work when idle:** without sound the visualiser almost stops, and it stops fully on the
+  lock screen and behind a fullscreen window. The microphone is only open while it is shown.
+- **Shortcut list:** "Show all" replaces "Unlabeled".
 - **Quick toggles** in the utilities panel have their names below them, and you choose their order
   in Settings → Panels → Utilities: drag them, or press Alt with the up or down arrow. The list of
   status icons works with the keyboard too. The cards of that panel can be put in order and
@@ -70,6 +76,8 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- "Arrange widgets" did nothing when a window was maximised.
+- The arrange mode offered parts that were already in the bar and added them twice.
 - **Settings → Updates** could not find the downloaded copy of the project.
 - **Clicked notifications** stay in the sidebar's history. They were deleted.
 - **Links in notifications:** the card flickered when the mouse was on a link under a long title.

@@ -246,17 +246,20 @@ Singleton {
         return Hyprland.monitorFor(screen);
     }
 
-    // Fullscreen on the screen's *visible* workspace. A special workspace shows
-    // over the normal one, so when it is open what matters is whether the
-    // special workspace's own windows are fullscreen, not the ones underneath.
+    // Really fullscreen (2 and 3): a maximised window (1) leaves the bar and gaps
+    function hasFullscreen(ws: var): bool {
+        return ws?.toplevels?.values.some(t => (t.lastIpcObject?.fullscreen ?? 0) > 1) ?? false;
+    }
+
+    // On the *visible* workspace. A special workspace shows over the normal one, so
+    // while it is open what matters is its own windows, not the ones underneath.
+    function isFullscreenOnMonitor(monitor: HyprlandMonitor): bool {
+        const special = specialNameFor(monitor);
+        return hasFullscreen(special ? Hyprland.workspaces.values.find(ws => ws.name === special) : monitor?.activeWorkspace);
+    }
+
     function isFullscreenOn(screen: ShellScreen): bool {
-        const monitor = Hyprland.monitorFor(screen);
-        const specialName = specialNameFor(monitor);
-        if (specialName) {
-            const special = Hyprland.workspaces.values.find(ws => ws.name === specialName);
-            return special?.toplevels.values.some(t => (t.lastIpcObject?.fullscreen ?? 0) > 1) ?? false;
-        }
-        return monitor?.activeWorkspace?.toplevels.values.some(t => (t.lastIpcObject?.fullscreen ?? 0) > 1) ?? false;
+        return isFullscreenOnMonitor(Hyprland.monitorFor(screen));
     }
 
     function reloadDynamicConfs(): void {

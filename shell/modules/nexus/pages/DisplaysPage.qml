@@ -44,10 +44,7 @@ PageBase {
             icon: "monitor"
             label: qsTr("Arrange screens")
             status: qsTr("Duplicate, extend or use one screen")
-            onClicked: {
-                root.nState.close();
-                Displays.showRequested();
-            }
+            onClicked: root.nState.visit("displays", root, () => Displays.showRequested())
         }
 
 

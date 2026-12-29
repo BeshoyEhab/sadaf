@@ -233,7 +233,9 @@ Item {
 
         onPressed: mouse => {
             const hit = root.itemAt(mouse.x, mouse.y);
-            if (hit)
+            if (!hit)
+                LayoutEditor.selected = "";
+            else
                 LayoutEditor.beginDrag({ source: "target", instance: hit.instance, pointer: Qt.point(mouse.x, mouse.y) });
         }
         onPositionChanged: mouse => {
@@ -347,6 +349,14 @@ Item {
         }
     }
 
+    LayoutEditorHint {
+        x: (root.width - width) / 2
+        y: root.palette.y - height - Tokens.spacing.medium
+        visible: !(LayoutEditor.drag.active && LayoutEditor.dragMoved)
+    }
+
+    LayoutWidgetCard {}
+
     // ── Drag ghost ───────────────────────────────────────────────────────────
     StyledRect {
         id: ghost
@@ -410,7 +420,9 @@ Item {
         Keys.onEscapePressed: event => {
             const wasDragging = LayoutEditor.drag.active;
             LayoutEditor.cancelDrag();
-            if (!wasDragging)
+            if (!wasDragging && LayoutEditor.selected)
+                LayoutEditor.selected = "";
+            else if (!wasDragging)
                 LayoutEditor.leave();
             event.accepted = true;
         }

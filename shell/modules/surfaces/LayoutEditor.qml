@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Caelestia
 import Caelestia.Config
 import qs.services
 import "../widgets/WidgetRegistry.js" as Registry
@@ -34,8 +35,22 @@ Singleton {
 
     signal entered()
     signal left()
+    // Shortcuts.qml opens the window: this file must not know Settings
+    signal settingsRequested(place: string)
 
-    readonly property var paletteWidgets: Registry.registry().filter(w => !w.allowHelpers)
+    // The clicked widget, whose card is open. Found anew after every change.
+    property string selected: ""
+    readonly property var selection: {
+        const ref = selected ? findInstance(selected) : null;
+        const rect = ref ? rectOf(selected) : null;
+        return ref && rect ? { ref: ref, rect: rect, meta: Registry.get(ref.type) } : null;
+    }
+
+    // What can still be added: most widgets exist once, wherever they are
+    readonly property var paletteWidgets: {
+        const placed = LayoutSchema.placedTypes(SurfaceLayout.layout);
+        return Registry.registry().filter(w => !w.allowHelpers && !(w.singleton && placed.includes(w.id)));
+    }
 
     // Single source of editor chrome geometry: the canvas renders these rects,
     // the canvas tells the drop resolver about them, and IPC reports them.
@@ -96,7 +111,11 @@ Singleton {
     readonly property var dragSlot: {
         if (!root.drag.active || !root.drag.ref)
             return null;
-        const instance = root.drag.ref.instance;
+        return root.rectOf(root.drag.ref.instance);
+    }
+
+    // Where a placed widget is on the screen now
+    function rectOf(instance: string): var {
         const targets = root.targets || [];
         for (var i = 0; i < targets.length; i++) {
             const target = targets[i];
@@ -162,9 +181,9 @@ Singleton {
             return "no-screen";
         }
 
-        const fullscreen = Hypr.focusedWorkspace?.toplevels?.values.some(t => (t.lastIpcObject?.fullscreen ?? 0) > 0) ?? false;
-        if (fullscreen) {
-            root.showMessage(qsTr("Exit fullscreen before arranging widgets"));
+        if (Hypr.hasFullscreen(Hypr.focusedWorkspace)) {
+            // A toast: the canvas with its own messages is not open yet
+            Toaster.toast(qsTr("Cannot arrange widgets now"), qsTr("Leave fullscreen first"), "fullscreen_exit");
             return "fullscreen";
         }
 
@@ -198,6 +217,7 @@ Singleton {
         if (!root.active)
             return;
         root.cancelDrag();
+        root.selected = "";
         root.active = false;
         root.targets = [];
         root.screenName = "";
@@ -430,7 +450,8 @@ Singleton {
                             surfaceId: surface.id,
                             region: surface.kind === "frame" ? regions[r] : "",
                             instance: token,
-                            type: list[j].type || ""
+                            type: list[j].type || "",
+                            options: list[j].options || {}
                         };
                     }
                 }
@@ -632,10 +653,32 @@ Singleton {
             return false;
         const action = root.dragAction;
         const moved = root.dragMoved;
+        const clicked = moved ? "" : root.drag.instance;
         root.cancelDrag();
+        root.selected = clicked !== root.selected ? clicked : "";
         if (!moved || !action || action.kind === "none")
             return false;
         return root.applyAction(action);
+    }
+
+    function removeSelected(): void {
+        if (root.selection)
+            root.applyAction({ kind: "remove", ref: root.selection.ref });
+        root.selected = "";
+    }
+
+    function setOption(key: string, value: var): void {
+        if (root.selection && !SurfaceLayout.commit(LayoutSchema.setWidgetOption(SurfaceLayout.layout, root.selection.ref, key, value)))
+            root.showMessage(SurfaceLayout.lastError);
+        Qt.callLater(root.refreshTargets);
+    }
+
+    function openSettings(): void {
+        const place = root.selection?.meta?.settings;
+        if (!place)
+            return;
+        root.settingsRequested(place); // First, or the page it was opened from returns
+        root.leave();
     }
 
     function cancelDrag(): void {

@@ -2,12 +2,11 @@
 
 #include "service.hpp"
 #include "util/ringbuffer.hpp"
+#include <array>
 #include <atomic>
+#include <memory>
 #include <pipewire/pipewire.h>
-#include <qmutex.h>
 #include <qqmlintegration.h>
-#include <spa/param/audio/format-utils.h>
-#include <stop_token>
 #include <thread>
 #include <vector>
 
@@ -42,37 +41,44 @@ private:
 
 class AudioCollector;
 
+// Owns the PipeWire loop and its streams. Sleeps until PipeWire or another thread has something for it.
 class PipeWireWorker {
 public:
-    explicit PipeWireWorker(std::stop_token token, AudioCollector* collector, bool micEnabled);
+    explicit PipeWireWorker(AudioCollector& collector);
+    ~PipeWireWorker();
+    PipeWireWorker(const PipeWireWorker&) = delete;
+    PipeWireWorker& operator=(const PipeWireWorker&) = delete;
 
-    void run();
+    void run(); // Until stop(), in a thread of its own
+
+    // From any thread
+    void stop();
+    void update(); // The collector's mic() changed
 
 private:
+    // The events and format are read after connecting has returned, so they live as long as the stream
+    struct Stream {
+        PipeWireWorker& worker;
+        const bool mic;
+        pw_stream* handle = nullptr;
+        pw_stream_events events = {};
+        std::array<uint8_t, 512> formatBuffer = {};
+
+        bool open();
+        void close();
+        void stateChanged(pw_stream_state state);
+        void process();
+    };
+
+    AudioCollector& m_collector;
     pw_main_loop* m_loop;
-    pw_stream* m_stream;
-    pw_stream* m_micStream;
-    spa_source* m_timer;
-    bool m_idle;
+    spa_source* m_wake;
+    std::atomic<bool> m_stopping = false;
+    Stream m_monitor{ *this, false };
+    Stream m_mic{ *this, true };
 
-    std::stop_token m_token;
-    AudioCollector* m_collector;
-    bool m_micEnabled;
-
-    // Stream setup state must outlive the async PipeWire connect negotiation
-    // (which runs after createStream returns), so it lives here rather than
-    // on a helper stack frame.
-    pw_stream_events m_eventsMonitor = {};
-    pw_stream_events m_eventsMic = {};
-    spa_pod_builder m_paramBuilder;
-    std::array<uint8_t, ac::CHUNK_SIZE> m_paramBuffer;
-    const spa_pod* m_params[1] = { nullptr };
-
-    static void handleTimeout(void* data, uint64_t expirations);
-    void streamStateChanged(pw_stream_state state);
-    void processStream(pw_stream* stream, bool mic);
-
-    pw_stream* createStream(const char* name, bool captureSink, pw_stream_events& events);
+    void wake();
+    void handleWake();
 };
 
 class AudioCollector : public Service {
@@ -84,7 +90,12 @@ public:
 
     static AudioCollector& instance();
 
-    void clearBuffer();
+    // Opening the microphone lights its indicator, so only while something uses it
+    [[nodiscard]] bool mic() const;
+    void setMic(bool mic);
+
+    void clear();
+    void clearMic();
     void loadChunk(const qint16* samples, quint32 count);
     void loadMicChunk(const qint16* samples, quint32 count);
     quint32 readChunk(float* out, quint32 count = 0);
@@ -95,7 +106,9 @@ private:
     explicit AudioCollector(QObject* parent = nullptr);
     ~AudioCollector();
 
-    std::jthread m_thread;
+    std::unique_ptr<PipeWireWorker> m_worker;
+    std::thread m_thread;
+    std::atomic<bool> m_mic = false;
     util::RingBuffer<float> m_samples;
     ac::SpinLock m_samplesLock;
     util::RingBuffer<float> m_pending; // Writer thread only, holds chunks which arrived while a reader had the lock
@@ -104,12 +117,9 @@ private:
     std::vector<float> m_micBuffer2;
     std::atomic<std::vector<float>*> m_micReadBuffer;
     std::atomic<std::vector<float>*> m_micWriteBuffer;
-    quint32 m_sampleCount;
-    bool m_connected = false;
 
     template <typename T> quint32 readLatest(T* out, quint32 count);
 
-    void reload();
     void start() override;
     void stop() override;
 };
