@@ -72,8 +72,8 @@ PageBase {
 
                 ColouredIcon {
                     Layout.alignment: Qt.AlignHCenter
-                    source: SysInfo.osLogo
-                    implicitSize: Tokens.font.headline.large.pointSize * 3
+                    source: Qt.resolvedUrl(`${Quickshell.shellDir}/assets/sadaf-mono.svg`)
+                    implicitSize: Tokens.font.headline.large.pointSize * 4
                     colour: Colours.palette.m3primary
                 }
 

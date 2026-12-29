@@ -1,6 +1,7 @@
 import QtQuick
 import Caelestia.Config
 import qs.components
+import qs.components.controls
 import qs.services
 import qs.utils
 
@@ -13,6 +14,10 @@ StyledText {
 
     readonly property string message: notif?.bodyText ?? "" // The data goes first when a list is torn down
     readonly property string markup: singleLine ? String(notif?.bodyMarkup ?? "").replace(/(?:<br>)+/g, " ") : notif?.bodyMarkup ?? ""
+
+    // Shown in a hint and not in the card: a card that changes under the pointer
+    // moves the link away, which ends the hovering, which moves it back.
+    property string address
 
     signal linkOpened
 
@@ -29,5 +34,24 @@ StyledText {
     onLinkActivated: link => {
         if (Notifs.openLink(link))
             linkOpened();
+    }
+    onHoveredLinkChanged: {
+        if (!hoveredLink)
+            return;
+        address = hoveredLink; // Kept while the hint fades out
+        hint.active = true;
+    }
+
+    Loader {
+        id: hint
+
+        active: false
+        sourceComponent: Tooltip {
+            target: root
+            hovered: root.hoveredLink !== ""
+            text: root.address
+            delay: 250
+            maxWidth: Math.max(root.width, 320)
+        }
     }
 }

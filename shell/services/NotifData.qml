@@ -14,6 +14,7 @@ QtObject {
 
     property bool popup
     property bool closed
+    property bool used // Its action was run: whatever the app does next, it stays in the history
     property var locks: new Set()
 
     property date time: new Date()
@@ -143,8 +144,13 @@ QtObject {
     }
 
     readonly property Connections conn: Connections {
-        function onClosed(): void {
-            notif.close();
+        function onClosed(reason: int): void {
+            // An app takes back what is no longer true, such as a call that ended.
+            // After a click the server or the app closes it too; that is not a deletion.
+            if (notif.closed || !notif.used)
+                notif.close();
+            else
+                notif.retire();
         }
 
         function onSummaryChanged(): void {
@@ -244,6 +250,13 @@ QtObject {
         locks.delete(item);
         if (closed)
             close();
+    }
+
+    // The app is done with it: from now on like one saved earlier
+    function retire(): void {
+        actions = [];
+        notification = null;
+        popup = false;
     }
 
     function close(): void {

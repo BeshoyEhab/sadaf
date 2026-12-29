@@ -8,7 +8,7 @@
 - **Git remote:** `https://github.com/BeshoyEhab/sadaf.git`
 - **Previously named:** "Caelestia-Impulse" / "Celestimpulse", then "custom-caelestia" (GitHub redirects that address; never create a repository with that name again)
 - **The name is only what people read.** Folders, commands, IPC, QML modules and `DISTRIBUTOR` stay `caelestia`: renaming them breaks updates, rollback and upstream syncs. The credits to Caelestia and end-4 stay too.
-- **Logo:** the distro's, through `SysInfo.osLogo`; `assets/computer.svg` when it has none.
+- **Logo:** the project's is `shell/assets/sadaf.svg` (README) and `sadaf-mono.svg` (one colour, About page). The bar, dashboard and lock screen show the distro's, through `SysInfo.osLogo`; `assets/computer.svg` when it has none.
 
 ## Important: Shell Config Locations
 
@@ -288,6 +288,8 @@ Special workspaces have no numeric `id` since Hyprland 0.57: they all look like 
 
 - Bodies come from any app or website. Show them only through `NotifData.bodyMarkup`/`bodyText`, open links only through `Notifs.openLink`.
 - Saved notifications are plain records in `Notifs.older`. A sidebar group loads its own (`Notifs.load(n, app)`); 5 s after the last viewer (`Notifs.viewers`) is gone they become records again. Use `Notifs.count`, not `list.length`, for "how many".
+- Nothing on a card may change its size or text while the pointer is on it, or a link moves away and hovering flickers. A link's address goes in the hint (`NotifBody`).
+- A clicked notification stays in the history (`NotifData.used`, `retire()`), although the server and most apps close it then. One the app takes back without a click goes away.
 - `DndMute.qml` mutes chosen apps with do not disturb; rules in `DndMute.js`. WirePlumber remembers a mute after the stream ends, so whatever we mute is written to `dnd-mute.json` (`held`) and given back when the app next plays.
 - Do not add an inline `component` to an existing QML file: Qt does not find it when the running shell reloads, so a live update fails with "X is not a type" although a fresh start works. Use a new file.
 - Qt's JavaScript lacks `matchAll`, `replaceAll`, `flat`, `Object.fromEntries`; the node tests delete them so that using one fails.

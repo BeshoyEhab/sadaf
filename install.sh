@@ -3,7 +3,8 @@
 # Interactive installer with 3 optional config sections
 set -euo pipefail
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Through the link in the shell's scripts folder, which Settings runs
+REPO_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 ORIG_ARGS=("$@")       # replayed when an update pulls a newer installer
 
 # ── Options ───────────────────────────────────────────────────────────────────

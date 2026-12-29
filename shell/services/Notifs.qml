@@ -121,6 +121,7 @@ Singleton {
         const action = usable.find(a => a.identifier === "default") ?? (GlobalConfig.notifs.actionOnClick && usable.length === 1 ? usable[0] : null);
         if (!action)
             return false;
+        notif.used = true;
         action.invoke();
         return true;
     }
@@ -129,6 +130,7 @@ Singleton {
     function press(notif: NotifData, button: var): bool {
         switch (button.kind) {
         case "action":
+            notif.used = true;
             notif.actions.find(a => a.identifier === button.value)?.invoke();
             return true;
         case "code":

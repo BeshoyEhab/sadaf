@@ -6,6 +6,10 @@ PASS=0; FAIL=0
 check() { if [[ "$2" == "$3" ]]; then echo "  PASS $1"; PASS=$((PASS+1)); else echo "  FAIL $1: got '$2', want '$3'"; FAIL=$((FAIL+1)); fi; }
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 
+# Settings runs the installer through a link in the shell's scripts folder
+mkdir -p "$T/scripts"
+check "installer finds the project through its link" "$(sed -n '/^REPO_DIR=/p' "$DIR/install.sh" | { read -r l; printf '%s\necho "$REPO_DIR"\n' "$l" >"$T/real.sh"; ln -s "$T/real.sh" "$T/scripts/real.sh"; bash "$T/scripts/real.sh"; })" "$T"
+
 # The installer loses the program that reads its output
 { echo 'set -euo pipefail'; sed -n '/^has_tty()/p; /^survive_lost_output()/,/^}/p' "$DIR/install.sh"
   echo 'survive_lost_output; echo one; sleep 0.5; echo two; echo err >&2; sleep 0.2; echo three; touch "$1"'; } > "$T/lost.sh"

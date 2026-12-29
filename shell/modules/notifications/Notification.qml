@@ -137,18 +137,16 @@ StyledRect {
                 Layout.fillWidth: true
                 spacing: Tokens.spacing.small
 
-                // Over a link, its real address
                 StyledText {
                     Layout.fillWidth: true
                     Layout.maximumWidth: Math.ceil(implicitWidth)
-                    text: body.hoveredLink || root.modelData.appName
-                    color: body.hoveredLink ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+                    text: root.modelData.appName
+                    color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.label.medium
                     elide: Text.ElideRight
                 }
 
                 StyledText {
-                    visible: !body.hoveredLink
                     text: root.modelData.timeStr
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small

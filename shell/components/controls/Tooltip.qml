@@ -14,6 +14,7 @@ Popup {
     required property bool hovered
     required property string text
     property int delay: 500
+    property real maxWidth: Number.POSITIVE_INFINITY
 
     readonly property bool wanted: hovered && target.visible && text !== ""
     property bool below
@@ -58,7 +59,7 @@ Popup {
     }
 
     contentItem: StyledRect {
-        implicitWidth: label.implicitWidth + Tokens.padding.medium * 2
+        implicitWidth: label.width + Tokens.padding.medium * 2
         implicitHeight: label.implicitHeight + Tokens.padding.small * 2
         color: Colours.palette.m3surfaceContainerHighest
         radius: Tokens.rounding.small
@@ -74,6 +75,8 @@ Popup {
             id: label
 
             anchors.centerIn: parent
+            width: Math.min(Math.ceil(implicitWidth), root.maxWidth)
+            elide: Text.ElideRight
             text: root.text
             color: Colours.palette.m3onSurface
             font: Tokens.font.body.small

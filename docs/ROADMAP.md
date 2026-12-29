@@ -217,8 +217,8 @@ keyboard layout and lock keys have no link, because Settings has no page for the
 
 **D10. Movable cards.** The bar's widgets can already be arranged with `SUPER+SHIFT+E`.
 The same for the cards of the dashboard and utilities panel, and the order of the quick
-toggles. Needs its own plan: one description per card (name, size, component), as
-`WidgetRegistry.js` has for the bar.
+toggles. Three steps, approved; includes A3. Plan:
+`docs/superpowers/plans/2026-12-28-movable-cards.md`.
 
 **D3. Screenshots.** The README has no pictures. For a desktop project that is the
 first thing a visitor looks for.

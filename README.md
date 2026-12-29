@@ -1,4 +1,6 @@
-# 🐚 Sadaf
+<p align="center"><img src="shell/assets/sadaf.svg" width="160" alt="Sadaf logo: a seashell of coloured inlay around a pearl"></p>
+
+# Sadaf
 
 [![OS](https://img.shields.io/badge/OS-Arch%20Linux-blue?logo=arch-linux&logoColor=white)](https://archlinux.org/)
 [![WM](https://img.shields.io/badge/WM-Hyprland%20%28v0.55%2B%29-ff69b4?logo=wayland&logoColor=white)](https://github.com/hyprwm/Hyprland)

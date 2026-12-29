@@ -45,17 +45,16 @@ StyledRect {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
 
-            // Over a link, its real address
             StyledText {
                 Layout.fillWidth: !root.compact || !line.visible
                 Layout.maximumWidth: root.compact && line.visible ? Math.min(Math.ceil(implicitWidth), root.width * 0.55) : Number.POSITIVE_INFINITY
-                text: root.body.hoveredLink || Strings.directionalText(root.modelData?.summary || root.modelData?.appName || "")
-                color: root.body.hoveredLink ? Colours.palette.m3primary : root.critical ? Colours.palette.m3error : Colours.palette.m3onSurface
+                text: Strings.directionalText(root.modelData?.summary || root.modelData?.appName || "")
+                color: root.critical ? Colours.palette.m3error : Colours.palette.m3onSurface
                 font: root.compact ? Tokens.font.label.medium : Tokens.font.title.small
-                wrapMode: root.expanded && !root.body.hoveredLink ? Text.WrapAtWordBoundaryOrAnywhere : Text.NoWrap
-                maximumLineCount: root.expanded && !root.body.hoveredLink ? 4 : 1
+                wrapMode: root.expanded ? Text.WrapAtWordBoundaryOrAnywhere : Text.NoWrap
+                maximumLineCount: root.expanded ? 4 : 1
                 elide: Text.ElideRight
-                horizontalAlignment: !root.body.hoveredLink && Strings.textDirection(root.modelData?.summary ?? "") === Qt.RightToLeft ? Text.AlignRight : Text.AlignLeft
+                horizontalAlignment: Strings.textDirection(root.modelData?.summary ?? "") === Qt.RightToLeft ? Text.AlignRight : Text.AlignLeft
             }
 
             NotifBody {

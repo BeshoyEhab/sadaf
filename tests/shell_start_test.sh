@@ -116,6 +116,13 @@ add(root + "/components/DashboardState.qml", """
         function go(tab: int): void { currentTab = tab; }
     }
 """)
+add(root + "/services/Notifs.qml", """
+    IpcHandler {
+        target: "testNotifs"
+        function use(): bool { return root.activate(root.list[0]); }
+        function saved(): int { return root.count; }
+    }
+""")
 P
 python3 "$T/handlers.py" "$T/shell" || exit 1
 
@@ -182,6 +189,14 @@ ipc toaster error Title Text error >/dev/null
 timeout 5 busctl --address="$DBUS_SESSION_BUS_ADDRESS" call org.freedesktop.Notifications /org/freedesktop/Notifications \
     org.freedesktop.Notifications Notify 'susssasa{sv}i' test 0 "" Title Text 2 ok OK 0 4000 >/dev/null || { echo "  FAIL notifications are not accepted"; FAIL=1; }
 sleep 1; check "a message and a notification"
+notif() { timeout 5 busctl --address="$DBUS_SESSION_BUS_ADDRESS" call org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications "$@"; }
+notif Notify 'susssasa{sv}i' test 0 "" Clicked Text 2 default Open 0 9000 >/dev/null; sleep 0.4
+before="$(ipc testNotifs saved)"; ipc testNotifs use >/dev/null; sleep 0.8; after="$(ipc testNotifs saved)"
+[[ "$before" =~ ^[1-9] && "$after" == "$before" ]] || { echo "  FAIL a clicked notification left the history ($before, then $after)"; FAIL=1; }
+id="$(notif Notify 'susssasa{sv}i' test 0 "" Withdrawn Text 0 0 9000 | cut -d' ' -f2)"; sleep 0.4
+notif CloseNotification u "$id" >/dev/null; sleep 0.8
+[[ "$(ipc testNotifs saved)" == "$before" ]] || { echo "  FAIL a notification that the app took back is still there"; FAIL=1; }
+check "a clicked and a withdrawn notification"
 ipc lock lock >/dev/null; sleep 1.5; locked="$(ipc lock isLocked)"; ipc lock unlock >/dev/null; sleep 0.8
 [[ "$locked" == true ]] || { echo "  FAIL the screen did not lock: $locked"; FAIL=1; }
 check "lock screen"

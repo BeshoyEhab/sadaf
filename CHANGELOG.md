@@ -45,8 +45,8 @@ started from Caelestia Shell 2.0.3.
   always, on hover or on drag. Your settings keep their values.
 - **New name: Sadaf** (صدف), Arabic for seashell and mother-of-pearl. Folders and commands
   keep their old name, so nothing needs to be set up again.
-- **Logo:** the About page shows your system's logo, and a system without one gets a plain
-  computer. `"caelestia"` as `general.logo` still shows the old one. About also names the
+- **Logo:** Sadaf has its own, a seashell of inlay around a pearl, on the About page. The bar and
+  dashboard show your system's logo, and a system without one gets a plain computer. `"caelestia"` as `general.logo` still shows the old one. About also names the
   projects this one is built on.
 - **Session menu:** the buttons have names, and log out, shut down and reboot ask for a second
   press.
@@ -67,6 +67,10 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- **Settings → Updates** could not find the downloaded copy of the project.
+- **Clicked notifications** stay in the sidebar's history. They were deleted.
+- **Links in notifications:** the card flickered when the mouse was on a link under a long title.
+  The address is shown in a hint now.
 - **Launcher:** typing an app name quickly no longer freezes it. Results appear sooner, and
   Enter right after typing opens the top result for the whole text, not for part of it.
 - **Open settings** did nothing in popouts of widgets outside the bar. It opens the window now.
