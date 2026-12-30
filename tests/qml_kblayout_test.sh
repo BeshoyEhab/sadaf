@@ -103,11 +103,14 @@ STUB
         fi
     }
 
+    # ShellRoot, not Item: Quickshell puts an Item in a window, which then showed
+    # up on the screen of whoever ran the tests.
     # Click path: switching from inside the popout must move the active row.
     cat > "$TMP/click.qml" <<'QML'
 import QtQuick
+import Quickshell
 
-Item {
+ShellRoot {
     KbLayoutModel {
         id: kb
     }
@@ -144,9 +147,10 @@ kb = [k for k in json.load(sys.stdin)["keyboards"] if k["main"]]
 print(kb[0]["active_layout_index"] if kb else 0)')"
         sed "s|\$REAL_CURRENT|$REAL_HYPRCTL switchxkblayout all $cur|" > "$TMP/event.qml" <<QML
 import QtQuick
+import Quickshell
 import Quickshell.Io
 
-Item {
+ShellRoot {
     KbLayoutModel {
         id: kb
     }
