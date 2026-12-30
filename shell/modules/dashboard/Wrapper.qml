@@ -31,10 +31,9 @@ Item {
     readonly property bool shouldBeActive: visibilities.dashboard && Config.dashboard.enabled
 
     property real offsetScale: shouldBeActive ? 0 : 1
+    readonly property real gap: 5
 
     visible: offsetScale < 1
-    anchors.topMargin: (-implicitHeight - 5) * offsetScale
-    anchors.bottomMargin: (-implicitHeight - 5) * offsetScale
     implicitHeight: content.implicitHeight
     implicitWidth: content.implicitWidth || 854
     opacity: 1 - offsetScale

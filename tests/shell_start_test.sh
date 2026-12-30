@@ -248,6 +248,65 @@ add(root + "/services/Notifs.qml", """
         function pin(id: string): void { OpenApps.togglePin(id); }
         function apps(): string { return OpenApps.list.map(a => OpenApps.nameOf(a) + (a.pinned ? "*" : "") + a.windows.length).join(", "); }
         function selected(): string { return OpenApps.selected; }
+        function open(): string {
+            const v = Visibilities.screens.get("HEADLESS-1");
+            return ["bar", "dashboard", "launcher", "osd", "session", "sidebar", "utilities"].filter(n => v[n]).join(" ") || "nothing";
+        }
+        function set(panel: string, option: string, value: string): void {
+            GlobalConfig[panel][option] = value === "true" ? true : value === "false" ? false : /^\\d+$/.test(value) ? +value : value;
+        }
+        function restore(): void {
+            for (const n of PanelPlaces.names)
+                GlobalConfig[n].hoverEdge = "";
+        }
+        function shared(panel: string): bool {
+            return PanelPlaces.names.some(n => n !== panel && n !== "session" && PanelPlaces.places[n] === PanelPlaces.places[panel]);
+        }
+        function places(panel: string): string {
+            return PanelPlaces.placesFor(panel).join(" ");
+        }
+        // Puts a panel somewhere; returns a point in its hover area
+        function place(panel: string, where: string): string {
+            GlobalConfig[panel].showOnHover = true;
+            PanelPlaces.move(panel, where);
+            const w = shellWindow();
+            const a = w.interactionWrapper.area(panel), W = w.width, H = w.height;
+            const edge = PanelPlaces.edge(panel);
+            const x = edge === "left" ? a.x + 2 : edge === "right" ? a.x + a.width - 3 : a.x + a.width / 2;
+            const y = edge === "top" ? a.y + 2 : edge === "bottom" ? a.y + a.height - 3 : a.y + a.height / 2;
+            return `${Math.round(x)} ${Math.round(y)}`;
+        }
+        // A point over the windows that no panel covers
+        function away(): string {
+            const w = shellWindow(), i = w.interactionWrapper;
+            for (const x of [640, 150, 1130])
+                for (const y of [360, 50, 670])
+                    if (!PanelPlaces.names.some(n => i.near(n, x, y) || i.onPanel(n, x, y, 30)))
+                        return `${x} ${y}`;
+            return "640 361";
+        }
+        // Whether it stands open on the screen, against its edge
+        function stands(panel: string): string {
+            const panels = shellWindow().interactionWrapper.panels, f = panels.frame(panel), edge = PanelPlaces.edge(panel);
+            if (panels.shown(panel) < 0.98)
+                return `is not open (${panels.shown(panel)})`;
+            if (f.width < 40 || f.height < 40)
+                return `is only ${f.width}x${f.height}`;
+            // Large text can make one larger than this small screen, wherever it is
+            const side = PanelPlaces.isSide(panel), W = panels.width + 6, H = panels.height + 6;
+            if (f.x + f.width > W && (f.width < W || (!side && f.x > 0)) || f.y + f.height > H && (f.height < H || (side && f.y > 0)) || f.x < -6 && f.width < W || f.y < -6 && f.height < H)
+                return `leaves the screen: ${f.x},${f.y} ${f.width}x${f.height}`;
+            const gap = edge === "left" ? f.x : edge === "right" ? panels.width - f.x - f.width : edge === "top" ? f.y : panels.height - f.y - f.height;
+            return Math.abs(gap - panels.push(panel)) < 6 ? "" : `is ${gap} away from the edge`;
+        }
+        function shellWindow(): var {
+            return [...Visibilities.bars].find(b => b[0].name === "HEADLESS-1")[1].QsWindow.window;
+        }
+        function close(): void {
+            const v = Visibilities.screens.get("HEADLESS-1");
+            for (const n of ["dashboard", "launcher", "osd", "session", "sidebar", "utilities"])
+                v[n] = false;
+        }
     }
     IpcHandler {
         target: "testNotifs"
@@ -317,6 +376,30 @@ found="$(ipc testWeather get)"
 [[ "$found" == "Cairo 21°C" ]] || { echo "  FAIL no weather after the first service refused: $found"; FAIL=1; }
 
 exec 7> >(exec python3 "$DIR/tests/shell_start/mouse.py" $((1280 * SCREENS)) 720 2>&1); PIDS+=($!)
+# Which panels the mouse opens and closes, compared with a recording
+if [[ "$SCREENS" == 1 && -z "${SHELL_START_TEXT:-}" ]]; then
+    while read -r line; do
+        [[ -z "$line" || "$line" == "#"* ]] && { [[ -n "${HOVER_RECORD:-}" ]] && echo "$line" >> "$HOVER_RECORD"; continue; }
+        step="${line%% => *}"
+        case "$step" in
+            toggle*) ipc drawers toggle "${step#* }" >/dev/null ;;
+            close) echo "640 361" >&7; sleep 0.2; ipc testBar close >/dev/null ;;
+            set*) read -r _ panel option value <<<"$step"; ipc testBar set "$panel" "$option" "$value" >/dev/null ;;
+            *) echo "$step" >&7 ;;
+        esac
+        sleep 0.35; now="$(ipc testBar open)"
+        # A panel may still be on its way; a drag also needs the mouse to move
+        for _ in {1..8}; do
+            [[ -n "${HOVER_RECORD:-}" || "$step => $now" == "$line" ]] && break
+            [[ "$step" =~ ^[0-9] ]] && echo "$step" >&7
+            sleep 0.25; now="$(ipc testBar open)"
+        done
+        if [[ -n "${HOVER_RECORD:-}" ]]; then echo "$step => $now" >> "$HOVER_RECORD"
+        elif [[ "$step => $now" != "$line" ]]; then echo "  FAIL mouse: \"$step\" leaves $now open, not ${line#* => }"; FAIL=1; fi
+    done < "$DIR/tests/shell_start/hover_steps.txt"
+    check "panels follow the mouse"
+fi
+
 mapfile -t drawers < <(ipc drawers list | grep -E '^[a-zA-Z]+$' | grep -v '^launcher[A-Z]')
 [[ ${#drawers[@]} -ge 7 ]] || { echo "  FAIL only ${#drawers[@]} panels found"; FAIL=1; }
 for d in "${drawers[@]}"; do
@@ -340,6 +423,37 @@ for d in "${drawers[@]}"; do
     picture "panel $d"
     ipc drawers toggle "$d" >/dev/null; sleep 0.2; check "panel: $d"
 done
+
+# Every panel opens, stands on the screen and closes wherever it is put. Every fifth
+# place, or a third of them (PLACES_PART=0, 1 or 2), or all (PLACES_ALL=1).
+# With large text on two screens, so that this and the mouse steps are not in one run
+if [[ "$SCREENS" != 1 || -n "${PLACES_ALL:-}${PLACES_PART:-}" ]]; then
+nth=0; every=5; [[ -n "${PLACES_PART:-}" ]] && every=3; [[ -n "${PLACES_ALL:-}" ]] && every=1
+for panel in dashboard launcher sidebar utilities session osd; do
+    ipc testBar close >/dev/null
+    for where in $(ipc testBar places "$panel"); do
+        nth=$((nth + 1)); [[ $((nth % every)) == "${PLACES_PART:-0}" ]] || continue
+        ipc testBar restore >/dev/null
+        at="$(ipc testBar place "$panel" "$where")"
+        # The popup leaves the hover area to a big panel at the same place
+        [[ "$panel" == osd && "$(ipc testBar shared osd)" == true ]] && continue
+        ipc testBar away >&7; sleep 0.25
+        echo "$at" >&7
+        for _ in {1..90}; do sleep 0.1; wrong="$(ipc testBar stands "$panel")"; [[ -z "$wrong" ]] && break; done
+        [[ -n "${PLACES_PICTURES:-}" ]] && { sleep 0.6; grim "$PLACES_PICTURES/$panel-$where.png"; }
+        [[ -z "$wrong" ]] || { echo "  FAIL $panel at $where $wrong"; FAIL=1; }
+        ipc testBar away >&7
+        for _ in {1..12}; do # Those two stay until a click elsewhere
+            sleep 0.15; now="$(ipc testBar open)"; [[ "$now" == nothing || "$panel" =~ sidebar|launcher ]] && break
+        done
+        [[ "$panel" =~ sidebar|launcher || "$now" == nothing ]] || { echo "  FAIL $panel at $where leaves $now open"; FAIL=1; }
+        ipc testBar close >/dev/null
+    done
+    ipc testBar restore >/dev/null
+    [[ "$panel" =~ launcher|session ]] && ipc testBar set "$panel" showOnHover false >/dev/null
+done
+check "panels open at every place"
+fi
 
 # Open and pinned apps: only there when someone adds them
 printf '[Desktop Entry]\nType=Application\nName=Terminal\nExec=true\nIcon=utilities-terminal\nStartupWMClass=kitty\n' > "$XDG_DATA_HOME/applications/kitty.desktop"

@@ -875,8 +875,15 @@ QtObject {
             page: 5,
             subs: [],
             title: "",
-            label: qsTranslate("HoverArea", "Screen edge"),
-            sub: qsTranslate("HoverArea", "Where the mouse opens this panel")
+            label: qsTranslate("HoverArea", "Where it opens"),
+            sub: qsTranslate("HoverArea", "A panel that is there already takes the old place")
+        },
+        {
+            page: 5,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Open with the mouse"),
+            sub: qsTranslate("HoverArea", "When it touches the screen edge there")
         },
         {
             page: 5,
@@ -896,15 +903,15 @@ QtObject {
             page: 5,
             subs: [],
             title: "",
-            label: qsTranslate("HoverArea", "Drag distance"),
-            sub: qsTranslate("HoverArea", "Pixels to drag from the edge before it opens")
+            label: qsTranslate("HoverArea", "Mark the area"),
+            sub: qsTranslate("HoverArea", "Show it in colour on the screen")
         },
         {
             page: 5,
             subs: [],
             title: "",
-            label: qsTranslate("HoverArea", "Mark the area"),
-            sub: qsTranslate("HoverArea", "Show it in colour on the screen")
+            label: qsTranslate("HoverArea", "Drag distance"),
+            sub: qsTranslate("HoverArea", "Pixels to drag from the edge before it opens")
         },
         {
             page: 6,
@@ -1050,8 +1057,15 @@ QtObject {
             page: 6,
             subs: [],
             title: "",
-            label: qsTranslate("HoverArea", "Screen edge"),
-            sub: qsTranslate("HoverArea", "Where the mouse opens this panel")
+            label: qsTranslate("HoverArea", "Where it opens"),
+            sub: qsTranslate("HoverArea", "A panel that is there already takes the old place")
+        },
+        {
+            page: 6,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Open with the mouse"),
+            sub: qsTranslate("HoverArea", "When it touches the screen edge there")
         },
         {
             page: 6,
@@ -1071,15 +1085,15 @@ QtObject {
             page: 6,
             subs: [],
             title: "",
-            label: qsTranslate("HoverArea", "Drag distance"),
-            sub: qsTranslate("HoverArea", "Pixels to drag from the edge before it opens")
+            label: qsTranslate("HoverArea", "Mark the area"),
+            sub: qsTranslate("HoverArea", "Show it in colour on the screen")
         },
         {
             page: 6,
             subs: [],
             title: "",
-            label: qsTranslate("HoverArea", "Mark the area"),
-            sub: qsTranslate("HoverArea", "Show it in colour on the screen")
+            label: qsTranslate("HoverArea", "Drag distance"),
+            sub: qsTranslate("HoverArea", "Pixels to drag from the edge before it opens")
         },
         {
             page: 7,
@@ -1197,8 +1211,15 @@ QtObject {
             page: 7,
             subs: [],
             title: "",
-            label: qsTranslate("HoverArea", "Screen edge"),
-            sub: qsTranslate("HoverArea", "Where the mouse opens this panel")
+            label: qsTranslate("HoverArea", "Where it opens"),
+            sub: qsTranslate("HoverArea", "A panel that is there already takes the old place")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Open with the mouse"),
+            sub: qsTranslate("HoverArea", "When it touches the screen edge there")
         },
         {
             page: 7,
@@ -1218,6 +1239,13 @@ QtObject {
             page: 7,
             subs: [],
             title: "",
+            label: qsTranslate("HoverArea", "Mark the area"),
+            sub: qsTranslate("HoverArea", "Show it in colour on the screen")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
             label: qsTranslate("HoverArea", "Drag distance"),
             sub: qsTranslate("HoverArea", "Pixels to drag from the edge before it opens")
         },
@@ -1225,8 +1253,127 @@ QtObject {
             page: 7,
             subs: [],
             title: "",
+            label: qsTranslate("HoverArea", "Where it opens"),
+            sub: qsTranslate("HoverArea", "A panel that is there already takes the old place")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Open with the mouse"),
+            sub: qsTranslate("HoverArea", "When it touches the screen edge there")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Area width"),
+            sub: qsTranslate("HoverArea", "Pixels")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Area height"),
+            sub: qsTranslate("HoverArea", "Pixels")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
             label: qsTranslate("HoverArea", "Mark the area"),
             sub: qsTranslate("HoverArea", "Show it in colour on the screen")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Drag distance"),
+            sub: qsTranslate("HoverArea", "Pixels to drag from the edge before it opens")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Where it opens"),
+            sub: qsTranslate("HoverArea", "A panel that is there already takes the old place")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Open with the mouse"),
+            sub: qsTranslate("HoverArea", "When it touches the screen edge there")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Area width"),
+            sub: qsTranslate("HoverArea", "Pixels")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Area height"),
+            sub: qsTranslate("HoverArea", "Pixels")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Mark the area"),
+            sub: qsTranslate("HoverArea", "Show it in colour on the screen")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Drag distance"),
+            sub: qsTranslate("HoverArea", "Pixels to drag from the edge before it opens")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Where it opens"),
+            sub: qsTranslate("HoverArea", "A panel that is there already takes the old place")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Open with the mouse"),
+            sub: qsTranslate("HoverArea", "When it touches the screen edge there")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Area width"),
+            sub: qsTranslate("HoverArea", "Pixels")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Area height"),
+            sub: qsTranslate("HoverArea", "Pixels")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Mark the area"),
+            sub: qsTranslate("HoverArea", "Show it in colour on the screen")
+        },
+        {
+            page: 7,
+            subs: [],
+            title: "",
+            label: qsTranslate("HoverArea", "Drag distance"),
+            sub: qsTranslate("HoverArea", "Pixels to drag from the edge before it opens")
         },
         {
             page: 8,

@@ -12,14 +12,13 @@ Item {
     required property ShellScreen screen
     required property DrawerVisibilities visibilities
     required property bool sidebarOrSessionVisible
-    // True when docked to the left edge (bar on the right)
-    property bool dockLeft: false
 
     property bool hovered
     readonly property Brightness.Monitor monitor: Brightness.getMonitorForScreen(root.screen)
     readonly property bool shouldBeActive: visibilities.osd && Config.osd.enabled && !(visibilities.utilities && Config.utilities.enabled)
     property real offsetScale: shouldBeActive ? 0 : 1
     property real sidebarOffset: sidebarOrSessionVisible ? Tokens.spacing.medium : 0
+    readonly property real gap: Tokens.spacing.extraSmall + sidebarOffset
 
     property real volume
     property bool muted
@@ -41,8 +40,6 @@ Item {
     }
 
     visible: offsetScale < 1
-    anchors.rightMargin: dockLeft ? 0 : (-implicitWidth - Tokens.spacing.extraSmall - sidebarOffset) * offsetScale
-    anchors.leftMargin: dockLeft ? (-implicitWidth - Tokens.spacing.extraSmall - sidebarOffset) * offsetScale : 0
     implicitWidth: Math.min(content.implicitWidth, screen?.width ?? 1920)
     implicitHeight: Math.min(content.implicitHeight, screen?.height ?? 1080)
     opacity: 1 - offsetScale
@@ -94,9 +91,7 @@ Item {
     Loader {
         id: content
 
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.left: root.dockLeft ? undefined : parent.left
-        anchors.right: root.dockLeft ? parent.right : undefined
+        anchors.centerIn: parent
 
         asynchronous: true
         active: root.shouldBeActive || root.visible

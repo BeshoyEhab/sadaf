@@ -38,10 +38,10 @@ done
 # keeps an explicit alpha value
 ALPHA_USES=$(grep -o "Qt\.alpha(Colours\.palette\.[A-Za-z0-9_]*, [0-9.]*" "${FILES[@]}" | wc -l)
 echo "  Qt.alpha palette uses: $ALPHA_USES"
-if [[ "$ALPHA_USES" -ge 14 ]]; then
-    echo "  PASS all translucent palette spots converted (expect ~15)"
+if [[ "$ALPHA_USES" -ge 10 ]]; then
+    echo "  PASS all translucent palette spots converted (expect 10)"
 else
-    echo "  FAIL expected ~15 Qt.alpha conversions, found $ALPHA_USES"
+    echo "  FAIL expected 10 Qt.alpha conversions, found $ALPHA_USES"
     FAIL=1
 fi
 

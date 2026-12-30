@@ -1,0 +1,169 @@
+# What the mouse opens and closes: <what to do> => <panels that are open afterwards>
+# tests/shell_start_test.sh compares; HOVER_RECORD=<file> writes what happens now.
+# "close" closes everything and puts the mouse in the middle.
+# "x y" moves the mouse on a screen of 1280x720 with the bar on the left.
+640 360 => nothing
+# Dashboard: opens at the top edge, stays while the mouse is on it
+640 2 => dashboard
+640 100 => dashboard
+640 600 => nothing
+100 2 => nothing
+640 360 => nothing
+toggle dashboard => dashboard
+640 361 => dashboard
+640 500 => dashboard
+640 2 => dashboard
+640 600 => nothing
+# Sidebar: top right corner
+close => nothing
+1278 20 => sidebar
+1200 300 => sidebar
+700 360 => sidebar
+1278 20 => sidebar
+1150 700 => sidebar utilities
+700 360 => sidebar
+toggle sidebar => nothing
+700 361 => nothing
+toggle sidebar => sidebar
+700 360 => sidebar
+# Utilities: bottom right
+close => nothing
+1200 718 => utilities
+1200 717 => utilities
+1200 716 => utilities
+1200 650 => utilities
+700 360 => nothing
+toggle utilities => utilities
+700 361 => utilities
+1200 715 => utilities
+700 360 => nothing
+# Volume popup: right edge, in the middle
+close => nothing
+1278 360 => osd
+1250 360 => osd
+700 360 => nothing
+1278 100 => nothing
+700 360 => nothing
+# Session menu: only by dragging from the right edge
+close => nothing
+1278 360 => osd
+press => osd
+1200 360 => osd session
+release => osd session
+700 360 => session
+toggle session => nothing
+700 360 => nothing
+1278 360 => osd
+press => osd
+1100 360 => session sidebar
+release => session sidebar
+700 360 => session sidebar
+toggle session => sidebar
+toggle sidebar => nothing
+700 360 => nothing
+# Launcher: dragging from the bottom, or its key
+close => nothing
+640 718 => nothing
+press => nothing
+640 600 => launcher
+release => launcher
+640 360 => launcher
+toggle launcher => nothing
+640 360 => nothing
+toggle launcher => launcher
+640 361 => launcher
+toggle launcher => nothing
+640 360 => nothing
+# Dashboard by dragging, then away again
+close => nothing
+640 4 => dashboard
+press => dashboard
+640 90 => dashboard
+release => dashboard
+640 80 => dashboard
+press => dashboard
+640 8 => dashboard
+release => dashboard
+640 360 => dashboard
+# Launcher with the mouse
+close => nothing
+set launcher showOnHover true => nothing
+640 718 => launcher
+640 600 => launcher
+640 200 => launcher
+640 718 => launcher
+100 400 => launcher
+640 360 => launcher
+set launcher showOnHover false => launcher
+# The dashboard at the left, beside the bar
+close => nothing
+set dashboard hoverEdge left-center => nothing
+2 360 => nothing
+62 360 => dashboard
+640 361 => dashboard
+1000 360 => nothing
+640 2 => nothing
+640 360 => nothing
+62 360 => dashboard
+press => dashboard
+640 360 => dashboard
+release => dashboard
+close => nothing
+set dashboard hoverEdge top => nothing
+# The sidebar at the left, the utilities stay on the right
+close => nothing
+set sidebar hoverEdge left-end => nothing
+62 700 => sidebar
+100 300 => sidebar
+1200 718 => utilities
+700 360 => nothing
+1278 20 => nothing
+close => nothing
+# An old setting: the sidebar's area in the lower left corner
+set sidebar hoverEdge bottomLeft => nothing
+62 700 => sidebar
+close => nothing
+set sidebar hoverEdge topRight => nothing
+# Not with the mouse
+close => nothing
+set dashboard showOnHover false => nothing
+640 2 => nothing
+640 360 => nothing
+set dashboard showOnHover true => nothing
+set utilities showOnHover false => nothing
+1200 718 => nothing
+700 360 => nothing
+toggle utilities => utilities
+700 361 => utilities
+toggle utilities => nothing
+set utilities showOnHover true => nothing
+set osd showOnHover false => nothing
+1278 360 => nothing
+700 360 => nothing
+set osd showOnHover true => nothing
+# The session menu with the mouse
+set session showOnHover true => nothing
+1278 200 => osd session
+1278 500 => osd session
+700 361 => nothing
+set session showOnHover false => nothing
+# Bar on the right: the side panels are on the left now
+close => nothing
+set bar positioningEdge 1 => nothing
+close => nothing
+2 360 => osd
+640 361 => nothing
+2 300 => nothing
+press => nothing
+60 300 => osd session
+release => osd session
+640 360 => session
+close => nothing
+2 20 => sidebar
+640 360 => sidebar
+200 718 => sidebar utilities
+640 360 => sidebar
+640 2 => dashboard
+640 600 => nothing
+set bar positioningEdge 0 => nothing
+close => nothing

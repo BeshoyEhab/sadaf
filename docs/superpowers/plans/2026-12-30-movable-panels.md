@@ -1,6 +1,6 @@
 # Panels and cards that go anywhere (D11, with C8 and F3)
 
-Status: **plan only, waiting for approval.** Nothing here is built.
+Status: steps 1 and 2 are built. Step 3 waits until we have looked at them together.
 
 ## Goal
 
@@ -80,20 +80,20 @@ Each step is one update, tested and released alone.
 
 ### Step 1: one piece of code for all hover areas (nothing visible, except F3)
 
-- [ ] Before anything: tests that record what opens and closes today, for every panel, with the
+- [x] Before anything: tests that record what opens and closes today, for every panel, with the
       mouse, by drag, by shortcut, and when the pointer leaves. Pictures of every panel.
-- [ ] `HoverAreas.js`, pure and tested: geometry, which area a point is in, when to close.
-- [ ] `Interactions.qml` and `Regions.qml` use it; the per-panel code goes.
-- [ ] Utilities, volume popup and session menu get the same settings as the others.
+- [x] `DrawerPlaces.js`, pure and tested: geometry, which area a point is in, when to close.
+- [x] `Interactions.qml` and `Regions.qml` use it; the per-panel code goes.
+- [x] Utilities, volume popup and session menu get the same settings as the others.
 
 ### Step 2: panels move
 
-- [ ] `DrawerSlot.qml` gives a panel its position, slide direction, background shape and mouse mask
+- [x] `PanelPlaces.qml` and `Panels.qml` give a panel its position, slide direction, background shape and mouse mask
       from the place. `Panels.qml` loses its fixed anchors.
-- [ ] The five panels on the right no longer lean on one another: a place lines up what is on it.
-- [ ] The hover area moves with its panel. Settings asks once: "Where does it open?"
-- [ ] Remove the unused `positioningEdge` options.
-- [ ] Every panel at all twelve places, bar on all four edges: opens, closes, stays on the screen.
+- [x] The five panels on the right no longer lean on one another: a place lines up what is on it.
+- [x] The hover area moves with its panel. Settings asks once: "Where does it open?"
+- [x] Remove the unused `positioningEdge` options.
+- [x] Every panel at all twelve places, bar on the left and right (top and bottom wait for B3): opens, closes, stays on the screen.
 
 ### Step 3: one list of cards (C8)
 
@@ -138,8 +138,9 @@ Each step is one update, tested and released alone.
   Later changes there have to be carried over by hand.
 - **Memory.** Panels are built when opened, and that must stay so. Measure as for P5.
 
-## To decide before step 1
+## Decided on 2026-12-30
 
-1. Two panels at one place: tabs (recommended), side by side or stacked?
-2. The same layout on every screen (recommended, as the bar is now) or one per screen?
-3. All six steps, or stop after step 2 and see?
+1. Two panels at one place become tabs.
+2. The same layout on every screen for now. One per screen comes later, so nothing stored may
+   rule it out: a surface keeps room for a `screen`, as windows and strips have.
+3. Steps 1 and 2 first, then look at it. Steps 3 to 6 need a new yes.

@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Caelestia.Config
 import qs.components
+import qs.services
 import qs.modules.bar as Bar
 import qs.modules.dashboard as Dashboard
 import qs.modules.launcher as Launcher
@@ -14,6 +15,7 @@ import qs.modules.workspaceoverview as WorkspaceOverview
 import qs.modules.bar.popouts as BarPopouts
 import qs.modules.utilities.toasts as Toasts
 import qs.modules.surfaces
+import "../../services/DrawerPlaces.js" as Places
 
 Item {
     id: root
@@ -48,6 +50,180 @@ Item {
     anchors.rightMargin: barIsRight ? bar.implicitWidth : borderThickness
     anchors.topMargin: barIsTop ? bar.implicitHeight : borderThickness
     anchors.bottomMargin: barIsBottom ? bar.implicitHeight : borderThickness
+
+    // The sidebar, the messages and, in its lower corner, the utilities are one group
+    readonly property bool sidebarLeft: PanelPlaces.edge("sidebar") === "left"
+    readonly property real sidebarShown: sidebar.width * (1 - sidebar.offsetScale)
+
+    // What slides out for a panel, and what clips it (the same for most)
+    function item(name: string): Item {
+        return ({ dashboard, launcher, sidebar, utilities, session, osd })[name];
+    }
+
+    function frame(name: string): Item {
+        return name === "session" ? sessionWrapper : name === "osd" ? osdWrapper : item(name);
+    }
+
+    function shown(name: string): real {
+        return 1 - item(name).offsetScale; // qmllint disable missing-property
+    }
+
+    function depth(name: string): real {
+        return (PanelPlaces.isSide(name) ? item(name).width : item(name).height) * shown(name);
+    }
+
+    function opened(name: string): bool {
+        return shown(name) > 0;
+    }
+
+    // Room for the panels that stand between this one and the edge
+    function push(name: string): real {
+        if (name === "utilities" && utilities.attached)
+            return 0;
+        const mine = along(name);
+        let sum = 0;
+        for (const other of Places.before(PanelPlaces.places, name)) {
+            if (!opened(other))
+                continue;
+            const its = along(other);
+            if (other === "sidebar" || (its.x < mine.y && its.y > mine.x))
+                sum += depth(other);
+        }
+        return sum;
+    }
+
+    // From where to where it reaches along its edge. Not read from the items: x and y would
+    // depend on each other when a panel moves from a side to the top.
+    function along(name: string): point {
+        const me = frame(name), at = position(name, 0);
+        return PanelPlaces.isSide(name) ? Qt.point(at.y, at.y + me.height) : Qt.point(at.x, at.x + me.width);
+    }
+
+    // Only the direction it slides in depends on the others
+    function xOf(name: string): real {
+        return position(name, PanelPlaces.isSide(name) ? push(name) : 0).x;
+    }
+
+    function yOf(name: string): real {
+        return position(name, PanelPlaces.isSide(name) ? 0 : push(name)).y;
+    }
+
+    function position(name: string, pushed: real): var {
+        const me = frame(name);
+        const slides = me === item(name);
+        const corner = !PanelPlaces.isSide(name) && !(name === "utilities" && utilities.attached);
+        const inset = {
+            start: corner && sidebarLeft ? sidebarShown : 0,
+            end: corner && !sidebarLeft ? sidebarShown : 0
+        };
+        // What is clipped gets smaller instead of sliding
+        const hidden = slides ? ((PanelPlaces.isSide(name) ? me.width : me.height) + item(name).gap) * item(name).offsetScale : 0; // qmllint disable missing-property
+        return Places.position(PanelPlaces.places[name], me.width, me.height, width, height, hidden, pushed, inset);
+    }
+
+    // The background slides away behind the sidebar or session menu. Smaller panels would not
+    // hide it, so there it shrinks.
+    function background(name: string): rect {
+        const it = item(name), me = frame(name);
+        const small = Places.before(PanelPlaces.places, name).some(n => !["sidebar", "session"].includes(n) && opened(n));
+        return small ? Qt.rect(x + me.x, y + me.y, me.width, me.height) : Qt.rect(x + me.x + it.x, y + me.y + it.y, it.width, it.height);
+    }
+
+    // Where a panel stands in the part that clips it
+    function inFrame(name: string): point {
+        const edge = PanelPlaces.edge(name), it = item(name), me = frame(name);
+        const gap = it.gap * it.offsetScale; // qmllint disable missing-property
+        if (edge === "left")
+            return Qt.point(me.width - it.width - gap, 0);
+        if (edge === "right")
+            return Qt.point(gap, 0);
+        if (edge === "top")
+            return Qt.point(0, me.height - it.height - gap);
+        return Qt.point(0, gap);
+    }
+
+    // What a panel covers in the window, from its inner side to the screen edge or the bar
+    function strip(name: string): rect {
+        const me = frame(name), W = parent.width, H = parent.height;
+        const s = Places.strip(PanelPlaces.edge(name), {
+            x: x + me.x,
+            y: y + me.y,
+            width: me.width,
+            height: me.height
+        }, W, H, {
+            left: x,
+            top: y,
+            right: W - x - width,
+            bottom: H - y - height
+        }, {
+            left: barIsLeft ? x : 0,
+            top: barIsTop ? y : 0,
+            right: barIsRight ? W - x - width : 0,
+            bottom: barIsBottom ? H - y - height : 0
+        });
+        return Qt.rect(s.x, s.y, s.width, s.height);
+    }
+
+    // How much of the sidebar's upper or lower corner other panels take while it is closed
+    function cornerDepth(vertical: string): real {
+        const align = vertical === "top" ? "start" : "end";
+        const places = [`${vertical}-${sidebarLeft ? "start" : "end"}`, `${sidebarLeft ? "left" : "right"}-${align}`];
+        let most = 0;
+        for (const name of PanelPlaces.names)
+            if (name !== "sidebar" && places.includes(PanelPlaces.places[name]) && !(name === "utilities" && utilities.attached) && opened(name))
+                most = Math.max(most, item(name).height * shown(name));
+        return most * sidebar.offsetScale;
+    }
+
+    // Panels in their usual places never cover each other. Once one is somewhere else, the
+    // panel that opened last closes the ones it would cover.
+    property string latest
+    readonly property string covered: {
+        if (!latest || !visibilities[latest])
+            return "";
+        const mine = frame(latest);
+        for (const name of ["dashboard", "launcher", "utilities", "session", "sidebar"]) {
+            if (name === latest || !visibilities[name] || !opened(name) || !(PanelPlaces.moved(name) || PanelPlaces.moved(latest)))
+                continue;
+            if (utilities.attached && [name, latest].includes("utilities") && [name, latest].includes("sidebar"))
+                continue;
+            if (Places.overlap(mine, frame(name), 8))
+                return name;
+        }
+        return "";
+    }
+    onCoveredChanged: {
+        if (covered)
+            Qt.callLater(() => {
+                if (covered)
+                    visibilities[covered] = false;
+            });
+    }
+
+    Connections {
+        function note(name: string): void {
+            if (root.visibilities[name])
+                root.latest = name;
+        }
+
+        function onDashboardChanged(): void {
+            note("dashboard");
+        }
+        function onLauncherChanged(): void {
+            note("launcher");
+        }
+        function onUtilitiesChanged(): void {
+            note("utilities");
+        }
+        function onSessionChanged(): void {
+            note("session");
+        }
+        function onSidebarChanged(): void {
+            note("sidebar");
+        }
+
+        target: root.visibilities
+    }
 
     // Slot name → FrameSlot item. The frame's interior is pass-through (see
     // Regions.qml), so each attached slot's rectangle has to be cut out of the
@@ -97,15 +273,12 @@ Item {
     Item {
         id: osdWrapper
 
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.right: root.barIsRight ? undefined : parent.right
-        anchors.left: root.barIsRight ? parent.left : undefined
-        anchors.rightMargin: sessionWrapper.anchors.rightMargin + session.width * (1 - session.offsetScale)
-        anchors.leftMargin: sessionWrapper.anchors.leftMargin + session.width * (1 - session.offsetScale)
+        x: root.xOf("osd")
+        y: root.yOf("osd")
         clip: sidebar.visible || session.visible
 
-        implicitWidth: Math.min(osd.implicitWidth, screen?.width ?? 1920) * (1 - osd.offsetScale)
-        implicitHeight: Math.min(osd.implicitHeight, screen?.height ?? 1080)
+        implicitWidth: osd.implicitWidth * (PanelPlaces.isSide("osd") ? 1 - osd.offsetScale : 1)
+        implicitHeight: osd.implicitHeight * (PanelPlaces.isSide("osd") ? 1 : 1 - osd.offsetScale)
 
         Osd.Wrapper {
             id: osd
@@ -113,10 +286,9 @@ Item {
             screen: root.screen
             visibilities: root.visibilities
             sidebarOrSessionVisible: sidebar.visible || session.visible
-            dockLeft: root.barIsRight
 
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.right: parent.right
+            x: root.inFrame("osd").x
+            y: root.inFrame("osd").y
         }
     }
 
@@ -129,33 +301,28 @@ Item {
         sessionPanel: sessionWrapper
         utilitiesPanel: utilities
 
-        anchors.top: parent.top
-        anchors.right: root.barIsRight ? undefined : parent.right
-        anchors.left: root.barIsRight ? parent.left : undefined
+        x: root.sidebarLeft ? 0 : root.width - width
+        y: root.cornerDepth("top") - Tokens.spacing.extraSmall
     }
 
     Item {
         id: sessionWrapper
 
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.right: root.barIsRight ? undefined : parent.right
-        anchors.left: root.barIsRight ? parent.left : undefined
-        anchors.rightMargin: root.barIsRight ? 0 : sidebar.width * (1 - sidebar.offsetScale)
-        anchors.leftMargin: root.barIsRight ? sidebar.width * (1 - sidebar.offsetScale) : 0
+        x: root.xOf("session")
+        y: root.yOf("session")
         clip: sidebar.visible
 
-        implicitWidth: session.implicitWidth * (1 - session.offsetScale)
-        implicitHeight: session.implicitHeight
+        implicitWidth: session.implicitWidth * (PanelPlaces.isSide("session") ? 1 - session.offsetScale : 1)
+        implicitHeight: session.implicitHeight * (PanelPlaces.isSide("session") ? 1 : 1 - session.offsetScale)
 
         Session.Wrapper {
             id: session
 
             visibilities: root.visibilities
             sidebarVisible: sidebar.visible
-            dockLeft: root.barIsRight
 
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.right: parent.right
+            x: root.inFrame("session").x
+            y: root.inFrame("session").y
         }
     }
 
@@ -166,8 +333,8 @@ Item {
         visibilities: root.visibilities
         panels: root
 
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
+        x: root.xOf("launcher")
+        y: root.yOf("launcher")
     }
 
     Dashboard.Wrapper {
@@ -175,8 +342,8 @@ Item {
 
         visibilities: root.visibilities
 
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.top
+        x: root.xOf("dashboard")
+        y: root.yOf("dashboard")
     }
 
     BarPopouts.ClipWrapper {
@@ -193,32 +360,29 @@ Item {
         visibilities: root.visibilities
         sidebar: sidebar
         popouts: popoutsWrapper.content
+        attached: PanelPlaces.touches("utilities", "bottom") && PanelPlaces.touches("utilities", PanelPlaces.edge("sidebar"))
 
-        anchors.bottom: parent.bottom
-        anchors.right: root.barIsRight ? undefined : parent.right
-        anchors.left: root.barIsRight ? parent.left : undefined
+        x: root.xOf("utilities")
+        y: root.yOf("utilities")
     }
 
     Toasts.Toasts {
         id: toasts
 
-        anchors.bottom: sidebar.visible ? parent.bottom : utilities.top
-        anchors.right: root.barIsRight ? undefined : sidebar.left
-        anchors.left: root.barIsRight ? sidebar.right : undefined
-        anchors.margins: Tokens.padding.medium
+        x: root.sidebarLeft ? sidebar.x + sidebar.width + Tokens.padding.medium : sidebar.x - width - Tokens.padding.medium
+        y: (sidebar.visible ? root.height : utilities.attached ? utilities.y : root.height - root.cornerDepth("bottom")) - height - Tokens.padding.medium
     }
 
     Sidebar.Wrapper {
         id: sidebar
 
         visibilities: root.visibilities
-        dockLeft: root.barIsRight
+        dockLeft: root.sidebarLeft
+        continued: utilities.attached
 
-        anchors.top: notifications.bottom
-        anchors.bottom: utilities.top
-        anchors.right: root.barIsRight ? undefined : parent.right
-        anchors.left: root.barIsRight ? parent.left : undefined
-        anchors.topMargin: -notifications.anchors.topMargin
+        x: root.xOf("sidebar")
+        y: notifications.y + notifications.height + Tokens.spacing.extraSmall
+        height: (utilities.attached ? utilities.y : root.height) - y
     }
 
     WorkspaceOverview.Wrapper {

@@ -9,8 +9,12 @@ import qs.components.controls
 import qs.services
 import qs.utils
 
-Column {
+Grid {
     id: root
+
+    // The screen edge it opens from; the border there is part of the padding
+    readonly property string edge: PanelPlaces.edge("session")
+    readonly property real edgePad: CUtils.clamp(padding - Config.border.thickness, 0, padding)
 
     required property DrawerVisibilities visibilities
     property Item armed // The button waiting for a second press
@@ -23,7 +27,11 @@ Column {
     }
 
     padding: Tokens.padding.large
-    rightPadding: CUtils.clamp(padding - Config.border.thickness, 0, padding)
+    leftPadding: edge === "left" ? edgePad : padding
+    rightPadding: edge === "right" ? edgePad : padding
+    topPadding: edge === "top" ? edgePad : padding
+    bottomPadding: edge === "bottom" ? edgePad : padding
+    columns: PanelPlaces.isSide("session") ? 1 : 5
     spacing: Tokens.spacing.large
 
     SessionButton {
@@ -34,6 +42,7 @@ Column {
         label: qsTr("Log out")
 
         KeyNavigation.down: shutdown
+        KeyNavigation.right: shutdown
 
         Component.onCompleted: forceActiveFocus()
 
@@ -55,7 +64,9 @@ Column {
         label: qsTr("Shut down")
 
         KeyNavigation.up: logout
+        KeyNavigation.left: logout
         KeyNavigation.down: hibernate
+        KeyNavigation.right: hibernate
     }
 
     Loader {
@@ -83,7 +94,9 @@ Column {
         confirm: false // Nothing is closed
 
         KeyNavigation.up: shutdown
+        KeyNavigation.left: shutdown
         KeyNavigation.down: reboot
+        KeyNavigation.right: reboot
     }
 
     SessionButton {
@@ -94,6 +107,7 @@ Column {
         label: qsTr("Reboot")
 
         KeyNavigation.up: hibernate
+        KeyNavigation.left: hibernate
     }
 
     component SessionButton: IconButton {

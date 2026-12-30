@@ -2,13 +2,22 @@
 
 #include "configobject.hpp"
 
+#include <qstring.h>
+
 namespace caelestia::config {
+
+using Qt::StringLiterals::operator""_s;
 
 class OsdConfig : public ConfigObject {
     Q_OBJECT
     QML_ANONYMOUS
 
     CONFIG_PROPERTY(bool, enabled, true)
+    CONFIG_PROPERTY(bool, showOnHover, true)
+    CONFIG_GLOBAL_PROPERTY(QString, hoverEdge, u"right"_s)
+    CONFIG_GLOBAL_PROPERTY(int, hoverWidth, 10)
+    CONFIG_GLOBAL_PROPERTY(int, hoverHeight, 50)
+    CONFIG_GLOBAL_PROPERTY(bool, showHoverIndicator, false)
     CONFIG_PROPERTY(int, hideDelay, 2000)
     CONFIG_PROPERTY(bool, enableBrightness, true)
     CONFIG_PROPERTY(bool, enableMicrophone, false)

@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Caelestia.Config
 import qs.components
+import qs.services
 import qs.modules.launcher.services
 
 Item {
@@ -21,12 +22,14 @@ Item {
 
     readonly property real maxHeight: {
         let max = (screen?.height ?? 0) - Config.border.thickness * 2 + Tokens.padding.extraLarge;
-        if (visibilities.dashboard)
+        // Only when they face each other; otherwise one of them closes
+        if (visibilities.dashboard && !PanelPlaces.isSide("dashboard") && !PanelPlaces.isSide("launcher"))
             max -= panels.dashboard.nonAnimHeight;
         return max;
     }
 
     property real offsetScale: shouldBeActive ? 0 : 1
+    readonly property real gap: 5
 
     onShouldBeActiveChanged: {
         if (shouldBeActive)
@@ -36,8 +39,6 @@ Item {
     }
 
     visible: offsetScale < 1
-    anchors.bottomMargin: (-implicitHeight - 5) * offsetScale
-    anchors.topMargin: (-implicitHeight - 5) * offsetScale
     implicitHeight: content.implicitHeight
     implicitWidth: content.implicitWidth || 630
     opacity: 1 - offsetScale

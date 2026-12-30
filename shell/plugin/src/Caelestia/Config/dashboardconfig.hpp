@@ -51,7 +51,6 @@ class DashboardConfig : public ConfigObject {
         })
     CONFIG_PROPERTY(QString, mediaSide, u"right"_s) // right, left or hidden
     CONFIG_PROPERTY(QString, wideRow, u"top"_s) // top or bottom
-    CONFIG_GLOBAL_PROPERTY(int, positioningEdge, 2)
 
 public:
     explicit DashboardConfig(QObject* parent = nullptr)

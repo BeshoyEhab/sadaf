@@ -42,6 +42,11 @@ class SessionConfig : public ConfigObject {
     QML_ANONYMOUS
 
     CONFIG_PROPERTY(bool, enabled, true)
+    CONFIG_PROPERTY(bool, showOnHover, false)
+    CONFIG_GLOBAL_PROPERTY(QString, hoverEdge, u"right"_s)
+    CONFIG_GLOBAL_PROPERTY(int, hoverWidth, 10)
+    CONFIG_GLOBAL_PROPERTY(int, hoverHeight, 450)
+    CONFIG_GLOBAL_PROPERTY(bool, showHoverIndicator, false)
     CONFIG_PROPERTY(int, dragThreshold, 30)
     CONFIG_PROPERTY(bool, vimKeybinds, false)
     CONFIG_SUBOBJECT(SessionIcons, icons)

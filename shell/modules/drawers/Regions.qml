@@ -10,37 +10,13 @@ Region {
 
     required property Bar.BarWrapper bar
     required property Panels panels
+    required property Interactions interactions
     required property var win
 
     readonly property bool barIsLeft: GlobalConfig.bar.positioningEdge === 0
     readonly property bool barIsRight: GlobalConfig.bar.positioningEdge === 1
     readonly property bool barIsTop: GlobalConfig.bar.positioningEdge === 2
     readonly property bool barIsBottom: GlobalConfig.bar.positioningEdge === 3
-    readonly property real barOffsetX: barIsLeft ? bar.implicitWidth : 0
-    readonly property real barOffsetY: barIsTop ? bar.implicitHeight : 0
-
-    function edgeToString(edge: int): string {
-        if (edge === 0) return "left";
-        if (edge === 1) return "right";
-        if (edge === 2) return "top";
-        if (edge === 3) return "bottom";
-        return "top";
-    }
-
-    function hoverGeom(edge: string, hw: real, hh: real): rect {
-        const w = win.width;
-        const h = win.height;
-        if (edge === "top") return Qt.rect((w - hw) / 2, 0, hw, hh);
-        if (edge === "bottom") return Qt.rect((w - hw) / 2, h - hh, hw, hh);
-        if (edge === "left") return Qt.rect(0, (h - hh) / 2, hw, hh);
-        if (edge === "right") return Qt.rect(w - hw, (h - hh) / 2, hw, hh);
-        if (edge === "topLeft") return Qt.rect(0, 0, hw, hh);
-        if (edge === "topRight") return Qt.rect(w - hw, 0, hw, hh);
-        if (edge === "bottomLeft") return Qt.rect(0, h - hh, hw, hh);
-        if (edge === "bottomRight") return Qt.rect(w - hw, h - hh, hw, hh);
-        return Qt.rect(0, 0, 0, 0);
-    }
-
     readonly property real borderThickness: win.contentItem.Config.border.thickness
     readonly property real clampedThickness: win.contentItem.Config.border.clampedThickness
 
@@ -50,50 +26,27 @@ Region {
     height: win.height - (barIsTop || barIsBottom ? bar.clampedHeight : 0) - clampedThickness * 2 - win.dragMaskPadding * 2
     intersection: Intersection.Xor
 
-    R {
-        panel: root.panels.dashboard
-        y: 0
-        height: panel.height * (1 - root.panels.dashboard.offsetScale) + root.borderThickness
+    Strip {
+        name: "dashboard"
     }
-
-    R {
-        panel: root.panels.launcher
-        y: root.win.height - height
-        height: panel.height * (1 - root.panels.launcher.offsetScale) + root.borderThickness
+    Strip {
+        name: "launcher"
     }
-
-    R {
-        id: sessionRegion
-
-        panel: root.panels.sessionWrapper
-        x: root.win.width - width
-        width: panel.width * (1 - root.panels.session.offsetScale) + root.borderThickness + sidebarRegion.width
+    Strip {
+        name: "session"
     }
-
-    R {
-        id: sidebarRegion
-
-        panel: root.panels.sidebar
-        x: root.win.width - width
-        width: panel.width * (1 - root.panels.sidebar.offsetScale) + root.borderThickness
+    Strip {
+        name: "sidebar"
     }
-
-    R {
-        panel: root.panels.osdWrapper
-        x: root.win.width - width
-        width: panel.width * (1 - root.panels.osd.offsetScale) + root.borderThickness + sessionRegion.width
+    Strip {
+        name: "osd"
+    }
+    Strip {
+        name: "utilities"
     }
 
     R {
         panel: root.panels.notifications
-        y: 0
-        height: panel.height + root.borderThickness
-    }
-
-    R {
-        panel: root.panels.utilities
-        y: root.win.height - height
-        height: panel.height * (1 - root.panels.utilities.offsetScale) + root.borderThickness
     }
 
     R {
@@ -101,31 +54,26 @@ Region {
         width: panel.width * (1 - root.panels.popoutsWrapper.offsetScale)
     }
 
-    // Hover areas — always accept input so hover detection works.
-    Region {
-        property var geom: root.hoverGeom(GlobalConfig.launcher.hoverEdge, GlobalConfig.launcher.hoverWidth, GlobalConfig.launcher.hoverHeight)
-        x: geom.x
-        y: geom.y
-        width: geom.width
-        height: geom.height
-        intersection: Intersection.Subtract
+    // Hover areas take the mouse also over windows
+    Hover {
+        name: "dashboard"
     }
-    Region {
-        property var geom: root.hoverGeom(GlobalConfig.dashboard.hoverEdge, GlobalConfig.dashboard.hoverWidth, GlobalConfig.dashboard.hoverHeight)
-        x: geom.x
-        y: geom.y
-        width: geom.width
-        height: geom.height
-        intersection: Intersection.Subtract
+    Hover {
+        name: "launcher"
     }
-    Region {
-        property var geom: root.hoverGeom(GlobalConfig.sidebar.hoverEdge, GlobalConfig.sidebar.hoverWidth, GlobalConfig.sidebar.hoverHeight)
-        x: geom.x
-        y: geom.y
-        width: geom.width
-        height: geom.height
-        intersection: Intersection.Subtract
+    Hover {
+        name: "session"
     }
+    Hover {
+        name: "sidebar"
+    }
+    Hover {
+        name: "osd"
+    }
+    Hover {
+        name: "utilities"
+    }
+
     // ponytail: bar hover zone — only as wide/tall as the bar itself so input doesn't leak to windows below
     Region {
         x: root.barIsLeft ? 0 : (root.barIsRight ? win.width - bar.clampedWidth : 0)
@@ -138,10 +86,32 @@ Region {
     component R: Region {
         required property Item panel
 
-        x: panel.x + root.barOffsetX
-        y: panel.y + root.borderThickness + root.barOffsetY
+        x: root.panels.x + panel.x
+        y: root.panels.y + panel.y
         width: panel.width
         height: panel.height
+        intersection: Intersection.Subtract
+    }
+
+    component Strip: Region {
+        required property string name
+        readonly property rect area: root.panels.strip(name)
+
+        x: area.x
+        y: area.y
+        width: area.width
+        height: area.height
+        intersection: Intersection.Subtract
+    }
+
+    component Hover: Region {
+        required property string name
+        readonly property rect area: root.interactions.hoverable(name) ? root.interactions.area(name) : Qt.rect(0, 0, 0, 0)
+
+        x: area.x
+        y: area.y
+        width: area.width
+        height: area.height
         intersection: Intersection.Subtract
     }
 

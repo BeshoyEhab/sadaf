@@ -22,6 +22,14 @@ Item {
     readonly property int padding: Tokens.padding.large
     readonly property int clampedPadding: CUtils.clamp(padding - Config.border.thickness, 0, padding)
 
+    readonly property bool atLeft: PanelPlaces.edge("sidebar") === "left"
+    readonly property real start: parent.y
+
+    // Whether a panel stands under the messages
+    function below(panel: Item): bool {
+        return panel.y > start + 100 && panel.x < parent.x + implicitWidth && panel.x + panel.width > parent.x;
+    }
+
     anchors.top: parent.top
     anchors.bottom: parent.bottom
     anchors.right: parent.right
@@ -36,19 +44,19 @@ Item {
         for (let i = 0; i < count; i++)
             height += (list.itemAtIndex(i) as NotifWrapper)?.nonAnimHeight ?? 0;
 
-        if (visibilities.osd) {
-            const h = osdPanel.y - clampedPadding;
+        if (visibilities.osd && below(osdPanel)) {
+            const h = osdPanel.y - start - clampedPadding;
             if (height > h)
                 height = h;
         }
 
-        if (visibilities.session) {
-            const h = sessionPanel.y - clampedPadding;
+        if (visibilities.session && below(sessionPanel)) {
+            const h = sessionPanel.y - start - clampedPadding;
             if (height > h)
                 height = h;
         }
 
-        if (visibilities.utilities) {
+        if (visibilities.utilities && (utilitiesPanel as Utilities.Wrapper).attached) {
             const h = ((QsWindow.window as QsWindow)?.screen.height ?? 0) - (utilitiesPanel as Utilities.Wrapper).nonAnimHeight - Config.border.thickness * 2 - padding * 2 - Tokens.spacing.extraLarge;
             if (height > h)
                 height = h;
@@ -62,7 +70,8 @@ Item {
         anchors.fill: parent
         anchors.margins: root.padding
         anchors.topMargin: root.clampedPadding
-        anchors.rightMargin: root.clampedPadding
+        anchors.leftMargin: root.atLeft ? root.clampedPadding : root.padding
+        anchors.rightMargin: root.atLeft ? root.padding : root.clampedPadding
 
         color: "transparent"
         radius: Tokens.rounding.large

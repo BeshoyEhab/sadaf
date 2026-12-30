@@ -208,9 +208,7 @@ PageBase {
             HoverArea {
                 nState: root.nState
                 panel: "dashboard"
-                defaultEdge: "top"
-                defaultWidth: 850
-                defaultHeight: 20
+                hoverRow: false
             }
         }
     }

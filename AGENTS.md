@@ -231,6 +231,20 @@ Rules that keep it from flickering again:
 - `Drawers.qml` makes the bar's window again when `bar.positioningEdge` changes. The new one comes before the old one goes, so whatever registers itself by name must be removed only by its owner (`LayoutEditor.registerSurface`, `SurfaceLayout.registerBroker`).
 - A top or bottom bar still draws a column and shows one widget (B3 in the roadmap).
 
+## Where panels open
+
+| File | Purpose |
+|---|---|
+| `services/DrawerPlaces.js` | Pure rules: the twelve places, old names, swapping, hover areas, positions, clicks |
+| `services/PanelPlaces.qml` | Where every panel is now; `move(name, place)` is the only writer |
+| `drawers/Panels.qml` | `xOf`/`yOf` place a panel, `push` keeps room for others, `strip` is what it covers |
+| `drawers/Interactions.qml` | One set of rules for all panels: `area`, `wants`, `reaches`, `drag` |
+
+- The place is stored in `<panel>.hoverEdge`; the usual place keeps its old name (`top`), so a bar on the right still mirrors it. `Panels`, `Regions` and `ContentWindow` never name an edge themselves.
+- The sidebar, messages, toasts and, in its lower corner, the utilities stay one group on the sidebar's side.
+- `along()` must not read an item's `x` or `y`: they would depend on each other when a panel changes from a side to the top.
+- Mouse behaviour is recorded in `tests/shell_start/hover_steps.txt`; `PLACES_ALL=1` tries every panel at every place.
+
 ## Idle work
 
 - `Hypr.hasFullscreen(workspace)`, `isFullscreenOnMonitor` and `isFullscreenOn(screen)` are the only fullscreen checks; do not read `lastIpcObject.fullscreen` elsewhere.

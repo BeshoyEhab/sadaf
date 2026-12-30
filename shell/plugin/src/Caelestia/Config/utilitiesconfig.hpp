@@ -63,6 +63,11 @@ class UtilitiesConfig : public ConfigObject {
     QML_ANONYMOUS
 
     CONFIG_PROPERTY(bool, enabled, true)
+    CONFIG_PROPERTY(bool, showOnHover, true)
+    CONFIG_GLOBAL_PROPERTY(QString, hoverEdge, u"bottomRight"_s)
+    CONFIG_GLOBAL_PROPERTY(int, hoverWidth, 480)
+    CONFIG_GLOBAL_PROPERTY(int, hoverHeight, 10)
+    CONFIG_GLOBAL_PROPERTY(bool, showHoverIndicator, false)
     CONFIG_PROPERTY(int, maxToasts, 4)
     CONFIG_SUBOBJECT(UtilitiesToasts, toasts)
     CONFIG_SUBOBJECT(UtilitiesVpn, vpn)

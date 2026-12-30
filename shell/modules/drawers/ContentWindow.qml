@@ -37,8 +37,6 @@ StyledWindow {
     readonly property bool barIsTop: GlobalConfig.bar.positioningEdge === 2
     readonly property bool barIsBottom: GlobalConfig.bar.positioningEdge === 3
     readonly property bool barIsVertical: barIsLeft || barIsRight
-    readonly property real barOffsetX: barIsLeft ? bar.implicitWidth : 0
-    readonly property real barOffsetY: barIsTop ? bar.implicitHeight : 0
 
     property color surfaceColour: Colours.tPalette.m3surface
 
@@ -54,6 +52,11 @@ StyledWindow {
             if (contentItem.Config[panel].enabled)
                 thresholds.push(contentItem.Config[panel].dragThreshold);
         return thresholds.length ? Math.max(...thresholds) : 0;
+    }
+
+    // No corner where the sidebar and the utilities continue each other
+    function joinRadius(radius: real): real {
+        return panels.utilities.attached ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius;
     }
 
     onHasFullscreenChanged: {
@@ -91,16 +94,18 @@ StyledWindow {
     Region {
         id: emptyRegion
 
-        x: panels.notifications.x + root.barOffsetX
-        y: panels.notifications.y + root.borderThickness + root.barOffsetY
+        x: panels.x + panels.notifications.x
+        y: panels.y + panels.notifications.y
         width: panels.notifications.width
         height: panels.notifications.height
 
         Region {
-            x: root.width - width
-            y: panels.osdWrapper.y + root.borderThickness + root.barOffsetY
-            width: panels.osdWrapper.width * (1 - panels.osd.offsetScale) + root.borderThickness
-            height: panels.osd.height
+            readonly property rect area: panels.strip("osd")
+
+            x: area.x
+            y: area.y
+            width: area.width
+            height: area.height
         }
     }
 
@@ -117,6 +122,7 @@ StyledWindow {
 
         bar: bar
         panels: panels
+        interactions: interactions
         win: root
     }
 
@@ -195,8 +201,12 @@ StyledWindow {
 
             panel: panels.sessionWrapper
             deformAmount: 0.2
-            x: panels.sessionWrapper.x + panels.session.x + root.barOffsetX
-            implicitWidth: panels.session.width
+            readonly property rect area: panels.background("session")
+
+            x: area.x
+            y: area.y
+            implicitWidth: area.width
+            implicitHeight: area.height
         }
 
         PanelBg {
@@ -205,8 +215,9 @@ StyledWindow {
             panel: panels.sidebar
             deformAmount: 0.03
             implicitHeight: panel.height * (1 / rawDeformMatrix.m22) + 2
-            exclude: panels.sidebar.offsetScale > 0.08 ? [] : [utilsBg]
-            bottomLeftRadius: Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius
+            exclude: panels.sidebar.offsetScale > 0.08 || !panels.utilities.attached ? [] : [utilsBg]
+            bottomLeftRadius: panels.sidebarLeft ? radius : root.joinRadius(radius)
+            bottomRightRadius: panels.sidebarLeft ? root.joinRadius(radius) : radius
         }
 
         PanelBg {
@@ -214,8 +225,12 @@ StyledWindow {
 
             panel: panels.osdWrapper
             deformAmount: 0.25
-            x: panels.osdWrapper.x + panels.osd.x + root.barOffsetX
-            implicitWidth: panels.osd.width
+            readonly property rect area: panels.background("osd")
+
+            x: area.x
+            y: area.y
+            implicitWidth: area.width
+            implicitHeight: area.height
         }
 
         PanelBg {
@@ -229,8 +244,9 @@ StyledWindow {
 
             panel: panels.utilities
             deformAmount: panels.sidebar.visible ? 0.1 : 0.15
-            exclude: panels.sidebar.offsetScale > 0.08 ? [] : [sidebarBg]
-            topLeftRadius: Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius
+            exclude: panels.sidebar.offsetScale > 0.08 || !panels.utilities.attached ? [] : [sidebarBg]
+            topLeftRadius: panels.sidebarLeft ? radius : root.joinRadius(radius)
+            topRightRadius: panels.sidebarLeft ? root.joinRadius(radius) : radius
         }
 
         PanelBg {
@@ -241,7 +257,7 @@ StyledWindow {
 
             panel: panels.popoutsWrapper
             deformAmount: panels.popouts.isDetached ? 0.05 : panels.popouts.hasCurrent ? 0.15 : 0.1
-            x: panels.popoutsWrapper.x + panels.popouts.x + root.barOffsetX - panels.popouts.width * extraWidth
+            x: panels.popoutsWrapper.x + panels.popouts.x + panels.x - panels.popouts.width * extraWidth
             implicitWidth: panels.popouts.width * (1 + extraWidth)
 
             Behavior on extraWidth {
@@ -329,8 +345,8 @@ StyledWindow {
         property real deformAmount: 0.15
 
         group: blobGroup
-        x: panel.x + root.barOffsetX
-        y: panel.y + root.borderThickness + root.barOffsetY
+        x: panels.x + panel.x
+        y: panels.y + panel.y
         implicitWidth: panel.width
         implicitHeight: panel.height
         radius: Tokens.rounding.extraLarge

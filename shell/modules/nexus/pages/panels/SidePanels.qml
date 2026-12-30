@@ -82,12 +82,29 @@ PageBase {
 
         MoreOptions {
             HoverArea {
-                title: qsTr("Opening the sidebar with the mouse")
+                title: qsTr("Sidebar")
                 nState: root.nState
                 panel: "sidebar"
-                defaultEdge: "topRight"
-                defaultWidth: 60
-                defaultHeight: 60
+                maxHeight: 500
+            }
+
+            HoverArea {
+                title: qsTr("Utilities panel")
+                nState: root.nState
+                panel: "utilities"
+            }
+
+            HoverArea {
+                title: qsTr("Volume and brightness popup")
+                nState: root.nState
+                panel: "osd"
+                maxHeight: 500
+            }
+
+            HoverArea {
+                title: qsTr("Session menu")
+                nState: root.nState
+                panel: "session"
                 maxHeight: 500
             }
         }

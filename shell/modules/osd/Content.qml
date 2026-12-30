@@ -21,15 +21,22 @@ Item {
     required property bool sourceMuted
     required property real brightness
 
-    implicitWidth: layout.implicitWidth + Tokens.padding.large + layout.anchors.horizontalCenterOffset * 2
-    implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
+    // At the top or bottom the sliders stand next to each other
+    readonly property bool upright: PanelPlaces.isSide("osd")
+    readonly property real edgePad: CUtils.clamp(Tokens.padding.large - Config.border.thickness, 0, Tokens.padding.large)
 
-    ColumnLayout {
+    implicitWidth: layout.implicitWidth + Tokens.padding.large + (upright ? edgePad : Tokens.padding.large)
+    implicitHeight: layout.implicitHeight + Tokens.padding.large + (upright ? Tokens.padding.large : edgePad)
+
+    GridLayout {
         id: layout
 
         anchors.centerIn: parent
-        anchors.horizontalCenterOffset: CUtils.clamp(Tokens.padding.large - Config.border.thickness, 0, Tokens.padding.large) / 2
-        spacing: Tokens.spacing.medium
+        anchors.horizontalCenterOffset: !root.upright ? 0 : PanelPlaces.edge("osd") === "right" ? root.edgePad / 2 : -root.edgePad / 2
+        anchors.verticalCenterOffset: root.upright ? 0 : PanelPlaces.edge("osd") === "bottom" ? root.edgePad / 2 : -root.edgePad / 2
+        columns: root.upright ? 1 : 3
+        rowSpacing: Tokens.spacing.medium
+        columnSpacing: Tokens.spacing.medium
 
         // Speaker volume
         CustomMouseArea {

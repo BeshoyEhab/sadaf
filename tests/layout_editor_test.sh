@@ -212,7 +212,7 @@ CANVAS="$REPO_DIR/shell/modules/surfaces/LayoutEditorCanvas.qml"
 [[ -f "$CANVAS" ]] \
     && pass "LayoutEditorCanvas.qml exists" \
     || fail "missing $CANVAS"
-BAR_LINE=$(grep -n 'id: sidebarIndicator' "$INTERACTIONS" 2>/dev/null | head -1 | cut -d: -f1)
+BAR_LINE=$(grep -n 'showHoverIndicator' "$INTERACTIONS" 2>/dev/null | head -1 | cut -d: -f1)
 CANVAS_LINE=$(grep -n 'LayoutEditorCanvas {' "$INTERACTIONS" 2>/dev/null | head -1 | cut -d: -f1)
 [[ -n "$BAR_LINE" && -n "$CANVAS_LINE" && "$CANVAS_LINE" -gt "$BAR_LINE" ]] \
     && pass "Interactions hosts the canvas as its last child" \

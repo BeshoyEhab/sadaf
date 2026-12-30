@@ -7,6 +7,7 @@ import Caelestia
 import Caelestia.Config
 import qs.components
 import qs.components.filedialog
+import qs.services
 
 Item {
     id: root
@@ -45,8 +46,14 @@ Item {
         return allTabs.filter(tab => tab.enabled);
     }
 
-    readonly property real nonAnimWidth: dashboardTabs.length > 0 ? view.implicitWidth + viewWrapper.anchors.margins * 2 : 0
-    readonly property real nonAnimHeight: dashboardTabs.length > 0 ? tabs.implicitHeight + tabs.anchors.topMargin + view.implicitHeight + viewWrapper.anchors.margins * 2 : 0
+    readonly property real nonAnimWidth: dashboardTabs.length > 0 ? view.implicitWidth + padFor("left") + padFor("right") : 0
+    readonly property real nonAnimHeight: dashboardTabs.length > 0 ? tabs.implicitHeight + tabs.anchors.topMargin + view.implicitHeight + viewWrapper.anchors.topMargin + viewWrapper.anchors.bottomMargin : 0
+
+    // The border is there already
+    function padFor(side: string): real {
+        const pad = Tokens.padding.large;
+        return PanelPlaces.touches("dashboard", side) ? CUtils.clamp(pad - Config.border.thickness, 0, pad) : pad;
+    }
 
     implicitWidth: nonAnimWidth
     implicitHeight: nonAnimHeight
@@ -57,10 +64,11 @@ Item {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.topMargin: CUtils.clamp(anchors.margins - Config.border.thickness, 0, anchors.margins)
-        anchors.margins: Tokens.padding.large
+        anchors.topMargin: root.padFor("top")
+        anchors.leftMargin: root.padFor("left")
+        anchors.rightMargin: root.padFor("right")
 
-        nonAnimWidth: root.nonAnimWidth - anchors.margins * 2
+        nonAnimWidth: root.nonAnimWidth - anchors.leftMargin - anchors.rightMargin
         dashState: root.dashState
         tabs: root.dashboardTabs
     }
@@ -72,7 +80,10 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: Tokens.padding.large
+        anchors.topMargin: Tokens.padding.large
+        anchors.leftMargin: root.padFor("left")
+        anchors.rightMargin: root.padFor("right")
+        anchors.bottomMargin: root.padFor("bottom")
 
         radius: Tokens.rounding.large
         color: "transparent"

@@ -14,6 +14,11 @@ started from Caelestia Shell 2.0.3.
 ## [Unreleased]
 
 ### Added
+- **Panels open where you want them:** the dashboard, launcher, sidebar, utilities, volume popup
+  and session menu can each be put at another edge or corner of the screen. Their settings pages
+  have "Where it opens" under "More options". Two panels never cover each other.
+- The sidebar, utilities, volume popup and session menu can also be told whether they open with
+  the mouse, and how large their hover area is.
 - **Open and pinned apps in the taskbar:** add "Open apps" with Super+Shift+E. A click opens an app
   or goes through its windows, a middle click opens one more, and resting the mouse on it shows
   its windows and the pin. More in Settings → Taskbar.
@@ -92,6 +97,10 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- With the taskbar on the right, the volume popup and the session menu can be opened with the
+  mouse again, and backgrounds stand exactly behind their panels.
+- A hover area that was moved in the settings now moves its panel too.
+- The hover areas of panels that do not open with the mouse no longer swallow clicks.
 - Moving the taskbar to another edge works at once, without restarting the shell.
 - With the bar on the right, top or bottom, windows no longer slide under the border on the left.
 - The cards of the utilities panel no longer slide around while it opens, which was easy to see

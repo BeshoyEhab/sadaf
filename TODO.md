@@ -9,7 +9,7 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 - [ ] **U1** Next upstream sync plan, **due by 2027-01-11**
 - [ ] **B3** Taskbar at the top or bottom shows only one widget
 - [ ] **C3** License file at the top of the repo
-- [ ] **D11** Panels and cards that go anywhere and share hover areas ([plan](docs/superpowers/plans/2026-12-30-movable-panels.md), waiting for approval; includes F3 and C8)
+- [ ] **D11** Panels and cards that go anywhere and share hover areas ([plan](docs/superpowers/plans/2026-12-30-movable-panels.md), steps 1 and 2 done, look at them before step 3; includes C8)
 - [ ] **I1** Show when an app uses the microphone, camera or screen
 - [ ] **F5** Save, restore and share settings and looks
 

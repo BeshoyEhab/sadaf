@@ -5,6 +5,7 @@ import Quickshell
 import Caelestia
 import Caelestia.Config
 import qs.components
+import qs.services
 import qs.modules.sidebar as Sidebar
 import qs.modules.bar.popouts as BarPopouts
 import qs.utils
@@ -16,6 +17,8 @@ Item {
     required property Sidebar.Wrapper sidebar
     required property BarPopouts.Wrapper popouts
     property real horizontalStretch
+    // In the sidebar's lower corner they are one panel
+    property bool attached: true
     property matrix4x4 deformMatrix
 
     readonly property PersistentProperties props: PersistentProperties {
@@ -26,18 +29,23 @@ Item {
         reloadableId: "utilities"
     }
     readonly property bool showUtils: visibilities.utilities && Config.utilities.enabled && !(visibilities.session && Config.session.enabled)
-    readonly property bool shouldBeActive: sidebar.shouldBeActive || showUtils
-    readonly property real totalPadding: content.anchors.margins + CUtils.clamp(content.anchors.margins - Config.border.thickness, 0, content.anchors.margins)
-    readonly property real nonAnimHeight: ((content.item as Content)?.nonAnimHeight ?? 0) + totalPadding
+    readonly property bool shouldBeActive: (attached && sidebar.shouldBeActive) || showUtils
+    readonly property real pad: Tokens.padding.large
+    readonly property real edgePad: CUtils.clamp(pad - Config.border.thickness, 0, pad) // The border is there already
+    readonly property real padLeft: PanelPlaces.touches("utilities", "left") ? edgePad : pad
+    readonly property real padTop: PanelPlaces.touches("utilities", "top") ? edgePad : pad
+    readonly property real widthPadding: padLeft + (PanelPlaces.touches("utilities", "right") ? edgePad : pad)
+    readonly property real heightPadding: padTop + (PanelPlaces.touches("utilities", "bottom") ? edgePad : pad)
+    readonly property real nonAnimHeight: ((content.item as Content)?.nonAnimHeight ?? 0) + heightPadding
     // Not before the cards stand in their places, or an empty strip slides in and then jumps
     property bool laidOut
     property real offsetScale: shouldBeActive && laidOut ? 0 : 1
+    readonly property real gap: 5
     property real utilLerp: showUtils ? 0 : 1
     property real sidebarLerp
 
     visible: offsetScale < 1 || shouldBeActive // Some cards take their size only when visible
-    anchors.bottomMargin: (-implicitHeight - 5) * offsetScale
-    implicitHeight: content.implicitHeight + totalPadding
+    implicitHeight: content.implicitHeight + heightPadding
     implicitWidth: {
         const a = sidebar.width * (1 - sidebar.offsetScale) * horizontalStretch;
         const b = TextSize.wide(Tokens.sizes.utilities.width);
@@ -48,7 +56,7 @@ Item {
 
     states: State {
         name: "attachedToSidebar"
-        when: root.sidebar.shouldBeActive
+        when: root.attached && root.sidebar.shouldBeActive
 
         PropertyChanges {
             root.sidebarLerp: 1
@@ -105,7 +113,8 @@ Item {
 
         anchors.top: parent.top
         anchors.left: parent.left
-        anchors.margins: Tokens.padding.large
+        anchors.leftMargin: root.padLeft
+        anchors.topMargin: root.padTop
 
         asynchronous: true
         active: root.shouldBeActive || root.visible
@@ -115,7 +124,7 @@ Item {
         }
 
         sourceComponent: Content {
-            implicitWidth: root.implicitWidth - root.totalPadding
+            implicitWidth: root.implicitWidth - root.widthPadding
             props: root.props
             visibilities: root.visibilities
             popouts: root.popouts

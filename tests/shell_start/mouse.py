@@ -1,4 +1,4 @@
-"""A mouse for the invisible screen: reads "x y" lines and moves there.
+"""A mouse for the invisible screen: reads "x y" lines and moves there, "press" and "release".
 
 usage: mouse.py <width> <height>     speaks zwlr_virtual_pointer_v1 to $WAYLAND_DISPLAY
 """
@@ -49,6 +49,10 @@ if found is None:
 send(REGISTRY, 0, found, string("zwlr_virtual_pointer_manager_v1"), 1, MANAGER)
 send(MANAGER, 0, 0, POINTER)
 for line in sys.stdin:
+    if line.strip() in ("press", "release"):
+        send(POINTER, 2, int(time.monotonic() * 1000) & 0xFFFFFFFF, 0x110, int(line.strip() == "press"))
+        send(POINTER, 4)
+        continue
     x, y = (int(v) for v in line.split())
     # Twice: the first one only enters the window
     for dx in (1, 0):

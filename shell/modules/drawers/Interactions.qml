@@ -9,6 +9,7 @@ import qs.services
 import qs.modules.bar as Bar
 import qs.modules.bar.popouts as BarPopouts
 import qs.modules.surfaces
+import "../../services/DrawerPlaces.js" as Places
 
 CustomMouseArea {
     id: root
@@ -29,76 +30,120 @@ CustomMouseArea {
     readonly property bool barIsTop: GlobalConfig.bar.positioningEdge === 2
     readonly property bool barIsBottom: GlobalConfig.bar.positioningEdge === 3
     readonly property bool barIsVertical: barIsLeft || barIsRight
-    readonly property real barThickness: barIsVertical ? bar.implicitWidth : bar.implicitHeight
     readonly property real barClampedThickness: barIsVertical ? bar.clampedWidth : bar.clampedHeight
-    readonly property real panelsOffsetX: barIsLeft ? bar.implicitWidth : borderThickness
-    readonly property real panelsOffsetY: barIsTop ? bar.implicitHeight : borderThickness
 
     property point dragStart
-    property bool dashboardShortcutActive
-    property bool osdShortcutActive
-    property bool utilitiesShortcutActive
-    property bool sidebarShortcutActive
 
-    function edgeToString(edge: int): string {
-        if (edge === 0) return "left";
-        if (edge === 1) return "right";
-        if (edge === 2) return "top";
-        if (edge === 3) return "bottom";
-        return "top";
+    // Panels opened by a key or another program: they stay when the mouse is elsewhere.
+    // The launcher's is in its visibilities, because Shortcuts.qml needs it.
+    readonly property var byKey: ({})
+    // They close when the mouse leaves the shell. The sidebar stays until you click elsewhere.
+    readonly property list<string> passing: ["osd", "dashboard", "utilities", "session"]
+
+    function setByKey(name: string, on: bool): void {
+        if (name === "launcher")
+            visibilities.launcherShortcutActive = on;
+        else
+            byKey[name] = on;
     }
 
-    function withinPanelHeight(panel: Item, x: real, y: real): bool {
-        const panelY = root.borderThickness + panel.y;
-        return y >= panelY - Config.border.rounding && y <= panelY + panel.height + Config.border.rounding;
+    function isByKey(name: string): bool {
+        return name === "launcher" ? visibilities.launcherShortcutActive : !!byKey[name];
     }
 
-    function withinPanelWidth(panel: Item, x: real, y: real): bool {
-        const panelX = panelsOffsetX + panel.x;
-        return x >= panelX - Config.border.rounding && x <= panelX + panel.width + Config.border.rounding;
+    // Whether the mouse alone opens it
+    function hoverable(name: string): bool {
+        return Config[name].enabled && Config[name].showOnHover;
     }
 
-    function inLeftPanel(panel: Item, x: real, y: real): bool {
-        return x < panelsOffsetX + panel.x + panel.width && withinPanelHeight(panel, x, y);
+    function area(name: string): rect {
+        const options = GlobalConfig[name];
+        const a = Places.area(name, PanelPlaces.places[name], options.hoverWidth, options.hoverHeight, width, height, {
+            edge: PanelPlaces.barEdge,
+            size: barClampedThickness
+        });
+        return Qt.rect(a.x, a.y, a.width, a.height);
     }
 
-    function inRightPanel(panel: Item, x: real, y: real): bool {
-        return x > Math.min(width - Config.border.minThickness, panelsOffsetX + panel.x) && withinPanelHeight(panel, x, y);
+    function inArea(name: string, x: real, y: real): bool {
+        return Places.contains(area(name), x, y);
     }
 
-    function inTopPanel(panel: Item, x: real, y: real): bool {
-        const panelHeight = panel.height * (1 - (panel.offsetScale ?? 0)); // qmllint disable missing-property
-        return y < Math.max(Config.border.minThickness, Config.border.thickness + panelHeight) && withinPanelWidth(panel, x, y);
+    // Hover areas next to each other may overlap; only one panel opens there
+    function wants(name: string, x: real, y: real): bool {
+        if (!hoverable(name) || !inArea(name, x, y))
+            return false;
+        const areas = {};
+        for (const n of PanelPlaces.names)
+            if (hoverable(n))
+                areas[n] = area(n);
+        const first = Places.owner(PanelPlaces.places, areas, x, y);
+        return first === name || (name === "session" && PanelPlaces.places[first] === PanelPlaces.places[name]);
     }
 
-    function inBottomPanel(panel: Item, x: real, y: real, isCorner = false): bool {
-        const panelHeight = panel.height * (1 - (panel.offsetScale ?? 0)); // qmllint disable missing-property
-        return y > height - Math.max(Config.border.minThickness, Config.border.thickness + panelHeight) - (isCorner ? Config.border.rounding : 0) && withinPanelWidth(panel, x, y);
+    // On the panel, or on the border where it is hidden. deeper: how far the mouse may be past it
+    function onPanel(name: string, x: real, y: real, deeper = 0): bool {
+        const s = panels.strip(name), round = Config.border.rounding, edge = PanelPlaces.edge(name);
+        if (PanelPlaces.isSide(name)) {
+            const more = Math.max(deeper, Config.border.minThickness - s.width);
+            return Places.contains(Qt.rect(edge === "right" ? s.x - more : s.x, s.y - round, s.width + more, s.height + round * 2), x, y);
+        }
+        const more = Math.max(deeper, Config.border.minThickness - s.height);
+        return Places.contains(Qt.rect(s.x - round, edge === "bottom" ? s.y - more : s.y, s.width + round * 2, s.height + more), x, y);
     }
 
-    function inHoverArea(panel: Item, x: real, y: real, edge: string, hoverWidth: real, hoverHeight: real): bool {
-        const g = hoverAreaGeometry(edge, hoverWidth, hoverHeight);
-        return x >= g.x && x <= g.x + g.width && y >= g.y && y <= g.y + g.height;
+    function near(name: string, x: real, y: real): bool {
+        return inArea(name, x, y) || onPanel(name, x, y);
     }
 
-    function hoverAreaGeometry(edge: string, hoverWidth: real, hoverHeight: real): rect {
-        if (edge === "top")
-            return Qt.rect((width - hoverWidth) / 2, 0, hoverWidth, hoverHeight);
-        if (edge === "bottom")
-            return Qt.rect((width - hoverWidth) / 2, height - hoverHeight, hoverWidth, hoverHeight);
-        if (edge === "left")
-            return Qt.rect(0, (height - hoverHeight) / 2, hoverWidth, hoverHeight);
-        if (edge === "right")
-            return Qt.rect(width - hoverWidth, (height - hoverHeight) / 2, hoverWidth, hoverHeight);
-        if (edge === "topLeft")
-            return Qt.rect(0, 0, hoverWidth, hoverHeight);
-        if (edge === "topRight")
-            return Qt.rect(width - hoverWidth, 0, hoverWidth, hoverHeight);
-        if (edge === "bottomLeft")
-            return Qt.rect(0, height - hoverHeight, hoverWidth, hoverHeight);
-        if (edge === "bottomRight")
-            return Qt.rect(width - hoverWidth, height - hoverHeight, hoverWidth, hoverHeight);
-        return Qt.rect(0, 0, 0, 0);
+    // The sidebar stands in front of what it pushed aside
+    function behindSidebar(name: string, x: real, y: real): bool {
+        return Places.before(PanelPlaces.places, name).includes("sidebar") && panels.opened("sidebar") && !(name === "utilities" && panels.utilities.attached) && onPanel("sidebar", x, y);
+    }
+
+    // Whether the mouse opens this panel or keeps it open
+    function reaches(name: string, x: real, y: real): bool {
+        if (PresentationMode.enabled || behindSidebar(name, x, y))
+            return false;
+        if (wants(name, x, y))
+            return true;
+        // The volume popup comes beside the session menu when the mouse is on that
+        const beside = name === "osd" && hoverable(name) && panels.opened("session") && panels.push(name) > 0;
+        return (panels.opened(name) || beside) && onPanel(name, x, y, name === "utilities" ? Config.border.rounding : 0);
+    }
+
+    // Pulling a panel out of the edge, or pushing it back
+    function drag(name: string, x: real, y: real): void {
+        const edge = PanelPlaces.edge(name), limit = Config[name].dragThreshold;
+        const inwards = Places.distance(edge, x, y, width, height) - Places.distance(edge, dragStart.x, dragStart.y, width, height);
+        const s = panels.strip(name), round = Config.border.rounding;
+        const beside = PanelPlaces.isSide(name) ? y >= s.y - round && y <= s.y + s.height + round : x >= s.x - round && x <= s.x + s.width + round;
+        if (!beside || !near(name, dragStart.x, dragStart.y) || behindSidebar(name, dragStart.x, dragStart.y))
+            return;
+        if (inwards > limit)
+            visibilities[name] = true;
+        else if (inwards < -limit)
+            visibilities[name] = false;
+    }
+
+    // The sidebar can be pulled out along its whole edge
+    function dragSidebar(x: real, y: real): void {
+        const edge = PanelPlaces.edge("sidebar"), limit = Config.sidebar.dragThreshold;
+        const from = Places.distance(edge, dragStart.x, dragStart.y, width, height);
+        const inwards = Places.distance(edge, x, y, width, height) - from;
+        if (panels.opened("sidebar")) {
+            if (onPanel("sidebar", dragStart.x, dragStart.y) && inwards < -limit)
+                visibilities.sidebar = false;
+            return;
+        }
+        const s = panels.strip("sidebar");
+        const inBar = PanelPlaces.barEdge === edge ? barClampedThickness : 0;
+        if (inwards <= limit || from < inBar || from >= inBar + Math.max(s.width, Config.border.minThickness))
+            return;
+        // Behind the session menu, once that is out; not when another panel is meant
+        const others = ["dashboard", "launcher", "session"].filter(n => PanelPlaces.edge(n) === edge && Config[n].enabled && near(n, dragStart.x, dragStart.y));
+        if (others.every(n => n === "session" && panels.shown(n) >= 1))
+            visibilities.sidebar = true;
     }
 
     function inBarArea(x: real, y: real): bool {
@@ -137,20 +182,14 @@ CustomMouseArea {
         if (LayoutEditor.active)
             return;
         if (!containsMouse) {
-            // Only hide if not activated by shortcut
-            if (!osdShortcutActive) {
-                visibilities.osd = false;
-                root.panels.osd.hovered = false;
-            }
-
-            if (!dashboardShortcutActive)
-                visibilities.dashboard = false;
-
-            if (!utilitiesShortcutActive)
-                visibilities.utilities = false;
+            for (const name of passing)
+                if (!isByKey(name) && (name !== "session" || hoverable(name)))
+                    visibilities[name] = false;
+            if (!isByKey("osd"))
+                panels.osd.hovered = false;
 
             // Close launcher only if opened via hover (not keybind) and user hasn't typed
-            if (!visibilities.launcherShortcutActive && visibilities.launcher && !inBottomPanel(panels.launcher, mouseX, mouseY)) {
+            if (!visibilities.launcherShortcutActive && visibilities.launcher && !onPanel("launcher", mouseX, mouseY)) {
                 visibilities.launcher = false;
             }
 
@@ -178,11 +217,9 @@ CustomMouseArea {
 
         const x = event.x;
         const y = event.y;
-        const dragX = x - dragStart.x;
-        const dragY = y - dragStart.y;
 
         if (hideForFullscreen) {
-            root.panels.osd.hovered = inRightPanel(panels.osdWrapper, x, y);
+            root.panels.osd.hovered = onPanel("osd", x, y);
             return;
         }
 
@@ -199,7 +236,7 @@ CustomMouseArea {
 
         // Show/hide bar on drag
         if (pressed && inBarClampedArea(dragStart.x, dragStart.y)) {
-            const dragAmount = barIsVertical ? dragX : dragY;
+            const dragAmount = barIsVertical ? x - dragStart.x : y - dragStart.y;
             const positiveDir = barIsLeft || barIsTop; // drag away from edge to show
             if ((positiveDir && dragAmount > Config.bar.dragThreshold) || (!positiveDir && dragAmount < -Config.bar.dragThreshold))
                 visibilities.bar = true;
@@ -207,122 +244,36 @@ CustomMouseArea {
                 visibilities.bar = false;
         }
 
-        // Show sidebar on hover
-        if (!PresentationMode.enabled && panels.sidebar.offsetScale === 1 && !visibilities.sidebar) {
-            if (inHoverArea(panels.sidebar, x, y, GlobalConfig.sidebar.hoverEdge, GlobalConfig.sidebar.hoverWidth, GlobalConfig.sidebar.hoverHeight)) {
-                visibilities.sidebar = true;
-            }
+        if (!PresentationMode.enabled && !panels.opened("sidebar") && !visibilities.sidebar && wants("sidebar", x, y))
+            visibilities.sidebar = true;
+
+        hoverPassing("osd", x, y);
+        panels.osd.hovered = visibilities.osd && !isByKey("osd");
+
+        if (pressed) {
+            drag("session", x, y);
+            dragSidebar(x, y);
         }
+        if (hoverable("session"))
+            hoverPassing("session", x, y);
 
-        if (panels.sidebar.offsetScale === 1) {
-            // Show osd on hover
-            const showOsd = !PresentationMode.enabled && inRightPanel(panels.osdWrapper, x, y);
-
-            // Always update visibility based on hover if not in shortcut mode
-            if (!osdShortcutActive) {
-                visibilities.osd = showOsd;
-                root.panels.osd.hovered = showOsd;
-            } else if (showOsd) {
-                // If hovering over OSD area while in shortcut mode, transition to hover control
-                osdShortcutActive = false;
-                root.panels.osd.hovered = true;
-            }
-
-            const showSidebar = pressed && dragStart.x > Math.min(width - Config.border.minThickness, panelsOffsetX + panels.sidebar.x);
-
-            // Show/hide session on drag
-            if (pressed && inRightPanel(panels.sessionWrapper, dragStart.x, dragStart.y) && withinPanelHeight(panels.sessionWrapper, x, y)) {
-                if (dragX < -Config.session.dragThreshold)
-                    visibilities.session = true;
-                else if (dragX > Config.session.dragThreshold)
-                    visibilities.session = false;
-
-                // Show sidebar on drag if in session area and session is nearly fully visible
-                if (showSidebar && panels.session.offsetScale <= 0 && dragX < -Config.sidebar.dragThreshold)
-                    visibilities.sidebar = true;
-            } else if (showSidebar && dragX < -Config.sidebar.dragThreshold) {
-                // Show sidebar on drag if not in session area
-                visibilities.sidebar = true;
-            }
-        } else {
-            const outOfSidebar = x < width - panels.sidebar.width * (1 - panels.sidebar.offsetScale);
-            // Show osd on hover
-            const showOsd = !PresentationMode.enabled && outOfSidebar && inRightPanel(panels.osdWrapper, x, y);
-
-            // Always update visibility based on hover if not in shortcut mode
-            if (!osdShortcutActive) {
-                visibilities.osd = showOsd;
-                root.panels.osd.hovered = showOsd;
-            } else if (showOsd) {
-                // If hovering over OSD area while in shortcut mode, transition to hover control
-                osdShortcutActive = false;
-                root.panels.osd.hovered = true;
-            }
-
-            // Show/hide session on drag
-            if (pressed && outOfSidebar && inRightPanel(panels.sessionWrapper, dragStart.x, dragStart.y) && withinPanelHeight(panels.sessionWrapper, x, y)) {
-                if (dragX < -Config.session.dragThreshold)
-                    visibilities.session = true;
-                else if (dragX > Config.session.dragThreshold)
-                    visibilities.session = false;
-            }
-
-            // Hide sidebar on drag
-            if (pressed && inRightPanel(panels.sidebar, dragStart.x, 0) && dragX > Config.sidebar.dragThreshold)
-                visibilities.sidebar = false;
-        }
-
-        // Show launcher on hover, or show/hide on drag if hover is disabled
-        if (!PresentationMode.enabled && Config.launcher.showOnHover) {
-            const inHover = inHoverArea(panels.launcher, x, y, GlobalConfig.launcher.hoverEdge, GlobalConfig.launcher.hoverWidth, GlobalConfig.launcher.hoverHeight);
-            if (!visibilities.launcher && inHover) {
+        // The launcher opens with the mouse or by dragging, not both
+        if (!PresentationMode.enabled && hoverable("launcher")) {
+            if (!visibilities.launcher && wants("launcher", x, y)) {
                 visibilities.launcher = true;
-                visibilities.launcherShortcutActive = false;
+                setByKey("launcher", false);
             }
-            if (visibilities.launcher && !visibilities.launcherShortcutActive && !inHover && !inBottomPanel(panels.launcher, x, y) && !visibilities.launcherHasText) {
+            if (visibilities.launcher && !isByKey("launcher") && !near("launcher", x, y) && !visibilities.launcherHasText)
                 visibilities.launcher = false;
-            }
-        } else if (pressed && inBottomPanel(panels.launcher, dragStart.x, dragStart.y) && withinPanelWidth(panels.launcher, x, y)) {
-            if (dragY < -Config.launcher.dragThreshold)
-                visibilities.launcher = true;
-            else if (dragY > Config.launcher.dragThreshold)
-                visibilities.launcher = false;
+        } else if (pressed) {
+            drag("launcher", x, y);
         }
 
-        // Show dashboard on hover
-        const inDHover = !PresentationMode.enabled && Config.dashboard.showOnHover && inHoverArea(panels.dashboard, x, y, GlobalConfig.dashboard.hoverEdge, GlobalConfig.dashboard.hoverWidth, GlobalConfig.dashboard.hoverHeight);
-        const inDPanel = inTopPanel(panels.dashboard, x, y);
+        hoverPassing("dashboard", x, y);
+        if (pressed) // For touch screens
+            drag("dashboard", x, y);
 
-        // Always update visibility based on hover if not in shortcut mode
-        if (!dashboardShortcutActive) {
-            if (inDHover) {
-                visibilities.dashboard = true;
-            } else if (visibilities.dashboard && !inDPanel) {
-                visibilities.dashboard = false;
-            }
-        } else if (inDHover) {
-            // If hovering over dashboard area while in shortcut mode, transition to hover control
-            dashboardShortcutActive = false;
-        }
-
-        // Show/hide dashboard on drag (for touchscreen devices)
-        if (pressed && inTopPanel(panels.dashboard, dragStart.x, dragStart.y) && withinPanelWidth(panels.dashboard, x, y)) {
-            if (dragY > Config.dashboard.dragThreshold)
-                visibilities.dashboard = true;
-            else if (dragY < -Config.dashboard.dragThreshold)
-                visibilities.dashboard = false;
-        }
-
-        // Show utilities on hover
-        const showUtilities = !PresentationMode.enabled && inBottomPanel(panels.utilities, x, y, true);
-
-        // Always update visibility based on hover if not in shortcut mode
-        if (!utilitiesShortcutActive) {
-            visibilities.utilities = showUtilities;
-        } else if (showUtilities) {
-            // If hovering over utilities area while in shortcut mode, transition to hover control
-            utilitiesShortcutActive = false;
-        }
+        hoverPassing("utilities", x, y);
 
         // Show popouts on hover. While the cursor is on the bar or inside the
         // popout the menu stays put; only leaving both arms the close
@@ -332,7 +283,7 @@ CustomMouseArea {
             const pos = barIsVertical ? y : x;
             popouts.cancelClose();
             bar.checkPopout(pos);
-        } else if (!inLeftPanel(panels.popoutsWrapper, x, y) && !traySubMenuOpen) {
+        } else if (!inPopout(x, y) && !traySubMenuOpen) {
             bar.cancelPendingPopout();
             popouts.closeSoon();
             bar.closeTray();
@@ -341,161 +292,93 @@ CustomMouseArea {
             popouts.cancelClose();
         }
 
-        // Close sidebar on mouse move if opened via hover and mouse is outside sidebar and utilities areas
-        if (!PresentationMode.enabled && !sidebarShortcutActive && visibilities.sidebar) {
-            const inSidebarArea = inRightPanel(panels.sidebar, x, y) || inHoverArea(panels.sidebar, x, y, GlobalConfig.sidebar.hoverEdge, GlobalConfig.sidebar.hoverWidth, GlobalConfig.sidebar.hoverHeight);
-            const inUtilitiesArea = inBottomPanel(panels.utilities, x, y, true);
-            if (!inSidebarArea && !inUtilitiesArea) {
-                visibilities.sidebar = false;
-            }
-        }
+        // One that the mouse opened closes when the mouse is elsewhere
+        if (!PresentationMode.enabled && !isByKey("sidebar") && visibilities.sidebar && !near("sidebar", x, y) && !(panels.utilities.attached && onPanel("utilities", x, y, Config.border.rounding)))
+            visibilities.sidebar = false;
+    }
+
+    // A panel that is open while the mouse is on it
+    function hoverPassing(name: string, x: real, y: real): void {
+        const on = reaches(name, x, y);
+        if (!isByKey(name))
+            visibilities[name] = on;
+        else if (name === "dashboard" ? wants(name, x, y) && !PresentationMode.enabled : on)
+            // From here on it follows the mouse
+            setByKey(name, false);
+    }
+
+    function inPopout(x: real, y: real): bool {
+        const p = panels.popoutsWrapper, round = Config.border.rounding;
+        const top = panels.y + p.y;
+        if (y < top - round || y > top + p.height + round)
+            return false;
+        return barIsRight ? x > panels.x + p.x : x < panels.x + p.x + p.width;
+    }
+
+    // Opened while the mouse was elsewhere: it was a key
+    function noteOpened(name: string): void {
+        setByKey(name, visibilities[name] && !near(name, mouseX, mouseY));
     }
 
     // Monitor individual visibility changes
     Connections {
         function onLauncherChanged() {
+            root.noteOpened("launcher");
             if (root.visibilities.launcher) {
-                const inLauncherArea = root.inBottomPanel(root.panels.launcher, root.mouseX, root.mouseY);
-                if (!inLauncherArea) {
-                    root.visibilities.launcherShortcutActive = true;
-                }
                 root.visibilities.launcherHasText = false;
-
-            } else {
-                root.visibilities.launcherShortcutActive = false;
+                return;
             }
-            if (!root.visibilities.launcher) {
-                root.dashboardShortcutActive = false;
-                root.osdShortcutActive = false;
-                root.utilitiesShortcutActive = false;
-
-                const inDashboardArea = root.inTopPanel(root.panels.dashboard, root.mouseX, root.mouseY);
-                const inOsdArea = root.inRightPanel(root.panels.osdWrapper, root.mouseX, root.mouseY);
-
-                if (!inDashboardArea) {
-                    root.visibilities.dashboard = false;
-                }
-                if (!inOsdArea) {
-                    root.visibilities.osd = false;
-                    root.panels.osd.hovered = false;
-                }
-            }
+            for (const name of ["dashboard", "osd", "utilities"])
+                root.setByKey(name, false);
+            for (const name of ["dashboard", "osd"])
+                if (!root.onPanel(name, root.mouseX, root.mouseY))
+                    root.visibilities[name] = false;
+            root.panels.osd.hovered = root.visibilities.osd;
         }
 
         function onDashboardChanged() {
-            if (root.visibilities.dashboard) {
-                const inDashboardArea = root.inTopPanel(root.panels.dashboard, root.mouseX, root.mouseY);
-                if (!inDashboardArea) {
-                    root.dashboardShortcutActive = true;
-                }
-
-            } else {
-                root.dashboardShortcutActive = false;
-            }
+            root.noteOpened("dashboard");
         }
 
         function onOsdChanged() {
-            if (root.visibilities.osd) {
-                // OSD became visible, immediately check if this should be shortcut mode
-                const inOsdArea = root.inRightPanel(root.panels.osdWrapper, root.mouseX, root.mouseY);
-                if (!inOsdArea) {
-                    root.osdShortcutActive = true;
-                }
-            } else {
-                // OSD hidden, clear shortcut flag
-                root.osdShortcutActive = false;
-            }
+            root.noteOpened("osd");
         }
 
         function onUtilitiesChanged() {
-            if (root.visibilities.utilities) {
-                // Utilities became visible, immediately check if this should be shortcut mode
-                const inUtilitiesArea = root.inBottomPanel(root.panels.utilities, root.mouseX, root.mouseY);
-                if (!inUtilitiesArea) {
-                    root.utilitiesShortcutActive = true;
-                }
-            } else {
-                // Utilities hidden, clear shortcut flag
-                root.utilitiesShortcutActive = false;
-            }
+            root.noteOpened("utilities");
+        }
+
+        function onSessionChanged() {
+            root.noteOpened("session");
         }
 
         function onSidebarChanged() {
-            if (root.visibilities.sidebar) {
-                const cornerSize = 100;
-                const inTopRightCorner = root.mouseX > root.width - cornerSize && root.mouseY < cornerSize;
-                const inSidebarArea = root.inRightPanel(root.panels.sidebar, root.mouseX, root.mouseY);
-                const inSidebarHover = inHoverArea(root.panels.sidebar, root.mouseX, root.mouseY, GlobalConfig.sidebar.hoverEdge, GlobalConfig.sidebar.hoverWidth, GlobalConfig.sidebar.hoverHeight);
-                if (!inTopRightCorner && !inSidebarArea && !inSidebarHover) {
-                    root.sidebarShortcutActive = true;
-                }
-
-            } else {
-                root.sidebarShortcutActive = false;
-            }
+            root.noteOpened("sidebar");
         }
 
         target: root.visibilities
     }
 
-    Rectangle {
-        id: launcherIndicator
+    // "Mark the area" in the settings
+    Repeater {
+        model: PanelPlaces.names.length
 
-        visible: GlobalConfig.launcher.showHoverIndicator && Config.launcher.showOnHover
+        Rectangle {
+            required property int index
+            readonly property string name: PanelPlaces.names[index]
+            readonly property rect area: root.area(name)
+            readonly property color tint: [Colours.palette.m3primary, Colours.palette.m3secondary, Colours.palette.m3tertiary][index % 3]
 
-        property var geom: hoverAreaGeometry(GlobalConfig.launcher.hoverEdge, GlobalConfig.launcher.hoverWidth, GlobalConfig.launcher.hoverHeight)
-
-        x: geom.x
-        y: geom.y
-        width: geom.width
-        height: geom.height
-
-        color: Qt.alpha(Colours.palette.m3primary, 0.15)
-        border.color: Qt.alpha(Colours.palette.m3primary, 0.4)
-        border.width: 2
-        radius: 8
-
-        Behavior on opacity { NumberAnimation { duration: 200 } }
-    }
-
-    Rectangle {
-        id: dashboardIndicator
-
-        visible: GlobalConfig.dashboard.showHoverIndicator && Config.dashboard.showOnHover
-
-        property var geom: hoverAreaGeometry(GlobalConfig.dashboard.hoverEdge, GlobalConfig.dashboard.hoverWidth, GlobalConfig.dashboard.hoverHeight)
-
-        x: geom.x
-        y: geom.y
-        width: geom.width
-        height: geom.height
-
-        color: Qt.alpha(Colours.palette.m3tertiary, 0.15)
-        border.color: Qt.alpha(Colours.palette.m3tertiary, 0.4)
-        border.width: 2
-        radius: 8
-
-        Behavior on opacity { NumberAnimation { duration: 200 } }
-    }
-
-    Rectangle {
-        id: sidebarIndicator
-
-        visible: GlobalConfig.sidebar.showHoverIndicator
-
-        property var geom: hoverAreaGeometry(GlobalConfig.sidebar.hoverEdge, GlobalConfig.sidebar.hoverWidth, GlobalConfig.sidebar.hoverHeight)
-
-        x: geom.x
-        y: geom.y
-        width: geom.width
-        height: geom.height
-
-        color: Qt.alpha(Colours.palette.m3secondary, 0.15)
-        border.color: Qt.alpha(Colours.palette.m3secondary, 0.4)
-        border.width: 2
-        radius: 8
-
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+            visible: GlobalConfig[name].showHoverIndicator && root.hoverable(name)
+            x: area.x
+            y: area.y
+            width: area.width
+            height: area.height
+            color: Qt.alpha(tint, 0.15)
+            border.color: Qt.alpha(tint, 0.4)
+            border.width: 2
+            radius: 8
+        }
     }
 
     // Last child, and above the instance-site `Panels`/`BarWrapper` (which are

@@ -177,9 +177,7 @@ PageBase {
             HoverArea {
                 nState: root.nState
                 panel: "launcher"
-                defaultEdge: "bottom"
-                defaultWidth: 600
-                defaultHeight: 20
+                hoverRow: false
             }
         }
     }

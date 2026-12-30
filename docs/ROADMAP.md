@@ -152,8 +152,8 @@ popups per monitor and custom actions. Unlocks the smaller fixes `8c92a8cf`
 `5eed782b`: select an area, draw on it, save or copy. Could replace part of the
 current grim/slurp/swappy set.
 
-**F3. Hover-to-open for every panel.** Dashboard, launcher and sidebar can choose
-their hover edge. The utilities panel, volume popup and session menu cannot.
+**F3. Hover-to-open for every panel. Done** with D11, step 1: all six have a place, a hover area and
+a switch for it in Settings.
 
 **F4. System services.** Show the state of sound, Bluetooth, network and the idle
 service, with a restart button for each.
@@ -264,7 +264,7 @@ means remembering the old value.
 retry when scanning fails.
 
 **D11. Movable panels.** Any card in any panel, any panel at any place along the edge, several behind
-one hover area. Includes F3 and C8. Planned in six steps, not started:
+one hover area. Includes F3 and C8. Planned in six steps, the first two are done (panels move, with settings for all, F3):
 `docs/superpowers/plans/2026-12-30-movable-panels.md`.
 
 **D2. Settings.** The layout is done, see `docs/superpowers/specs/2026-12-30-settings-layout-design.md`.

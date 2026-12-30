@@ -181,10 +181,10 @@ perl -0777 -ne 'exit(/StyledText \{\s*width: parent\.width\s*wrapMode: Text\.Wor
     || fail "the battery popout text overflows the popout (upstream 466aaaf5)"
 
 # ── 872554e6: a disabled sidebar does not drive the utilities panel ────────
-grep -qF 'shouldBeActive: sidebar.shouldBeActive || showUtils' "$UTIL_WRAPPER" \
+grep -qF 'shouldBeActive: (attached && sidebar.shouldBeActive) || showUtils' "$UTIL_WRAPPER" \
     && pass "utilities follow the sidebar's shouldBeActive" \
     || fail "utilities open for a disabled sidebar (upstream 872554e6)"
-grep -qF 'when: root.sidebar.shouldBeActive' "$UTIL_WRAPPER" \
+grep -qF 'when: root.attached && root.sidebar.shouldBeActive' "$UTIL_WRAPPER" \
     && pass "utilities attach to the sidebar only when it is shown" \
     || fail "utilities attach to a disabled sidebar (upstream 872554e6)"
 grep -qF 'if (panels.utilities.shouldBeActive && panels.utilities.implicitWidth > outerMargins)' "$SHELL_DIR/modules/launcher/WallpaperList.qml" \
