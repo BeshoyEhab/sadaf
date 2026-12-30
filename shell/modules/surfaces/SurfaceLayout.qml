@@ -90,6 +90,7 @@ Singleton {
     // focused screen answers `popover <name>` with no id.
     property var brokers: []
 
+    // Taken back only by who gave it, see LayoutEditor.registerSurface
     function registerBroker(surfaceId, broker): void {
         const next = [];
         for (var i = 0; i < brokers.length; i++) {
@@ -100,10 +101,10 @@ Singleton {
         brokers = next;
     }
 
-    function unregisterBroker(surfaceId): void {
+    function unregisterBroker(surfaceId, broker): void {
         const next = [];
         for (var i = 0; i < brokers.length; i++) {
-            if (brokers[i].id !== surfaceId)
+            if (brokers[i].id !== surfaceId || brokers[i].broker !== broker)
                 next.push(brokers[i]);
         }
         brokers = next;

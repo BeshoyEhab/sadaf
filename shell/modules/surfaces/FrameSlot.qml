@@ -72,12 +72,12 @@ Item {
 
     Component.onCompleted: {
         if (root.surface)
-            LayoutEditor.registerSurface("attached:" + root.surface.id, root.screen?.name ?? "", () => root.target());
+            LayoutEditor.registerSurface("attached:" + root.surface.id, root.screen?.name ?? "", () => root.target(), root);
     }
 
     Component.onDestruction: {
         if (root.surface)
-            LayoutEditor.unregisterSurface("attached:" + root.surface.id);
+            LayoutEditor.unregisterSurface("attached:" + root.surface.id, root);
     }
 
     visible: surface ? surface.enabled !== false : false

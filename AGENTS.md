@@ -228,6 +228,9 @@ Rules that keep it from flickering again:
 - `drawers/Exclusions.qml` keeps windows clear of the bar and border with one `EdgeZone` (plugin, `Internal/edgezone.cpp`) per edge. It speaks Wayland directly; do not go back to `PanelWindow`s, each costs about 15 MB.
 - The old and new shell share the surfaces during a live reload (`EdgeSurface::get`), otherwise all windows would jump.
 
+- `Drawers.qml` makes the bar's window again when `bar.positioningEdge` changes. The new one comes before the old one goes, so whatever registers itself by name must be removed only by its owner (`LayoutEditor.registerSurface`, `SurfaceLayout.registerBroker`).
+- A top or bottom bar still draws a column and shows one widget (B3 in the roadmap).
+
 ## Idle work
 
 - `Hypr.hasFullscreen(workspace)`, `isFullscreenOnMonitor` and `isFullscreenOn(screen)` are the only fullscreen checks; do not read `lastIpcObject.fullscreen` elsewhere.

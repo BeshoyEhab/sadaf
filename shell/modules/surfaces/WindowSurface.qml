@@ -118,7 +118,7 @@ FloatingWindow {
 
     Component.onDestruction: {
         if (win.surface) {
-            SurfaceLayout.unregisterBroker(win.surface.id);
+            SurfaceLayout.unregisterBroker(win.surface.id, broker);
             LayoutEditor.unregisterWindow(win.surface.id);
         }
     }

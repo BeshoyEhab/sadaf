@@ -81,6 +81,9 @@ QtObject {
                 Component {
                     BarClock {}
                 }
+                Component {
+                    BarApps {}
+                }
             }
         },
         Component {

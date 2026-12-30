@@ -36,7 +36,7 @@ want "$WIN" 'title: "caelestia-window:" + surface.id' "window title names the su
 want "$WIN" 'visible: surface.enabled !== false' "enabled drives visibility"
 want "$WIN" 'SurfaceLayout.show(surface.id, false)' "closing the window persists enabled=false"
 want "$WIN" 'SurfaceLayout.registerBroker(win.surface.id, broker)' "the window registers its broker"
-want "$WIN" 'SurfaceLayout.unregisterBroker(win.surface.id)' "the window unregisters its broker"
+want "$WIN" 'SurfaceLayout.unregisterBroker(win.surface.id, broker)' "the window unregisters its broker"
 want "$WIN" 'WidgetRowHost {' "the window hosts a row of widgets"
 want "$WIN" 'hostContext: win' "the window root is the widget host context"
 want "$WIN" 'ClipRect {' "the toplevel is clipped to a rounded shape"

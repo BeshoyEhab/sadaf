@@ -35,7 +35,7 @@ for (const w of ctx.registry()) {
 }
 assert(ctx.registry().every(w => w.wantsFocus === false), "no dock widget requests focus");
 assert(
-  ctx.registry().filter(w => w.ownsPopover).map(w => w.id).sort().join(",") === "activeWindow,power,statusIcons,tray,workspaces",
+  ctx.registry().filter(w => w.ownsPopover).map(w => w.id).sort().join(",") === "activeWindow,apps,power,statusIcons,tray,workspaces",
   "popover owners are exactly the widgets that raise a popout today",
 );
 
@@ -85,7 +85,7 @@ for (const w of ctx.registry())
 assert(/default:\s*return null/.test(catalog), "catalog returns null for unknown types");
 for (const f of ["Spacer", "Separator", "Group"])
   assert(fs.existsSync(__dirname + `/../shell/modules/widgets/helpers/${f}.qml`), `${f} helper exists`);
-for (const f of ["DockLogo", "DockWorkspaces", "DockActiveWindow", "DockTray", "DockClock", "DockStatusIcons", "DockPower"])
+for (const f of ["DockLogo", "DockWorkspaces", "DockActiveWindow", "DockTray", "DockClock", "DockStatusIcons", "DockPower", "DockApps"])
   assert(fs.existsSync(__dirname + `/../shell/modules/widgets/builtin/${f}.qml`), `${f} adapter exists`);
 
 // The switch must return a distinct, declared component per id, not just name it.

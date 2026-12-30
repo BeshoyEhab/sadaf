@@ -155,6 +155,13 @@ Item {
         }
 
         Popout {
+            name: "app"
+            sourceComponent: AppWindows {
+                popouts: root.popouts
+            }
+        }
+
+        Popout {
             name: "kblayout"
             sourceComponent: KbLayout {}
         }

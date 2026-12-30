@@ -111,6 +111,15 @@ Item {
                 popouts.closeSoon();
                 tray.expanded = true;
             }
+        } else if (id === "apps" && Config.bar.popouts.apps) {
+            const p = mapToItem(ch.widgetItem, 0, pos);
+            const icon = ch.widgetItem?.iconAt(ch.widgetItem.width / 2, p.y);
+            if (icon) {
+                ch.widgetItem.showDetails(icon);
+            } else {
+                popovers.cancelPending();
+                popouts.closeSoon();
+            }
         } else if (id === "activeWindow" && Config.bar.popouts.activeWindow && Config.bar.activeWindow.showOnHover) {
             popovers.request(id.toLowerCase(), ch.widgetItem, root);
         } else {

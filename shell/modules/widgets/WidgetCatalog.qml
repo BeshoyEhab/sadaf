@@ -33,6 +33,8 @@ Singleton {
             return statusIconsComp;
         case "power":
             return powerComp;
+        case "apps":
+            return appsComp;
         case "spacer":
             return spacerComp;
         case "separator":
@@ -84,6 +86,12 @@ Singleton {
         id: powerComp
 
         DockPower {}
+    }
+
+    Component {
+        id: appsComp
+
+        DockApps {}
     }
 
     Component {

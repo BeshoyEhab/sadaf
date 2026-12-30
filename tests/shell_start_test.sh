@@ -245,6 +245,9 @@ add(root + "/services/Notifs.qml", """
     IpcHandler {
         target: "testBar"
         function edge(edge: int): void { GlobalConfig.bar.positioningEdge = edge; }
+        function pin(id: string): void { OpenApps.togglePin(id); }
+        function apps(): string { return OpenApps.list.map(a => OpenApps.nameOf(a) + (a.pinned ? "*" : "") + a.windows.length).join(", "); }
+        function selected(): string { return OpenApps.selected; }
     }
     IpcHandler {
         target: "testNotifs"
@@ -337,6 +340,30 @@ for d in "${drawers[@]}"; do
     picture "panel $d"
     ipc drawers toggle "$d" >/dev/null; sleep 0.2; check "panel: $d"
 done
+
+# Open and pinned apps: only there when someone adds them
+printf '[Desktop Entry]\nType=Application\nName=Terminal\nExec=true\nIcon=utilities-terminal\nStartupWMClass=kitty\n' > "$XDG_DATA_HOME/applications/kitty.desktop"
+printf '[Desktop Entry]\nType=Application\nName=Pinned one\nExec=true\nIcon=folder\n' > "$XDG_DATA_HOME/applications/pinned.desktop"
+hyprctl test open 2 >/dev/null
+ipc testBar pin pinned >/dev/null; ipc testBar pin gone >/dev/null
+apps_are() { said="$(ipc testBar apps)"; [[ "$said" == "$1" ]]; }
+wait_for apps_are "Pinned one*0, Terminal2" || { echo "  FAIL apps in the bar: $said"; FAIL=1; }
+ipc layout add apps shell end 0 >/dev/null; ipc layout edit on >/dev/null; sleep 0.8
+at="$(ipc layout targets | python3 -c '
+import json, sys
+found = [i for t in json.load(sys.stdin) for i in t["items"] if i["type"] == "apps"]
+print(*(round(v) for v in (found[0]["x"] + found[0]["w"] / 2, found[0]["y"] + found[0]["h"] * 3 / 4)) if found else "")')"
+ipc layout edit off >/dev/null; sleep 0.5
+if [[ -n "$at" ]]; then
+    echo "$at" >&7; sleep 1; picture "apps in the bar"
+    [[ "$(ipc testBar selected)" == kitty ]] || { echo "  FAIL no details of an app under the mouse at $at"; FAIL=1; }
+    echo "600 360" >&7; sleep 0.5
+else
+    echo "  FAIL the apps are not in the bar"; FAIL=1
+fi
+hyprctl test close 2 >/dev/null
+wait_for apps_are "Pinned one*0, Terminal1" || { echo "  FAIL a closed window stays among the apps: $said"; FAIL=1; }
+check "apps in the bar"
 
 while read -r p; do
     ipc layout popover "$p" >/dev/null; sleep 0.3; picture "popout $p"; check "popout: $p"

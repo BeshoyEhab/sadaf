@@ -121,7 +121,7 @@ Item {
 
     Component.onDestruction: {
         if (root.screen)
-            SurfaceLayout.unregisterBroker("shell:" + root.screen.name);
+            SurfaceLayout.unregisterBroker("shell:" + root.screen.name, popoutState);
     }
 
     HyprlandFocusGrab {

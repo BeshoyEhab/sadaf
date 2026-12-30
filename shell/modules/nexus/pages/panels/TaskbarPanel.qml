@@ -72,7 +72,7 @@ PageBase {
             first: true
             last: true
             label: qsTr("Screen edge")
-            subtext: qsTr("Takes effect after restarting the shell")
+            subtext: qsTr("Top and bottom are not finished: only one widget fits there")
             menuItems: root.edgeItems
             active: root.edgeItems[GlobalConfig.bar.positioningEdge] ?? root.edgeItems[0]
             onSelected: item => GlobalConfig.bar.positioningEdge = root.edgeItems.indexOf(item)
@@ -109,6 +109,13 @@ PageBase {
             label: qsTr("Clock")
             status: qsTr("Date, icon, background")
             onClicked: root.nState.openSubPage(4)
+        }
+
+        NavRow {
+            icon: "apps"
+            label: qsTr("Open and pinned apps")
+            status: qsTr("Pins and their order")
+            onClicked: root.nState.openSubPage(5)
         }
 
         LinkRow {

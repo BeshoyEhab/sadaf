@@ -30,6 +30,7 @@ class BarPopouts : public ConfigObject {
     CONFIG_PROPERTY(bool, activeWindow, true)
     CONFIG_PROPERTY(bool, tray, true)
     CONFIG_PROPERTY(bool, statusIcons, true)
+    CONFIG_PROPERTY(bool, apps, true)
 
 public:
     explicit BarPopouts(QObject* parent = nullptr)
@@ -134,6 +135,18 @@ public:
         : ConfigObject(parent) {}
 };
 
+class BarApps : public ConfigObject {
+    Q_OBJECT
+    QML_ANONYMOUS
+
+    CONFIG_GLOBAL_PROPERTY(QStringList, pinned) // Ids of desktop files, in order
+    CONFIG_PROPERTY(int, maxShown, 8)
+
+public:
+    explicit BarApps(QObject* parent = nullptr)
+        : ConfigObject(parent) {}
+};
+
 class BarConfig : public ConfigObject {
     Q_OBJECT
     QML_ANONYMOUS
@@ -148,6 +161,7 @@ class BarConfig : public ConfigObject {
     CONFIG_SUBOBJECT(BarTray, tray)
     CONFIG_SUBOBJECT(BarStatus, status)
     CONFIG_SUBOBJECT(BarClock, clock)
+    CONFIG_SUBOBJECT(BarApps, apps)
     CONFIG_GLOBAL_PROPERTY(int, positioningEdge, 0)
     CONFIG_PROPERTY(QVariantList, entries,
         {
@@ -172,7 +186,8 @@ public:
         , m_activeWindow(new BarActiveWindow(this))
         , m_tray(new BarTray(this))
         , m_status(new BarStatus(this))
-        , m_clock(new BarClock(this)) {}
+        , m_clock(new BarClock(this))
+        , m_apps(new BarApps(this)) {}
 };
 
 } // namespace caelestia::config

@@ -428,7 +428,7 @@ QtObject {
             subs: [],
             title: "",
             label: qsTranslate("TaskbarPanel", "Screen edge"),
-            sub: qsTranslate("TaskbarPanel", "Takes effect after restarting the shell")
+            sub: qsTranslate("TaskbarPanel", "Top and bottom are not finished: only one widget fits there")
         },
         {
             page: 3,
@@ -457,6 +457,13 @@ QtObject {
             title: "",
             label: qsTranslate("TaskbarPanel", "Clock"),
             sub: qsTranslate("TaskbarPanel", "Date, icon, background")
+        },
+        {
+            page: 3,
+            subs: [],
+            title: "",
+            label: qsTranslate("TaskbarPanel", "Open and pinned apps"),
+            sub: qsTranslate("TaskbarPanel", "Pins and their order")
         },
         {
             page: 3,
@@ -576,6 +583,27 @@ QtObject {
             title: qsTranslate("BarClock", "Clock"),
             label: qsTranslate("BarClock", "Coloured background"),
             sub: ""
+        },
+        {
+            page: 3,
+            subs: [5],
+            title: qsTranslate("BarApps", "Open and pinned apps"),
+            label: qsTranslate("BarApps", "Add to the taskbar"),
+            sub: qsTranslate("BarApps", "Drag \"Open apps\" to where you want it")
+        },
+        {
+            page: 3,
+            subs: [5],
+            title: qsTranslate("BarApps", "Open and pinned apps"),
+            label: qsTranslate("BarApps", "Most icons"),
+            sub: qsTranslate("BarApps", "Pinned apps come first, a number tells how many are left out")
+        },
+        {
+            page: 3,
+            subs: [5],
+            title: qsTranslate("BarApps", "Open and pinned apps"),
+            label: qsTranslate("BarApps", "Details on hover"),
+            sub: qsTranslate("BarApps", "Windows and pin; a right click always shows them")
         },
         {
             page: 4,

@@ -128,14 +128,14 @@ StyledWindow {
     Component.onCompleted: {
         if (panel.surface) {
             SurfaceLayout.registerBroker(panel.surface.id, broker);
-            LayoutEditor.registerSurface("panel:" + panel.surface.id, panel.screen?.name ?? "", () => panel.target());
+            LayoutEditor.registerSurface("panel:" + panel.surface.id, panel.screen?.name ?? "", () => panel.target(), panel);
         }
     }
 
     Component.onDestruction: {
         if (panel.surface) {
-            SurfaceLayout.unregisterBroker(panel.surface.id);
-            LayoutEditor.unregisterSurface("panel:" + panel.surface.id);
+            SurfaceLayout.unregisterBroker(panel.surface.id, broker);
+            LayoutEditor.unregisterSurface("panel:" + panel.surface.id, panel);
         }
     }
 

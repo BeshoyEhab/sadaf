@@ -103,6 +103,19 @@ PageBase {
             }
         }
 
+        SectionHeader {
+            text: qsTr("Taskbar")
+        }
+
+        ToggleRow {
+            first: true
+            last: true
+            text: qsTr("Pinned")
+            subtext: qsTr("Always among the open apps in the taskbar")
+            checked: GlobalConfig.bar.apps.pinned.includes(root.app?.id)
+            onToggled: OpenApps.togglePin(root.app.id)
+        }
+
         // Details
         SectionHeader {
             text: qsTr("Details")

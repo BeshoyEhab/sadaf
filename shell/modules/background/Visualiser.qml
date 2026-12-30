@@ -73,8 +73,8 @@ Item {
                     anchors.margins: Config.border.thickness
                     // A full bar fills the item, on whole pixels.
                     height: Math.round((parent.height - edgeMargin - Config.border.thickness) * 0.4)
-                    anchors.leftMargin: GlobalConfig.bar.positioningEdge === 0 ? Visibilities.bars.get(root.screen).exclusiveZone + Tokens.spacing.small * Config.background.visualiser.spacing : Tokens.spacing.small * Config.background.visualiser.spacing
-                    readonly property real edgeMargin: GlobalConfig.bar.positioningEdge === 2 ? Visibilities.bars.get(root.screen).exclusiveZone + Tokens.spacing.small * Config.background.visualiser.spacing : Tokens.spacing.small * Config.background.visualiser.spacing
+                    anchors.leftMargin: GlobalConfig.bar.positioningEdge === 0 ? (Visibilities.bars.get(root.screen)?.exclusiveZone ?? 0) + Tokens.spacing.small * Config.background.visualiser.spacing : Tokens.spacing.small * Config.background.visualiser.spacing
+                    readonly property real edgeMargin: GlobalConfig.bar.positioningEdge === 2 ? (Visibilities.bars.get(root.screen)?.exclusiveZone ?? 0) + Tokens.spacing.small * Config.background.visualiser.spacing : Tokens.spacing.small * Config.background.visualiser.spacing
 
                     values: Audio.cava.values
                     primaryColor: Qt.alpha(Colours.palette.m3primary, 0.7)

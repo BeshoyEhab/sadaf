@@ -129,6 +129,22 @@ var WIDGETS = [
         minSize: { width: 0, height: 0 }
     },
     {
+        id: "apps",
+        settings: "barApps", // See NexusState.locate
+        name: "Open apps",
+        description: "Pinned and open apps",
+        icon: "apps",
+        category: "widget",
+        role: null,
+        singleton: true,
+        defaultOptions: {},
+        allowHelpers: false,
+        compositeOf: [],
+        wantsFocus: false,
+        ownsPopover: true,
+        minSize: { width: 0, height: 0 }
+    },
+    {
         id: "spacer",
         name: "Spacer",
         description: "Empty space between widgets",

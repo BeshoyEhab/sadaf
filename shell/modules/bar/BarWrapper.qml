@@ -48,7 +48,7 @@ Item {
     function unregisterRegions(): void {
         const name = root.screen.name;
         for (const region of ["start", "center", "end"])
-            LayoutEditor.unregisterSurface("shell:" + name + ":" + region);
+            LayoutEditor.unregisterSurface("shell:" + name + ":" + region, root);
     }
 
     Component.onDestruction: root.unregisterRegions()
@@ -128,7 +128,7 @@ Item {
             for (const region of ["start", "center", "end"]) {
                 const host = hosts[region];
                 if (host)
-                    LayoutEditor.registerSurface("shell:" + name + ":" + region, name, () => LayoutEditor.regionTarget(name, region, host));
+                    LayoutEditor.registerSurface("shell:" + name + ":" + region, name, () => LayoutEditor.regionTarget(name, region, host), root);
             }
         }
 

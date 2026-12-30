@@ -20,6 +20,14 @@ Searcher {
             return;
 
         root.remember(resolved.id);
+        root.start(resolved);
+    }
+
+    // Without a search before it
+    function start(resolved: DesktopEntry): void {
+        if (!resolved)
+            return;
+
         appDb.incrementFrequency(resolved.id);
 
         if (resolved.runInTerminal)

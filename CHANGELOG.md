@@ -14,6 +14,9 @@ started from Caelestia Shell 2.0.3.
 ## [Unreleased]
 
 ### Added
+- **Open and pinned apps in the taskbar:** add "Open apps" with Super+Shift+E. A click opens an app
+  or goes through its windows, a middle click opens one more, and resting the mouse on it shows
+  its windows and the pin. More in Settings → Taskbar.
 - **Screen readers** can now read the panels and settings, and press their buttons.
 - **Text size:** five sizes for the bar, the panels and Settings. In Settings → Text & contrast.
 - **High contrast:** stronger text and borders on plain black or white, without transparency. Also
@@ -89,6 +92,7 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- Moving the taskbar to another edge works at once, without restarting the shell.
 - With the bar on the right, top or bottom, windows no longer slide under the border on the left.
 - The cards of the utilities panel no longer slide around while it opens, which was easy to see
   after changing their order.

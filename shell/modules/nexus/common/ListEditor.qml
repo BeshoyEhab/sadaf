@@ -17,6 +17,7 @@ ListView {
     property bool first
     property bool last
     property bool removable: true
+    property bool switchable: true
 
     signal itemMoved(from: int, to: int)
     signal itemRemoved(index: int)
@@ -181,6 +182,8 @@ ListView {
         }
 
         function flip(): void {
+            if (!root.switchable)
+                return;
             const at = DelegateModel.itemsIndex;
             root.keepOn(at);
             root.itemToggled(at, !enabledSwitch.checked);
@@ -202,10 +205,10 @@ ListView {
             next.forceActiveFocus(forward ? Qt.TabFocusReason : Qt.BacktabFocusReason);
         }
 
-        Accessible.role: Accessible.CheckBox
+        Accessible.role: root?.switchable ? Accessible.CheckBox : Accessible.ListItem
         Accessible.name: qsTr("%1, %2 of %3").arg(label.text).arg(DelegateModel.itemsIndex + 1).arg(root?.count ?? 0)
         Accessible.description: qsTr("Alt with the up or down arrow moves it")
-        Accessible.checkable: true
+        Accessible.checkable: root?.switchable ?? false
         Accessible.checked: enabledSwitch.checked
         Accessible.onToggleAction: flip()
         Accessible.onPressAction: flip()
@@ -468,6 +471,7 @@ ListView {
 
                     Accessible.name: label.text
 
+                    visible: root.switchable
                     checked: root.toggledFor(item.modelData)
                     font: Tokens.font.icon.medium
                     activeFocusOnTab: false // The row does the same

@@ -14,48 +14,46 @@ U1 has a date: 2027-01-11.
 
 | ID | What | Value | Size |
 |---|---|---|---|
-| **A4** | Look at the page of a connected Bluetooth device | Low | S |
 | **U1** | Keep up with upstream every 14 days | High | S each time |
-| **B1** | Open and pinned apps in the bar | High | L |
-| **I1** | Show when an app uses the microphone, camera or screen | High | M |
-| **H1** | Welcome on the first start | High | M |
-| **D2** | Move the taskbar to another edge without a restart | Medium | M |
-| **D1** | Settings pages: retry buttons, loading and empty states | Medium | S |
-| **D3** | Screenshots in the README | High for visitors | S |
+| **B3** | Taskbar at the top or bottom: all widgets, side by side | High | L |
 | **C3** | License file at the top of the repo | Medium | S |
-| **F2** | New region picker with drawing tools | High | L |
-| **F10** | Translate text from the screen | High | M |
-| **W1** | Wi-Fi: hotspot, and share a network with a QR code | Medium | M |
-| **W3** | Wi-Fi: mark a network as limited data; airplane mode | Medium | S |
-| **T1** | Dark or light: quick toggle and by time of day | Medium | S |
-| **A1** | Less motion | Medium | S |
-| **A5** | Buttons at least 24 pixels large | Medium | S |
+| **D11** | Panels and cards that go anywhere, with shared hover areas | High | L |
+| **I1** | Show when an app uses the microphone, camera or screen | High | M |
 | **F5** | Save, restore and share settings and looks | Medium | M |
-| **E1** | Settings: put a single setting back to its default | Medium | M |
+| **H1** | Welcome on the first start | High | M |
+| **D3** | Screenshots in the README | High for visitors | S |
+| **D1** | Settings pages: retry buttons, loading and empty states | Medium | S |
 | **B2** | Right-click menu on every part of the bar | Medium | M |
+| **E1** | Settings: put a single setting back to its default | Medium | M |
+| **T1** | Dark or light: quick toggle and by time of day | Medium | S |
+| **W3** | Wi-Fi: mark a network as limited data; airplane mode | Medium | S |
+| **W1** | Wi-Fi: hotspot, and share a network with a QR code | Medium | M |
+| **A5** | Buttons at least 24 pixels large | Medium | S |
+| **A1** | Less motion | Medium | S |
 | **N1** | Answer a message from its notification | Medium | M |
-| **F3** | Hover-to-open for every panel | Medium | M |
 | **F4** | State and restart button for system services | Medium | M |
 | **P4** | Performance check that catches slowdowns | Medium | M |
-| **C8** | One way to add a card to a panel | Medium | M |
+| **F2** | New region picker with drawing tools | High | L |
+| **F10** | Translate text from the screen | High | M |
 | **K1** | Change keyboard shortcuts in Settings | Medium | L |
-| **F12** | Task manager in the dashboard | Medium | M |
+| **S5** | Warnings when a settings page closes | Low | S |
+| **S3** | Make shell-script warnings fail the tests | Low | S |
+| **C2** | Remove leftovers from the repo | Low | S |
 | **F14** | Calendar events in the dashboard | Medium | M |
+| **F12** | Task manager in the dashboard | Medium | M |
+| **R5** | Uninstall command | Medium | M |
 | **F16** | Dim windows that are suddenly bright | Medium | M |
 | **P2** | Video thumbnails without starting a player | Medium | M |
-| **R5** | Uninstall command | Medium | M |
 | **U4** | Smaller upstream features | Medium | S to M each |
-| **U2** | C++ colour scheme and notification modules | Medium | L |
 | **F7** | Translations | Medium | L |
+| **U2** | C++ colour scheme and notification modules | Medium | L |
 | **F17** | Phone link | Medium | L |
-| **S3** | Make shell-script warnings fail the tests | Low | S |
-| **S5** | Warnings when a settings page closes | Low | S |
-| **C2** | Remove leftovers from the repo | Low | S |
-| **C1** | Split the two biggest files | Low | L |
 | **C5** | One meaning per component name, one list of settings pages | Low | M |
+| **C1** | Split the two biggest files | Low | L |
 | **C7** | Shared click areas | Low | M |
 | **C4** | Smaller download | Low | S |
 | **F6** | Per-plugin settings | Low | L |
+| **A4** | Look at the page of a connected Bluetooth device | Low | S |
 
 ## Updates and releases
 
@@ -224,9 +222,13 @@ Large: pairing, permissions and a page of its own.
 
 From other desktops' release notes and design guides; missing here when checked in the code.
 
-**B1. Open and pinned apps in the bar.** The bar shows workspaces and the active window, but
-not which apps are open. As a widget for the arrange mode, so nobody gets it unasked.
-*KDE* and *Noctalia* have pinned apps that can be dragged.
+**B1. Open and pinned apps in the bar. Done.** The widget "Open apps" in the arrange mode
+(`OpenApps.qml`, `AppGroups.js`). Not made: dragging icons in the bar; the order is set in Settings.
+
+**B3. Taskbar at the top or bottom.** Settings offers it, but `Bar.qml` only draws a column, so one
+widget is visible. Needs `WidgetRowHost` for the regions, popouts that open below or above, scrolling
+and hovering along the other axis, and sideways forms of clock, workspaces, tray and window title.
+Do it before step 2 of D11, which relies on every edge.
 
 **B2. Right-click menus in the bar.** Only tray icons and workspaces answer a right click.
 A small menu ("Settings for this", "Hide") on each part. *Noctalia* has this.
@@ -261,8 +263,12 @@ means remembering the old value.
 **D1. Retry, loading and empty states.** Network has a retry; Bluetooth has no
 retry when scanning fails.
 
+**D11. Movable panels.** Any card in any panel, any panel at any place along the edge, several behind
+one hover area. Includes F3 and C8. Planned in six steps, not started:
+`docs/superpowers/plans/2026-12-30-movable-panels.md`.
+
 **D2. Settings.** The layout is done, see `docs/superpowers/specs/2026-12-30-settings-layout-design.md`.
-Left: changing the taskbar's edge without a restart.
+The taskbar's edge changes without a restart: `Drawers.qml` makes the window again.
 
 **D6. Dashboard. Done.** The rings have names and numbers (`dash/Resources.qml`), and the
 uptime uses short units (`SysInfo.uptimeShort`).

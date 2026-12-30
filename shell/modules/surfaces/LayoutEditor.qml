@@ -234,22 +234,24 @@ Singleton {
     }
 
     // ── Provider registry ────────────────────────────────────────────────────
-    function registerSurface(key: string, screenName: string, provider: var): void {
+    // With an owner, only that one can take its entry back: when the bar is made again,
+    // the old one goes after the new one has come.
+    function registerSurface(key: string, screenName: string, provider: var, owner: var): void {
         const next = [];
         for (var i = 0; i < root.surfaceProviders.length; i++) {
             if (root.surfaceProviders[i].key !== key)
                 next.push(root.surfaceProviders[i]);
         }
-        next.push({ key: key, screenName: screenName, provider: provider });
+        next.push({ key: key, screenName: screenName, provider: provider, owner: owner });
         root.surfaceProviders = next;
         if (root.active)
             root.refreshTargets();
     }
 
-    function unregisterSurface(key: string): void {
+    function unregisterSurface(key: string, owner: var): void {
         const next = [];
         for (var i = 0; i < root.surfaceProviders.length; i++) {
-            if (root.surfaceProviders[i].key !== key)
+            if (root.surfaceProviders[i].key !== key || root.surfaceProviders[i].owner !== owner)
                 next.push(root.surfaceProviders[i]);
         }
         root.surfaceProviders = next;

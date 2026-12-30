@@ -51,7 +51,8 @@ QtObject {
                 barWindow: ["taskbar", 1],
                 barTray: ["taskbar", 2],
                 barIcons: ["taskbar", 3],
-                barClock: ["taskbar", 4]
+                barClock: ["taskbar", 4],
+                barApps: ["taskbar", 5]
             })[place] ?? [place, 0];
         return {
             page: Math.max(0, PageRegistry.pages.findIndex(p => p.id === id)),

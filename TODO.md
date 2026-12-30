@@ -5,65 +5,63 @@ The most important tasks come first.
 Tick a box when the change is merged, and add new ideas to both files.
 The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-06.md).
 
-## 1. First
-- [ ] **A4** Look at the page of a connected Bluetooth device (the rest is done)
+## 1. First: has a date, is broken, or you asked for it
 - [ ] **U1** Next upstream sync plan, **due by 2027-01-11**
-
-## 2. Next: what you notice most
-- [ ] **B1** Open and pinned apps in the bar
-- [ ] **I1** Show when an app uses the microphone, camera or screen
-- [ ] **H1** Welcome on the first start
-- [ ] **D2** Moving the taskbar to another edge needs a restart
-- [ ] **D1** Bluetooth: retry when scanning fails; loading and empty states elsewhere
-- [ ] **D3** Screenshots in the README
+- [ ] **B3** Taskbar at the top or bottom shows only one widget
 - [ ] **C3** License file at the top of the repo
-- [ ] **F2** Region picker with drawing tools
-- [ ] **F10** Translate text from the screen
-
-## 3. Then: useful, mostly small
-- [ ] **W1** Wi-Fi: hotspot, and share a network with a QR code
-- [ ] **W3** Wi-Fi: mark a network as limited data; airplane mode
-- [ ] **T1** Dark or light: quick toggle and by time of day
-- [ ] **A1** Less motion
-- [ ] **A5** Buttons at least 24 pixels large
+- [ ] **D11** Panels and cards that go anywhere and share hover areas ([plan](docs/superpowers/plans/2026-12-30-movable-panels.md), waiting for approval; includes F3 and C8)
+- [ ] **I1** Show when an app uses the microphone, camera or screen
 - [ ] **F5** Save, restore and share settings and looks
-- [ ] **E1** Settings: put a single setting back to its default
+
+## 2. Next: noticed every day, or quick
+- [ ] **H1** Welcome on the first start
+- [ ] **D3** Screenshots in the README
+- [ ] **D1** Bluetooth: retry when scanning fails; loading and empty states elsewhere
 - [ ] **B2** Right-click menu on every part of the bar
+- [ ] **E1** Settings: put a single setting back to its default
+- [ ] **T1** Dark or light: quick toggle and by time of day
+- [ ] **W3** Wi-Fi: mark a network as limited data; airplane mode
+- [ ] **W1** Wi-Fi: hotspot, and share a network with a QR code
+- [ ] **A5** Buttons at least 24 pixels large
+- [ ] **A1** Less motion
 - [ ] **N1** Answer a message from its notification
-- [ ] **F3** Hover-to-open for utilities, volume popup and session menu
 - [ ] **F4** State and restart button for sound, Bluetooth and network
 - [ ] **P4** `tests/perf.sh` to catch slowdowns
-- [ ] **C8** One way to add a card to a panel
 
-## 4. Later: bigger or less urgent
+## 3. Later: bigger or for fewer people
+- [ ] **F2** Region picker with drawing tools
+- [ ] **F10** Translate text from the screen
 - [ ] **K1** Change keyboard shortcuts in Settings
-- [ ] **F12** Task manager in the dashboard
+- [ ] **S5** Warnings when a settings page closes ("Binding loop")
+- [ ] **S3** Fix `shellcheck` warnings and make them blocking
+- [ ] **C2** Remove leftover notes and old branches
 - [ ] **F14** Calendar events in the dashboard
+- [ ] **F12** Task manager in the dashboard
+- [ ] **R5** `./install.sh --uninstall`
 - [ ] **F16** Dim windows that are suddenly bright
 - [ ] **P2** Video thumbnails without starting a player
-- [ ] **R5** `./install.sh --uninstall`
 - [ ] **U4** Smaller features
   - [ ] Setting to turn the lock off completely
   - [ ] Rounded screen corners
   - [ ] Settings page for the volume/brightness popup
   - [ ] Better file picker
   - [ ] Video profile pictures
-- [ ] **U2** Plan the C++ colour scheme and notification modules
 - [ ] **F7** Translations
+- [ ] **U2** Plan the C++ colour scheme and notification modules
 - [ ] **F17** Phone link
 
-## 5. Upkeep, when working nearby
-- [ ] **S3** Fix `shellcheck` warnings and make them blocking
-- [ ] **S5** Warnings when a settings page closes ("Binding loop")
-- [ ] **C2** Remove leftover notes and old branches
-- [ ] **C1** Split `install.sh` and `Nmcli.qml`
+## 4. Upkeep, when working nearby
 - [ ] **C5** One meaning per component name, one list of settings pages
+- [ ] **C1** Split `install.sh` and `Nmcli.qml`
 - [ ] **C7** Shared click areas instead of 38 separate ones
 - [ ] **C4** Smaller download
 - [ ] **F6** Per-plugin settings
 
 ## Try by hand
 Built, but never confirmed on a real desktop:
+- [ ] **A4** The page of a connected Bluetooth device
+- [ ] Taskbar: move it to another edge; space for windows on every edge, also fullscreen and after a screen was off
+- [ ] Open apps in the taskbar: add, pin, go through windows, middle click
 - [ ] Launcher calculator: `2+3*4`, `100/3`, `2^8`
 - [ ] Launcher search: "D" and "Di" put Discord above Ferdium; typos still match
 - [ ] Discord screen sharing
@@ -80,6 +78,8 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Settings → Keyboard shortcuts
 
 ## Done recently
+- [x] **B1** Open and pinned apps in the bar
+- [x] **D2** Moving the taskbar to another edge without a restart
 - [x] **P7** Screen edges reserved without drawn windows: about 50 MB less
 - [x] **P5** Where the remaining memory goes: measured part by part
 - [x] **S6** The stop when a screen is switched while locked: only on Sway, which only the test uses
