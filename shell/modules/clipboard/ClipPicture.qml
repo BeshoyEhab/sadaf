@@ -14,12 +14,6 @@ Image {
     horizontalAlignment: Image.AlignLeft
     sourceSize.height: 320
 
-    onEntryChanged: {
-        source = "";
-        fetch.running = false;
-        fetch.running = true;
-    }
-
     Process {
         id: fetch
 

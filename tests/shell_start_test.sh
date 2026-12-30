@@ -710,6 +710,26 @@ if command -v cliphist >/dev/null && [[ -x /usr/bin/wl-copy ]]; then
     ipc clipboard open >/dev/null
     wait_for clip_is 3 || { echo "  FAIL three copies, but the clipboard history says: $said"; FAIL=1; }
     sleep 1; picture "clipboard"
+    # Pinning moves entries: what a row shows must move with its entry
+    pinned() { # $1=how many $2=when $3=points of the picture at least
+        local on; on="$(timeout 40 python3 "$DIR/tests/shell_start/screen_reader.py" on)"; picture "clipboard $2"
+        [[ "$(grep -c "^Unpin" <<<"$on")" == "$1" && "$on" != *"Pin:"* ]] || { echo "  FAIL clipboard, $2: not $1 pinned, but:" $on; FAIL=1; }
+        grim -t ppm - | python3 -c '
+import sys
+d = sys.stdin.buffer.read().split(b"\n", 3)[3]
+sys.exit(sum(abs(d[i] - 240) < 25 and abs(d[i + 1] - 120) < 25 and abs(d[i + 2] - 148) < 25 for i in range(0, len(d) - 2, 3)) < int(sys.argv[1]))' "${3:-500}" ||
+            { echo "  FAIL clipboard, $2: the copied picture is not to be seen"; FAIL=1; }
+    }
+    pin="Pin: stays at the top (Ctrl+P)"
+    pinned 0 "nothing pinned"
+    reader press "$pin" 1 >/dev/null; sleep 1; pinned 1 "picture pinned"
+    reader press "$pin" 2 >/dev/null; sleep 1; pinned 2 "second one pinned"
+    reader press "Show everything (F7)" 1 >/dev/null; sleep 0.8; reader says "17 characters" >/dev/null || { echo "  FAIL clipboard: a pinned text does not open up"; FAIL=1; }
+    reader press "Show less (F7)" 1 >/dev/null; sleep 0.4
+    reader press "Show everything (F7)" 2 >/dev/null; sleep 1; pinned 2 "picture opened up" 8000
+    reader press "Show less (F7)" 1 >/dev/null; sleep 0.4
+    reader press "Unpin (Ctrl+P)" 2 >/dev/null; sleep 1; pinned 1 "second one unpinned"
+    reader press "Unpin (Ctrl+P)" 1 >/dev/null; sleep 1; pinned 0 "all unpinned"
     reader press "Show everything (F7)" >/dev/null; sleep 0.8; picture "clipboard opened up"
     reader press "New entry (Ctrl+N)" >/dev/null; sleep 0.8; picture "clipboard new entry"
     reader press "Cancel" >/dev/null; sleep 0.4

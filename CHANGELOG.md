@@ -126,6 +126,8 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- **Clipboard:** pasting into a terminal could start what is bound to Ctrl+Shift+Escape, such as btop. Pinning made other entries
+  look pinned or unpinned, and pictures could vanish from the list.
 - A touchpad no longer jumps through the volume in the sound popout: small movements are added up.
 - **Popouts of the taskbar** could close as soon as the mouse left the icon, after an update while the shell was running. Now you can
   always move into them.

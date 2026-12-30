@@ -325,6 +325,8 @@ Rules that keep it from flickering again:
   runs it and `wl-paste --watch`; `modules/clipboard` is the window, title `Clipboard` in `rules.lua`.
 - Never store what is marked secret (`CLIPBOARD_STATE`, `passwordManagerHint`), and never paste unless the window it was opened from
   has the focus again. Terminals get Ctrl+Shift+V, recognised by the program's name.
+  Keys go out with Hyprland's `send_shortcut` and `code:55`, never `wtype`: on its keyboard V is where Escape is, which triggers shortcuts.
+- The list is a `ScriptModel` of ids, so what a row remembers moves with its entry. Not a number: rows would keep the state of others.
 - Entries are untrusted text: `Text.PlainText` only.
 - `Clipboard.look` keeps the size and whether entries open up (`clipboard-window.json`). While an entry is changed, the window
   stays open when another one is used.

@@ -63,6 +63,14 @@ copy() {
     [[ "$type" == image/* ]] && kind=picture || kind=text
 }
 
+# Presses V with the given keys in one window. By Hyprland and not wtype: that brings a keyboard of its
+# own on which V is where Escape is, so Ctrl+Shift+V started what Ctrl+Shift+Escape is bound to.
+# 55 is the place of the V key, whatever the layout.
+press() {
+    [[ "$(hyprctl dispatch "hl.dsp.send_shortcut({ mods = \"$1\", key = \"code:55\", window = \"address:$2\" })")" == ok ]] ||
+        hyprctl dispatch sendshortcut "$1, code:55, address:$2" >/dev/null # Hyprland without Lua
+}
+
 case "${1:-}" in
     keep)
         cat > /dev/null
@@ -98,7 +106,12 @@ case "${1:-}" in
     picture)
         mkdir -p "$shown"
         file="$shown/$(basename -- "${2#pin:}")"
-        [[ -s "$file" ]] || content "$2" > "$file"
+        if [[ ! -s "$file" ]]; then
+            # Whole or not at all: another call may look for it in the meantime
+            new=$(mktemp "$shown/.new.XXXXXX")
+            trap 'rm -f "$new"' EXIT
+            content "$2" > "$new" && [[ -s "$new" ]] && mv -- "$new" "$file" || exit 1
+        fi
         printf '%s\n' "$file"
         ;;
     text) content "$2" ;;
@@ -138,8 +151,8 @@ case "${1:-}" in
         sleep 0.05
         case "$kind:$program" in
             text:kitty | text:foot* | text:alacritty | text:ghostty | text:wezterm* | text:konsole | text:gnome-terminal* | text:kgx | text:ptyxis* | text:xfce4-terminal)
-                wtype -M ctrl -M shift v -m shift -m ctrl ;;
-            *) wtype -M ctrl v -m ctrl ;;
+                press "CTRL SHIFT" "$2" ;;
+            *) press CTRL "$2" ;;
         esac
         ;;
     delete) forget "$2" ;;

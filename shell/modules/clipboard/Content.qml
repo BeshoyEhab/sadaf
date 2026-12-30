@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Window
+import Quickshell
 import Caelestia.Config
 import qs.components
 import qs.components.controls
@@ -103,12 +104,7 @@ FocusScope {
     Connections {
         // The first list since it opened. After deleting or pinning, the selection stays where it was.
         function onAllChanged(): void {
-            const place = list.place;
-            if (place < 0)
-                root.selectFirst();
-            else
-                list.currentIndex = Math.min(place, Clipboard.rows.length - 1);
-            list.place = -1;
+            Qt.callLater(list.settle); // Once the list has the new rows
         }
 
         target: Clipboard
@@ -190,12 +186,24 @@ FocusScope {
 
             property int place: -1 // To come back to after a change
 
+            function settle(): void {
+                if (place < 0)
+                    root.selectFirst();
+                else
+                    currentIndex = Math.min(place, Clipboard.rows.length - 1);
+                place = -1;
+            }
+
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: count > 0
             clip: true
             spacing: Tokens.spacing.extraSmall
-            model: Clipboard.rows.length
+            // By id: a row belongs to its entry and moves with it. Never by number, or what a row
+            // remembers (picture, opened text, pin) stays behind and shows on another entry.
+            model: ScriptModel {
+                values: Clipboard.rows.map(r => r.id)
+            }
             highlightMoveDuration: 100
 
             StyledScrollBar.vertical: StyledScrollBar {
@@ -204,10 +212,11 @@ FocusScope {
 
             delegate: ClipRow {
                 required property int index
+                required property string modelData
 
                 width: list.width - Tokens.padding.medium
-                entry: Clipboard.rows[index] ?? ({
-                        id: "",
+                entry: Clipboard.rows.find(r => r.id === modelData) ?? ({
+                        id: modelData,
                         text: "",
                         picture: false,
                         pinned: false

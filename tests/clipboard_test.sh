@@ -11,8 +11,14 @@ cat > "$T/bin/wl-paste" <<'E'
 cat "$T/clip"
 E
 printf '#!/bin/sh\necho "$2" > "$T/copied.type"; cat > "$T/copied"\n' > "$T/bin/wl-copy"
-printf '#!/bin/sh\necho "$@" > "$T/keys"\n' > "$T/bin/wtype"
-printf '#!/bin/sh\ncat "$T/window"\n' > "$T/bin/hyprctl"
+cat > "$T/bin/hyprctl" <<'E'
+#!/bin/sh
+[ "$1" = activewindow ] && exec cat "$T/window"
+case "$OLD$2" in old*hl.dsp*) echo "Invalid dispatcher"; exit ;; esac
+shift; echo "$@" > "$T/keys"; echo ok
+E
+# Nothing may use it: its keys trigger shortcuts
+printf '#!/bin/sh\necho wtype > "$T/keys"\n' > "$T/bin/wtype"
 chmod +x "$T/bin/"*
 FAIL=0
 ok() { if [[ "$2" == "$3" ]]; then echo "  PASS $1"; else echo "  FAIL $1: got '$2', want '$3'"; FAIL=1; fi; }
@@ -33,6 +39,12 @@ printf 'text/html\nimage/png\n' > "$T/types"; cp "$T/dot.png" "$T/clip"; clip ke
 ok "a picture from a browser" "$(texts)" "[[ binary data 68 B png 1x1 ]]|first|second|"
 cmp -s "$(clip picture "$(id png)")" "$T/dot.png"; ok "is shown as it was" $? 0
 clip copy "$(id png)"; cmp -s "$T/copied" "$T/dot.png"; ok "and copied as it was" "$? $(cat "$T/copied.type")" "0 image/png"
+clip tidy
+# A window that closes or moves its rows stops this halfway
+printf '#!/bin/sh\ncase "$*" in *decode*) head -c 20 "$T/dot.png"; sleep 5 ;; esac\n' > "$T/bin/cliphist"; chmod +x "$T/bin/cliphist"
+picture_id=$(PATH="${PATH#*:}" clip list | grep -m1 png | cut -f1)
+setsid bash "$DIR/shell/scripts/clipboard.sh" picture "$picture_id" >/dev/null 2>&1 & sleep 0.5; kill -- -$!; wait $! 2>/dev/null; rm "$T/bin/cliphist"; hash -r
+cmp -s "$(clip picture "$picture_id")" "$T/dot.png"; ok "a picture that was interrupted is whole the next time" $? 0
 clip tidy; ok "no pictures stay behind" "$(ls "$T/run/caelestia")" ""
 
 clip pin "$(id second)"
@@ -49,9 +61,10 @@ ok "only so many are kept" "$(texts)" "n4|n3|n2|"
 printf '#!/bin/sh\nsleep 20\n' > "$T/kitty"; chmod +x "$T/kitty"; "$T/kitty" & TERMINAL=$!
 window() { printf '{"address":"%s","pid":%s}' "$1" "$2" > "$T/window"; }
 window 0xa $$; clip paste 0xa "$(id n3)"
-ok "pasting into an app" "$(cat "$T/copied") $(cat "$T/keys")" "n3 -M ctrl v -m ctrl"
+ok "pasting into an app" "$(cat "$T/copied") $(cat "$T/keys")" 'n3 hl.dsp.send_shortcut({ mods = "CTRL", key = "code:55", window = "address:0xa" })'
 window 0xb "$TERMINAL"; clip paste 0xb "$(id n4)"
-ok "pasting into a terminal" "$(cat "$T/copied") $(cat "$T/keys")" "n4 -M ctrl -M shift v -m shift -m ctrl"
+ok "pasting into a terminal" "$(cat "$T/copied") $(cat "$T/keys")" 'n4 hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "code:55", window = "address:0xb" })'
+OLD=old clip paste 0xb "$(id n4)"; ok "also where Hyprland has no Lua" "$(cat "$T/keys")" "sendshortcut CTRL SHIFT, code:55, address:0xb"
 rm "$T/keys"; clip paste 0xa "$(id n2)"
 ok "never into another window" "$? $(cat "$T/copied") $(ls "$T/keys" 2>/dev/null)" "3 n2 "
 clip paste "" "$(id n2)"; ok "without a window it is only copied" "$? $(ls "$T/keys" 2>/dev/null)" "0 "

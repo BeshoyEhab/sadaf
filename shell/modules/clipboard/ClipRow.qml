@@ -32,9 +32,17 @@ StyledRect {
     radius: Tokens.rounding.medium
     color: selected ? Colours.palette.m3secondaryContainer : Colours.palette.m3surfaceContainerHighest
 
-    onEntryChanged: full = ""
+    // A pinned entry keeps its id when it is edited
+    readonly property string start: entry.text
+    onStartChanged: {
+        full = "";
+        reading.active = false;
+        reading.active = Qt.binding(() => root.wantsText);
+    }
 
     Loader {
+        id: reading
+
         active: root.wantsText
 
         sourceComponent: ClipText {
