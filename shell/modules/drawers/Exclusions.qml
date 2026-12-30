@@ -3,45 +3,35 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Caelestia.Config
-import qs.components.containers
+import Caelestia.Internal
 import qs.modules.bar as Bar
 
+// Keeps windows clear of the bar on its edge, and of the border on the others.
 Scope {
     id: root
 
     required property ShellScreen screen
     required property Bar.BarWrapper bar
 
-    // The bar's zone follows its edge; the other three edges keep a thin
-    // border zone. (Two zones must never share an edge.)
-    readonly property int barEdge: GlobalConfig.bar.positioningEdge
-
-    ExclusionZone {
-        anchors.left: barEdge === 0
-        anchors.right: barEdge === 1
-        anchors.top: barEdge === 2
-        anchors.bottom: barEdge === 3
-        exclusiveZone: root.bar.exclusiveZone
+    Zone {
+        edge: EdgeZone.Left
     }
 
-    ExclusionZone {
-        anchors.top: barEdge !== 2
+    Zone {
+        edge: EdgeZone.Right
     }
 
-    ExclusionZone {
-        anchors.right: barEdge !== 1
+    Zone {
+        edge: EdgeZone.Top
     }
 
-    ExclusionZone {
-        anchors.bottom: barEdge !== 3
+    Zone {
+        edge: EdgeZone.Bottom
     }
 
-    component ExclusionZone: StyledWindow {
-        screen: root.screen
-        name: "border-exclusion"
-        exclusiveZone: contentItem.Config.border.thickness
-        mask: Region {}
-        implicitWidth: 1
-        implicitHeight: 1
+    component Zone: EdgeZone {
+        // Null for a moment when the screen is switched off
+        screen: root.screen?.name ?? ""
+        size: GlobalConfig.bar.positioningEdge === edge ? root.bar.exclusiveZone : root.bar.borderZone
     }
 }

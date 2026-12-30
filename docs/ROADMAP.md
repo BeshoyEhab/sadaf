@@ -16,7 +16,6 @@ U1 has a date: 2027-01-11.
 |---|---|---|---|
 | **A4** | Look at the page of a connected Bluetooth device | Low | S |
 | **U1** | Keep up with upstream every 14 days | High | S each time |
-| **P7** | Reserve the screen edges without drawn windows | High | M |
 | **B1** | Open and pinned apps in the bar | High | L |
 | **I1** | Show when an app uses the microphone, camera or screen | High | M |
 | **H1** | Welcome on the first start | High | M |
@@ -124,10 +123,10 @@ card, medians of 3 to 6 runs, of 350 MB own and 197 MB graphics memory:
 An empty Quickshell needs about 61 MB. The same copy differs by up to 45 MB between runs, so
 measure at least three times.
 
-**P7. Screen edges.** `Exclusions.qml` opens four 1x1 windows per screen only to reserve space, and
-each brings a complete Qt Quick window. A small part in the plugin could make the same
-layer surfaces with a plain buffer. Try it on Hyprland by hand: bar on every edge, fullscreen,
-screen off and on.
+**P7. Screen edges. Done on 2026-12-30.** `EdgeZone` in the plugin makes the four layer surfaces
+itself, with one transparent pixel each. Own memory went from 285 to 236 MB (medians of 6 runs), and
+the left edge is now kept free too when the bar is elsewhere. Still to look at on Hyprland: the bar
+on every edge, fullscreen, a screen switched off and on.
 
 ## Following upstream
 

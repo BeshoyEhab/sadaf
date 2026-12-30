@@ -223,6 +223,11 @@ Rules that keep it from flickering again:
   empties it after restoring them, so a new shell can undo a dim that a crash left behind.
 - `tests/shell_start_test.sh` kills a locked shell and checks both.
 
+## Space at the screen edges
+
+- `drawers/Exclusions.qml` keeps windows clear of the bar and border with one `EdgeZone` (plugin, `Internal/edgezone.cpp`) per edge. It speaks Wayland directly; do not go back to `PanelWindow`s, each costs about 15 MB.
+- The old and new shell share the surfaces during a live reload (`EdgeSurface::get`), otherwise all windows would jump.
+
 ## Idle work
 
 - `Hypr.hasFullscreen(workspace)`, `isFullscreenOnMonitor` and `isFullscreenOn(screen)` are the only fullscreen checks; do not read `lastIpcObject.fullscreen` elsewhere.

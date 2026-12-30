@@ -70,11 +70,6 @@ MouseArea {
 
     Keys.onEscapePressed: expanded = false
 
-    parent: {
-        const win = QsWindow.window;
-        const contentWin = win as ContentWindow; // If inside the drawer content window, put it inside the interaction wrapper so hover works
-        return contentWin ? contentWin.interactionWrapper : (win as QsWindow).contentItem;
-    }
     anchors.fill: parent
 
     enabled: expanded
@@ -87,6 +82,22 @@ MouseArea {
         Anim {
             type: Anim.DefaultEffects
         }
+    }
+
+    // There is no window yet while this is made, and none any more once its
+    // screen is switched off. The menu then stays where it is.
+    Binding {
+        readonly property Item host: {
+            const win = QsWindow.window;
+            const contentWin = win as ContentWindow; // If inside the drawer content window, put it inside the interaction wrapper so hover works
+            return contentWin ? contentWin.interactionWrapper : ((win as QsWindow)?.contentItem ?? null);
+        }
+
+        target: root
+        property: "parent"
+        value: host
+        when: host !== null
+        restoreMode: Binding.RestoreNone
     }
 
     TransformWatcher {

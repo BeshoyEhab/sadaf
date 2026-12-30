@@ -10,7 +10,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 - [ ] **U1** Next upstream sync plan, **due by 2027-01-11**
 
 ## 2. Next: what you notice most
-- [ ] **P7** Reserve the screen edges without four drawn windows (about 60 MB)
 - [ ] **B1** Open and pinned apps in the bar
 - [ ] **I1** Show when an app uses the microphone, camera or screen
 - [ ] **H1** Welcome on the first start
@@ -81,6 +80,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Settings → Keyboard shortcuts
 
 ## Done recently
+- [x] **P7** Screen edges reserved without drawn windows: about 50 MB less
 - [x] **P5** Where the remaining memory goes: measured part by part
 - [x] **S6** The stop when a screen is switched while locked: only on Sway, which only the test uses
 - [x] Utilities panel: cards stand still while it opens, also after changing their order

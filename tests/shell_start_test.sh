@@ -243,6 +243,10 @@ add(root + "/services/Notifs.qml", """
         function go(tab: int): void { root.testTab = tab; }
     }
     IpcHandler {
+        target: "testBar"
+        function edge(edge: int): void { GlobalConfig.bar.positioningEdge = edge; }
+    }
+    IpcHandler {
         target: "testNotifs"
         function use(): bool { return root.activate(root.list[0]); }
         function saved(): int { return root.count; }
@@ -283,6 +287,28 @@ check() { # $1=name
 wait_for quickshell -p "$T/shell" ipc show || { check "the shell starts"; echo "  FAIL the shell does not answer"; tail -n 15 "$T/log"; exit 1; }
 sleep 3; picture "desktop"; check "the shell starts"
 ipc hypr listSpecialWorkspaces >/dev/null
+
+# Windows keep clear of the bar, on every edge, and of the border on the others.
+# Sway tells which part of each screen is left for windows.
+free_area() {
+    swaymsg -s "$(echo "$T"/run/sway-ipc.*)" -t get_workspaces -r | python3 -c '
+import json, sys
+screens = int(sys.argv[1]); spaces = [w["rect"] for w in json.load(sys.stdin)]
+gaps = {(r["x"] % 1280, 1280 - r["x"] % 1280 - r["width"], r["y"], 720 - r["y"] - r["height"]) for r in spaces}
+print(*gaps.pop() if len(spaces) == screens and len(gaps) == 1 else ["screens differ", spaces])' "$SCREENS"
+}
+bar_on() { # $1=edge number: left, right, top, bottom
+    local gaps; read -ra gaps <<<"$(free_area)"; FREE="${gaps[*]}"
+    [[ ${#gaps[@]} -eq 4 ]] || return 1
+    local i; for i in 0 1 2 3; do
+        if [[ $i == "$1" ]]; then ((gaps[i] >= 40)); else ((gaps[i] > 0 && gaps[i] < 30)); fi || return 1
+    done
+}
+for edge in 1 2 3 0; do
+    ipc testBar edge "$edge" >/dev/null
+    wait_for bar_on "$edge" || { echo "  FAIL bar on edge $edge: free space left, right, top, bottom is $FREE"; FAIL=1; }
+done
+sleep 0.5; check "space at the screen edges"
 # Before anything that shows the weather is opened, which asks again
 found="$(ipc testWeather get)"
 [[ "$found" == "Cairo 21°C" ]] || { echo "  FAIL no weather after the first service refused: $found"; FAIL=1; }
@@ -360,6 +386,7 @@ if [[ "$SCREENS" -gt 1 ]]; then
         sleep 0.7; check "a screen is switched off ($first first)"
         hyprctl test plug 2 >/dev/null; screen enable
         sleep 1.2; picture "screen back"; check "a screen is switched on"
+        wait_for bar_on 0 || { echo "  FAIL space at the edges after a screen came back: $FREE"; FAIL=1; }
     done
 fi
 

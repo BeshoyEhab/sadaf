@@ -30,6 +30,8 @@ Item {
     readonly property int padding: Math.max(Tokens.padding.small, Config.border.thickness)
     readonly property int contentWidth: Tokens.sizes.bar.innerWidth + padding * 2
     readonly property int contentHeight: Tokens.sizes.bar.innerWidth + padding * 2
+    // Space for windows to keep free: on the bar's edge, and on the others
+    readonly property int borderZone: Config.border.thickness
     readonly property int exclusiveZone: {
         if (disabled || (!Config.bar.persistent && !visibilities.bar))
             return Config.border.thickness;

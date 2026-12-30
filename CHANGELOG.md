@@ -40,6 +40,8 @@ started from Caelestia Shell 2.0.3.
   The list of keyboard shortcuts can be opened from Settings → Keyboard shortcuts.
 
 ### Changed
+- **Less memory:** about 50 MB less, because the space at the screen edges no longer needs hidden
+  windows.
 - **Less work when idle:** without sound the visualiser almost stops, and it stops fully on the
   lock screen and behind a fullscreen window. The microphone is only open while it is shown.
 - **Shortcut list:** "Show all" replaces "Unlabeled".
@@ -87,6 +89,7 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- With the bar on the right, top or bottom, windows no longer slide under the border on the left.
 - The cards of the utilities panel no longer slide around while it opens, which was easy to see
   after changing their order.
 - **Lock screen after a crash:** the password field comes back. Before, the screen stayed locked
