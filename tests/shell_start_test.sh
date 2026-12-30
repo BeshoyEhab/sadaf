@@ -564,6 +564,19 @@ for edge in 0 2; do
             read -r x y <<<"$(middle power)"; echo "$x $y" >&7; sleep 0.15; echo press >&7; sleep 0.05; echo release >&7; sleep 0.4
             reader press "$kind" >/dev/null; sleep 0.8; picture "arranging own $kind $edge"
             expect "in its own $kind" "$(regions)" "${usual/,power/}"
+            if [[ $kind == Window ]]; then # It goes where it is dropped, and lies above or below the others
+                place() { ipc layout list | python3 -c '
+import json, sys
+for s in json.load(sys.stdin)["surfaces"]:
+    if s["kind"] == "window": print(round(s["place"]["x"], 2), round(s["place"]["y"], 2), s["level"])'; }
+                read -r x y <<<"$(middle power)"; before="$(made)"; mouse_drag "$x" "$y" 1100 200 "arranging window held $edge"
+                expect "a window dropped" "$(place)" "0.86 0.28 above"
+                expect "its widget" "$(middle power)" "1100 200"; expect "window made again" "$(($(made) - before))" 0
+                echo "1100 200" >&7; sleep 0.15; echo press >&7; sleep 0.05; echo release >&7; sleep 0.4
+                reader press "Below windows" >/dev/null; sleep 0.5; picture "arranging window below $edge"; expect "below" "$(place)" "0.86 0.28 below"
+                reader press "Back to the taskbar" >/dev/null; sleep 0.6; expect "back in the bar" "$(regions) $(place)" "$usual "
+                for _ in 1 2 3; do ipc layout undo >/dev/null; sleep 0.2; done
+            fi
             if [[ $kind == Panel ]]; then # The button works there too
                 read -r x y <<<"$(middle power)"; ipc layout edit off >/dev/null; sleep 0.3
                 echo "$x $y" >&7; sleep 0.15; echo press >&7; sleep 0.05; echo release >&7; sleep 0.6

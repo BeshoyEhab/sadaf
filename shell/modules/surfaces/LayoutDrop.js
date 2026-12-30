@@ -154,13 +154,15 @@ function resolveDrop(targets, point, opts) {
     if (pointInRect(point, o.panel))
         return o.ref ? { kind: "remove", ref: o.ref } : { kind: "none" };
 
-    var hit = targetAt(targets, point);
+    // One alone in its window takes the window along; it cannot land in it
+    var own = o.ref && (targets || []).find(function (t) { return t.kind === "window" && t.surfaceId === o.ref.surfaceId; });
+    var hit = targetAt(own && own.items.length < 2 ? targets.filter(function (t) { return t !== own; }) : targets, point);
     var target = hit ? hit.target : null;
     // Between two parts of the bar, or just beside it
     if (!target && pointInRect(point, o.dock))
         target = nearestTarget((targets || []).filter(function (t) { return t.kind === "frame"; }), point);
     if (!target)
-        return { kind: "none" };
+        return own ? { kind: "place", surfaceId: own.surfaceId } : { kind: "none" };
 
     var place = placeAmong(target, point, o.ref, o.box);
     var dest = { surfaceId: target.surfaceId, region: target.region || "", index: storedIndex(target, place, o.ref) };

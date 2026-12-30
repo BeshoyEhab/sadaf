@@ -47,9 +47,6 @@ grep -q 'Repeater' "$EDITOR" 2>/dev/null \
 grep -q 'group\.children' "$EDITOR" 2>/dev/null \
     && fail "palette branches on the group id" \
     || pass "palette never branches on the group id"
-grep -q 'function registerWindow(' "$EDITOR" 2>/dev/null \
-    && pass "registerWindow exists" \
-    || fail "no registerWindow()"
 
 grep -q 'forceVisible' "$WRAPPER" 2>/dev/null \
     && grep -q 'shouldBeVisible.*forceVisible\|forceVisible.*shouldBeVisible' "$WRAPPER" 2>/dev/null \
@@ -139,20 +136,13 @@ grep -q 'ox = panel.screen.width - right - panel.width' "$PANEL" 2>/dev/null \
     && pass "PanelSurface places right panels inside the reserved border" \
     || fail "PanelSurface has no right origin"
 
-grep -q 'LayoutEditor.registerWindow(win.surface.id' "$WINDOW" 2>/dev/null \
-    && pass "WindowSurface registers a window target" \
-    || fail "WindowSurface does not registerWindow"
-grep -q 'LayoutEditor.unregisterWindow(win.surface.id' "$WINDOW" 2>/dev/null \
-    && pass "WindowSurface unregisters on destruction" \
-    || fail "WindowSurface never unregisters"
-
-grep -q '"hyprctl"' "$EDITOR" 2>/dev/null && grep -q '"clients"' "$EDITOR" 2>/dev/null \
-    && grep -q '"-j"' "$EDITOR" 2>/dev/null \
-    && pass "LayoutEditor polls hyprctl clients -j" \
-    || fail "no hyprctl clients polling"
-grep -q 'focusHistoryID' "$EDITOR" 2>/dev/null \
-    && pass "window targets carry focusHistoryID" \
-    || fail "window targets have no focusHistoryID"
+grep -q 'LayoutEditor.registerSurface("window:" + win.surface.id' "$WINDOW" 2>/dev/null \
+    && grep -q 'LayoutEditor.unregisterSurface("window:" + win.surface.id' "$WINDOW" 2>/dev/null \
+    && pass "WindowSurface registers and unregisters its target" \
+    || fail "WindowSurface does not register its target"
+grep -q '"hyprctl"' "$EDITOR" 2>/dev/null \
+    && fail "LayoutEditor asks hyprctl where windows are" \
+    || pass "the shell itself knows where its windows are"
 
 # ── Task 8: drop glue, messages and IPC ────────────────────────────────────
 LAYOUT="$REPO_DIR/shell/modules/surfaces/SurfaceLayout.qml"

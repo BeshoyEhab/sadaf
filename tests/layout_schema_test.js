@@ -209,4 +209,18 @@ eq(L.frameSurface(withSpacer).regions.start[0].options.size, undefined, "setWidg
 eq(JSON.stringify(L.setWidgetOption(migrated, { surfaceId: "gone", region: "", instance: "x" }, "size", 1).surfaces),
    JSON.stringify(L.normalize(migrated).surfaces), "an option for a missing widget is a no-op");
 
+// Windows: place, level and the way back
+const powerRef = { surfaceId: "shell", region: "end", instance: "power" };
+const out = L.takeWidget(migrated, powerRef);
+const endBefore = L.frameSurface(L.normalize(migrated)).regions.end.map(i => i.instance);
+const windowed = L.insertWidget(out.layout, out.item, { create: "window", place: { x: 0.2, y: 7 } });
+const winOf = l => l.surfaces.find(s => s.kind === "window");
+eq(winOf(windowed).place, { x: 0.2, y: 1 }, "a new window gets its place, kept on the screen");
+eq(winOf(windowed).level, "above", "a window lies above the others at first");
+const lowered = L.changeWindow(windowed, winOf(windowed).id, { level: "below" });
+eq([winOf(lowered).level, winOf(lowered).place.x, winOf(windowed).level], ["below", 0.2, "above"], "the level changes alone, on a copy");
+eq(L.changeWindow(windowed, "shell", { level: "below" }).surfaces[0].level, "above", "only windows change");
+eq(L.frameSurface(L.attachItem(lowered, winOf(lowered).id)).regions.end.map(i => i.instance), endBefore, "back in the bar it stands where it was");
+eq(winOf(L.normalize({ surfaces: [{ id: "w", kind: "window", items: [] }] })).place, { x: 0.5, y: 0.5 }, "a window saved before has a place");
+
 console.log("\nlayout_schema_test: all assertions passed");

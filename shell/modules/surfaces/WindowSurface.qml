@@ -1,77 +1,76 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import Caelestia.Config
 import qs.components
+import qs.components.containers
 import qs.services
 import qs.modules.widgets
 import qs.modules.surfaces
 
-// A widget (or a row of them) in its own real toplevel. It is a floating window
-// so SUPER+Q closes it like any app, and its title carries the surface id so a
-// Hyprland rule can float and centre it.
+// A widget (or a row of them) anywhere on the screen, above or below the windows.
 //
-// The window is also the widget host: `host.screen`, `host.visibilities`,
-// `host.fullscreen`, `host.activeWindowMaxHeight` and `host.popovers` all exist
-// here exactly as they do on the dock, because a widget detached from the dock
-// reads them at creation. A missing one is a TypeError, not a blank tile.
-FloatingWindow {
+// A layer surface and not a real window: Hyprland decides where a window goes, and one can
+// never lie below the tiled windows. The place is kept in the layout and changed by dragging
+// in LayoutEditor; `kind: "window"` stays the name in saved layouts.
+//
+// It is also the widget host: `host.screen`, `host.visibilities`, `host.fullscreen`,
+// `host.activeWindowMaxHeight` and `host.popovers` all exist here exactly as they do on the
+// dock. A missing one is a TypeError at creation, not a blank tile.
+StyledWindow {
     id: win
 
     required property var surface
 
-    // Host contract, part 1: identity. `screen` comes from FloatingWindow
-    // itself; the rest is declared here.
+    // Host contract. `screen` comes from the window itself.
     readonly property PopoverBroker popovers: broker
     readonly property DrawerVisibilities visibilities: Visibilities.forScreen(win.screen) ?? ownVisibilities
-
     readonly property bool fullscreen: Hypr.isFullscreenOn(win.screen)
     readonly property real activeWindowMaxHeight: win.horizontal ? win.screen.width * 0.25 : Math.max(0, win.height * 0.5)
 
     readonly property var surfaceItems: SurfaceLayout.itemsFor(surface, "")
-
-    // Padded like a panel so the widgets are not flush against the rounding.
-    // The popover is a separate popup window, so the window stays fit-sized.
     readonly property bool horizontal: (surface?.orientation || "horizontal") === "horizontal"
+    readonly property bool wantsFocus: surfaceItems.some(item => WidgetCatalog.meta(item.type)?.wantsFocus)
 
-    implicitWidth: inner.implicitWidth + Tokens.padding.large * 2
-    implicitHeight: inner.implicitHeight + Tokens.padding.large * 2
+    // The middle is stored as a share of the screen, so it fits every screen
+    readonly property var corner: LayoutEditor.cornerOf(win.surface, win.implicitWidth, win.implicitHeight, win.screen)
+    readonly property bool arranged: LayoutEditor.active && win.screen?.name === LayoutEditor.screenName
 
-    title: "caelestia-window:" + surface.id
-    color: "transparent"
-    surfaceFormat.opaque: false
-
-    visible: surface.enabled !== false
-
-    // A compositor close (SUPER+Q, the WM) must persist, or the next start
-    // would resurrect the window. `SurfaceLayout.show` writes enabled=false.
-    onVisibleChanged: {
-        if (!visible && surface && surface.enabled !== false)
-            SurfaceLayout.show(surface.id, false);
-    }
-
-    // Window-local provider: a floating window knows its own layout but not
-    // where the compositor put it. LayoutEditor adds the hyprctl rect.
     function target(): var {
-        if (!win.surface || !win.screen || win.screen.name !== LayoutEditor.screenName)
-            return null;
-        // `win` is a Window, not an Item, so mapToItem cannot target it; the
-        // content item's origin is the window's top-left.
-        const content = win.contentItem;
-        if (!content)
+        if (!win.surface || !win.arranged)
             return null;
         return {
             surfaceId: win.surface.id,
             region: "",
             kind: "window",
             orientation: win.horizontal ? "horizontal" : "vertical",
-            x: 0,
-            y: 0,
-            w: win.width,
-            h: win.height,
+            x: win.corner.x,
+            y: win.corner.y,
+            w: win.implicitWidth,
+            h: win.implicitHeight,
             rawCount: win.surfaceItems.length,
-            items: LayoutEditor.itemsOf(inner, 0, 0)
+            items: LayoutEditor.itemsOf(inner, win.corner.x, win.corner.y)
         };
     }
+
+    name: win.surface.id
+    visible: surface.enabled !== false
+
+    // From the corner of the screen, whatever the bar keeps free
+    WlrLayershell.exclusionMode: ExclusionMode.Ignore
+    // While arranging it comes up, or one below the windows could not be seen
+    WlrLayershell.layer: win.surface?.level === "below" && !win.arranged ? WlrLayer.Bottom : WlrLayer.Top
+    WlrLayershell.keyboardFocus: wantsFocus ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+
+    anchors.left: true
+    anchors.top: true
+    margins.left: win.corner.x
+    margins.top: win.corner.y
+
+    implicitWidth: inner.implicitWidth + contentItem.Tokens.padding.large * 2
+    implicitHeight: inner.implicitHeight + contentItem.Tokens.padding.large * 2
+
+    onCornerChanged: LayoutEditor.settleTargets()
 
     // Until the frame of this screen is there. Never registered in `Visibilities`.
     DrawerVisibilities {
@@ -81,51 +80,42 @@ FloatingWindow {
     PopoverBroker {
         id: broker
 
-        onDetachRequested: mode => {
-            // Detaching from a window would need a frame; the window is already
-            // its own surface, so the request is a no-op rather than an error.
-            console.log("[surfaces] detach from window ignored:", mode);
-        }
+        onDetachRequested: mode => console.log("[surfaces] detach from window ignored:", mode)
     }
 
     Component.onCompleted: {
         if (win.surface) {
             SurfaceLayout.registerBroker(win.surface.id, broker);
-            LayoutEditor.registerWindow(win.surface.id, win.screen?.name ?? "", () => win.target());
+            LayoutEditor.registerSurface("window:" + win.surface.id, win.screen?.name ?? "", () => win.target(), win);
         }
-        if (win.surfaceItems.some(item => WidgetCatalog.meta(item.type)?.wantsFocus))
-            win.contentItem.Window.window?.requestActivate();
     }
 
     Component.onDestruction: {
         if (win.surface) {
             SurfaceLayout.unregisterBroker(win.surface.id, broker);
-            LayoutEditor.unregisterWindow(win.surface.id);
+            LayoutEditor.unregisterSurface("window:" + win.surface.id, win);
         }
     }
 
     ClipRect {
         id: shape
+
         anchors.fill: parent
-        radius: Tokens.rounding.extraLarge
+        radius: contentItem.Tokens.rounding.extraLarge
         color: Colours.tPalette.m3surface
 
         WidgetRowHost {
             id: inner
 
-            // Left-anchored, not centred: a detached widget keeps the same
-            // position whether or not a popover is open.
-            anchors.left: parent.left
-            anchors.leftMargin: Tokens.padding.large
-            anchors.verticalCenter: parent.verticalCenter
+            anchors.centerIn: parent
             items: win.surfaceItems
             hostContext: win
             orientation: win.surface?.orientation || "horizontal"
         }
     }
 
-    // The popover is a popup window anchored to the widget strip, not a child of
-    // this window: a mapped floating window cannot grow to hold it.
+    // The popover is a popup window anchored to the widget strip: a larger window would take
+    // the clicks meant for what lies beside the widget.
     PopoverSurface {
         id: popover
 

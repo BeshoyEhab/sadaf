@@ -3,7 +3,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Io
 import Caelestia
 import Caelestia.Config
 import qs.services
@@ -75,12 +74,6 @@ Singleton {
     property var panelRect: ({ x: 0, y: 0, w: 0, h: 0 })
 
     property var surfaceProviders: []
-    property var windowProviders: []
-
-    // Window geometry is the one thing a widget host cannot know: the
-    // compositor places the toplevel. Keyed by surface id, in screen
-    // coordinates (hyprctl's global `at` minus the monitor origin).
-    property var windowGeometry: ({})
 
     // What is held: a widget (`ref`) or a kind from the panel (`type`). `x`, `y`, `w` and `h`
     // are its picture on the screen, `item` the frame it was taken from.
@@ -141,20 +134,7 @@ Singleton {
         interval: 250
         repeat: true
         running: root.active && !root.held
-        onTriggered: {
-            root.pollWindows();
-            root.refreshTargets();
-        }
-    }
-
-    Process {
-        id: clientsProc
-
-        command: ["hyprctl", "clients", "-j"]
-
-        stdout: StdioCollector {
-            onStreamFinished: root.readClients(text)
-        }
+        onTriggered: root.refreshTargets()
     }
 
     Timer {
@@ -257,102 +237,58 @@ Singleton {
         root.surfaceProviders = next;
     }
 
-    function registerWindow(surfaceId: string, screenName: string, provider: var): void {
-        const next = [];
-        for (var i = 0; i < root.windowProviders.length; i++) {
-            if (root.windowProviders[i].surfaceId !== surfaceId)
-                next.push(root.windowProviders[i]);
-        }
-        next.push({ surfaceId: surfaceId, screenName: screenName, provider: provider });
-        root.windowProviders = next;
-        if (root.active)
-            root.refreshTargets();
+    // ── Windows ──────────────────────────────────────────────────────────────
+    // Where a window's top left corner is. The one that is held follows the mouse.
+    function cornerOf(surface: var, width: real, height: real, screen: var): var {
+        const place = surface?.place ?? { x: 0.5, y: 0.5 };
+        const w = screen?.width ?? 0, h = screen?.height ?? 0;
+        const lifted = placing !== null && placing.surfaceId === surface?.id && screen?.name === screenName;
+        const x = lifted ? placing.x + heldX : place.x * w - width / 2;
+        const y = lifted ? placing.y + heldY : place.y * h - height / 2;
+        return { x: Math.round(Math.max(0, Math.min(w - width, x))), y: Math.round(Math.max(0, Math.min(h - height, y))) };
     }
 
-    function unregisterWindow(surfaceId: string): void {
-        const next = [];
-        for (var i = 0; i < root.windowProviders.length; i++) {
-            if (root.windowProviders[i].surfaceId !== surfaceId)
-                next.push(root.windowProviders[i]);
-        }
-        root.windowProviders = next;
-    }
-
-    // ── Window geometry ──────────────────────────────────────────────────────
-    function pollWindows(): void {
-        if (!root.active || clientsProc.running || !root.windowProviders.some(w => w.screenName === root.screenName))
-            return;
-        clientsProc.running = true;
-    }
-
-    // Parse `hyprctl clients -j` and keep the window surfaces on this screen.
-    // A failed read keeps the previous geometry rather than dropping every
-    // window target for a frame.
-    function readClients(raw: string): void {
-        const monitor = Hypr.focusedMonitor;
-        const originX = monitor ? monitor.x : 0;
-        const originY = monitor ? monitor.y : 0;
-        const next = {};
-        try {
-            const clients = JSON.parse(raw);
-            for (var i = 0; i < clients.length; i++) {
-                const client = clients[i] || {};
-                const title = client.title || "";
-                if (!title.startsWith("caelestia-window:"))
-                    continue;
-                const id = title.slice("caelestia-window:".length);
-                next[id] = {
-                    x: (client.at?.[0] ?? 0) - originX,
-                    y: (client.at?.[1] ?? 0) - originY,
-                    w: client.size?.[0] ?? 0,
-                    h: client.size?.[1] ?? 0,
-                    focusHistoryID: typeof client.focusHistoryID === "number" ? client.focusHistoryID : Infinity
-                };
-            }
-        } catch (e) {
-            return;
-        }
-        root.windowGeometry = next;
-        root.refreshTargets();
-    }
-
-    // Merge a window provider's local layout with the compositor geometry.
-    // A window with no geometry yet is skipped, never drawn at the origin.
-    function windowTarget(entry): var {
-        const local = entry.provider();
-        if (!local)
+    // The window that is held, and its corner from the corner of the widget in it
+    readonly property var placing: {
+        if (!dragging || !held.ref)
             return null;
-        const geometry = root.windowGeometry[entry.surfaceId];
-        if (!geometry)
-            return null;
-        const items = [];
-        const source = local.items || [];
-        for (var i = 0; i < source.length; i++) {
-            const item = source[i];
-            items.push({
-                instance: item.instance,
-                type: item.type,
-                x: geometry.x + item.x,
-                y: geometry.y + item.y,
-                w: item.w,
-                h: item.h,
-                rawIndex: item.rawIndex,
-                frame: item.frame
-            });
-        }
-        return {
-            surfaceId: local.surfaceId,
-            region: "",
-            kind: "window",
-            orientation: local.orientation,
-            x: geometry.x,
-            y: geometry.y,
-            w: geometry.w,
-            h: geometry.h,
-            focusHistoryID: geometry.focusHistoryID,
-            rawCount: local.rawCount,
-            items: items
-        };
+        const t = dragTargets.find(t => t.kind === "window" && t.surfaceId === held.ref.surfaceId);
+        return t && (t.items.length < 2 || action.kind === "place") ? { surfaceId: t.surfaceId, x: t.x - held.x, y: t.y - held.y, w: t.w, h: t.h } : null;
+    }
+
+    // The window the selected widget is in, or null
+    readonly property var selectedWindow: {
+        const s = selection ? SurfaceLayout.surfaceOf(selection.ref.surfaceId) : null;
+        return s?.kind === "window" ? s : null;
+    }
+
+    // A free place for a new window: not under the panel with all widgets
+    function freePlace(): var {
+        const p = root.panelRect;
+        const bar = GlobalConfig.bar.positioningEdge === 3 ? Tokens.sizes.bar.innerWidth : 0;
+        const below = (p.y + p.h + root.screenHeight - bar) / 2;
+        const others = SurfaceLayout.layout.surfaces.filter(s => s.kind === "window").length;
+        return { x: 0.5 + (others % 4) * 0.1, y: below / root.screenHeight };
+    }
+
+    function setLevel(level: string): void {
+        if (root.selectedWindow && !SurfaceLayout.commit(LayoutSchema.changeWindow(SurfaceLayout.layout, root.selectedWindow.id, { level: level })))
+            root.showMessage(SurfaceLayout.lastError);
+    }
+
+    // The arrow keys
+    function nudge(dx: real, dy: real): void {
+        const s = root.selectedWindow;
+        if (s)
+            root.applyAction({ kind: "place", surfaceId: s.id, place: { x: s.place.x + dx / root.screenWidth, y: s.place.y + dy / root.screenHeight } });
+    }
+
+    // The widget and what stands beside it, back to where they came from
+    function backToBar(): void {
+        const id = root.selection?.ref.surfaceId ?? "shell";
+        if (id !== "shell" && !SurfaceLayout.attach(id))
+            root.showMessage(SurfaceLayout.lastError);
+        root.settleTargets();
     }
 
     // ── Targets ──────────────────────────────────────────────────────────────
@@ -411,14 +347,6 @@ Singleton {
             if (entry.screenName && entry.screenName !== root.screenName)
                 continue;
             const target = entry.provider();
-            if (target)
-                out.push(target);
-        }
-        for (var w = 0; w < root.windowProviders.length; w++) {
-            const win = root.windowProviders[w];
-            if (win.screenName && win.screenName !== root.screenName)
-                continue;
-            const target = root.windowTarget(win);
             if (target)
                 out.push(target);
         }
@@ -515,6 +443,8 @@ Singleton {
             if (!action.ref)
                 return false;
             next = LayoutSchema.removeWidget(base, action.ref);
+        } else if (action.kind === "place") {
+            next = LayoutSchema.changeWindow(base, action.surfaceId, { place: action.place });
         } else if (action.kind === "move") {
             if (!action.ref || !action.target)
                 return false;
@@ -525,7 +455,7 @@ Singleton {
             next = LayoutSchema.addWidget(base, action.type, action.target);
         } else if (action.kind === "create-panel" || action.kind === "create-window") {
             const kind = action.kind === "create-panel" ? "panel" : "window";
-            const target = { create: kind, screen: root.screenName || "*" };
+            const target = { create: kind, screen: root.screenName || "*", place: root.freePlace() };
             if (kind === "panel") {
                 target.slot = action.slot || "top";
                 target.mount = SurfaceLayout.mountForSlot(target.slot);
@@ -658,7 +588,7 @@ Singleton {
         const h = root.held;
         const removes = root.action.kind === "remove";
         // One from the panel shows its name while it is held; it lands with its middle on the place
-        root.landing = removes || (!root.slot && !h.ref) ? { x: root.heldX, y: root.heldY }
+        root.landing = removes || root.action.kind === "place" || (!root.slot && !h.ref) ? { x: root.heldX, y: root.heldY }
             : root.slot ? { x: root.slot.x + (root.slot.w - h.w) / 2, y: root.slot.y + (root.slot.h - h.h) / 2 }
             : { x: h.x, y: h.y };
         root.settling = true;
@@ -671,6 +601,11 @@ Singleton {
         if (!root.settling)
             return;
         const action = root.action;
+        if (action.kind === "place") {
+            const p = root.placing;
+            const corner = root.cornerOf({ id: p.surfaceId }, p.w, p.h, Quickshell.screens.find(s => s.name === root.screenName));
+            action.place = { x: (corner.x + p.w / 2) / root.screenWidth, y: (corner.y + p.h / 2) / root.screenHeight };
+        }
         root.cancelDrag();
         root.applyAction(action);
     }

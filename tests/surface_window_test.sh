@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Window surfaces: a widget can live in a real floating toplevel, hosted by the
+# Window surfaces: a widget can stand anywhere on the screen, hosted by the
 # same row host the panels use, with the same host contract the dock provides.
 set -uo pipefail
 
@@ -31,16 +31,15 @@ deny() {
 [[ -f "$SURFACES_QML" ]] && pass "Surfaces.qml exists" || fail "missing $SURFACES_QML"
 
 # ── the surface itself ────────────────────────────────────────────────────────
-want "$WIN" 'FloatingWindow {' "WindowSurface is a floating toplevel"
-want "$WIN" 'title: "caelestia-window:" + surface.id' "window title names the surface id"
+want "$WIN" '^StyledWindow {' "WindowSurface is a layer surface, which the shell can place"
+want "$WIN" 'WlrLayer.Bottom : WlrLayer.Top' "it lies above or below the windows"
+want "$WIN" 'margins.left: win.corner.x' "its place comes from the layout"
 want "$WIN" 'visible: surface.enabled !== false' "enabled drives visibility"
-want "$WIN" 'SurfaceLayout.show(surface.id, false)' "closing the window persists enabled=false"
 want "$WIN" 'SurfaceLayout.registerBroker(win.surface.id, broker)' "the window registers its broker"
 want "$WIN" 'SurfaceLayout.unregisterBroker(win.surface.id, broker)' "the window unregisters its broker"
 want "$WIN" 'WidgetRowHost {' "the window hosts a row of widgets"
 want "$WIN" 'hostContext: win' "the window root is the widget host context"
-want "$WIN" 'ClipRect {' "the toplevel is clipped to a rounded shape"
-want "$WIN" 'surfaceFormat.opaque: false' "the toplevel is not opaque"
+want "$WIN" 'ClipRect {' "the window is clipped to a rounded shape"
 
 # Host contract: every one of these is read by at least one widget at creation.
 for prop in 'screen' 'visibilities' 'fullscreen' 'activeWindowMaxHeight' 'popovers'; do
@@ -49,7 +48,7 @@ done
 want "$WIN" 'DrawerVisibilities' "visibilities come from the attached object"
 want "$WIN" 'Hypr.isFullscreenOn(win.screen)' "fullscreen comes from the service"
 want "$WIN" 'wantsFocus' "focus is decided by registry capabilities, not widget ids"
-want "$WIN" 'requestActivate()' "a focus-wanting widget activates the window"
+want "$WIN" 'WlrKeyboardFocus.OnDemand' "a focus-wanting widget can take the keys"
 deny "$WIN" 'itemId ===\|entryId ===\|surface.items\[0\]' "no widget-id branching in the host"
 
 # ── the screen model ─────────────────────────────────────────────────────────
@@ -58,6 +57,7 @@ want "$SURFACES_QML" 'model: Screens.screens' "Surfaces iterates real screens"
 # Variants, not ScriptModel+Repeater: ScriptModel is a plain QAbstractListModel
 # with no delegate, and a Repeater cannot parent a toplevel.
 want "$SURFACES_QML" 'model: SurfaceLayout.windowsFor(' "Surfaces reads windows from the layout"
+want "$SURFACES_QML" 'map(s => s.id)' "moving a window does not close and open it"
 want "$SURFACES_QML" 'WindowSurface {' "Surfaces instantiates WindowSurface"
 want "$ROOT" 'Surfaces {}' "shell.qml instantiates Surfaces"
 
@@ -84,10 +84,8 @@ want "$LAYOUT" 'function window(type: string)' "IPC can add a window by widget t
 want "$LAYOUT" 'function enable(id: string' "IPC can re-enable a surface"
 want "$LAYOUT" 'function remove(id: string' "IPC can remove a surface"
 
-# ── the window rule ──────────────────────────────────────────────────────────
-want "$RULES" 'title = "\^(caelestia-window:.+)\$"' "rules.lua matches our window titles"
-want "$RULES" 'caelestia-window:.+).*float = true' "our windows float"
-want "$RULES" 'caelestia-window:.+).*center = true' "our windows are centred"
+# ── the layer rule ───────────────────────────────────────────────────────────
+want "$RULES" 'namespace = "caelestia-window-.\*" }, blur = true' "our windows are blurred like the panels"
 
 echo ""
 echo "surface_window_test: $PASS passed, $FAIL failed"

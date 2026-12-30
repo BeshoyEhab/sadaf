@@ -253,6 +253,11 @@ Singleton {
         return true;
     }
 
+    // Empty for the moment between its removal and that of its window
+    function surfaceOf(id: string): var {
+        return LayoutSchema.surfaceById(layout, id) ?? { id: id, kind: "", enabled: false, items: [] };
+    }
+
     // As on a new installation. Can be undone like every other change.
     function reset(): bool {
         const entries = [].concat(Registry.REGIONS.start, Registry.REGIONS.center, Registry.REGIONS.end).map(id => ({ id: id, enabled: true }));

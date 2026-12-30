@@ -89,7 +89,7 @@ Any widget can live in any container. A **surface** is a placement; a **widget**
 | Kind | Component | What it is |
 |---|---|---|
 | `frame` | the dock (`ContentWindow` → `Panels` → `BarWrapper`/`Bar`) | The one frame surface, `id: "shell"`, regions `start`/`center`/`end`; widgets inside it are the normal bar |
-| `window` | `WindowSurface.qml` | A real `FloatingWindow` toplevel, fit-sized, floating and centred by a Hyprland title rule `caelestia-window:<id>` |
+| `window` | `WindowSurface.qml` | A layer surface anywhere on the screen, `level` above or below the windows, `place` its middle as a share of the screen |
 | `panel` (layer) | `PanelSurface.qml` | A layer-shell strip attached to `top`/`bottom`/`left`/`right`, `exclusiveZone: 0` (overlay, not a strut) |
 | `panel` (attached) | `FrameSlot.qml` | A strip pinned to one of the twelve frame slots (`top-start`, `bottom-center`, `right-end`, …) inside the dock's own layer surface |
 
@@ -106,7 +106,7 @@ Any widget can live in any container. A **surface** is a placement; a **widget**
 
 **Host contract** (every surface provides these to its widgets, because a widget cannot tell where it was put): `screen`, `visibilities`, `fullscreen`, `activeWindowMaxHeight`, `popovers`. A missing one is a `TypeError` at creation, not a blank tile. `WindowSurface` and `PanelSurface` hand out the frame's `DrawerVisibilities` (`Visibilities.forScreen`), so a power button there opens the real panel. Only `ContentWindow` registers one in `Visibilities` (keyed by `screen.name`), otherwise shortcuts toggle a dead object.
 
-**Popovers are per hosting surface.** The dock keeps its inline renderer (`Popouts.Wrapper` → `PopoverBroker` inside the full-screen drawer, which already has a pass-through mask). Windows, layer panels and attached slots use `PopoverSurface`: a mapped `FloatingWindow` cannot grow (`trySetWidth/Height` no-op while visible), and a layer panel that grew to hold a popover would swallow clicks across the whole strip.
+**Popovers are per hosting surface.** The dock keeps its inline renderer (`Popouts.Wrapper` → `PopoverBroker` inside the full-screen drawer, which already has a pass-through mask). Windows, layer panels and attached slots use `PopoverSurface`: a surface that grew to hold a popover would swallow the clicks beside the widget.
 
 **IPC target `layout`:** `list` · `frame` · `validate` · `detach <type>` · `attach <id>` · `window <type>` · `panel <type> <slot>` · `enable <id>` · `hide <id>` · `remove <id>` · `popover <name>` · `popoverOn <surfaceId> <name>` · `popoverState` · `popoverStateOn <surfaceId>` · `edit <on|off>` · `undo` · `redo` · `reset` · `targets` · `move <fromSurface> <fromRegion> <instance> <toSurface> <toRegion> <index>` · `add <type> <surface> <region> <index>` · `drop <instance> <x> <y>` · `editState`. `show` is not a verb because the Quickshell CLI already owns it. Panel mount is inferred from the slot: a `FRAME_SLOTS` name is attached, an edge name is a layer surface.
 
@@ -115,7 +115,10 @@ Any widget can live in any container. A **surface** is a placement; a **widget**
 2. **A popover must not outlive its host** — `BarWrapper` closes on hide, `Interactions` closes on surface leave, and `ClipWrapper` freezes the last live anchor centre while the close animation runs.
 3. **`SurfaceLayout` is the only item accessor** (`itemsFor`) and the only writer (`commit`), which validates the whole layout and the widget list before writing `GlobalConfig.layout.surfaces`.
 4. **The frame is never removed or re-enabled by IPC** — `remove("shell")` normalizes instead of deleting; the dock is the fallback surface.
-5. **New popover renderers keep the `ClipRect` count in `tests/qml_cliprect_test.sh` in sync** (currently 16 call sites).
+5. **A widget's own window is not a real window.** Hyprland chooses where those go, and none can lie below tiled ones.
+   `LayoutEditor.cornerOf` is the only place that works out its position; a drag gives the action `place`.
+6. **`Surfaces.qml` lists surfaces by id.** By object, every layout change would close and open them again.
+7. **New popover renderers keep the `ClipRect` count in `tests/qml_cliprect_test.sh` in sync** (currently 16 call sites).
 
 ### Layout editor (SUPER+SHIFT+E)
 
@@ -141,7 +144,7 @@ Rules that must not regress:
    change gives new item objects, so never build a widget because its `item` changed. Only another part of the bar makes it anew.
 3. **Hosts model items by number**; a `ScriptModel` reorder leaves delegates in creation order. The rings do the same.
 4. **Only the bar and existing surfaces take a widget.** The desktop does nothing; windows and panels come from the card.
-   `dockRectFor` is the whole strip of the bar and 28 px beside it.
+   One already in its own window moves with it. `dockRectFor` is the whole strip of the bar and 28 px beside it.
 5. **Stored index is not the visible one** (hidden widgets), and `moveWidget` takes the widget out first: `storedIndex`.
 6. **The ring is the grab box** (`grabRect`): a spacer is 0×0 and could not be hit otherwise.
 7. **A press is a drag after 6 px**, otherwise a click, which selects.

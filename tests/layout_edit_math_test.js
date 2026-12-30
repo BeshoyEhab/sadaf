@@ -168,4 +168,16 @@ const overlapTargets = [
 eq(D.itemAt(overlapTargets, { x: 30, y: 836 }, 20, 4).instance, "spacer", "the nearest centre wins over a tall neighbour");
 eq(D.itemAt(overlapTargets, { x: 30, y: 800 }, 20, 4).instance, "clock", "a press well inside the neighbour is not stolen");
 
+// A widget in its own window: over the desktop the window moves, the bar takes it back
+const alone = [
+  { surfaceId: "shell", region: "end", kind: "frame", orientation: "vertical", x: 0, y: 400, w: 60, h: 300, rawCount: 0, items: [] },
+  { surfaceId: "window-9", region: "", kind: "window", orientation: "horizontal", x: 300, y: 300, w: 80, h: 60, rawCount: 1,
+    items: [{ instance: "clock", type: "clock", x: 320, y: 310, w: 40, h: 40, rawIndex: 0 }] },
+];
+const own = { ref: { surfaceId: "window-9", region: "", instance: "clock" }, dock: { x: 0, y: 0, w: 88, h: 720 }, panel: { x: 900, y: 100, w: 200, h: 200 } };
+eq(D.resolveDrop(alone, { x: 700, y: 500 }, own), { kind: "place", surfaceId: "window-9" }, "over the desktop the window gets a new place");
+eq(D.resolveDrop(alone, { x: 330, y: 320 }, own).kind, "place", "also when it only moved a little");
+eq(D.resolveDrop(alone, { x: 30, y: 500 }, own).kind, "move", "the bar takes it back");
+eq(D.resolveDrop(alone, { x: 950, y: 150 }, own).kind, "remove", "the panel removes it");
+
 console.log("layout_edit_math: all assertions passed");

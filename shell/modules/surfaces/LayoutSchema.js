@@ -112,10 +112,16 @@ function emptySurface(kind, id, mount, slot, screen) {
         enabled: true,
         orientation: "",
         size: { mode: "fit", width: 0, height: 0 },
+        place: { x: 0.5, y: 0.5 }, // Windows: the middle, as a share of the screen
+        level: "above", // Windows: "above" or "below" the others
         items: [],
         regions: { start: [], center: [], end: [] }
     };
     return surface;
+}
+
+function share(value) {
+    return typeof value === "number" && isFinite(value) ? Math.max(0, Math.min(1, value)) : 0.5;
 }
 
 function normalizeSurface(raw, index) {
@@ -127,6 +133,8 @@ function normalizeSurface(raw, index) {
     surface.enabled = source.enabled === undefined ? true : source.enabled;
     surface.orientation = source.orientation || "";
     surface.size = normalizeSize(source.size);
+    surface.place = { x: share(source.place && source.place.x), y: share(source.place && source.place.y) };
+    surface.level = source.level === "below" ? "below" : "above";
 
     if (kind === "frame") {
         var rawRegions = source.regions || {};
@@ -563,10 +571,12 @@ function insertWidget(layout, item, target) {
         var kind = create;
         var id = nextSurfaceId(kind, base.surfaces);
         var surface = emptySurface(kind, id, dest.mount || defaultMount(kind), dest.slot || "", dest.screen || "*");
-        if (kind === "window")
+        if (kind === "window") {
             surface.title = "caelestia-window:" + id;
-        moved.region = "";
-        moved.index = 0;
+            if (dest.place)
+                surface.place = { x: share(dest.place.x), y: share(dest.place.y) };
+        }
+        // `region` and `index` stay: where attachItem puts it back
         surface.items.push(moved);
         base.surfaces.push(surface);
         return base;
@@ -620,6 +630,15 @@ function setWidgetOption(layout, ref, key, value) {
     var at = list ? findInstance(list, ref.instance) : -1;
     if (at >= 0)
         list[at].options[key] = value;
+    return base;
+}
+
+// `changes`: { place } and { level } of a window
+function changeWindow(layout, id, changes) {
+    var base = normalize(layout);
+    var at = base.surfaces.findIndex(function (s) { return s.id === id && s.kind === "window"; });
+    if (at >= 0)
+        base.surfaces[at] = normalizeSurface(Object.assign({}, base.surfaces[at], changes), at);
     return base;
 }
 

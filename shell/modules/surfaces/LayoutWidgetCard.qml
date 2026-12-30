@@ -13,6 +13,9 @@ StyledRect {
     readonly property var meta: selection?.meta ?? null
     readonly property var defaultSize: meta?.defaultOptions?.size
     readonly property var rect: selection?.rect ?? ({ x: 0, y: 0, w: 0, h: 0, horizontal: false })
+    readonly property bool outside: selection !== null && selection.ref.surfaceId !== "shell"
+    readonly property var inWindow: LayoutEditor.selectedWindow
+    readonly property bool canStep: selection !== null && (LayoutEditor.stepOf(-1) !== null || LayoutEditor.stepOf(1) !== null)
     readonly property real gap: Tokens.spacing.large
     readonly property real roomX: parent.width - width - gap
     readonly property real roomY: parent.height - height - gap
@@ -85,6 +88,7 @@ StyledRect {
             IconButton {
                 readonly property bool can: root.selection && LayoutEditor.stepOf(-1) !== null
 
+                visible: root.canStep
                 type: IconButton.Tonal
                 icon: root.rect.horizontal ? "arrow_back" : "arrow_upward"
                 tooltip: root.rect.horizontal ? qsTr("Move left") : qsTr("Move up")
@@ -95,6 +99,7 @@ StyledRect {
             IconButton {
                 readonly property bool can: root.selection && LayoutEditor.stepOf(1) !== null
 
+                visible: root.canStep
                 type: IconButton.Tonal
                 icon: root.rect.horizontal ? "arrow_forward" : "arrow_downward"
                 tooltip: root.rect.horizontal ? qsTr("Move right") : qsTr("Move down")
@@ -110,8 +115,46 @@ StyledRect {
             }
         }
 
+        // One in its own window: where it lies
+        ColumnLayout {
+            visible: root.inWindow !== null
+            spacing: Tokens.spacing.small
+
+            StyledText {
+                text: qsTr("Drag it to where you want it")
+                color: Colours.palette.m3onSurfaceVariant
+            }
+
+            RowLayout {
+                spacing: Tokens.spacing.small
+
+                IconTextButton {
+                    type: root.inWindow?.level === "above" ? IconTextButton.Filled : IconTextButton.Tonal
+                    icon: "flip_to_front"
+                    text: qsTr("Above windows")
+                    onClicked: LayoutEditor.setLevel("above")
+                }
+
+                IconTextButton {
+                    type: root.inWindow?.level === "below" ? IconTextButton.Filled : IconTextButton.Tonal
+                    icon: "flip_to_back"
+                    text: qsTr("Below windows")
+                    onClicked: LayoutEditor.setLevel("below")
+                }
+            }
+        }
+
+        IconTextButton {
+            visible: root.outside
+            type: IconTextButton.Tonal
+            icon: "undo"
+            text: qsTr("Back to the taskbar")
+            onClicked: LayoutEditor.backToBar()
+        }
+
         // Out of the bar. By a button, so that it never happens by letting go too early.
         RowLayout {
+            visible: !root.outside
             spacing: Tokens.spacing.small
 
             StyledText {

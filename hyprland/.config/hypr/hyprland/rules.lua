@@ -47,9 +47,6 @@ hl.window_rule({match = {title = "^(Keyboard shortcuts)$" },   float = true})
 hl.window_rule({match = {title = "^(Keyboard shortcuts)$" },   center = true})
 hl.window_rule({match = {title = "^(Displays)$" },             float = true})
 hl.window_rule({match = {title = "^(Displays)$" },             center = true})
--- Detached widget surfaces (WindowSurface): id in the title, floating, centred
-hl.window_rule({match = {title = "^(caelestia-window:.+)$" },    float = true})
-hl.window_rule({match = {title = "^(caelestia-window:.+)$" },    center = true})
 hl.window_rule({match = {title = ".*Shell conflicts.*" },                    float = true})
 hl.window_rule({match = {class = "org.freedesktop.impl.portal.desktop.kde" }, float = true})
 hl.window_rule({match = {class = "org.freedesktop.impl.portal.desktop.kde" }, size = {"(monitor_w*0.60)", "(monitor_h*0.65)"} })
@@ -116,8 +113,7 @@ hl.layer_rule({ match = { namespace = "gtk4-layer-shell" }, no_anim = true})
 --   caelestia-drawers           bar, popouts, dashboard, launcher, session,
 --                               sidebar and notification popups (per screen)
 --   caelestia-panel-<surface>   detached widget panels (modules/surfaces)
---   caelestia-window:<id>       detached widget windows are toplevels, not
---                               layers; their float/centre rules are above.
+--   caelestia-window-<number>   widgets placed freely (modules/surfaces)
 --
 -- The drawers' blur/ignore_alpha are applied at runtime by
 -- shell/services/Colours.qml because they follow the transparency setting, so
@@ -125,4 +121,6 @@ hl.layer_rule({ match = { namespace = "gtk4-layer-shell" }, no_anim = true})
 hl.layer_rule({ match = { namespace = "caelestia-drawers" }, blur_popups = true})
 hl.layer_rule({ match = { namespace = "caelestia-panel-.*" }, blur = true})
 hl.layer_rule({ match = { namespace = "caelestia-panel-.*" }, blur_popups = true})
+hl.layer_rule({ match = { namespace = "caelestia-window-.*" }, blur = true})
+hl.layer_rule({ match = { namespace = "caelestia-window-.*" }, blur_popups = true})
 hl.layer_rule({ match = { namespace = "caelestia-panel-.*" }, ignore_alpha = 0.6})

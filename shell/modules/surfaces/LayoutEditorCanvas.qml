@@ -168,10 +168,11 @@ Item {
             }
         }
 
-        // One from the panel, or from a window, whose picture cannot be shown here
+        // One from the panel, or one whose picture cannot be shown here. A window that is only
+        // moved follows the mouse itself.
         LayoutChip {
             anchors.centerIn: parent
-            visible: picture.held !== null && !picture.held.pictured
+            visible: picture.held !== null && !picture.held.pictured && LayoutEditor.action.kind !== "place"
             meta: picture.held && !picture.held.pictured ? LayoutEditor.metaOf(picture.held.type) : null
             lifted: true
         }
@@ -231,6 +232,10 @@ Item {
                     LayoutEditor.undo();
             } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
                 LayoutEditor.selectNext(event.key === Qt.Key_Tab ? 1 : -1);
+            } else if (step && LayoutEditor.selectedWindow) {
+                const by = step * (event.modifiers & Qt.ShiftModifier ? 1 : 10);
+                const across = event.key === Qt.Key_Left || event.key === Qt.Key_Right;
+                LayoutEditor.nudge(across ? by : 0, across ? 0 : by);
             } else if (step && LayoutEditor.selected) {
                 LayoutEditor.moveSelected(step);
             } else if (step) {

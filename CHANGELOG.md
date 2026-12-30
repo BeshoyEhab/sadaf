@@ -19,6 +19,8 @@ started from Caelestia Shell 2.0.3.
 - **"Arrange widgets" made new:** the widget itself follows the mouse and the others move aside, without stutter. It only
   lands in the taskbar or a panel, so missing it no longer makes a window. One panel shows all widgets, with undo, redo and
   "Back to the usual layout". A click opens a card to move, remove or change a widget; arrow keys, Tab and Delete work too.
+- **A widget anywhere on the screen:** "Put in its own: Window" in its card, then drag it where you want it. It stays there,
+  above or below your windows as you choose, on every workspace. "Back to the taskbar" returns it.
 - **Panels open where you want them:** the dashboard, launcher, sidebar, utilities, volume popup
   and session menu can each be put at another edge or corner of the screen. Their settings pages
   have "Where it opens" under "More options". Two panels never cover each other.
@@ -110,6 +112,7 @@ started from Caelestia Shell 2.0.3.
 - Settings → Apps → All apps no longer freezes the shell when many apps are installed.
 - "Arrange widgets": a widget moved towards the end no longer lands one place too far.
 - The power button and other widgets in their own window or panel did nothing when clicked.
+- A widget in its own window was stuck in the middle of the screen.
 - With the taskbar on the right, the background of popouts no longer reaches too far into the screen.
 - Widgets in a row outside the taskbar, for example in a window, show their sideways form.
 - The desktop clock can find a free place by itself on new installations; a package was missing.
