@@ -57,8 +57,13 @@ void Config::attachedParentChange(
     QQuickAttachedPropertyPropagator* newParent, QQuickAttachedPropertyPropagator* oldParent) {
     Q_UNUSED(oldParent);
     auto* const config = qobject_cast<Config*>(newParent);
-    if (config)
-        inheritScreen(config->screen());
+    if (config) {
+        // The new parent may not have looked for its screen yet. Taking over "none" for a moment
+        // would work out every size twice.
+        config->ensureScreen();
+        if (!config->screen().isEmpty())
+            inheritScreen(config->screen());
+    }
     if (m_screen.isEmpty())
         ensureScreen();
 }

@@ -37,31 +37,6 @@ function pointInRect(point, rect) {
            point.y >= rect.y && point.y < rect.y + rect.h;
 }
 
-function pointInCircle(point, circle) {
-    if (!point || !circle || typeof circle.r !== "number")
-        return false;
-    var dx = point.x - circle.x;
-    var dy = point.y - circle.y;
-    return dx * dx + dy * dy <= circle.r * circle.r;
-}
-
-// Which screen edge the pointer is within `band` of. Checked top, bottom, left,
-// right so a corner resolves deterministically (top wins).
-function nearEdge(point, screen, band) {
-    if (!point || !screen)
-        return "";
-    var b = typeof band === "number" ? band : 0;
-    if (point.y < b)
-        return "top";
-    if (point.y > screen.height - b)
-        return "bottom";
-    if (point.x < b)
-        return "left";
-    if (point.x > screen.width - b)
-        return "right";
-    return "";
-}
-
 // Every target containing the point; among them the most recently focused
 // window wins (lowest focusHistoryID), first registration on ties. Inside the
 // winner an item rect beats the bare surface rect.
@@ -87,16 +62,6 @@ function targetAt(targets, point) {
             return { target: best, item: items[j] };
     }
     return { target: best, item: null };
-}
-
-function rawIndexFor(target, point) {
-    var items = target.items || [];
-    var visible = insertIndexFor(items, point, target.orientation || "vertical");
-    if (visible < items.length) {
-        var raw = items[visible].rawIndex;
-        return typeof raw === "number" ? raw : visible;
-    }
-    return typeof target.rawCount === "number" ? target.rawCount : items.length;
 }
 
 // Squared distance from a point to the nearest edge of a rect (0 inside).
@@ -133,62 +98,147 @@ function nearestTarget(targets, point) {
     return best;
 }
 
-// Resolve a pointer position to the single action a drop performs. Order is
-// deliberate: the trash is a destination, chrome swallows the drop, a target
-// decides between move and add, then the edge band creates a panel, and
-// anything else creates a centred window.
+// The list a widget is dragged through, without the widget itself, and where it was in it (or -1)
+function othersIn(target, ref) {
+    var from = -1;
+    var others = [];
+    (target.items || []).forEach(function (item) {
+        if (ref && target.surfaceId === ref.surfaceId && (target.region || "") === (ref.region || "") && item.instance === ref.instance)
+            from = others.length;
+        else
+            others.push(item);
+    });
+    return { items: others, from: from };
+}
+
+// Where between the others it goes. Within its own list a neighbour gives way as soon as
+// the edge of the dragged picture passes the neighbour's middle, so a large widget need not
+// be pulled past its own length. Coming from elsewhere, the pointer decides.
+function placeAmong(target, point, ref, box) {
+    var list = othersIn(target, ref);
+    if (list.from < 0 || !box)
+        return insertIndexFor(list.items, point, target.orientation);
+    var horizontal = target.orientation === "horizontal";
+    var start = horizontal ? box.x : box.y;
+    var end = start + (horizontal ? box.w : box.h);
+    var count = 0;
+    list.items.forEach(function (r, i) {
+        var centre = horizontal ? r.x + r.w / 2 : r.y + r.h / 2;
+        if (centre < (i < list.from ? start : end))
+            count++;
+    });
+    return count;
+}
+
+// From the place among the visible others to the index in the stored list. That list has
+// hidden widgets too, and the dragged one is taken out of it before it is put back.
+function storedIndex(target, place, ref) {
+    var list = othersIn(target, ref);
+    var raw = function (item, fallback) { return typeof item.rawIndex === "number" ? item.rawIndex : fallback; };
+    var total = typeof target.rawCount === "number" ? target.rawCount : (target.items || []).length;
+    if (list.from < 0)
+        return place < list.items.length ? raw(list.items[place], place) : total;
+    var own = raw(target.items[list.from], list.from);
+    if (place >= list.items.length)
+        return total - 1;
+    var index = raw(list.items[place], place);
+    return index > own ? index - 1 : index;
+}
+
+// What letting go here does: remove (over the editor's panel), move or add (over the bar or
+// another surface), or nothing. Empty desktop is nothing: windows and panels are made with a
+// button, never by missing the bar.
+//   opts: { ref | type, box: the dragged picture, dock: the whole strip of the bar, panel }
 function resolveDrop(targets, point, opts) {
     var o = opts || {};
-
-    if (o.trash && pointInCircle(point, o.trash)) {
-        if (o.ref)
-            return { kind: "remove", ref: o.ref };
-        return { kind: "none", reason: "trash" };
-    }
-
-    var chrome = o.chrome || [];
-    for (var c = 0; c < chrome.length; c++) {
-        if (pointInRect(point, chrome[c]))
-            return { kind: "none", reason: "chrome" };
-    }
+    if (pointInRect(point, o.panel))
+        return o.ref ? { kind: "remove", ref: o.ref } : { kind: "none" };
 
     var hit = targetAt(targets, point);
-    // Empty stretch inside the dock: snap to the region the pointer is
-    // closest to instead of treating the dock's own background as desktop.
-    // Without this, dragging through the gap between two regions fell through
-    // to the edge band and dropped a new panel.
-    if (!hit && o.dock && pointInRect(point, o.dock)) {
-        var near = nearestTarget(targets, point);
-        if (near)
-            hit = { target: near, item: null };
-    }
-    if (hit) {
-        var target = {
-            surfaceId: hit.target.surfaceId,
-            region: hit.target.region || "",
-            index: rawIndexFor(hit.target, point),
+    var target = hit ? hit.target : null;
+    // Between two parts of the bar, or just beside it
+    if (!target && pointInRect(point, o.dock))
+        target = nearestTarget((targets || []).filter(function (t) { return t.kind === "frame"; }), point);
+    if (!target)
+        return { kind: "none" };
+
+    var place = placeAmong(target, point, o.ref, o.box);
+    var dest = { surfaceId: target.surfaceId, region: target.region || "", index: storedIndex(target, place, o.ref) };
+    return o.ref ? { kind: "move", ref: o.ref, target: dest, place: place } : { kind: "add", type: o.type, target: dest, place: place };
+}
+
+// How far every widget slides to show what the action would do, and the free place that is
+// left. Everything is worked out from the positions at the start of the drag, so nothing has
+// to be laid out again and an earlier step cannot disturb a later one.
+//   size: {w, h} of the dragged one; spacing: between widgets of the bar
+// Returns { shifts: [{surfaceId, instance, x, y}], slot: rect or null }
+function arrange(targets, action, ref, size, spacing) {
+    var shifts = [];
+    var slot = null;
+    var active = action && action.kind !== "none";
+    var grown = { start: 0, end: 0 };
+
+    var plans = (targets || []).map(function (target) {
+        var horizontal = target.orientation === "horizontal";
+        var pos = horizontal ? "x" : "y", len = horizontal ? "w" : "h";
+        var items = target.items || [];
+        var gap = spacing || 0;
+        if (items.length > 1)
+            gap = items[1][pos] - items[0][pos] - items[0][len];
+        var here = active && action.target && action.target.surfaceId === target.surfaceId && action.target.region === (target.region || "");
+        var list = active ? othersIn(target, ref).items : items;
+        var row = list.slice();
+        if (here)
+            row.splice(action.place, 0, null);
+        var total = function (l) {
+            return l.reduce(function (sum, item) { return sum + (item ? item[len] : size[len]); }, 0) + Math.max(0, l.length - 1) * gap;
         };
-        if (o.ref)
-            return { kind: "move", ref: o.ref, target: target };
-        return { kind: "add", type: o.type, target: target };
-    }
+        var before = total(items), after = total(row);
+        if (target.kind === "frame" && target.region in grown)
+            grown[target.region] = after - before;
+        return { target: target, pos: pos, len: len, gap: gap, row: row, before: before, after: after, items: items };
+    });
 
-    var edge = nearEdge(point, o.screen, o.band);
-    if (edge) {
-        var panel = { kind: "create-panel", slot: edge };
-        if (o.ref)
-            panel.ref = o.ref;
-        else
-            panel.type = o.type;
-        return panel;
-    }
+    plans.forEach(function (p) {
+        var t = p.target;
+        var at = p.items.length ? p.items[0][p.pos] : t[p.pos];
+        if (t.kind === "frame" && t.region === "end")
+            at += (p.items.length ? 0 : t[p.len]) + p.before - p.after; // It stands against the far end
+        else if (t.kind === "frame" && t.region === "center")
+            at += (p.items.length ? 0 : t[p.len] / 2) + (p.before - p.after) / 2 + (grown.start - grown.end) / 2;
+        p.row.forEach(function (item) {
+            if (item) {
+                var by = at - item[p.pos];
+                shifts.push({ surfaceId: t.surfaceId, instance: item.instance, x: p.pos === "x" ? by : 0, y: p.pos === "y" ? by : 0 });
+            } else {
+                slot = p.pos === "x" ? { x: at, y: t.y + (t.h - size.h) / 2, w: size.w, h: size.h }
+                                     : { x: t.x + (t.w - size.w) / 2, y: at, w: size.w, h: size.h };
+            }
+            at += (item ? item[p.len] : size[p.len]) + p.gap;
+        });
+    });
+    return { shifts: shifts, slot: slot };
+}
 
-    var win = { kind: "create-window" };
-    if (o.ref)
-        win.ref = o.ref;
-    else
-        win.type = o.type;
-    return win;
+// One step earlier (-1) or later (1), for the arrow keys. `lists` are the stored lists in the
+// order on the screen: the parts of the bar, or the one list of another surface. Hidden
+// widgets are passed over. Returns { list, index } or null at the end.
+function stepFrom(lists, instance, step) {
+    for (var l = 0; l < lists.length; l++) {
+        for (var i = 0; i < lists[l].length; i++) {
+            if (lists[l][i].instance !== instance)
+                continue;
+            for (var j = i + step; j >= 0 && j < lists[l].length; j += step) {
+                if (lists[l][j].enabled !== false)
+                    return { list: l, index: j };
+            }
+            var next = l + step;
+            if (next < 0 || next >= lists.length)
+                return null;
+            return { list: next, index: step > 0 ? 0 : lists[next].length };
+        }
+    }
+    return null;
 }
 
 // The box a widget is both drawn and grabbed by. Normal widgets keep the small

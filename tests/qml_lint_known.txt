@@ -38,9 +38,7 @@ modules/nexus/pages/network/AddVpnPage.qml	missing-property	Member "selectedProv
 modules/nexus/pages/network/AddVpnPage.qml	missing-property	Member "updateProvider" not found on type "VPN"
 modules/sidebar/NotifGroupList.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
 modules/sidebar/NotifGroupList.qml	incompatible-type	Cannot assign binding of type QList<QVariant> to QList<QJSValue>
-modules/surfaces/FrameSlot.qml	missing-property	Member "frames" not found on type "QQuickLinearLayout"
 modules/surfaces/PanelSurface.qml	Quick.anchor-combinations	Cannot specify left, right, and horizontalCenter anchors at the same time.
-modules/surfaces/PanelSurface.qml	missing-property	Member "frames" not found on type "QQuickLinearLayout"
 modules/surfaces/PopoverSurface.qml	incompatible-type	Cannot assign binding of type int to Edges::Flags
 modules/surfaces/PopoverSurface.qml	incompatible-type	Cannot assign binding of type int to Edges::Flags
 modules/surfaces/PopoverSurface.qml	incompatible-type	Cannot assign binding of type int to PopupAdjustment::Flags

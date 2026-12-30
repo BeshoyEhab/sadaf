@@ -5,7 +5,7 @@ import qs.components
 import qs.components.controls
 import qs.services
 
-// Beside the clicked widget: what it is, and what can be done with it.
+// Beside the selected widget: what it is, and what can be done with it.
 StyledRect {
     id: root
 
@@ -21,7 +21,7 @@ StyledRect {
         return start + length / 2 < whole / 2 ? start + length + gap : start - size - gap;
     }
 
-    visible: meta !== null && !(LayoutEditor.drag.active && LayoutEditor.dragMoved)
+    visible: meta !== null && !LayoutEditor.dragging
     x: Math.max(gap, Math.min(roomX, rect.horizontal ? rect.x : beside(rect.x, rect.w, width, parent.width)))
     y: Math.max(gap, Math.min(roomY, rect.horizontal ? beside(rect.y, rect.h, height, parent.height) : rect.y))
     implicitWidth: layout.implicitWidth + Tokens.padding.large * 2
@@ -82,11 +82,56 @@ StyledRect {
                 onClicked: LayoutEditor.openSettings()
             }
 
+            IconButton {
+                readonly property bool can: root.selection && LayoutEditor.stepOf(-1) !== null
+
+                type: IconButton.Tonal
+                icon: root.rect.horizontal ? "arrow_back" : "arrow_upward"
+                tooltip: root.rect.horizontal ? qsTr("Move left") : qsTr("Move up")
+                disabled: !can
+                onClicked: LayoutEditor.moveSelected(-1)
+            }
+
+            IconButton {
+                readonly property bool can: root.selection && LayoutEditor.stepOf(1) !== null
+
+                type: IconButton.Tonal
+                icon: root.rect.horizontal ? "arrow_forward" : "arrow_downward"
+                tooltip: root.rect.horizontal ? qsTr("Move right") : qsTr("Move down")
+                disabled: !can
+                onClicked: LayoutEditor.moveSelected(1)
+            }
+
+            IconButton {
+                type: IconButton.Tonal
+                icon: "delete"
+                tooltip: qsTr("Remove")
+                onClicked: LayoutEditor.removeSelected()
+            }
+        }
+
+        // Out of the bar. By a button, so that it never happens by letting go too early.
+        RowLayout {
+            spacing: Tokens.spacing.small
+
+            StyledText {
+                Layout.fillWidth: true
+                text: qsTr("Put in its own")
+                color: Colours.palette.m3onSurfaceVariant
+            }
+
             IconTextButton {
                 type: IconTextButton.Tonal
-                icon: "delete"
-                text: qsTr("Remove")
-                onClicked: LayoutEditor.removeSelected()
+                icon: "web_asset"
+                text: qsTr("Window")
+                onClicked: LayoutEditor.takeOut("")
+            }
+
+            IconTextButton {
+                type: IconTextButton.Tonal
+                icon: "dock_to_bottom"
+                text: qsTr("Panel")
+                onClicked: LayoutEditor.takeOut(LayoutEditor.freeEdge)
             }
         }
     }

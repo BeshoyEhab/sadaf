@@ -65,60 +65,73 @@ const wB = {
 eq(D.targetAt([wA, wB], { x: 160, y: 160 }).target.surfaceId, "window-2", "most recently focused window wins");
 eq(D.targetAt([wB, wA], { x: 120, y: 120 }).target.surfaceId, "window-1", "a point only wA covers hits wA");
 
-// ── nearEdge ────────────────────────────────────────────────────────────────
-const screen = { width: 1920, height: 1200 };
-eq(D.nearEdge({ x: 10, y: 10 }, screen, 48), "top", "corner tie resolves top first");
-eq(D.nearEdge({ x: 1910, y: 600 }, screen, 48), "right", "right edge");
-eq(D.nearEdge({ x: 4, y: 600 }, screen, 48), "left", "left edge");
-eq(D.nearEdge({ x: 960, y: 1190 }, screen, 48), "bottom", "bottom edge");
-eq(D.nearEdge({ x: 960, y: 600 }, screen, 48), "", "middle is not an edge");
-
 // ── resolveDrop ─────────────────────────────────────────────────────────────
-const base = { type: "power", screen, trash: null, chrome: [], band: 48 };
-const ref = { surfaceId: "shell", region: "end", instance: "power" };
+const kind = (...a) => D.resolveDrop(...a).kind;
+const ref = { surfaceId: "shell", region: "end", instance: "tray" };
+const panel = { x: 500, y: 300, w: 400, h: 300 };
+eq(kind([t], { x: 600, y: 400 }, { ref, panel }), "remove", "a widget let go over the panel is removed");
+eq(kind([t], { x: 600, y: 400 }, { type: "power", panel }), "none", "one from the panel is only put back");
+eq(kind([t], { x: 1200, y: 700 }, { ref, panel }), "none", "empty desktop does nothing");
+eq(kind([t], { x: 1200, y: 2 }, { type: "power", panel }), "none", "the edge of the screen does nothing");
+eq(D.resolveDrop([t], { x: 10, y: 60 }, { type: "power" }).target, { surfaceId: "shell", region: "end", index: 4 }, "below the last one: the end of the stored list");
+eq(D.resolveDrop([t], { x: 10, y: 25 }, { type: "power" }).target.index, 2, "hidden widgets are counted in the stored index");
+eq(D.resolveDrop([wA], { x: 120, y: 120 }, { ref }).target.surfaceId, "window-1", "a widget can go to an open window");
 
-eq(D.resolveDrop([t], { x: 10, y: 60 }, base).target.index, 4, "drop below the last item maps to the raw end index");
-eq(D.resolveDrop([t], { x: 10, y: 60 }, base).kind, "add", "a palette type over a target is add");
+// ── the bar: a, b, c at the start, d in the middle, e and f at the end ──────
+const item = (instance, y, h, rawIndex) => ({ instance, type: instance, x: 5, y, w: 30, h, rawIndex });
+const part = (region, y, h, items) => ({ surfaceId: "shell", region, kind: "frame", orientation: "vertical", x: 0, y, w: 40, h, rawCount: items.length, items });
+const bar = [
+  part("start", 10, 140, [item("a", 10, 80, 0), item("b", 100, 20, 1), item("c", 130, 20, 2)]),
+  part("center", 380, 40, [item("d", 380, 40, 0)]),
+  part("end", 720, 70, [item("e", 720, 40, 0), item("f", 770, 20, 1)]),
+];
+const dock = { x: -20, y: 0, w: 80, h: 800 };
+// Drags a widget by its middle over a distance and gives the list that comes of it
+function dragged(region, instance, by) {
+  const from = bar.find(p => p.region === region).items.find(i => i.instance === instance);
+  const own = { surfaceId: "shell", region, instance };
+  const box = { x: from.x, y: from.y + by, w: from.w, h: from.h };
+  const action = D.resolveDrop(bar, { x: 20, y: box.y + box.h / 2 }, { ref: own, box, dock });
+  const lists = Object.fromEntries(bar.map(p => [p.region, p.items.map(i => i.instance)]));
+  lists[region].splice(lists[region].indexOf(instance), 1); // As LayoutSchema.moveWidget does
+  if (action.target) lists[action.target.region].splice(action.target.index, 0, instance);
+  return { text: Object.values(lists).map(l => l.join("")).join(" "), ...D.arrange(bar, action, own, from, 10), from };
+}
+eq(dragged("start", "a", 0).text, "abc d ef", "not moved: the same place");
+eq(dragged("start", "a", 25).text, "bac d ef", "one place later is one place, not two");
+eq(dragged("start", "a", 60).text, "bca d ef", "two places later");
+eq(dragged("start", "c", -25).text, "acb d ef", "one place earlier");
+eq(dragged("start", "c", -100).text, "cab d ef", "to the front past a large one");
+eq(dragged("start", "b", 280).text, "ac bd ef", "into the middle part");
+eq(dragged("end", "f", -745).text, "fabc d e", "from one end of the bar to the other");
+eq(dragged("end", "e", 40).text, "abc d fe", "within the end part");
+eq(kind(bar, { x: 55, y: 200 }, { type: "x", dock }), "add", "just beside the bar still counts as the bar");
+eq(kind(bar, { x: 300, y: 200 }, { type: "x", dock }), "none", "far from it does not");
 
-eq(D.resolveDrop([t], { x: 900, y: 1150 }, { ...base, ref, trash: { x: 900, y: 1150, r: 40 } }).kind, "remove", "trash wins over anything underneath");
-eq(D.resolveDrop([t], { x: 900, y: 1150 }, { ...base, trash: { x: 900, y: 1150, r: 40 } }).reason, "trash", "a palette chip cannot be trashed");
-eq(D.resolveDrop([t], { x: 900, y: 1150 }, { ...base, chrome: [ { x: 800, y: 1100, w: 400, h: 100 } ] }).reason, "chrome", "editor chrome cancels the drop");
+// ── arrange ─────────────────────────────────────────────────────────────────
+const shift = (r, instance) => r.shifts.find(s => s.instance === instance).y;
+let r1 = dragged("start", "a", 25);
+eq([shift(r1, "b"), shift(r1, "c"), r1.slot.y], [-90, 0, 40], "the neighbour takes the place, the one after it stays");
+eq([shift(r1, "d"), shift(r1, "e")], [0, 0], "other parts stay when nothing gets longer");
+r1 = dragged("start", "b", 0);
+assert(r1.shifts.every(s => s.x === 0 && s.y === 0) && r1.slot.y === 100, "at its own place nothing slides");
+r1 = dragged("end", "f", -745);
+eq([r1.slot.y, shift(r1, "a"), shift(r1, "c")], [10, 30, 30], "the start part makes room downwards");
+eq(shift(r1, "e"), 30, "the end part stays against the end");
+eq(shift(r1, "d"), 30, "the middle stays between them");
+r1 = D.arrange(bar, { kind: "remove", ref }, { surfaceId: "shell", region: "end", instance: "e" }, { w: 30, h: 40 }, 10);
+eq([r1.slot, shift(r1, "f"), shift(r1, "d")], [null, 0, 25], "removing closes the gap");
+r1 = D.arrange(bar, { kind: "none" }, { surfaceId: "shell", region: "start", instance: "a" }, { w: 30, h: 80 }, 10);
+assert(r1.shifts.every(s => s.y === 0), "with nowhere to go everything stands as before");
+const empty = [part("start", 10, 0, []), part("end", 790, 0, [])];
+eq(D.arrange(empty, { kind: "add", target: { surfaceId: "shell", region: "end", index: 0 }, place: 0 }, null, { w: 30, h: 40 }, 10).slot.y, 750, "the first one of an empty end part stands against the end");
 
-eq(D.resolveDrop([], { x: 10, y: 10 }, base).slot, "top", "edge band creates a top panel");
-eq(D.resolveDrop([], { x: 1910, y: 600 }, base).slot, "right", "edge band creates a right panel");
-eq(D.resolveDrop([], { x: 960, y: 600 }, base).kind, "create-window", "nothing anywhere creates a centred window");
-eq(D.resolveDrop([wA], { x: 520, y: 520 }, { ...base, ref }).kind, "create-window", "a dragged widget on empty desktop creates a window");
-eq(D.resolveDrop([wA], { x: 120, y: 120 }, { ...base, ref }).kind, "move", "a dragged widget over a target moves");
-eq(D.resolveDrop([wA], { x: 120, y: 120 }, { ...base, ref }).target.surfaceId, "window-1", "move carries the destination surface");
-eq(D.resolveDrop([], { x: 960, y: 600 }, { ...base, ref: null }).kind, "create-window", "a palette chip on empty desktop creates a window");
-
-// ── dock gaps ───────────────────────────────────────────────────────────────
-// Empty stretches between regions are part of the dock: dropping there must
-// pick the nearest region, never the screen-edge panel band.
-const gapA = {
-  surfaceId: "shell", region: "start", kind: "frame", orientation: "vertical",
-  x: 0, y: 0, w: 30, h: 80, rawCount: 1,
-  items: [ { instance: "logo", type: "logo", x: 0, y: 0, w: 30, h: 20, rawIndex: 0 } ],
-};
-const gapB = {
-  surfaceId: "shell", region: "end", kind: "frame", orientation: "vertical",
-  x: 0, y: 200, w: 30, h: 100, rawCount: 2,
-  items: [
-    { instance: "tray", type: "tray", x: 0, y: 200, w: 30, h: 20, rawIndex: 0 },
-    { instance: "clock", type: "clock", x: 0, y: 240, w: 30, h: 20, rawIndex: 1 },
-  ],
-};
-const dock = { x: 0, y: 0, w: 30, h: 300 };
-eq(D.nearestTarget([gapA, gapB], { x: 10, y: 100 }).region, "start", "the nearer region wins in a gap");
-eq(D.nearestTarget([gapA, gapB], { x: 10, y: 150 }).region, "end", "the gap midpoint belongs to the closer region");
-const gapDrop = D.resolveDrop([gapA, gapB], { x: 10, y: 150 }, { ...base, dock });
-eq(gapDrop.kind, "add", "a chip dropped in a dock gap still adds");
-eq(gapDrop.target.region, "end", "the gap drop lands in the nearest region");
-eq(gapDrop.target.index, 0, "a point above the first item inserts at 0");
-eq(D.resolveDrop([gapA, gapB], { x: 10, y: 100 }, { ...base, dock }).target.index, 1, "a point below the last item appends");
-eq(D.resolveDrop([gapA, gapB], { x: 10, y: 100 }, { ...base, ref, dock }).kind, "move", "a dragged widget in a gap still moves");
-eq(D.resolveDrop([gapA, gapB], { x: 10, y: 150 }, base).slot, "left", "outside the dock the edge band still creates a panel");
-eq(D.resolveDrop([gapA, gapB], { x: 10, y: 600 }, { ...base, dock }).slot, "left", "the dock rect only covers the dock");
+// ── stepFrom ────────────────────────────────────────────────────────────────
+const lists = [[{ instance: "a" }, { instance: "b", enabled: false }, { instance: "c" }], [], [{ instance: "e" }]];
+eq(D.stepFrom(lists, "a", 1), { list: 0, index: 2 }, "a step passes over hidden widgets");
+eq(D.stepFrom(lists, "c", 1), { list: 1, index: 0 }, "a step past the end goes to the next part");
+eq(D.stepFrom(lists, "e", -1), { list: 1, index: 0 }, "a step back goes to the part before");
+eq([D.stepFrom(lists, "a", -1), D.stepFrom(lists, "e", 1), D.stepFrom(lists, "x", 1)], [null, null, null], "nothing beyond the ends");
 
 // ── grab boxes ──────────────────────────────────────────────────────────────
 // The palette only adds helpers (a spacer defaults to 0×0, a separator is a

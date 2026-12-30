@@ -1,24 +1,16 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Shapes
 import Quickshell
 import Caelestia.Config
 import qs.components
-import qs.components.controls
 import qs.services
 import qs.modules.surfaces
-import qs.modules.widgets
 import "LayoutDrop.js" as LayoutDrop
 
-// The editor's chrome: a dashed outline over every hosting surface, a solid
-// outline around every widget, a palette of widgets to drag out, a trash, a
-// drag ghost and the inline error banner.
-//
-// Pure rendering over LayoutEditor state. Every gesture is forwarded to the
-// editor (beginDrag/updateDrag/endDrag/cancelDrag), which owns resolution and
-// the single commit path; the canvas never mutates the layout itself.
+// Drawn over the real bar while widgets are arranged: a ring around each widget, the one that
+// is held, its free place, the panel with all widgets and the card of the selected one.
+// Every gesture goes to LayoutEditor, which decides and saves.
 Item {
     id: root
 
@@ -30,365 +22,168 @@ Item {
     // which are created after this component's own children.
     z: 10
 
-    readonly property var palette: LayoutEditor.paletteRect
-    readonly property var trash: LayoutEditor.trashRect
-    readonly property var action: LayoutEditor.dragAction
-    readonly property bool removing: action !== null && action.kind === "remove"
-    readonly property bool hovering: hoverItem !== null
-    property var hoverItem: null
+    // The widgets on the screen in one list, for the rings
+    readonly property var items: visible ? [].concat(...LayoutEditor.targets.map(t => t.items)) : []
+    property string hovered: ""
 
-    // The surface a drag would drop into, so the action is visible before the
-    // pointer is released. A create-panel/create-window has no placed target.
-    readonly property var dropTarget: {
-        const a = LayoutEditor.dragAction;
-        if (!a || !a.target)
-            return null;
-        const targets = LayoutEditor.targets || [];
-        for (var i = 0; i < targets.length; i++) {
-            const t = targets[i];
-            if (t.surfaceId === a.target.surfaceId && (t.region || "") === (a.target.region || ""))
-                return t;
-        }
-        return null;
-    }
-
-    function nameFor(type: string): string {
-        const widgets = LayoutEditor.paletteWidgets || [];
-        for (var i = 0; i < widgets.length; i++) {
-            if (widgets[i].id === type)
-                return widgets[i].name || type;
-        }
-        return type || qsTr("Widget");
-    }
-
-    function regionLabel(region: string, horizontal: bool): string {
-        switch (region) {
-        case "start":
-            return horizontal ? qsTr("Left") : qsTr("Top");
-        case "center":
-            return qsTr("Middle");
-        case "end":
-            return horizontal ? qsTr("Right") : qsTr("Bottom");
-        }
-        return region;
-    }
-
-    function dragName(): string {
-        if (LayoutEditor.drag.ref)
-            return root.nameFor(LayoutEditor.drag.ref.type);
-        return root.nameFor(LayoutEditor.drag.type);
-    }
-
-    // Topmost widget under the pointer, by the grab box each one draws. The
-    // small widgets the palette can add (a 0×0 spacer, a hairline separator)
-    // would otherwise have no hit area at all and could never be dragged to
-    // the trash. The geometry lives in LayoutDrop so it stays node-testable.
-    function itemAt(x: real, y: real): var {
-        return LayoutDrop.itemAt(LayoutEditor.targets, { x: x, y: y }, root.minGrab, root.grabMargin);
-    }
-
-    // Smallest box a widget can be grabbed by, and the halo around a normal
-    // one. The visible box below is exactly this grab box.
+    // Smallest box a widget can be grabbed by, and the halo around a normal one. Without it a
+    // spacer (0×0) or a separator (a hairline) could not be hit. The ring is exactly this box.
     readonly property int minGrab: 20
     readonly property int grabMargin: 4
 
-    function grabRect(r: var): var {
-        return LayoutDrop.grabRect(r, root.minGrab, root.grabMargin);
+    function itemAt(x: real, y: real): var {
+        return LayoutDrop.itemAt(LayoutEditor.targets, { x: x, y: y }, minGrab, grabMargin);
     }
 
-    // ── Outlines ─────────────────────────────────────────────────────────────
+    // ── Rings ────────────────────────────────────────────────────────────────
+    // By number: new positions move the rings, they do not make them again
     Repeater {
-        model: ScriptModel {
-            values: LayoutEditor.targets
-        }
-
-        delegate: Item {
-            id: outline
-
-            required property var modelData
-            readonly property var target: modelData
-
-            x: target.x
-            y: target.y
-            width: target.w
-            height: target.h
-
-            Shape {
-                anchors.fill: parent
-
-                ShapePath {
-                    strokeColor: Qt.alpha(Colours.palette.m3primary, 0.7)
-                    strokeWidth: 1
-                    strokeStyle: ShapePath.DashLine
-                    dashPattern: [4, 4]
-                    fillColor: "transparent"
-                    startX: 0
-                    startY: 0
-                    PathLine { x: outline.width; y: 0 }
-                    PathLine { x: outline.width; y: outline.height }
-                    PathLine { x: 0; y: outline.height }
-                    PathLine { x: 0; y: 0 }
-                }
-            }
-
-            Repeater {
-                model: ScriptModel {
-                    values: outline.target.items || []
-                }
-
-                delegate: Rectangle {
-                    id: itemBox
-
-                    required property var modelData
-                    readonly property var box: root.grabRect(modelData)
-
-                    // Items carry screen coordinates; the outline is local. The
-                    // box is the same one itemAt tests, so the visible handle
-                    // and the grabbable area always match.
-                    x: itemBox.box.x - outline.x
-                    y: itemBox.box.y - outline.y
-                    width: itemBox.box.w
-                    height: itemBox.box.h
-                    radius: Tokens.rounding.small
-                    color: "transparent"
-                    border.width: 1
-                    border.color: Qt.alpha(Colours.palette.m3primary, 0.9)
-                }
-            }
-
-            // Beside the region, where there is room: inside it, the name was
-            // cut off and covered the first widget.
-            StyledRect {
-                id: regionTag
-
-                readonly property bool horizontal: outline.target.orientation === "horizontal"
-                readonly property real gap: Tokens.spacing.medium
-
-                visible: regionName.text.length > 0
-                x: horizontal ? 0 : outline.target.x < root.width / 2 ? outline.width + gap : -width - gap
-                y: !horizontal ? 0 : outline.target.y < root.height / 2 ? outline.height + gap : -height - gap
-                width: regionName.implicitWidth + Tokens.padding.medium * 2
-                height: regionName.implicitHeight + Tokens.padding.extraSmall * 2
-                radius: Tokens.rounding.full
-                color: Colours.palette.m3primaryContainer
-
-                StyledText {
-                    id: regionName
-
-                    anchors.centerIn: parent
-                    text: root.regionLabel(outline.target.region || "", regionTag.horizontal)
-                    font: Tokens.font.label.medium
-                    color: Colours.palette.m3onPrimaryContainer
-                }
-            }
-        }
-    }
-
-    // Drop target highlight, under the pointer layer so it never eats clicks.
-    Rectangle {
-        visible: root.dropTarget !== null
-        x: root.dropTarget ? root.dropTarget.x : 0
-        y: root.dropTarget ? root.dropTarget.y : 0
-        width: root.dropTarget ? root.dropTarget.w : 0
-        height: root.dropTarget ? root.dropTarget.h : 0
-        radius: Tokens.rounding.medium
-        color: Qt.alpha(Colours.palette.m3primary, 0.12)
-        border.width: 2
-        border.color: Qt.alpha(Colours.palette.m3primary, 0.8)
-    }
-
-    // Live placement: the dock has already reflowed the dragged widget into
-    // the slot it would occupy, so this only rings that widget. `dragSlot` is
-    // its live rect, so the ring follows the reflow exactly instead of
-    // predicting geometry separately.
-    Item {
-        id: placement
-
-        readonly property var slot: LayoutEditor.dragSlot
-
-        visible: LayoutEditor.drag.active && slot !== null
-        x: slot ? slot.x - 3 : 0
-        y: slot ? slot.y - 3 : 0
-        width: slot ? slot.w + 6 : 0
-        height: slot ? slot.h + 6 : 0
+        model: root.items.length
 
         StyledRect {
-            anchors.fill: parent
+            id: ring
+
+            required property int index
+            readonly property var item: root.items[index]
+            readonly property var box: item ? LayoutDrop.grabRect(item, root.minGrab, root.grabMargin) : ({ x: 0, y: 0, w: 0, h: 0 })
+            readonly property bool selected: LayoutEditor.selected !== "" && item?.instance === LayoutEditor.selected
+            readonly property bool hovered: root.hovered !== "" && item?.instance === root.hovered
+
+            visible: !LayoutEditor.dragging
+            x: box.x
+            y: box.y
+            width: box.w
+            height: box.h
             radius: Tokens.rounding.medium
-            color: Qt.alpha(Colours.palette.m3primary, 0.12)
-            border.width: 2
-            border.color: Colours.palette.m3primary
+            color: Qt.alpha(Colours.palette.m3primary, selected ? 0.2 : hovered ? 0.12 : 0)
+            border.width: selected ? 2 : 1
+            border.color: Qt.alpha(Colours.palette.m3primary, selected || hovered ? 1 : 0.35)
         }
     }
 
-    // ── Pointer ──────────────────────────────────────────────────────────────
-    // Covers the whole screen under the palette and trash cards. A press on a
-    // widget starts a move; a press on empty desktop does nothing.
+    // ── Mouse ────────────────────────────────────────────────────────────────
     MouseArea {
         id: canvasArea
 
         anchors.fill: parent
-        acceptedButtons: Qt.LeftButton
         hoverEnabled: true
-        cursorShape: LayoutEditor.drag.active ? Qt.ClosedHandCursor : (root.hovering ? Qt.OpenHandCursor : Qt.ArrowCursor)
+        cursorShape: LayoutEditor.dragging ? Qt.ClosedHandCursor : root.hovered ? Qt.OpenHandCursor : Qt.ArrowCursor
 
         onPressed: mouse => {
+            keyScope.forceActiveFocus(); // Back from the number in the card
             const hit = root.itemAt(mouse.x, mouse.y);
-            if (!hit)
-                LayoutEditor.selected = "";
+            if (hit)
+                LayoutEditor.beginDrag({ instance: hit.instance }, Qt.point(mouse.x, mouse.y));
             else
-                LayoutEditor.beginDrag({ source: "target", instance: hit.instance, pointer: Qt.point(mouse.x, mouse.y) });
+                LayoutEditor.selected = "";
         }
         onPositionChanged: mouse => {
-            root.hoverItem = LayoutEditor.drag.active ? null : root.itemAt(mouse.x, mouse.y);
+            root.hovered = LayoutEditor.held ? "" : root.itemAt(mouse.x, mouse.y)?.instance ?? "";
             LayoutEditor.updateDrag(Qt.point(mouse.x, mouse.y));
         }
         onReleased: LayoutEditor.endDrag()
+        onCanceled: LayoutEditor.cancelDrag()
+        onExited: root.hovered = ""
     }
 
-    // ── Palette ──────────────────────────────────────────────────────────────
-    ClipRect {
-        id: paletteCard
-
-        x: root.palette.x
-        y: root.palette.y
-        width: root.palette.w
-        height: root.palette.h
-        radius: Tokens.rounding.large
-        color: Colours.tPalette.m3surfaceContainer
-
-        // A wrapping grid, so every widget is visible at once. The horizontal
-        // ListView this replaces clipped the tail of the palette with no
-        // scrollbar, and a flickable list also stole the chip drag.
-        Flow {
-            anchors.fill: parent
-            anchors.margins: Tokens.padding.medium
-            spacing: Tokens.spacing.small
-
-            Repeater {
-                model: ScriptModel {
-                    values: LayoutEditor.paletteWidgets
-                }
-
-                delegate: Rectangle {
-                    id: chip
-
-                    required property var modelData
-                    readonly property var meta: modelData
-
-                    width: LayoutEditor.paletteChipWidth
-                    height: LayoutEditor.paletteChipHeight
-                    radius: Tokens.rounding.medium
-                    color: chipArea.containsMouse || (LayoutEditor.drag.active && LayoutEditor.drag.type === chip.meta.id) ? Qt.alpha(Colours.palette.m3primary, 0.18) : "transparent"
-
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: Tokens.spacing.extraSmall
-
-                        MaterialIcon {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: chip.meta.icon || "widgets"
-                            color: Colours.palette.m3onSurface
-                            fontStyle: Tokens.font.icon.medium
-                        }
-
-                        StyledText {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            width: chip.width - Tokens.padding.extraSmall * 2
-                            horizontalAlignment: Text.AlignHCenter
-                            fontSizeMode: Text.HorizontalFit
-                            minimumPointSize: font.pointSize * 0.8
-                            elide: Text.ElideRight
-                            text: chip.meta.name || chip.meta.id
-                            color: Colours.palette.m3onSurfaceVariant
-                            font: Tokens.font.label.small
-                        }
-                    }
-
-                    MouseArea {
-                        id: chipArea
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.OpenHandCursor
-
-                        onPressed: mouse => LayoutEditor.beginDrag({
-                            source: "palette",
-                            type: chip.meta.id,
-                            pointer: chipArea.mapToItem(root, mouse.x, mouse.y)
-                        })
-                        onPositionChanged: mouse => LayoutEditor.updateDrag(chipArea.mapToItem(root, mouse.x, mouse.y))
-                        onReleased: LayoutEditor.endDrag()
-                    }
-                }
-            }
-        }
-    }
-
-    // ── Trash ────────────────────────────────────────────────────────────────
-    Item {
-        id: trashCard
-
-        x: root.trash.x
-        y: root.trash.y
-        width: root.trash.w
-        height: root.trash.h
-
-        StyledRect {
-            anchors.fill: parent
-            radius: width / 2
-            color: root.removing ? Qt.alpha(Colours.palette.m3error, 0.35) : Qt.alpha(Colours.tPalette.m3surfaceContainerHighest, 0.9)
-            border.width: root.removing ? 2 : 1
-            border.color: root.removing ? Colours.palette.m3error : Qt.alpha(Colours.palette.m3outline, 0.6)
-        }
-
-        MaterialIcon {
-            anchors.centerIn: parent
-            text: "delete"
-            color: root.removing ? Colours.palette.m3onErrorContainer : Colours.palette.m3onSurfaceVariant
-            fontStyle: Tokens.font.icon.medium
-        }
-    }
-
-    LayoutEditorHint {
-        x: (root.width - width) / 2
-        y: root.palette.y - height - Tokens.spacing.medium
-        visible: !(LayoutEditor.drag.active && LayoutEditor.dragMoved)
+    LayoutEditorPanel {
+        canvas: root
     }
 
     LayoutWidgetCard {}
 
-    // ── Drag ghost ───────────────────────────────────────────────────────────
+    // ── The free place ───────────────────────────────────────────────────────
     StyledRect {
-        id: ghost
+        readonly property var slot: LayoutEditor.slot
+        property var last: ({ x: 0, y: 0, w: 0, h: 0 }) // To fade out where it was
 
-        visible: LayoutEditor.drag.active
-        x: LayoutEditor.drag.pointer.x + 12
-        y: LayoutEditor.drag.pointer.y + 12
-        width: ghostLabel.implicitWidth + Tokens.padding.medium * 2
-        height: ghostLabel.implicitHeight + Tokens.padding.small * 2
-        radius: Tokens.rounding.small
-        color: Qt.alpha(Colours.palette.m3primary, 0.9)
+        onSlotChanged: {
+            if (slot)
+                last = slot;
+        }
 
-        StyledText {
-            id: ghostLabel
+        visible: opacity > 0
+        opacity: LayoutEditor.dragging && slot ? 1 : 0
+        x: last.x
+        y: last.y
+        width: last.w
+        height: last.h
+        radius: Tokens.rounding.medium
+        color: Qt.alpha(Colours.palette.m3primary, 0.15)
+        border.width: 1
+        border.color: Qt.alpha(Colours.palette.m3primary, 0.6)
+    }
 
+    // ── What is held ─────────────────────────────────────────────────────────
+    Item {
+        id: picture
+
+        readonly property var held: LayoutEditor.dragging ? LayoutEditor.held : null
+        readonly property bool removing: LayoutEditor.action.kind === "remove"
+
+        visible: held !== null
+        x: LayoutEditor.heldX
+        y: LayoutEditor.heldY
+        width: held?.w ?? 0
+        height: held?.h ?? 0
+        opacity: removing ? 0.5 : 1
+
+        Behavior on x {
+            enabled: LayoutEditor.settling
+
+            Anim {
+                duration: LayoutEditor.settleTime
+            }
+        }
+
+        Behavior on y {
+            enabled: LayoutEditor.settling
+
+            Anim {
+                duration: LayoutEditor.settleTime
+            }
+        }
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+
+        // The widget itself, still running. Out of the bar it needs a ground of its own.
+        StyledRect {
+            anchors.fill: parent
+            anchors.margins: -root.grabMargin
+            visible: picture.held?.pictured ?? false
+            radius: Tokens.rounding.medium
+            color: Colours.palette.m3surfaceContainerHighest
+            border.width: 2
+            border.color: picture.removing ? Colours.palette.m3error : Colours.palette.m3primary
+
+            ShaderEffectSource {
+                anchors.fill: parent
+                anchors.margins: root.grabMargin
+                sourceItem: picture.held?.pictured ? picture.held.frame : null
+                hideSource: true
+            }
+        }
+
+        // One from the panel, or from a window, whose picture cannot be shown here
+        LayoutChip {
             anchors.centerIn: parent
-            text: root.dragName()
-            color: Colours.palette.m3onPrimary
-            font: Tokens.font.label.small
+            visible: picture.held !== null && !picture.held.pictured
+            meta: picture.held && !picture.held.pictured ? LayoutEditor.metaOf(picture.held.type) : null
+            lifted: true
         }
     }
 
-    // ── Inline errors ────────────────────────────────────────────────────────
+    // ── Problems ─────────────────────────────────────────────────────────────
     StyledRect {
-        id: banner
-
         visible: LayoutEditor.messageVisible
-        x: (root.width - width) / 2
-        y: Tokens.padding.large
-        width: bannerLabel.implicitWidth + Tokens.padding.large * 2
-        height: bannerLabel.implicitHeight + Tokens.padding.medium * 2
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Tokens.padding.extraLarge * 3 // Clear of a bar at the top
+        implicitWidth: bannerLabel.implicitWidth + Tokens.padding.large * 2
+        implicitHeight: bannerLabel.implicitHeight + Tokens.padding.medium * 2
         radius: Tokens.rounding.full
         color: Colours.palette.m3errorContainer
 
@@ -405,7 +200,6 @@ Item {
     FocusScope {
         id: keyScope
 
-        anchors.fill: parent
         focus: root.visible
 
         // The dock is a layer surface with OnDemand keyboard focus: an item
@@ -418,24 +212,34 @@ Item {
             }
         }
 
-        Keys.onEscapePressed: event => {
-            const wasDragging = LayoutEditor.drag.active;
-            LayoutEditor.cancelDrag();
-            if (!wasDragging && LayoutEditor.selected)
-                LayoutEditor.selected = "";
-            else if (!wasDragging)
-                LayoutEditor.leave();
-            event.accepted = true;
-        }
-
         Keys.onPressed: event => {
-            if (event.key !== Qt.Key_Z || !(event.modifiers & Qt.ControlModifier))
-                return;
-            if (event.modifiers & Qt.ShiftModifier)
-                SurfaceLayout.redo();
-            else
-                SurfaceLayout.undo();
+            const step = event.key === Qt.Key_Left || event.key === Qt.Key_Up ? -1 : event.key === Qt.Key_Right || event.key === Qt.Key_Down ? 1 : 0;
             event.accepted = true;
+            if (event.key === Qt.Key_Escape) {
+                if (LayoutEditor.held)
+                    LayoutEditor.cancelDrag();
+                else if (LayoutEditor.selected)
+                    LayoutEditor.selected = "";
+                else
+                    LayoutEditor.leave();
+            } else if (LayoutEditor.held) {
+                return;
+            } else if (event.key === Qt.Key_Z && event.modifiers & Qt.ControlModifier) {
+                if (event.modifiers & Qt.ShiftModifier)
+                    LayoutEditor.redo();
+                else
+                    LayoutEditor.undo();
+            } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+                LayoutEditor.selectNext(event.key === Qt.Key_Tab ? 1 : -1);
+            } else if (step && LayoutEditor.selected) {
+                LayoutEditor.moveSelected(step);
+            } else if (step) {
+                LayoutEditor.selectNext(step);
+            } else if (event.key === Qt.Key_Delete || event.key === Qt.Key_Backspace) {
+                LayoutEditor.removeSelected();
+            } else {
+                event.accepted = false;
+            }
         }
     }
 }

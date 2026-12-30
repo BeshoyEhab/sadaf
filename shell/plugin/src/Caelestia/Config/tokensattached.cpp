@@ -79,8 +79,13 @@ void Tokens::attachedParentChange(
     QQuickAttachedPropertyPropagator* newParent, QQuickAttachedPropertyPropagator* oldParent) {
     Q_UNUSED(oldParent);
     auto* const tokens = qobject_cast<Tokens*>(newParent);
-    if (tokens)
-        inheritScreen(tokens->screen());
+    if (tokens) {
+        // The new parent may not have looked for its screen yet. Taking over "none" for a moment
+        // would work out every size twice.
+        tokens->ensureScreen();
+        if (!tokens->screen().isEmpty())
+            inheritScreen(tokens->screen());
+    }
     if (m_screen.isEmpty())
         ensureScreen();
 }

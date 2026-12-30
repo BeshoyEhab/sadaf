@@ -1,16 +1,18 @@
 import QtQuick
 import QtQuick.Layouts
+import qs.components
 import qs.services
 
-// One widget instance inside its frame: creates the widget the validated
-// registry item points at, stretches it when the item opted in via
-// options.fillWidth, and reports failures through errorText instead of letting
-// a bad widget take the whole host down.
+// The place of one widget in its host. The host keeps the widget itself (see
+// WidgetHostCore.widgetFor); the frame shows it, stretches it when the item opted in via
+// options.fillWidth, and reports failures through errorText instead of letting a bad widget
+// take the whole host down.
 Item {
     id: root
 
     required property var item
     required property var hostContext
+    required property WidgetHostCore keeper
     property string orientation: "vertical"
 
     readonly property string entryId: root.item?.type ?? ""
@@ -23,48 +25,50 @@ Item {
 
     property var created: null
 
-    function buildWidget(): void {
-        if (root.created !== null || root.errorText !== "")
-            return;
-        // Transient while the host's item array and the repeater count catch
-        // up with each other; the next item change retries.
-        if (!root.item || !root.item.type)
-            return;
+    // Arranging widgets: the others slide aside, without a change of the layout
+    property real shiftX
+    property real shiftY
+    property bool sliding
 
+    transform: Translate {
+        x: root.shiftX
+        y: root.shiftY
+    }
+
+    Behavior on shiftX {
+        enabled: root.sliding
+
+        Anim {
+            type: Anim.StandardSmall
+        }
+    }
+
+    Behavior on shiftY {
+        enabled: root.sliding
+
+        Anim {
+            type: Anim.StandardSmall
+        }
+    }
+
+    function showWidget(): void {
+        // Without an item only for a moment, while the list and the number of frames catch
+        // up with each other
+        if (!root.item?.type) {
+            root.created = null;
+            return;
+        }
         try {
-            const comp = WidgetCatalog.componentFor(root.item?.type ?? "");
-            if (!comp) {
-                root.errorText = "Unknown widget type: " + (root.item?.type ?? "");
-                return;
-            }
-            root.created = comp.createObject(root, {
-                item: root.item,
-                host: root.hostContext,
-                orientation: root.orientation
-            });
-            root.errorText = "";
+            root.created = root.keeper.widgetFor(root.item, root, root.hostContext, root.orientation);
+            root.errorText = root.created ? "" : "Unknown widget type: " + root.item.type;
         } catch (err) {
             root.created = null;
             root.errorText = "Widget failed to create: " + err;
         }
     }
 
-    // The frame rebuilds when its item changes: the previous widget is
-    // destroyed so it cannot leak, and the cleared state lifts the guard in
-    // buildWidget() so a retry is possible instead of a one-way latch. Wired as
-    // a real declarative handler so an item change actually triggers it.
-    onItemChanged: root.rebuildWidget()
-
-    function rebuildWidget(): void {
-        const previous = root.created;
-        if (previous)
-            previous.destroy();
-        root.created = null;
-        root.errorText = "";
-        root.buildWidget();
-    }
-
-    Component.onCompleted: root.buildWidget()
+    onItemChanged: root.showWidget()
+    Component.onCompleted: root.showWidget()
 
     Layout.alignment: root.orientation === "vertical" ? Qt.AlignHCenter : Qt.AlignVCenter
 

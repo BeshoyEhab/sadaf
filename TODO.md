@@ -77,6 +77,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Settings → Keyboard shortcuts
 
 ## Done recently
+- [x] New "Arrange widgets" ([plan](docs/superpowers/plans/2026-12-30-widget-editor.md)); try it on the real desktop
 - [x] **B3** Taskbar at the top or bottom with all widgets
 - [x] The `sadaf` command in C++, about four times as fast ([plan](docs/superpowers/plans/2026-12-30-sadaf-cpp.md))
 - [x] **U5** Our own `sadaf` command instead of `caelestia-cli`

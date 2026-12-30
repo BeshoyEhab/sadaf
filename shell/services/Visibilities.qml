@@ -7,6 +7,7 @@ import qs.services
 Singleton {
     property var screens: new Map()
     property var bars: new Map()
+    property int loads // A Map does not tell when it changes
 
     // Keyed by screen name, not by the Hyprland monitor object: the frame
     // registers during startup, when `monitorFor(screen)` can still be null,
@@ -18,6 +19,12 @@ Singleton {
         if (!screen)
             return;
         screens.set(screen.name, visibilities);
+        loads++;
+    }
+
+    // What a widget outside the frame opens and closes: the panels of its screen
+    function forScreen(screen: ShellScreen): DrawerVisibilities {
+        return loads && screen ? screens.get(screen.name) ?? null : null;
     }
 
     function getForActive(): DrawerVisibilities {

@@ -41,10 +41,9 @@ grep -q 'screenName !== root.screenName\|screenName === root.screenName' "$EDITO
     && grep -q 'return null' "$EDITOR" 2>/dev/null \
     && pass "targets are filtered by screen" \
     || fail "no screen filter in the target provider"
-grep -q '!w.allowHelpers' "$EDITOR" 2>/dev/null \
-    && grep -q 'Repeater' "$EDITOR" 2>/dev/null \
+grep -q 'Repeater' "$EDITOR" 2>/dev/null \
     && fail "LayoutEditor renders with a Repeater (should be data only)" \
-    || pass "palette excludes helpers by capability, data singleton only"
+    || pass "LayoutEditor holds data only"
 grep -q 'group\.children' "$EDITOR" 2>/dev/null \
     && fail "palette branches on the group id" \
     || pass "palette never branches on the group id"
@@ -220,38 +219,21 @@ CANVAS_LINE=$(grep -n 'LayoutEditorCanvas {' "$INTERACTIONS" 2>/dev/null | head 
 grep -qE '^    z: [1-9][0-9]*' "$CANVAS" 2>/dev/null \
     && pass "the canvas stacks above the instance-site bar" \
     || fail "the canvas has no positive z, so the bar paints over it"
-grep -q 'Repeater {' "$CANVAS" 2>/dev/null \
-    && grep -q 'ScriptModel {' "$CANVAS" 2>/dev/null \
-    && grep -q 'values: LayoutEditor.targets' "$CANVAS" 2>/dev/null \
-    && pass "the canvas repeats over LayoutEditor.targets" \
-    || fail "the canvas does not model LayoutEditor.targets"
-grep -q 'LayoutEditor.paletteRect' "$CANVAS" 2>/dev/null \
-    && grep -q 'LayoutEditor.trashRect' "$CANVAS" 2>/dev/null \
-    && pass "palette and trash read the editor geometry" \
-    || fail "palette/trash do not read LayoutEditor geometry"
-grep -qE '\* *0\.6' "$CANVAS" 2>/dev/null \
-    && fail "the canvas hardcodes the palette width ratio" \
-    || pass "no hardcoded palette width ratio"
-grep -qE '\b56\b' "$CANVAS" 2>/dev/null \
-    && fail "the canvas hardcodes the trash size" \
-    || pass "no hardcoded trash size"
-grep -q 'Keys.onEscapePressed' "$CANVAS" 2>/dev/null \
-    && pass "Escape is handled" \
-    || fail "no Escape handler"
+# Rings by number: a list of values made them all again each time a position changed
+grep -q 'model: root.items.length' "$CANVAS" 2>/dev/null \
+    && pass "new positions move the rings" \
+    || fail "the rings are made again when a position changes"
 grep -q 'Qt.Key_Z' "$CANVAS" 2>/dev/null \
     && grep -q 'Qt.ControlModifier' "$CANVAS" 2>/dev/null \
     && grep -q 'Qt.ShiftModifier' "$CANVAS" 2>/dev/null \
     && pass "Ctrl+Z / Ctrl+Shift+Z are handled" \
     || fail "no undo/redo key handling"
-ESCAPE_BLOCK=$(awk '/Keys.onEscapePressed/,/accepted: true/' "$CANVAS" 2>/dev/null)
+ESCAPE_BLOCK=$(awk '/Qt.Key_Escape/,/LayoutEditor.held\) \{/' "$CANVAS" 2>/dev/null)
 CANCEL_LINE=$(grep -n 'LayoutEditor.cancelDrag()' <<<"$ESCAPE_BLOCK" | head -1 | cut -d: -f1)
 LEAVE_LINE=$(grep -n 'LayoutEditor.leave()' <<<"$ESCAPE_BLOCK" | head -1 | cut -d: -f1)
 [[ -n "$CANCEL_LINE" && -n "$LEAVE_LINE" && "$CANCEL_LINE" -lt "$LEAVE_LINE" ]] \
     && pass "Escape cancels the drag before leaving" \
     || fail "Escape does not cancel the drag before leaving"
-grep -q 'LayoutEditor.paletteWidgets' "$CANVAS" 2>/dev/null \
-    && pass "the palette lists LayoutEditor.paletteWidgets" \
-    || fail "the palette does not use paletteWidgets"
 grep -q '"group"' "$CANVAS" 2>/dev/null \
     && fail "the palette branches on the group id" \
     || pass "the palette never branches on the group id"
@@ -260,80 +242,25 @@ for verb in beginDrag updateDrag endDrag cancelDrag; do
         && pass "the canvas drives $verb" \
         || fail "the canvas never calls $verb"
 done
-grep -q 'readonly property var dragSlot' "$EDITOR" 2>/dev/null \
-    && pass "LayoutEditor exposes the resolved drop slot" \
-    || fail "LayoutEditor has no dragSlot"
-grep -q 'LayoutEditor.dragSlot' "$CANVAS" 2>/dev/null \
-    && pass "the canvas rings the live placement" \
-    || fail "the canvas ignores dragSlot"
-
-# Live reflow: the dock renders the drag's preview, the editor owns it, and the
-# commit still happens once, from the committed layout.
-LAYOUT_SURFACES="$REPO_DIR/shell/modules/surfaces/SurfaceLayout.qml"
-grep -q 'property string preview' "$LAYOUT_SURFACES" 2>/dev/null \
-    && pass "SurfaceLayout carries a drag preview" \
-    || fail "SurfaceLayout has no preview"
-grep -q 'displayLayout' "$LAYOUT_SURFACES" 2>/dev/null \
-    && pass "SurfaceLayout derives the display layout from the preview" \
-    || fail "SurfaceLayout ignores the preview"
-ITEMS_FOR=$(awk '/function itemsFor/,/^    }/' "$LAYOUT_SURFACES" 2>/dev/null)
-grep -q 'displayLayout' <<<"$ITEMS_FOR" \
-    && pass "itemsFor renders the preview" \
-    || fail "itemsFor still renders the committed layout"
-grep -q 'property string dragBaseline' "$EDITOR" 2>/dev/null \
-    && pass "the editor freezes the drag baseline" \
-    || fail "the editor has no drag baseline"
-grep -q 'property var dragTargets' "$EDITOR" 2>/dev/null \
-    && pass "the editor freezes the drag targets" \
-    || fail "the editor has no frozen drag targets"
-grep -q 'function previewFor' "$EDITOR" 2>/dev/null \
-    && grep -q 'function updatePreview' "$EDITOR" 2>/dev/null \
-    && pass "the editor builds and publishes the preview" \
-    || fail "the editor does not publish a preview"
-BEGIN_BLOCK=$(awk '/function beginDrag/,/^    }/' "$EDITOR" 2>/dev/null)
-grep -q 'dragBaseline = ' <<<"$BEGIN_BLOCK" \
-    && grep -q 'dragTargets = ' <<<"$BEGIN_BLOCK" \
-    && grep -q 'updatePreview()' <<<"$BEGIN_BLOCK" \
-    && pass "starting a drag captures the baseline and previews it" \
-    || fail "beginDrag does not freeze or preview"
-CANCEL_BLOCK=$(awk '/function cancelDrag/,/^    }/' "$EDITOR" 2>/dev/null)
-grep -q 'SurfaceLayout.preview = ""' <<<"$CANCEL_BLOCK" \
-    && pass "cancelling the drag drops the preview" \
-    || fail "cancelDrag leaves the preview published"
-END_BLOCK=$(awk '/function endDrag/,/^    }/' "$EDITOR" 2>/dev/null)
-CANCEL_LINE=$(grep -n 'root.cancelDrag()' <<<"$END_BLOCK" | head -1 | cut -d: -f1)
-APPLY_LINE=$(grep -n 'root.applyAction' <<<"$END_BLOCK" | head -1 | cut -d: -f1)
-[[ -n "$CANCEL_LINE" && -n "$APPLY_LINE" && "$CANCEL_LINE" -lt "$APPLY_LINE" ]] \
-    && pass "the drop clears the preview before the single commit" \
-    || fail "endDrag commits before clearing the preview"
-grep -q 'SurfaceLayout.preview = ""' "$EDITOR" 2>/dev/null \
-    && pass "the editor clears the preview" \
-    || fail "nothing clears SurfaceLayout.preview"
-grep -q 'property bool dragMoved' "$EDITOR" 2>/dev/null \
-    && grep -q 'root.dragMoved' "$EDITOR" 2>/dev/null \
-    && pass "a click is not a drag" \
-    || fail "the editor has no click threshold"
-grep -q 'Flow {' "$CANVAS" 2>/dev/null \
-    && grep -q 'LayoutEditor.paletteChipWidth' "$CANVAS" 2>/dev/null \
-    && grep -q 'LayoutEditor.paletteChipHeight' "$CANVAS" 2>/dev/null \
-    && pass "the palette wraps into a grid of every widget" \
-    || fail "the palette can strand chips outside a clipped strip"
-grep -q 'readonly property int paletteRows' "$EDITOR" 2>/dev/null \
-    && grep -q 'paletteRows \* paletteChipHeight' "$EDITOR" 2>/dev/null \
-    && pass "the palette card grows with its rows" \
-    || fail "the palette card height ignores its rows"
-grep -qE '\b92\b' "$CANVAS" 2>/dev/null \
-    && fail "the canvas hardcodes the chip width" \
-    || pass "the chip size lives in the editor"
-grep -q 'function grabRect' "$CANVAS" 2>/dev/null \
-    && grep -q 'readonly property int minGrab' "$CANVAS" 2>/dev/null \
-    && grep -q 'LayoutDrop.itemAt' "$CANVAS" 2>/dev/null \
-    && grep -q 'function grabRect' "$REPO_DIR/shell/modules/surfaces/LayoutDrop.js" 2>/dev/null \
-    && pass "tiny helpers have a grabbable box" \
-    || fail "a zero-size spacer can never be grabbed"
-grep -q 'readonly property var box: root.grabRect(modelData)' "$CANVAS" 2>/dev/null \
-    && pass "the drawn box is the grab box" \
-    || fail "the outline and the hit area disagree"
+# The layout does not change during a drag: frames are shifted, and it is written once at the end
+EDITOR_DRAG=$(awk '/function updateDrag/,/^    }/' "$EDITOR" 2>/dev/null)
+grep -q 'LayoutDrop.arrange(root.dragTargets' <<<"$EDITOR_DRAG" && ! grep -q 'commit\|applyAction' <<<"$EDITOR_DRAG" \
+    && pass "dragging only shifts, from the positions at the start" \
+    || fail "dragging changes the layout"
+grep -q 'preview' "$REPO_DIR/shell/modules/surfaces/SurfaceLayout.qml" "$EDITOR" 2>/dev/null \
+    && fail "the layout has a preview again, which rebuilds widgets while dragging" \
+    || pass "no second layout while dragging"
+FINISH=$(awk '/function finish/,/^    }/' "$EDITOR" 2>/dev/null)
+[[ "$(grep -n 'cancelDrag()' <<<"$FINISH" | cut -d: -f1)" -lt "$(grep -n 'applyAction' <<<"$FINISH" | cut -d: -f1)" ]] \
+    && pass "the shifts go in the same step as the layout comes" \
+    || fail "finish() saves before the shifts are gone"
+CORE="$REPO_DIR/shell/modules/widgets/WidgetHostCore.qml"
+grep -q 'function widgetFor' "$CORE" && ! grep -q 'createObject' "$REPO_DIR/shell/modules/widgets/WidgetFrame.qml" \
+    && pass "hosts keep their widgets when the layout changes" \
+    || fail "frames make their widgets themselves"
+grep -q 'create-' "$REPO_DIR/shell/modules/surfaces/LayoutDrop.js" \
+    && fail "missing the bar makes a window or panel" \
+    || pass "windows and panels are only made with a button"
 grep -q 'function dockRectFor' "$EDITOR" 2>/dev/null \
     && grep -q 'dock:' "$EDITOR" 2>/dev/null \
     && pass "the editor owns the dock strip for gap drops" \

@@ -30,25 +30,6 @@ Singleton {
         return LayoutSchema.fromBarEntries(GlobalConfig.bar.entries, Registry.REGIONS, knownIds);
     }
 
-    // Live drag preview: the surface list the editor is proposing right now.
-    // `itemsFor` renders it so the dock reflows under the pointer, but the
-    // committed `layout` — history, validation, windows, panels — never sees
-    // it. The editor clears this before the drop's single commit, so the
-    // preview can never leak into the config.
-    property string preview: ""
-
-    readonly property var displayLayout: {
-        if (!preview)
-            return layout;
-        try {
-            const parsed = JSON.parse(preview);
-            const surfaces = Array.isArray(parsed) ? parsed : (parsed.surfaces || []);
-            return LayoutSchema.normalize({ version: 1, surfaces: surfaces });
-        } catch (e) {
-            return layout;
-        }
-    }
-
     readonly property var frame: LayoutSchema.frameSurface(layout)
 
     // ── History ─────────────────────────────────────────────────────────────
@@ -69,7 +50,7 @@ Singleton {
     function itemsFor(surface, region): var {
         if (!surface)
             return [];
-        return LayoutSchema.itemsFor(displayLayout, surface.id, region || "");
+        return LayoutSchema.itemsFor(layout, surface.id, region || "");
     }
 
     function windowsFor(screenName): var {
@@ -272,6 +253,12 @@ Singleton {
         return true;
     }
 
+    // As on a new installation. Can be undone like every other change.
+    function reset(): bool {
+        const entries = [].concat(Registry.REGIONS.start, Registry.REGIONS.center, Registry.REGIONS.end).map(id => ({ id: id, enabled: true }));
+        return commit(LayoutSchema.fromBarEntries(entries, Registry.REGIONS, knownIds));
+    }
+
     function detach(type): bool {
         const base = LayoutSchema.normalize(layout);
         base.screenHint = focusedScreenName();
@@ -331,6 +318,10 @@ Singleton {
 
         function redo(): string {
             return root.redo() ? "ok" : "refused";
+        }
+
+        function reset(): string {
+            return root.reset() ? "ok" : "refused";
         }
 
         function detach(type: string): string {

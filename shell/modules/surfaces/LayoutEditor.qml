@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Caelestia
 import Caelestia.Config
@@ -10,10 +11,11 @@ import "../widgets/WidgetRegistry.js" as Registry
 import "LayoutDrop.js" as LayoutDrop
 import "LayoutSchema.js" as LayoutSchema
 
-// The layout editor's session state: which screen is being edited, the live
-// rects every hosting surface registered, and the palette/trash geometry the
-// canvas draws. Pure state + a provider registry; the canvas owns the
-// rendering and SurfaceLayout owns history/validation.
+// Arranging the widgets: what is on the screen, what is being dragged and what is selected.
+// The canvas draws it and passes the mouse on; SurfaceLayout checks, saves and remembers.
+//
+// While something is dragged the layout does not change. The frames are only shifted
+// (LayoutDrop.arrange works out how far) and the layout is written once, at the end.
 //
 // A provider is a function returning one target object in screen coordinates
 // (shape documented in LayoutDrop.js). Hosts register a provider so the editor
@@ -46,42 +48,31 @@ Singleton {
         return ref && rect ? { ref: ref, rect: rect, meta: Registry.get(ref.type) } : null;
     }
 
-    // What can still be added: most widgets exist once, wherever they are
-    readonly property var paletteWidgets: {
+    // Everything that is in use, and what can still be added: most widgets exist once
+    readonly property var placedWidgets: {
+        const out = [];
+        for (const surface of SurfaceLayout.layout.surfaces) {
+            const lists = surface.kind === "frame" ? [surface.regions.start, surface.regions.center, surface.regions.end] : [surface.items];
+            for (const item of surface.enabled === false ? [] : [].concat(...lists))
+                if (item.enabled !== false)
+                    out.push({ instance: item.instance, meta: Registry.get(item.type) });
+        }
+        return out.filter(w => w.meta);
+    }
+    readonly property var addableWidgets: {
         const placed = LayoutSchema.placedTypes(SurfaceLayout.layout);
         return Registry.registry().filter(w => !w.allowHelpers && !(w.singleton && placed.includes(w.id)));
     }
 
-    // Single source of editor chrome geometry: the canvas renders these rects,
-    // the canvas tells the drop resolver about them, and IPC reports them.
-    // The palette and the bin stand clear of a bar at the bottom or on the right
-    readonly property var dockRect: dockRectFor(targets)
-    readonly property real clearRight: dockRect && dockRect.h > dockRect.w && dockRect.x > screenWidth / 2 ? screenWidth - dockRect.x : 0
-    readonly property real clearBottom: dockRect && dockRect.w > dockRect.h && dockRect.y > screenHeight / 2 ? screenHeight - dockRect.y + 28 : 0 // And of the names of its parts
+    // The edge for a new panel: at the bottom, or at the top when the bar is there
+    readonly property string freeEdge: GlobalConfig.bar.positioningEdge === 3 ? "top" : "bottom"
 
-    readonly property var trashRect: ({
-        x: screenWidth - clearRight - 72,
-        y: screenHeight - clearBottom - 72,
-        w: 56,
-        h: 56
-    })
-
-    // The palette is a grid, not a scrolling strip: the chips are all visible,
-    // so a widget can never be stranded outside the card. The chip size and the
-    // grid metrics live here so the card (drop chrome), the canvas and the row
-    // count cannot disagree.
-    readonly property int paletteChipWidth: 104
-    readonly property int paletteChipHeight: 52
-    readonly property int paletteColumns: Math.max(1, Math.floor(
-        (Math.min(screenWidth * 0.6, 720) - Tokens.padding.medium * 2 + Tokens.spacing.small)
-        / (paletteChipWidth + Tokens.spacing.small)))
-    readonly property int paletteRows: Math.max(1, Math.ceil(paletteWidgets.length / paletteColumns))
-    readonly property var paletteRect: {
-        const w = Math.min(screenWidth * 0.6, 720);
-        const h = paletteRows * paletteChipHeight + (paletteRows - 1) * Tokens.spacing.small
-            + Tokens.padding.medium * 2;
-        return { x: (screenWidth - w) / 2, y: screenHeight - clearBottom - h - 16, w: w, h: h };
+    function metaOf(type: string): var {
+        return Registry.get(type);
     }
+
+    // The panel with all widgets, told by itself. What is dropped there is removed.
+    property var panelRect: ({ x: 0, y: 0, w: 0, h: 0 })
 
     property var surfaceProviders: []
     property var windowProviders: []
@@ -91,32 +82,32 @@ Singleton {
     // coordinates (hyprctl's global `at` minus the monitor origin).
     property var windowGeometry: ({})
 
-    // Live pointer drag, owned here so the canvas is pure rendering: the canvas
-    // calls beginDrag/updateDrag/endDrag, the editor resolves and commits.
-    // `ref` is set for a widget drag, `type` for a palette chip.
-    property var drag: ({ active: false, source: "", type: "", instance: "", ref: null, pointer: { x: 0, y: 0 } })
-    property var dragAction: null
+    // What is held: a widget (`ref`) or a kind from the panel (`type`). `x`, `y`, `w` and `h`
+    // are its picture on the screen, `item` the frame it was taken from.
+    property var held: null
+    readonly property bool dragging: held !== null && moved
+    // A press becomes a drag when the mouse moves; otherwise it is a click
+    property bool moved
+    property var pressPoint: ({ x: 0, y: 0 })
+    property point pointer
+    readonly property real heldX: settling ? landing.x : pointer.x - (held?.gripX ?? 0)
+    readonly property real heldY: settling ? landing.y : pointer.y - (held?.gripY ?? 0)
 
-    // The layout as it was when the drag started. Every preview is computed
-    // from this baseline, so reflowing does not compound, and a drop restores
-    // it before the single real commit. `dragTargets` is frozen for the same
-    // reason: resolving against live, reflowing rects would oscillate.
-    property string dragBaseline: ""
+    property var action: ({ kind: "none" })
+    property var slot: null // The free place it would take
+    // The positions when the drag began. Everything is worked out from them, see LayoutDrop.arrange.
     property var dragTargets: []
 
-    // A press on a widget is not a drag until the pointer actually moves;
-    // otherwise a plain click would resolve to the neighbouring slot and
-    // silently reorder the widget.
-    property var pressPoint: ({ x: 0, y: 0 })
-    property bool dragMoved: false
+    // Let go: the picture glides to its place, and only then the layout is written
+    property bool settling
+    property var landing: ({ x: 0, y: 0 })
+    readonly property int settleTime: Tokens.anim.durations.small
 
-    // The dragged widget's live rect, after the preview has reflowed it into the
-    // slot it would occupy. This is the "ghost": the real widget is already
-    // where it will land, so the canvas only needs to ring it.
-    readonly property var dragSlot: {
-        if (!root.drag.active || !root.drag.ref)
-            return null;
-        return root.rectOf(root.drag.ref.instance);
+    Timer {
+        id: settleTimer
+
+        interval: root.settleTime
+        onTriggered: root.finish()
     }
 
     // Where a placed widget is on the screen now
@@ -135,7 +126,9 @@ Singleton {
                         h: item.h,
                         horizontal: (target.orientation || "vertical") === "horizontal",
                         surfaceId: target.surfaceId,
-                        region: target.region || ""
+                        region: target.region || "",
+                        frame: item.frame,
+                        pictured: target.pictured === true
                     };
                 }
             }
@@ -143,10 +136,11 @@ Singleton {
         return null;
     }
 
+    // Sizes change by themselves (the time, the tray)
     Timer {
         interval: 250
         repeat: true
-        running: root.active
+        running: root.active && !root.held
         onTriggered: {
             root.pollWindows();
             root.refreshTargets();
@@ -207,6 +201,7 @@ Singleton {
         SurfaceLayout.popover("", "");
 
         root.screenName = monitor.name;
+        Hyprland.refreshMonitors(); // No event tells of the space beside the bar, which panels need
         // Hyprland gives real pixels, before scaling and turning the screen
         const scale = monitor.scale > 0 ? monitor.scale : 1;
         const turned = (monitor.lastIpcObject?.transform ?? 0) % 2 === 1;
@@ -222,8 +217,8 @@ Singleton {
         if (!root.active)
             return;
         root.cancelDrag();
-        root.selected = "";
         root.active = false;
+        root.selected = "";
         root.targets = [];
         root.screenName = "";
         root.message = "";
@@ -285,7 +280,7 @@ Singleton {
 
     // ── Window geometry ──────────────────────────────────────────────────────
     function pollWindows(): void {
-        if (!root.active || clientsProc.running)
+        if (!root.active || clientsProc.running || !root.windowProviders.some(w => w.screenName === root.screenName))
             return;
         clientsProc.running = true;
     }
@@ -341,7 +336,8 @@ Singleton {
                 y: geometry.y + item.y,
                 w: item.w,
                 h: item.h,
-                rawIndex: item.rawIndex
+                rawIndex: item.rawIndex,
+                frame: item.frame
             });
         }
         return {
@@ -360,13 +356,24 @@ Singleton {
     }
 
     // ── Targets ──────────────────────────────────────────────────────────────
-    function rawIndexOf(host, instance, fallback): int {
-        const list = host.items || [];
-        for (var i = 0; i < list.length; i++) {
-            if (list[i] && list[i].instance === instance)
-                return i;
-        }
-        return fallback;
+    // The widgets of a host, with positions from the corner of its window (or from `x`, `y`).
+    // The frame itself comes along, to be shifted and pictured.
+    function itemsOf(host: var, x: real, y: real): var {
+        const stored = host.items || [];
+        return (host.frames || []).filter(f => f?.item).map((frame, i) => {
+            const p = frame.mapToItem(null, 0, 0);
+            const at = stored.findIndex(s => s?.instance === frame.item.instance);
+            return {
+                instance: frame.item.instance,
+                type: frame.entryId,
+                x: x + p.x,
+                y: y + p.y,
+                w: frame.width,
+                h: frame.height,
+                rawIndex: at < 0 ? i : at,
+                frame: frame
+            };
+        });
     }
 
     // One frame-region target. Returns null on another screen so a provider
@@ -375,25 +382,6 @@ Singleton {
         if (!host || screenName !== root.screenName)
             return null;
         const origin = host.mapToItem(null, 0, 0);
-        const items = [];
-        const frames = host.frames || [];
-        for (var i = 0; i < frames.length; i++) {
-            const frame = frames[i];
-            if (!frame)
-                continue;
-            const instance = frame.item?.instance ?? "";
-            const p = frame.mapToItem(null, 0, 0);
-            items.push({
-                instance: instance,
-                type: frame.entryId ?? "",
-                x: p.x,
-                y: p.y,
-                w: frame.width,
-                h: frame.height,
-                rawIndex: frame.rawIndex ?? root.rawIndexOf(host, instance, i),
-                enabled: true
-            });
-        }
         return {
             surfaceId: "shell",
             region: region,
@@ -403,8 +391,9 @@ Singleton {
             y: origin.y,
             w: host.width,
             h: host.height,
+            pictured: true, // In the canvas' own window, so it can show the widget itself
             rawCount: (host.items || []).length,
-            items: items
+            items: root.itemsOf(host, 0, 0)
         };
     }
 
@@ -414,6 +403,8 @@ Singleton {
                 root.targets = [];
             return;
         }
+        if (root.held) // The positions at the start count
+            return;
         const out = [];
         for (var i = 0; i < root.surfaceProviders.length; i++) {
             const entry = root.surfaceProviders[i];
@@ -431,11 +422,17 @@ Singleton {
             if (target)
                 out.push(target);
         }
-        root.targets = out;
+        // The same again would only make everything that shows it work
+        if (root.plain(out) !== root.plain(root.targets) || out.some((t, i) => t.items.some((item, j) => item.frame !== root.targets[i].items[j].frame)))
+            root.targets = out;
+    }
+
+    function plain(targets: var): string {
+        return JSON.stringify(targets, (key, value) => key === "frame" ? undefined : value);
     }
 
     function targetsJson(): string {
-        return JSON.stringify(root.targets);
+        return root.plain(root.targets);
     }
 
     // ── Drop glue ────────────────────────────────────────────────────────────
@@ -467,12 +464,11 @@ Singleton {
         return null;
     }
 
-    // Union of the frame targets, stretched along the bar's axis to the screen
-    // edges. A point anywhere in that column/row belongs to the bar even
-    // between regions or just past its first/last widget, so it must not fall
-    // through to the screen-edge panel band (which is what turned a small
-    // overshoot into a new top/bottom panel).
+    // The whole strip of the bar, from one end of the screen to the other, so the empty
+    // stretches between its parts count as the bar too.
+    // A little wider than the bar: a hand is not that steady.
     function dockRectFor(list): var {
+        const beside = 28;
         var left = Infinity;
         var top = Infinity;
         var right = -Infinity;
@@ -491,58 +487,19 @@ Singleton {
             return null;
         const horizontal = targets.some(t => t && t.kind === "frame" && t.orientation === "horizontal");
         if (!horizontal)
-            return { x: left, y: 0, w: right - left, h: root.screenHeight };
-        return { x: 0, y: top, w: root.screenWidth, h: bottom - top };
+            return { x: left - beside, y: 0, w: right - left + beside * 2, h: root.screenHeight };
+        return { x: 0, y: top - beside, w: root.screenWidth, h: bottom - top + beside * 2 };
     }
 
-    // Resolve a pointer into the one action a drop performs. The trash is a
-    // circle around the trash card and the palette is chrome the pointer can
-    // cross without dropping onto the screen behind it. `targets` defaults to
-    // the live rects; a drag passes its frozen snapshot so reflowing widgets
-    // cannot move the thresholds under the pointer.
-    function actionFor(point, ref, type, targets): var {
-        const trash = root.trashRect;
-        const list = targets || root.targets;
-        return LayoutDrop.resolveDrop(list, point, {
+    // What letting go at this point would do, see LayoutDrop.resolveDrop
+    function actionFor(point: var, ref: var, type: string, box: var, targets: var): var {
+        return LayoutDrop.resolveDrop(targets, point, {
             ref: ref,
             type: type,
-            screen: { width: root.screenWidth, height: root.screenHeight },
-            band: 48,
-            dock: root.dockRectFor(list),
-            trash: { x: trash.x + trash.w / 2, y: trash.y + trash.h / 2, r: trash.w / 2 },
-            chrome: [root.paletteRect]
+            box: box,
+            dock: root.dockRectFor(targets),
+            panel: root.panelRect
         });
-    }
-
-    // The layout a drag is proposing, from the baseline captured at beginDrag.
-    // Chrome, the screen edge, empty desktop and a window/panel destination all
-    // preview the baseline: only the dock renders `itemsFor`, so previewing a
-    // drop onto a window would make the widget vanish with no landing spot.
-    function previewFor(action): string {
-        const base = { version: 1, surfaces: JSON.parse(root.dragBaseline || "[]") };
-        const frameDrop = action && action.target && action.target.surfaceId === "shell";
-        var next = null;
-        if (action && action.kind === "move" && action.ref && frameDrop)
-            next = LayoutSchema.moveWidget(base, action.ref, action.target);
-        else if (action && action.kind === "add" && action.type && frameDrop)
-            next = LayoutSchema.addWidget(base, action.type, action.target);
-        else if (action && action.kind === "remove" && action.ref)
-            next = LayoutSchema.removeWidget(base, action.ref);
-        return JSON.stringify((next || base).surfaces);
-    }
-
-    // Publish the preview and refresh the rects after the hosts relayout, so the
-    // canvas rings the widget where it just moved. The assignment is skipped
-    // when unchanged, so a pointer move inside one slot costs no relayout.
-    function updatePreview(): void {
-        if (!root.dragBaseline) {
-            SurfaceLayout.preview = "";
-            return;
-        }
-        const preview = root.previewFor(root.dragAction);
-        if (SurfaceLayout.preview !== preview)
-            SurfaceLayout.preview = preview;
-        Qt.callLater(root.refreshTargets);
     }
 
     // The only writer the editor has: map an action to a schema mutator, then
@@ -593,7 +550,7 @@ Singleton {
             root.showMessage(SurfaceLayout.lastError);
             return false;
         }
-        root.refreshTargets();
+        root.settleTargets();
         return true;
     }
 
@@ -603,7 +560,7 @@ Singleton {
         if (!root.active)
             return "no-target";
         const ref = root.findInstance(token);
-        const action = root.actionFor(point || { x: 0, y: 0 }, ref, ref ? "" : token);
+        const action = root.actionFor(point || { x: 0, y: 0 }, ref, ref ? "" : token, null, root.targets);
         if (!action || action.kind === "none")
             return "refused";
         if (!root.applyAction(action))
@@ -611,74 +568,198 @@ Singleton {
         return action.kind === "remove" ? "removed" : "ok";
     }
 
+    // The rows are laid out before the next picture, so look then
+    function settleTargets(): void {
+        layoutTimer.restart();
+    }
+
+    Timer {
+        id: layoutTimer
+
+        interval: 32
+        onTriggered: root.refreshTargets()
+    }
+
     // ── Drag session ─────────────────────────────────────────────────────────
-    // `desc` is `{source, type?, instance?, pointer}`: a palette chip carries a
-    // type, a placed widget an instance. `source` is inferred when omitted.
-    // The drag freezes the layout and the target rects: every preview is
-    // recomputed from the baseline (so reflow cannot compound) and every action
-    // is resolved against the rects the user saw when the drag began (so the
-    // reflow cannot move the thresholds under the pointer).
-    function beginDrag(desc): void {
-        const d = desc || {};
-        const ref = d.instance ? root.findInstance(d.instance) : null;
-        const pointer = d.pointer || { x: 0, y: 0 };
-        root.dragBaseline = JSON.stringify(SurfaceLayout.layout.surfaces);
-        root.dragTargets = (root.targets || []).slice();
-        root.pressPoint = pointer;
-        root.dragMoved = false;
-        root.drag = {
-            active: true,
-            source: d.source || (ref ? "target" : "palette"),
-            type: d.type || "",
-            instance: d.instance || "",
-            ref: ref,
-            pointer: pointer
-        };
-        root.dragAction = root.actionFor(pointer, ref, root.drag.type, root.dragTargets);
-        root.updatePreview();
-    }
-
-    function updateDrag(point): void {
-        if (!root.drag.active)
+    // `what` is { instance } for a widget on the screen or { type, w, h } for one from the panel
+    function beginDrag(what: var, point: var): void {
+        root.finish(); // The last one may still be gliding
+        root.refreshTargets();
+        const ref = what.instance ? root.findInstance(what.instance) : null;
+        const rect = ref ? root.rectOf(what.instance) : null;
+        if (what.instance && !rect)
             return;
-        const pointer = { x: point?.x ?? 0, y: point?.y ?? 0 };
-        if (!root.dragMoved) {
-            const dx = pointer.x - root.pressPoint.x;
-            const dy = pointer.y - root.pressPoint.y;
-            root.dragMoved = dx * dx + dy * dy > 16;
-        }
-        root.drag = Object.assign({}, root.drag, { pointer: pointer });
-        root.dragAction = root.actionFor(pointer, root.drag.ref, root.drag.type, root.dragTargets);
-        root.updatePreview();
+        root.dragTargets = root.targets;
+        root.pressPoint = point;
+        root.pointer = Qt.point(point.x, point.y);
+        root.moved = false;
+        root.settling = false;
+        root.action = { kind: "none" };
+        root.slot = null;
+        root.held = rect ? {
+            ref: ref, type: ref.type, x: rect.x, y: rect.y, w: rect.w, h: rect.h,
+            gripX: point.x - rect.x, gripY: point.y - rect.y, frame: rect.frame, pictured: rect.pictured
+        } : {
+            ref: null, type: what.type, x: point.x - what.w / 2, y: point.y - what.h / 2, w: what.w, h: what.h,
+            gripX: what.w / 2, gripY: what.h / 2, frame: null, pictured: false
+        };
     }
 
-    // Commit the last resolved action. Returns false for a click (no movement),
-    // a cancelled drag or a refusal (the refusal is already on screen via
-    // applyAction). The preview is dropped first: commit must read the
-    // committed layout, and the bar must be back on it before the single write.
+    function updateDrag(point: var): void {
+        if (!root.held || root.settling)
+            return;
+        if (!root.moved) {
+            const dx = point.x - root.pressPoint.x, dy = point.y - root.pressPoint.y;
+            if (dx * dx + dy * dy <= 36)
+                return;
+            root.moved = true;
+            root.selected = "";
+        }
+        root.pointer = Qt.point(point.x, point.y);
+        const h = root.held;
+        const next = root.actionFor(point, h.ref, h.type, h.ref ? { x: root.heldX, y: root.heldY, w: h.w, h: h.h } : null, root.dragTargets);
+        if (JSON.stringify(next) === JSON.stringify(root.action))
+            return;
+        root.action = next;
+        const plan = LayoutDrop.arrange(root.dragTargets, next, h.ref, root.sizeInRow(), Tokens.spacing.medium);
+        root.slot = plan.slot;
+        root.shiftFrames(plan.shifts, true);
+    }
+
+    // A kind from the panel has no size yet: about that of an icon
+    function sizeInRow(): var {
+        return root.held.ref ? { w: root.held.w, h: root.held.h } : { w: Tokens.sizes.bar.innerWidth, h: Tokens.sizes.bar.innerWidth };
+    }
+
+    function shiftFrames(shifts: var, sliding: bool): void {
+        for (const target of root.dragTargets) {
+            for (const item of target.items) {
+                if (!item.frame) // Gone in the meantime
+                    continue;
+                const by = shifts.find(s => s.surfaceId === target.surfaceId && s.instance === item.instance);
+                item.frame.sliding = sliding;
+                item.frame.shiftX = by?.x ?? 0;
+                item.frame.shiftY = by?.y ?? 0;
+            }
+        }
+    }
+
+    // Let go. A click selects; otherwise the picture glides to the free place, or back.
+    // Returns whether something will change.
     function endDrag(): bool {
-        if (!root.drag.active)
+        if (!root.held || root.settling)
             return false;
-        const action = root.dragAction;
-        const moved = root.dragMoved;
-        const clicked = moved ? "" : root.drag.instance;
+        if (!root.moved) {
+            const clicked = root.held.ref?.instance ?? "";
+            root.cancelDrag();
+            root.selected = clicked !== root.selected ? clicked : "";
+            return false;
+        }
+        const h = root.held;
+        const removes = root.action.kind === "remove";
+        // One from the panel shows its name while it is held; it lands with its middle on the place
+        root.landing = removes || (!root.slot && !h.ref) ? { x: root.heldX, y: root.heldY }
+            : root.slot ? { x: root.slot.x + (root.slot.w - h.w) / 2, y: root.slot.y + (root.slot.h - h.h) / 2 }
+            : { x: h.x, y: h.y };
+        root.settling = true;
+        settleTimer.restart();
+        return root.action.kind !== "none";
+    }
+
+    // Everything goes to its real place in one step: the shifts go and the layout comes
+    function finish(): void {
+        if (!root.settling)
+            return;
+        const action = root.action;
         root.cancelDrag();
-        root.selected = clicked !== root.selected ? clicked : "";
-        if (!moved || !action || action.kind === "none")
-            return false;
-        return root.applyAction(action);
+        root.applyAction(action);
+    }
+
+    function cancelDrag(): void {
+        settleTimer.stop();
+        if (root.held)
+            root.shiftFrames([], false);
+        root.settling = false;
+        root.held = null;
+        root.moved = false;
+        root.action = { kind: "none" };
+        root.slot = null;
+        root.dragTargets = [];
+    }
+
+    // ── Without dragging ─────────────────────────────────────────────────────
+    // The + of a kind in the panel: to the last part of the bar, on its inner side
+    function add(type: string): void {
+        const before = root.placedWidgets.map(w => w.instance);
+        if (root.applyAction({ kind: "add", type: type, target: { surfaceId: "shell", region: "end", index: 0 } }))
+            root.selected = root.placedWidgets.find(w => w.meta.id === type && !before.includes(w.instance))?.instance ?? "";
     }
 
     function removeSelected(): void {
-        if (root.selection)
-            root.applyAction({ kind: "remove", ref: root.selection.ref });
+        const ref = root.findInstance(root.selected);
         root.selected = "";
+        if (ref)
+            root.applyAction({ kind: "remove", ref: ref });
+    }
+
+    // Where one step earlier or later leads, or null at the end
+    function stepOf(step: int): var {
+        const ref = root.findInstance(root.selected);
+        const surface = ref ? SurfaceLayout.layout.surfaces.find(s => s.id === ref.surfaceId) : null;
+        if (!surface)
+            return null;
+        const regions = surface.kind === "frame" ? ["start", "center", "end"] : [""];
+        const lists = regions.map(r => r ? surface.regions[r] : surface.items);
+        const to = LayoutDrop.stepFrom(lists, ref.instance, step);
+        return to ? { kind: "move", ref: ref, target: { surfaceId: surface.id, region: regions[to.list], index: to.index } } : null;
+    }
+
+    function moveSelected(step: int): void {
+        const move = root.stepOf(step);
+        if (move)
+            root.applyAction(move);
+    }
+
+    // The next one in the order on the screen, for the Tab key and the first arrow
+    function selectNext(step: int): void {
+        const all = root.placedWidgets;
+        if (!all.length)
+            return;
+        const at = all.findIndex(w => w.instance === root.selected);
+        root.selected = all[at < 0 ? (step > 0 ? 0 : all.length - 1) : (at + step + all.length) % all.length].instance;
+    }
+
+    // Out of the bar, on purpose: into a window of its own or a panel at an edge
+    function takeOut(edge: string): void {
+        const ref = root.findInstance(root.selected);
+        if (ref)
+            root.applyAction(edge ? { kind: "create-panel", ref: ref, slot: edge } : { kind: "create-window", ref: ref });
     }
 
     function setOption(key: string, value: var): void {
-        if (root.selection && !SurfaceLayout.commit(LayoutSchema.setWidgetOption(SurfaceLayout.layout, root.selection.ref, key, value)))
+        const ref = root.findInstance(root.selected);
+        if (ref && !SurfaceLayout.commit(LayoutSchema.setWidgetOption(SurfaceLayout.layout, ref, key, value)))
             root.showMessage(SurfaceLayout.lastError);
-        Qt.callLater(root.refreshTargets);
+        root.settleTargets();
+    }
+
+    function undo(): void {
+        root.cancelDrag();
+        SurfaceLayout.undo();
+        root.settleTargets();
+    }
+
+    function redo(): void {
+        root.cancelDrag();
+        SurfaceLayout.redo();
+        root.settleTargets();
+    }
+
+    function reset(): void {
+        root.selected = "";
+        if (!SurfaceLayout.reset())
+            root.showMessage(SurfaceLayout.lastError);
+        root.settleTargets();
     }
 
     function openSettings(): void {
@@ -687,17 +768,6 @@ Singleton {
             return;
         root.settingsRequested(place); // First, or the page it was opened from returns
         root.leave();
-    }
-
-    function cancelDrag(): void {
-        SurfaceLayout.preview = "";
-        root.drag = { active: false, source: "", type: "", instance: "", ref: null, pointer: { x: 0, y: 0 } };
-        root.dragAction = null;
-        root.dragBaseline = "";
-        root.dragTargets = [];
-        root.dragMoved = false;
-        if (root.active)
-            Qt.callLater(root.refreshTargets);
     }
 
     function stateJson(): string {
@@ -709,8 +779,9 @@ Singleton {
                 height: root.screenHeight
             },
             targets: root.targets.length,
-            palette: root.paletteRect,
-            trash: root.trashRect
+            panel: root.panelRect,
+            dragging: root.dragging,
+            selected: root.selected
         });
     }
 }

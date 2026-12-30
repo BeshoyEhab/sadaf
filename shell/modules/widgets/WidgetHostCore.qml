@@ -10,6 +10,43 @@ QtObject {
     // Set by the owning host to its Repeater.
     property var repeater: null
 
+    // Where the widgets belong while the frames show them: an invisible item of the host.
+    property Item nursery: null
+    property var widgets: ({}) // By instance
+
+    // The widget of an item: the one there is, or a new one. A frame that gets another item
+    // takes that item's widget over from the frame before it, so moving a widget or changing
+    // one option makes nothing again (each layout change gives new item objects).
+    function widgetFor(item: var, frame: Item, context: var, orientation: string): var {
+        const content = JSON.stringify(item);
+        const kept = widgets[item.instance];
+        if (kept?.widget && kept.type === item.type) {
+            if (kept.content !== content) {
+                kept.content = content;
+                kept.widget.item = item;
+            }
+            kept.widget.parent = frame;
+            return kept.widget;
+        }
+        const component = WidgetCatalog.componentFor(item.type);
+        if (!component)
+            return null;
+        const widget = component.createObject(nursery, { item: item, host: context, orientation: orientation }) as Item;
+        widget.parent = frame;
+        widgets[item.instance] = { type: item.type, content: content, widget: widget };
+        return widget;
+    }
+
+    // The widgets that are no longer in the list
+    function forget(items: var): void {
+        for (const instance of Object.keys(widgets)) {
+            if (items.some(i => i.instance === instance && i.type === widgets[instance].type))
+                continue;
+            widgets[instance].widget?.destroy();
+            delete widgets[instance];
+        }
+    }
+
     // The frames are the repeater's live delegates: the list is derived from
     // the repeater, so it re-evaluates when the repeater's count changes and
     // never retains a destroyed delegate.

@@ -147,7 +147,7 @@ grep -q 'function hitTest' "$WIDGETS_DIR/WidgetRowHost.qml" && fail "WidgetRowHo
 grep -q 'model: root.visibleItems.length' "$WIDGETS_DIR/WidgetRowHost.qml" && pass "WidgetRowHost models items by index" || fail "WidgetRowHost does not model items by index"
 grep -q 'hostContext: root.hostContext' "$WIDGETS_DIR/WidgetRowHost.qml" && pass "WidgetRowHost forwards hostContext" || fail "WidgetRowHost does not forward hostContext"
 
-grep -q 'createObject' "$WIDGETS_DIR/WidgetFrame.qml" && pass "WidgetFrame creates the widget with initial properties" || fail "WidgetFrame missing createObject"
+grep -q 'createObject' "$WIDGETS_DIR/WidgetHostCore.qml" && pass "WidgetHostCore creates the widget with initial properties" || fail "WidgetHostCore missing createObject"
 grep -q 'errorText' "$WIDGETS_DIR/WidgetFrame.qml" && pass "WidgetFrame reports widget failures" || fail "WidgetFrame missing errorText"
 grep -q 'entryId' "$WIDGETS_DIR/WidgetFrame.qml" && pass "WidgetFrame exposes entryId" || fail "WidgetFrame missing entryId"
 
@@ -194,9 +194,9 @@ elif grep -qE '^[[:space:]]*onItemChanged[[:space:]]*:' "$WIDGETS_DIR/WidgetFram
 else
     fail "WidgetFrame missing declarative onItemChanged handler"
 fi
-grep -q 'destroy()' "$WIDGETS_DIR/WidgetFrame.qml" \
-    && pass "WidgetFrame destroys replaced widgets on rebuild" \
-    || fail "WidgetFrame missing destroy() on rebuild"
+grep -q 'destroy()' "$WIDGETS_DIR/WidgetHostCore.qml" \
+    && pass "WidgetHostCore destroys widgets that left the list" \
+    || fail "WidgetHostCore never destroys a widget"
 
 # ── 10. The widget types must actually parse ─────────────────────────────────
 # `qmllint` exits 0 on these diagnostics, so grepping for "syntax error" proves

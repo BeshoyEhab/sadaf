@@ -139,6 +139,9 @@ add(root + "/modules/nexus/NexusState.qml", """
         function at(): string { return PageRegistry.pages[currentPageIdx].id + subPageIdxStack.join(); }
     }
 """)
+core = root + "/modules/widgets/WidgetHostCore.qml"
+text = open(core, encoding="utf-8").read()
+open(core, "w", encoding="utf-8").write(text.replace("        const widget = component", "        console.info('WIDGET MADE', item.type);\n        const widget = component"))
 fold = root + "/modules/nexus/common/MoreOptions.qml"
 text = open(fold, encoding="utf-8").read()
 open(fold, "w", encoding="utf-8").write(text.replace("        open = true;", "        open = true;\n        console.info('UNFOLDED');"))
@@ -517,6 +520,62 @@ ipc layout popover "" >/dev/null
 
 for w in cheatsheet displays; do ipc "$w" open >/dev/null; sleep 1; picture "window $w"; ipc "$w" close >/dev/null; check "window: $w"; done
 ipc layout edit on >/dev/null; sleep 0.8; picture "arrange"; ipc layout edit off >/dev/null; check "arranging widgets"
+
+# With the mouse: the widgets move, nothing is made again on the way, and only the bar takes them
+regions() { ipc layout frame | python3 -c '
+import json, sys
+print(*[",".join(i["type"] for i in l if i.get("enabled", True)) for l in json.load(sys.stdin)["regions"].values()])'; }
+middle() { ipc layout targets | python3 -c '
+import json, sys
+print(*[round(v) for t in json.load(sys.stdin) for i in t["items"] if i["type"] == sys.argv[1] for v in (i["x"] + i["w"] / 2, i["y"] + i["h"] / 2)])' "$1"; }
+mouse_drag() { # x y to x y
+    echo "$1 $2" >&7; sleep 0.15; echo press >&7; sleep 0.05
+    local i; for ((i = 1; i <= 12; i++)); do echo "$(($1 + ($3 - $1) * i / 12)) $(($2 + ($4 - $2) * i / 12))" >&7; sleep 0.02; done; sleep 0.3
+    [[ -z "${5:-}" ]] || picture "$5"
+    echo release >&7; sleep 0.7
+}
+expect() { [[ "$2" == "$3" ]] || { echo "  FAIL arranging, $1: $2 instead of $3"; FAIL=1; }; }
+made() { grep -c "WIDGET MADE" "$T/log"; }
+for edge in 0 2; do
+    ipc testBar edge "$edge" >/dev/null; wait_for bar_on "$edge"; sleep 0.5
+    "$T/bin/hyprctl" test bar "$edge" >/dev/null; ipc layout reset >/dev/null; ipc layout edit on >/dev/null; sleep 0.8
+    usual="$(regions)"; read -r x y <<<"$(middle clock)"; read -r tx ty <<<"$(middle tray)"; read -r lx ly <<<"$(middle logo)"; before="$(made)"
+    mouse_drag "$x" "$y" 250 200 "arranging held $edge"
+    expect "let go over the desktop" "$(regions)" "$usual"
+    # To the front of its part, past the tray
+    if ((edge)); then mouse_drag "$x" "$y" "$((tx + 5))" "$y"; else mouse_drag "$x" "$y" "$x" "$((ty + 5))"; fi
+    expect "one place earlier" "$(regions)" "${usual/tray,clock/clock,tray}"
+    expect "widgets made again" "$(($(made) - before))" 0
+    ipc layout undo >/dev/null; sleep 0.4; expect "undone" "$(regions)" "$usual"
+    mouse_drag "$x" "$y" "$((edge ? 4 : lx))" "$((edge ? ly : 4))" "arranging to the other end $edge"
+    expect "to the other end" "$(regions)" "$(sed 's/clock,//; s/^/clock,/' <<<"$usual")"
+    read -r x y <<<"$(middle clock)"; mouse_drag "$x" "$y" 640 360 "arranging remove $edge"
+    expect "dropped on the panel" "$(regions)" "$(sed 's/clock,//' <<<"$usual")"
+    read -r x y <<<"$(middle power)"; echo "$x $y" >&7; sleep 0.15; echo press >&7; sleep 0.05; echo release >&7; sleep 0.4; picture "arranging selected $edge"
+    expect "clicked" "$(ipc layout editState | grep -o '"selected":"[a-z]*"')" '"selected":"power"'
+    if [[ -n "$READER" ]]; then
+        reader press "Add Clock" >/dev/null; sleep 0.5; expect "added in the panel" "$(regions)" "$(sed 's/clock,//; s/tray/clock,tray/' <<<"$usual")"
+        # The card of the power button, selected above
+        ipc layout reset >/dev/null; sleep 0.5; expect "the usual layout" "$(regions)" "$usual"
+        read -r x y <<<"$(middle power)"; echo "$x $y" >&7; sleep 0.15; echo press >&7; sleep 0.05; echo release >&7; sleep 0.4
+        reader press "Move $( ((edge)) && echo left || echo up)" >/dev/null; sleep 0.5; expect "moved in the card" "$(regions)" "${usual/statusIcons,power/power,statusIcons}"
+        for kind in Window Panel; do
+            ipc layout edit off >/dev/null; ipc layout reset >/dev/null; ipc layout edit on >/dev/null; sleep 0.6
+            read -r x y <<<"$(middle power)"; echo "$x $y" >&7; sleep 0.15; echo press >&7; sleep 0.05; echo release >&7; sleep 0.4
+            reader press "$kind" >/dev/null; sleep 0.8; picture "arranging own $kind $edge"
+            expect "in its own $kind" "$(regions)" "${usual/,power/}"
+            if [[ $kind == Panel ]]; then # The button works there too
+                read -r x y <<<"$(middle power)"; ipc layout edit off >/dev/null; sleep 0.3
+                echo "$x $y" >&7; sleep 0.15; echo press >&7; sleep 0.05; echo release >&7; sleep 0.6
+                picture "arranging power in a panel $edge"; expect "power in a panel" "$(ipc testBar open | grep -o session)" session
+                ipc drawers toggle session >/dev/null; sleep 0.3; ipc layout edit on >/dev/null; sleep 0.4
+            fi
+            expect "undone $kind" "$(ipc layout undo >/dev/null; sleep 0.4; regions)" "$usual"
+        done
+    fi
+    ipc layout edit off >/dev/null; sleep 0.3; check "arranging widgets with the mouse, edge $edge"
+done
+ipc layout reset >/dev/null; ipc testBar edge 0 >/dev/null; wait_for bar_on 0
 ipc toaster error Title Text error >/dev/null
 timeout 5 busctl --address="$DBUS_SESSION_BUS_ADDRESS" call org.freedesktop.Notifications /org/freedesktop/Notifications \
     org.freedesktop.Notifications Notify 'susssasa{sv}i' test 0 "" Title Text 2 ok OK 0 4000 >/dev/null || { echo "  FAIL notifications are not accepted"; FAIL=1; }

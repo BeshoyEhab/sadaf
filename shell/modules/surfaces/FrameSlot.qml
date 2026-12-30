@@ -38,24 +38,6 @@ Item {
             return null;
         const host = root.horizontal ? row : column;
         const origin = root.mapToItem(null, 0, 0);
-        const items = [];
-        const frames = host.frames || [];
-        for (var i = 0; i < frames.length; i++) {
-            const frame = frames[i];
-            if (!frame)
-                continue;
-            const instance = frame.item?.instance ?? "";
-            const p = frame.mapToItem(null, 0, 0);
-            items.push({
-                instance: instance,
-                type: frame.entryId ?? "",
-                x: p.x,
-                y: p.y,
-                w: frame.width,
-                h: frame.height,
-                rawIndex: LayoutEditor.rawIndexOf(host, instance, i)
-            });
-        }
         return {
             surfaceId: root.surface.id,
             region: "",
@@ -66,7 +48,8 @@ Item {
             w: root.width,
             h: root.height,
             rawCount: root.surfaceItems.length,
-            items: items
+            pictured: true, // See LayoutEditor.regionTarget
+            items: LayoutEditor.itemsOf(host, 0, 0)
         };
     }
 

@@ -26,6 +26,15 @@ ColumnLayout {
     WidgetHostCore {
         id: core
         repeater: frameRepeater
+        nursery: nursery
+    }
+
+    onVisibleItemsChanged: core.forget(visibleItems)
+
+    Item {
+        id: nursery
+
+        visible: false // So the layout leaves it out
     }
 
     Repeater {
@@ -38,6 +47,7 @@ ColumnLayout {
 
             required property int index
 
+            keeper: core
             item: root.visibleItems[index]
             hostContext: root.hostContext
             orientation: root.orientation

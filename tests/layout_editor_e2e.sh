@@ -3,7 +3,7 @@
 #
 # Drives the live shell through IPC (no pointer): enters the editor, drops a
 # widget inside the dock, proves refusals do not push history, removes a widget
-# through the trash, and checks that leaving the editor clears the targets.
+# over the panel, and checks that leaving the editor clears the targets.
 #
 #   LAYOUT_E2E=1 bash tests/layout_editor_e2e.sh
 #
@@ -128,7 +128,7 @@ fi
 ipc undo >/dev/null
 sleep 0.5
 
-# ── add and remove through the trash ─────────────────────────────────────────
+# ── add and remove over the panel ─────────────────────────────────────────
 if [[ "$(ipc add separator shell end 99)" == "ok" ]]; then
     pass "add separator appends to end"
 else
@@ -141,18 +141,18 @@ else
     fail "separator was not added"
 fi
 
-TRASH_X=$(ipc editState | jq -r '.trash.x + .trash.w / 2 | floor')
-TRASH_Y=$(ipc editState | jq -r '.trash.y + .trash.h / 2 | floor')
-if [[ "$(ipc drop separator "$TRASH_X" "$TRASH_Y")" == "removed" ]]; then
-    pass "dropping a widget on the trash removes it"
+PANEL_X=$(ipc editState | jq -r '.panel.x + .panel.w / 2 | floor')
+PANEL_Y=$(ipc editState | jq -r '.panel.y + .panel.h / 2 | floor')
+if [[ "$(ipc drop separator "$PANEL_X" "$PANEL_Y")" == "removed" ]]; then
+    pass "dropping a widget on the panel removes it"
 else
-    fail "trash drop did not report removed"
+    fail "panel drop did not report removed"
 fi
 sleep 0.5
 if jq -e '(.surfaces[] | select(.kind=="frame") | .regions.end | map(.type)) | index("separator") == null' <<<"$(ipc list)" >/dev/null; then
     pass "the removed separator is gone"
 else
-    fail "the separator survived the trash drop"
+    fail "the separator survived the panel drop"
 fi
 
 # ── leave ────────────────────────────────────────────────────────────────────

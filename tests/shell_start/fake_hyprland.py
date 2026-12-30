@@ -4,7 +4,7 @@ usage: fake_hyprland.py <folder for the sockets> <screen names, with commas> <lo
        fake_hyprland.py hyprctl [-j] <request>     the same answers on the command line
 
 "hyprctl test open|close <workspace>", "test focus <screen number>" and "test unplug|plug <screen number>"
-make something happen: the answers change and the shell gets the events that Hyprland 0.57 sends.
+and "test bar <edge>" make something happen: the answers change and the shell gets the events that Hyprland 0.57 sends.
 """
 import json
 import os
@@ -83,6 +83,9 @@ def happen(what, number):
             m["focused"] = m["id"] == number - 1
         ANSWERS["activeworkspace"] = WS[number - 1]
         tell(f"focusedmon>>{SCREENS[number - 1]},{number}", f"focusedmonv2>>{SCREENS[number - 1]},{number}")
+    elif what == "bar": # On this edge: left, right, top, bottom
+        for m in MONITORS:
+            m["reserved"] = [60 if edge == number else 10 for edge in (0, 2, 1, 3)]
     elif what in ("unplug", "plug"):
         m = MONITORS[number - 1]
         there = what == "plug"

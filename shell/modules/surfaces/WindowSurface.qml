@@ -22,6 +22,7 @@ FloatingWindow {
     // Host contract, part 1: identity. `screen` comes from FloatingWindow
     // itself; the rest is declared here.
     readonly property PopoverBroker popovers: broker
+    readonly property DrawerVisibilities visibilities: Visibilities.forScreen(win.screen) ?? ownVisibilities
 
     readonly property bool fullscreen: Hypr.isFullscreenOn(win.screen)
     readonly property real activeWindowMaxHeight: win.horizontal ? win.screen.width * 0.25 : Math.max(0, win.height * 0.5)
@@ -58,24 +59,6 @@ FloatingWindow {
         const content = win.contentItem;
         if (!content)
             return null;
-        const items = [];
-        const frames = inner.frames || [];
-        for (var i = 0; i < frames.length; i++) {
-            const frame = frames[i];
-            if (!frame)
-                continue;
-            const instance = frame.item?.instance ?? "";
-            const p = frame.mapToItem(content, 0, 0);
-            items.push({
-                instance: instance,
-                type: frame.entryId ?? "",
-                x: p.x,
-                y: p.y,
-                w: frame.width,
-                h: frame.height,
-                rawIndex: LayoutEditor.rawIndexOf(inner, instance, i)
-            });
-        }
         return {
             surfaceId: win.surface.id,
             region: "",
@@ -86,15 +69,13 @@ FloatingWindow {
             w: win.width,
             h: win.height,
             rawCount: win.surfaceItems.length,
-            items: items
+            items: LayoutEditor.itemsOf(inner, 0, 0)
         };
     }
 
-    // Host contract, part 2: drawer state. Windows keep their own visibility
-    // object for their widgets; they must not register it in `Visibilities`,
-    // because that map holds the frame's object that every shortcut toggles.
+    // Until the frame of this screen is there. Never registered in `Visibilities`.
     DrawerVisibilities {
-        id: visibilities
+        id: ownVisibilities
     }
 
     PopoverBroker {

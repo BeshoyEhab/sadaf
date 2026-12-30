@@ -28,12 +28,20 @@ StyledWindow {
 
     // Host contract, part 1. `screen` comes from PanelWindow.
     readonly property PopoverBroker popovers: broker
+    readonly property DrawerVisibilities visibilities: Visibilities.forScreen(panel.screen) ?? ownVisibilities
     readonly property bool fullscreen: Hypr.isFullscreenOn(panel.screen)
     readonly property real activeWindowMaxHeight: panel.horizontal ? panel.screen.width * 0.25 : Math.max(0, panel.height * 0.5)
 
     // Only a widget that wants keys may take them; a passive strip would
     // otherwise steal focus from the app underneath whenever it is clicked.
     readonly property bool wantsFocus: surfaceItems.some(item => WidgetCatalog.meta(item.type)?.wantsFocus)
+
+    readonly property var reserved: Hypr.monitorFor(panel.screen)?.lastIpcObject?.reserved ?? [0, 0, 0, 0]
+
+    // The compositor gives the size after the widgets are there
+    onReservedChanged: LayoutEditor.settleTargets()
+    onWidthChanged: LayoutEditor.settleTargets()
+    onHeightChanged: LayoutEditor.settleTargets()
 
     // Screen-space provider. A layer surface is positioned by the compositor,
     // so a child's mapToItem() is window-local; the slot supplies the origin.
@@ -42,7 +50,7 @@ StyledWindow {
     function target(): var {
         if (!panel.surface || !panel.screen || panel.screen.name !== LayoutEditor.screenName)
             return null;
-        const reserved = Hypr.monitorFor(panel.screen)?.lastIpcObject?.reserved ?? [0, 0, 0, 0];
+        const reserved = panel.reserved;
         const left = reserved[0] ?? 0;
         const top = reserved[1] ?? 0;
         const right = reserved[2] ?? 0;
@@ -60,24 +68,6 @@ StyledWindow {
         const content = panel.contentItem;
         if (!content)
             return null;
-        const items = [];
-        const frames = host.frames || [];
-        for (var i = 0; i < frames.length; i++) {
-            const frame = frames[i];
-            if (!frame)
-                continue;
-            const instance = frame.item?.instance ?? "";
-            const p = frame.mapToItem(content, 0, 0);
-            items.push({
-                instance: instance,
-                type: frame.entryId ?? "",
-                x: ox + p.x,
-                y: oy + p.y,
-                w: frame.width,
-                h: frame.height,
-                rawIndex: LayoutEditor.rawIndexOf(host, instance, i)
-            });
-        }
         return {
             surfaceId: panel.surface.id,
             region: "",
@@ -88,7 +78,7 @@ StyledWindow {
             w: panel.width,
             h: panel.height,
             rawCount: panel.surfaceItems.length,
-            items: items
+            items: LayoutEditor.itemsOf(host, ox, oy)
         };
     }
 
@@ -115,8 +105,9 @@ StyledWindow {
     }
 
     // Host contract, part 2.
+    // Until the frame of this screen is there. Never registered in `Visibilities`.
     DrawerVisibilities {
-        id: visibilities
+        id: ownVisibilities
     }
 
     PopoverBroker {
