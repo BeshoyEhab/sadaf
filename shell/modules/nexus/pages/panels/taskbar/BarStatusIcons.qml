@@ -108,6 +108,13 @@ PageBase {
 
         ToggleRow {
             first: true
+            text: qsTr("Microphone, camera and screen in use")
+            subtext: qsTr("Show an icon while an app uses one of them. The visualiser of the shell does not count.")
+            checked: GlobalConfig.bar.status.inUse
+            onToggled: GlobalConfig.bar.status.inUse = checked
+        }
+
+        ToggleRow {
             last: true
             text: qsTr("Details on hover")
             subtext: qsTr("Open Wi-Fi, sound, battery and others when the mouse is on them")

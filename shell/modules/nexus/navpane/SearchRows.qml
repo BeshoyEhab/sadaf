@@ -553,6 +553,13 @@ QtObject {
             page: 3,
             subs: [3],
             title: qsTranslate("BarStatusIcons", "Status icons"),
+            label: qsTranslate("BarStatusIcons", "Microphone, camera and screen in use"),
+            sub: qsTranslate("BarStatusIcons", "Show an icon while an app uses one of them. The visualiser of the shell does not count.")
+        },
+        {
+            page: 3,
+            subs: [3],
+            title: qsTranslate("BarStatusIcons", "Status icons"),
             label: qsTranslate("BarStatusIcons", "Details on hover"),
             sub: qsTranslate("BarStatusIcons", "Open Wi-Fi, sound, battery and others when the mouse is on them")
         },

@@ -278,6 +278,15 @@ Rules that keep it from flickering again:
 - `services/DesktopView.qml` says whether anyone can see the desktop (lock screen, fullscreen). Everything drawn there (video, visualiser, seconds of the clock) rests on it.
 - `audiocollector.cpp` sleeps in the PipeWire loop and is woken by an event (`stop()`, `setMic()`); no timers. The microphone stream exists only while a `CavaProvider` with `mic: true` is in use. `CavaProcessor` skips its work when it hears nothing and the bars are down.
 
+## In use: microphone, camera, screen
+
+- `services/InUse.qml` with the rules in `InUse.js`. An app counts when its PipeWire stream is **linked** to a source; an open
+  stream alone does not. Recording the speakers is not the microphone (the source is a sink).
+- Most apps open a camera without PipeWire. `CameraWatch` (plugin, `Services/camerawatch.cpp`) is woken by inotify and only then
+  looks through `/proc`; no timers. It waits 400 ms, because browsers open every camera for a moment to list them.
+- The shell's own visualiser (`caelestia-shell-mic`) is named in the popout but does not light the icon by itself.
+- `Recorder.running` stands for our own screen recording, which does not go through PipeWire.
+
 ## Workspace identity (Hyprland 0.57)
 
 Special workspaces have no numeric `id` since Hyprland 0.57: they all look like 0 or -1. Identify workspaces with `Hypr.wsKey(ws)`, `Hypr.workspaceByKey(key)`, `Hypr.wsKeyForToplevel(t)` and `Hypr.specialNameFor(monitor)` (pure logic in `shell/services/WorkspaceKeys.js`, tests in `tests/workspace_keys_test.js`). A key is the id for a normal workspace and the full name (`special:music`) for a special one, so properties that hold one are `var`, not `int`. Never read `specialWorkspace.id`.

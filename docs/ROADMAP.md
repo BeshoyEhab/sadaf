@@ -16,7 +16,6 @@ U1 has a date: 2027-01-13.
 |---|---|---|---|
 | **U1** | Keep up with upstream every 14 days | High | S each time |
 | **D11** | Panels and cards that go anywhere, with shared hover areas | High | L |
-| **I1** | Show when an app uses the microphone, camera or screen | High | M |
 | **F5** | Save, restore and share settings and looks | Medium | M |
 | **H1** | Welcome on the first start | High | M |
 | **D3** | Screenshots in the README | High for visitors | S |
@@ -236,8 +235,8 @@ quick toggle for all radios.
 **H1. Welcome.** After the first start: the five main shortcuts, wallpaper, bar edge, Wi-Fi. It
 must be possible to skip it and to open it again.
 
-**I1. In use.** A dot in the bar while an app records the microphone, camera or screen, with the
-app's name. PipeWire knows the streams; our own visualiser must be named or left out honestly.
+**I1. In use. Done.** `services/InUse.qml`: icons in the bar while an app uses the microphone, camera or
+screen, with its name in the popout. A program that copies the screen without PipeWire is not seen.
 
 **T1. Dark or light.** `Colours.setMode` exists; add a quick toggle and a schedule that shares
 `NightLight.js`. *KDE Plasma 6.7* added the toggle.

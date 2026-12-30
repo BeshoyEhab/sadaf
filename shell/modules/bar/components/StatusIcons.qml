@@ -51,6 +51,29 @@ StyledRect {
 
         rowSpacing: root.gap
 
+        // Microphone, camera and screen, only while an app uses them
+        WrappedLoader {
+            name: "inuse"
+            active: GlobalConfig.bar.status.inUse && InUse.active.length > 0
+
+            sourceComponent: StatusLine {
+                vertical: root.vertical
+                rowSpacing: root.gap
+
+                Repeater {
+                    model: InUse.active.length
+
+                    MaterialIcon {
+                        required property int index
+
+                        text: InUse.iconOf(InUse.active[index]?.kind ?? "")
+                        color: Colours.palette.m3primary
+                        fill: 1
+                    }
+                }
+            }
+        }
+
         // Focus timer, only while it is used
         WrappedLoader {
             name: "focustimer"

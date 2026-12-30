@@ -16,6 +16,8 @@ started from Caelestia Shell 2.0.3.
 ### Added
 - **Taskbar at the top or bottom:** all parts stand side by side, with the clock and window title in one line. Popouts,
   scrolling and "Arrange widgets" work there too. In Settings → Taskbar.
+- **Who is listening or watching:** an icon in the bar while an app uses the microphone, the camera or the screen. Hover it to
+  see which app. Can be switched off in Settings → Taskbar → Status icons.
 - **"Arrange widgets" made new:** the widget itself follows the mouse and the others move aside, without stutter. It only
   lands in the taskbar or a panel, so missing it no longer makes a window. One panel shows all widgets, with undo, redo and
   "Back to the usual layout". A click opens a card to move, remove or change a widget; arrow keys, Tab and Delete work too.

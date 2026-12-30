@@ -35,7 +35,7 @@ stop() { local i; for ((i = ${#PIDS[@]} - 1; i >= 0; i--)); do kill "${PIDS[i]}"
 trap stop EXIT
 wait_for() { local i; for ((i = 0; i < 100; i++)); do "$@" >/dev/null 2>&1 && return 0; sleep 0.1; done; return 1; }
 
-mkdir -p "$T/bin" "$T/run" "$T/home"; chmod 700 "$T/run"
+mkdir -p "$T/bin" "$T/run" "$T/home" "$T/cameras"; chmod 700 "$T/run"
 unset DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE SWAYSOCK DBUS_SESSION_BUS_ADDRESS
 SCREENS="${SHELL_START_SCREENS:-1}"
 export HOME="$T/home" XDG_RUNTIME_DIR="$T/run" XDG_CONFIG_HOME="$T/home/.config" XDG_STATE_HOME="$T/home/.local/state" \
@@ -139,6 +139,15 @@ add(root + "/modules/nexus/NexusState.qml", """
         function at(): string { return PageRegistry.pages[currentPageIdx].id + subPageIdxStack.join(); }
     }
 """)
+add(root + "/services/InUse.qml", """
+    IpcHandler {
+        target: "testInUse"
+        function seen(): string { return root.active.map(u => u.kind + "=" + u.apps.join("+")).join(" ") || "nothing"; }
+    }
+""")
+used = root + "/services/InUse.qml"
+text = open(used, encoding="utf-8").read()
+open(used, "w", encoding="utf-8").write(text.replace("        id: cameras\n", "        id: cameras\n        folder: '" + root.rsplit("/", 1)[0] + "/cameras'\n"))
 core = root + "/modules/widgets/WidgetHostCore.qml"
 text = open(core, encoding="utf-8").read()
 open(core, "w", encoding="utf-8").write(text.replace("        const widget = component", "        console.info('WIDGET MADE', item.type);\n        const widget = component"))
@@ -589,6 +598,15 @@ for s in json.load(sys.stdin)["surfaces"]:
     ipc layout edit off >/dev/null; sleep 0.3; check "arranging widgets with the mouse, edge $edge"
 done
 ipc layout reset >/dev/null; ipc testBar edge 0 >/dev/null; wait_for bar_on 0
+
+# A camera that is plugged in and opened, by a program that only stands in for one
+in_use() { SEEN="$(ipc testInUse seen)"; [[ "$SEEN" == "$1" ]]; }
+wait_for in_use nothing || { echo "  FAIL in use before anything is: $SEEN"; FAIL=1; }
+touch "$T/cameras/video0"; tail -f "$T/cameras/video0" & camera=$!; PIDS+=("$camera")
+wait_for in_use "camera=Tail" || { echo "  FAIL an open camera is not shown: $SEEN"; FAIL=1; }
+ipc layout popover inuse >/dev/null; sleep 0.8; picture "camera in use"; ipc testBar close >/dev/null
+kill "$camera"; wait_for in_use nothing || { echo "  FAIL a closed camera is still shown: $SEEN"; FAIL=1; }
+check "camera in use"
 ipc toaster error Title Text error >/dev/null
 timeout 5 busctl --address="$DBUS_SESSION_BUS_ADDRESS" call org.freedesktop.Notifications /org/freedesktop/Notifications \
     org.freedesktop.Notifications Notify 'susssasa{sv}i' test 0 "" Title Text 2 ok OK 0 4000 >/dev/null || { echo "  FAIL notifications are not accepted"; FAIL=1; }

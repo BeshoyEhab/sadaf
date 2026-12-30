@@ -107,6 +107,7 @@ class BarStatus : public ConfigObject {
     Q_OBJECT
     QML_ANONYMOUS
 
+    CONFIG_GLOBAL_PROPERTY(bool, inUse, true)
     CONFIG_GLOBAL_PROPERTY(QVariantList, statusIcons,
         { vmap({ { u"id"_s, u"lockStatus"_s }, { u"enabled"_s, true } }),
           vmap({ { u"id"_s, u"audio"_s }, { u"enabled"_s, false } }),
