@@ -53,6 +53,18 @@ t_undoes_update() {
     check "and still keeps the edit" "$(get "$Q/modules/edited.qml")" "my edit"
 }
 
+t_command() { # "sadaf" in ~/.local/bin
+    local bin; setup command; bin="$H/.local/bin/sadaf"
+    check "no command before there is one" "$(get "$bin")" "(none)"
+    mkdir -p "$R/shell/scripts"; printf '#!/bin/sh\necho "it works $*"\n' > "$R/shell/scripts/sadaf"; chmod +x "$R/shell/scripts/sadaf"
+    run --update
+    check "the update installs the command" "$(HOME="$H" "$bin" a b 2>&1)" "it works a b"
+    run --rollback
+    check "rollback removes it" "$(get "$bin")" "(none)"
+    mkdir -p "$H/.local/bin"; echo "mine" > "$bin"; run --update
+    check "somebody else's command stays" "$(get "$bin")" "mine"
+}
+
 t_dry_run() {
     setup dry; to_v2; run --rollback --dry-run
     check "dry run changes nothing" "$(get "$Q/modules/changed.qml") $(get "$Q/modules/added.qml")" "changed-v2 added-v2"
@@ -113,7 +125,7 @@ t_resumes_after_interruption() {
     check "the rest is restored" "$(get "$Q/modules/gone.qml") $(get "$Q/modules/added.qml")" "gone-v1 (none)"
 }
 
-t_undoes_update; t_similar_names; t_resumes_after_interruption; t_dry_run; t_nothing_to_undo; t_steps_back_and_keeps_three; t_plugin
+t_undoes_update; t_command; t_similar_names; t_resumes_after_interruption; t_dry_run; t_nothing_to_undo; t_steps_back_and_keeps_three; t_plugin
 [[ ! -e "$T/asked" ]] && ok "no password window" || bad "no password window"
 echo "RESULT: $PASS passed, $FAIL failed"
 [[ "$FAIL" -eq 0 ]]

@@ -18,7 +18,6 @@ PageBase {
 
     property string shellVersion
     property string quickshellVersion
-    property string cliVersion
 
     title: qsTr("About & advanced")
 
@@ -40,19 +39,6 @@ PageBase {
             command: ["quickshell", "--version"]
             stdout: StdioCollector {
                 onStreamFinished: root.quickshellVersion = text.trim().split(" ")[1] ?? ""
-            }
-        }
-
-        // Parsed from the caelestia CLI's package listing; the sh wrapper avoids a
-        // warning when the (optional) CLI isn't installed
-        Process {
-            running: true
-            command: ["sh", "-c", "caelestia --version 2>/dev/null"]
-            stdout: StdioCollector {
-                onStreamFinished: {
-                    const m = text.match(/caelestia-cli\S*\s+(\d+(?:\.\d+)*)/);
-                    root.cliVersion = m ? m[1] : "";
-                }
             }
         }
 
@@ -147,11 +133,6 @@ PageBase {
             first: true
             label: qsTr("Shell")
             value: root.shellVersion || "…"
-        }
-
-        InfoRow {
-            label: qsTr("CLI")
-            value: root.cliVersion || "…"
         }
 
         InfoRow {

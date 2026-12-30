@@ -114,7 +114,7 @@ Singleton {
     }
 
     function setMode(mode: string): void {
-        Quickshell.execDetached(["caelestia", "scheme", "set", "--notify", "-m", mode]);
+        Quickshell.execDetached([Paths.cli, "scheme", "set", "--notify", "-m", mode]);
     }
 
     function reloadHyprRules(): void {

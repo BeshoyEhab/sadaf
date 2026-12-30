@@ -5,6 +5,7 @@
   makeWrapper,
   makeFontsConf,
   fish,
+  python3,
   ddcutil,
   brightnessctl,
   app2unit,
@@ -42,6 +43,8 @@
   runtimeDeps =
     [
       fish
+      # scripts/sadaf
+      (python3.withPackages (ps: [ps.pillow ps.materialyoucolor]))
       ddcutil
       brightnessctl
       app2unit

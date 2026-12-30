@@ -1020,7 +1020,7 @@ show_menu() {
     local sections=("core" "hyprland" "shell_extras" "quickshell")
     local labels=("Core (required)" "Hyprland config" "Shell extras (fish/starship/etc)" "Quickshell config (caelestia)")
     local descs=(
-        "Hyprland, QuickShell, caelestia-cli, build tools, fonts"
+        "Hyprland, QuickShell, build tools, fonts"
         "Window rules, keybinds, scripts, systemd services, portal config"
         "Fish shell, Starship prompt, Btop, Cava, Kitty, Foot, Fuzzel, Wlogout, fonts"
         "Caelestia shell theme, modules, services (the actual desktop UI)"
@@ -1087,8 +1087,16 @@ deploy_core() {
     install_pkg hyprland
     # Shell runtime (MUST be git version per upstream)
     install_pkg quickshell-git true
-    # Caelestia CLI (wallpaper, scheme, record commands)
-    install_pkg caelestia-cli true
+    # Our own command, shell/scripts/sadaf (wallpapers, schemes, recording).
+    # Not caelestia-cli: 2.0 has other commands. Both can be installed.
+    install_pkg python
+    install_pkg python-pillow
+    install_pkg python-materialyoucolor true
+    install_pkg libnotify
+    install_pkg dart-sass
+    install_pkg dconf
+    install_pkg fuzzel
+    install_pkg ffmpeg
     # Hardware control
     install_pkg ddcutil
     install_pkg brightnessctl
@@ -1422,8 +1430,45 @@ deploy_quickshell() {
         # Set permissions on scripts
         chmod +x "$dst/scripts/"* &>/dev/null || true
     fi
+    deploy_command "$dst/scripts/sadaf"
+    check_command
 
     log "Quickshell config deployed."
+}
+
+# "sadaf" for the terminal. A small file and not a link, so that a rollback
+# can tell whether it is still ours.
+deploy_command() { # $1 = the installed command
+    local target="$HOME/.local/bin/sadaf" new
+    [[ -x "$1" ]] || return 0
+    if [[ -e "$target" || -L "$target" ]] && ! grep -qs '^# Installed by Sadaf' "$target"; then
+        warn "Keeping $target: it is not from Sadaf."
+        return 0
+    fi
+    if [[ "$DRY_RUN" == true ]]; then
+        [[ -e "$target" ]] || echo -e "  ${BLUE}[dry-run]${NC} Would install: $target"
+        return 0
+    fi
+    new=$(mktemp)
+    # shellcheck disable=SC2016  # expanded when it runs
+    printf '#!/bin/sh\n# Installed by Sadaf\nexec "$HOME/.config/quickshell/caelestia/scripts/sadaf" "$@"\n' > "$new"
+    if ! cmp -s "$new" "$target"; then
+        journal_file "$target" "$new"
+        mkdir -p "$(dirname "$target")"
+        install -m 755 "$new" "$target"
+    fi
+    rm -f "$new"
+}
+
+command_works() { python3 -c 'import PIL, materialyoucolor' &>/dev/null; }
+
+# Updates install no packages, and these two came with caelestia-cli before.
+check_command() {
+    [[ "$DRY_RUN" == true ]] && return 0
+    command_works && return 0
+    local helper; helper=$(aur_helper)
+    warn "Wallpapers and colour schemes need two packages that are missing or too old for your Python:"
+    warn "  ${helper:-yay} -S python-pillow python-materialyoucolor"
 }
 
 # ── Quickshell screencopy check & rebuild ────────────────────────────────────
@@ -2076,7 +2121,7 @@ _doctor_plugin() {
 _doctor_packages() {
     echo "Packages"
     command -v pacman &>/dev/null || { _doc_note "Not an Arch system; packages were not checked."; return; }
-    local pkgs missing
+    local pkgs missing helper
     mapfile -t pkgs < <(_core_packages)
     # -T prints what is not satisfied and knows about "provides".
     missing=$(pacman -T "${pkgs[@]}" 2>/dev/null | paste -sd' ' || true)
@@ -2085,6 +2130,10 @@ _doctor_packages() {
     else
         _doc_ok "All ${#pkgs[@]} required packages are installed"
     fi
+    # After a new Python version, AUR packages have to be built again
+    helper=$(aur_helper)
+    [[ -n "$missing" ]] || command_works || _doc_problem "Python cannot load python-pillow or python-materialyoucolor; wallpapers and colour schemes do not work." \
+        "${helper:-yay} -S --rebuild python-materialyoucolor"
 }
 
 _doctor_config() {

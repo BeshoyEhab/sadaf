@@ -9,7 +9,7 @@ hl.on("hyprland.start", function()
 	-- 2. Shell (bar, launcher, lock, notifications, wallpaper)
 	-- The script undoes an update that does not start. Without it (only the
 	-- Hyprland config installed), start the shell directly.
-	hl.exec_cmd("s=~/.config/quickshell/$qsConfig/scripts/start_shell.sh; if [ -x $s ]; then $s; else caelestia shell -d; fi")
+	hl.exec_cmd("s=~/.config/quickshell/$qsConfig/scripts/start_shell.sh; if [ -x $s ]; then $s; else qs -c $qsConfig -n -d; fi")
 
 	-- 3. Keyring and idle
 	-- hypridle only re-locks after resume; the shell owns the idle timeouts

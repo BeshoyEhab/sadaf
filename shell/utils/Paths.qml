@@ -23,7 +23,8 @@ Singleton {
     readonly property string wallsdir: Quickshell.env("CAELESTIA_WALLPAPERS_DIR") || absolutePath(GlobalConfig.paths.wallpaperDir)
     readonly property string recsdir: Quickshell.env("CAELESTIA_RECORDINGS_DIR") || `${videos}/Recordings`
     readonly property string libdir: Quickshell.env("CAELESTIA_LIB_DIR") || "/usr/lib/caelestia"
-    readonly property string precomputeVariants: `${home}/.config/quickshell/caelestia/scripts/precompute_variants.py`
+    // Our own command (cli/README.md), never the caelestia-cli package
+    readonly property string cli: `${Quickshell.shellDir}/scripts/sadaf`
 
     function toLocalFile(path: url): string {
         path = Qt.resolvedUrl(path);

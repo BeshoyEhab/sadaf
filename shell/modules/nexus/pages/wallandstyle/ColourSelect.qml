@@ -96,7 +96,7 @@ PageBase {
     property string currentFlavour: Colours.flavour || "mocha"
     property bool isCatppuccin: currentScheme === "catppuccin"
 
-    readonly property string precomputeScript: Paths.precomputeVariants
+    readonly property string cli: shQuote(Paths.cli)
 
     function shQuote(s: string): string {
         return `'${s.replace(/'/g, `'\\''`)}'`;
@@ -345,7 +345,7 @@ PageBase {
                             accessibleName: schemeLabel
                             onClicked: {
                                 Colours.scheme = schemeName;
-                                Quickshell.execDetached(["sh", "-c", `caelestia scheme set -n ${root.shQuote(schemeName)} --notify && python3 ${root.shQuote(root.precomputeScript)}`]);
+                                Quickshell.execDetached(["sh", "-c", `${root.cli} scheme set -n ${root.shQuote(schemeName)} --notify && ${root.cli} scheme previews`]);
                             }
                         }
 
@@ -442,10 +442,10 @@ PageBase {
                             onClicked: {
                                 if (root.isCatppuccin) {
                                     Colours.flavour = vName;
-                                    Quickshell.execDetached(["sh", "-c", `caelestia scheme set -f ${root.shQuote(vName)} --notify && python3 ${root.shQuote(root.precomputeScript)}`]);
+                                    Quickshell.execDetached(["sh", "-c", `${root.cli} scheme set -f ${root.shQuote(vName)} --notify && ${root.cli} scheme previews`]);
                                 } else {
                                     Colours.variant = vName;
-                                    Quickshell.execDetached(["sh", "-c", `caelestia scheme set -v ${root.shQuote(vName)} --notify && python3 ${root.shQuote(root.precomputeScript)}`]);
+                                    Quickshell.execDetached(["sh", "-c", `${root.cli} scheme set -v ${root.shQuote(vName)} --notify && ${root.cli} scheme previews`]);
                                 }
                             }
                         }
@@ -487,7 +487,7 @@ PageBase {
 
         Component.onCompleted: {
             root.rebuildVariants();
-            Quickshell.execDetached(["sh", "-c", `python3 ${root.shQuote(root.precomputeScript)}`]);
+            Quickshell.execDetached(["sh", "-c", `${root.cli} scheme previews`]);
         }
 
         Connections {

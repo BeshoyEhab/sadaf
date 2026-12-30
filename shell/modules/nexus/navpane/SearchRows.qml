@@ -1911,13 +1911,6 @@ QtObject {
             page: 20,
             subs: [],
             title: "",
-            label: qsTranslate("AboutPage", "CLI"),
-            sub: ""
-        },
-        {
-            page: 20,
-            subs: [],
-            title: "",
             label: qsTranslate("AboutPage", "Quickshell"),
             sub: ""
         },

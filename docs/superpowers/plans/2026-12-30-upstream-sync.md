@@ -36,6 +36,8 @@ Read from its source at `v2.0.0`, not tried out:
 
 The files it writes (`scheme.json`, `wallpaper/path.txt`) stay where they are.
 
+**Done the same day:** way 1, as `shell/cli` and the command `sadaf`.
+
 **Ways out**
 
 1. **Our own copy of 1.1.4 (recommended now).** `install.sh` puts it in a folder of its own and the shell

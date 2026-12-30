@@ -39,6 +39,9 @@ Searcher {
         return `${Paths.cache}/wallpapers-video/${safe}.jpg`;
     }
 
+    // For commands that run in sh
+    readonly property string cli: shQuote(Paths.cli)
+
     function shQuote(s: string): string {
         return `'${s.replace(/'/g, `'\\''`)}'`;
     }
@@ -85,7 +88,7 @@ Searcher {
     readonly property string colourSource: isVideo(current) ? thumbFor(current) : current
 
     function setRandom(): void {
-        Quickshell.execDetached(["caelestia", "wallpaper", "-r", ...smartArg]);
+        Quickshell.execDetached(["sh", "-c", `${cli} wallpaper -r ${smartArg.join(" ")} && ${cli} scheme previews`]);
     }
 
     function setWallpaper(path: string): void {
@@ -98,11 +101,11 @@ Searcher {
         // without variantColours, which would drop the Colours page back to
         // hardcoded fallback palettes.
         const smart = smartArg.join(" ");
-        Quickshell.execDetached(["sh", "-c", `caelestia wallpaper -f ${shQuote(path)} ${smart} && python3 ${shQuote(Paths.precomputeVariants)}`]);
+        Quickshell.execDetached(["sh", "-c", `${cli} wallpaper -f ${shQuote(path)} ${smart} && ${cli} scheme previews`]);
     }
 
     function setVideoWallpaper(path: string): void {
-        // `caelestia wallpaper -f` rejects video, so: extract a first-frame
+        // `wallpaper -f` themes from the frame it is given, so: extract a first-frame
         // thumbnail, theme from it via the regular CLI, then point the state
         // back at the video. The shell plays the video natively (looped,
         // muted); the brief poster shown meanwhile is the video's own first
@@ -114,7 +117,7 @@ Searcher {
         const stateDir = `${Paths.state}/wallpaper`;
         const lockFile = `${Paths.cache}/wallpaper-set.lock`;
         const smart = smartArg.join(" ");
-        const script = [`lock=${shQuote(lockFile)}`, `exec 9>"$lock"`, `flock 9`, `thumb=${shQuote(thumb)}`, `video=${shQuote(path)}`, `state=${shQuote(stateDir)}`, `mkdir -p "$(dirname "$thumb")"`, `ffmpeg -y -v error -i "$video" -vframes 1 -q:v 3 "$thumb" || exit 1`, `caelestia wallpaper -f "$thumb" ${smart}`, `printf '%s' "$video" > "$state/path.txt"`, `ln -sf "$video" "$state/current"`, `python3 ${shQuote(Paths.precomputeVariants)}`].join(" && ");
+        const script = [`lock=${shQuote(lockFile)}`, `exec 9>"$lock"`, `flock 9`, `thumb=${shQuote(thumb)}`, `video=${shQuote(path)}`, `state=${shQuote(stateDir)}`, `mkdir -p "$(dirname "$thumb")"`, `ffmpeg -y -v error -i "$video" -vframes 1 -q:v 3 "$thumb" || exit 1`, `${cli} wallpaper -f "$thumb" ${smart}`, `printf '%s' "$video" > "$state/path.txt"`, `ln -sf "$video" "$state/current"`, `${cli} scheme previews`].join(" && ");
         Quickshell.execDetached(["sh", "-c", script]);
     }
 
@@ -136,7 +139,7 @@ Searcher {
         const smart = smartArg.join(" ");
         // Non-blocking lock: if a video set is in flight, skip the colour
         // preview (the live background preview still applies).
-        const script = [`lock=${shQuote(lockFile)}`, `thumb=${shQuote(thumb)}`, `video=${shQuote(path)}`, `mkdir -p "$(dirname "$thumb")"`, `[ -f "$thumb" ] || flock -n "$lock" ffmpeg -y -v error -i "$video" -vframes 1 -q:v 3 "$thumb" || exit 0`, `caelestia wallpaper -p "$thumb" ${smart}`].join(" && ");
+        const script = [`lock=${shQuote(lockFile)}`, `thumb=${shQuote(thumb)}`, `video=${shQuote(path)}`, `mkdir -p "$(dirname "$thumb")"`, `[ -f "$thumb" ] || flock -n "$lock" ffmpeg -y -v error -i "$video" -vframes 1 -q:v 3 "$thumb" || exit 0`, `${cli} wallpaper -p "$thumb" ${smart}`].join(" && ");
         videoPreviewColoursProc.command = ["sh", "-c", script];
         videoPreviewColoursProc.running = true;
     }
@@ -192,7 +195,7 @@ Searcher {
             let wall = text().trim();
             if (!wall) {
                 wall = root.fallback;
-                Quickshell.execDetached(["caelestia", "wallpaper", "-f", root.fallback, ...root.smartArg]);
+                Quickshell.execDetached([Paths.cli, "wallpaper", "-f", root.fallback, ...root.smartArg]);
             }
             root.actualCurrent = wall;
             root.previewColourLock = false;
@@ -200,7 +203,7 @@ Searcher {
         onLoadFailed: {
             root.actualCurrent = root.fallback;
             root.previewColourLock = false;
-            Quickshell.execDetached(["caelestia", "wallpaper", "-f", root.fallback, ...root.smartArg]);
+            Quickshell.execDetached([Paths.cli, "wallpaper", "-f", root.fallback, ...root.smartArg]);
         }
     }
 
@@ -246,7 +249,7 @@ Searcher {
     Process {
         id: getPreviewColoursProc
 
-        command: ["caelestia", "wallpaper", "-p", root.previewPath, ...root.smartArg]
+        command: [Paths.cli, "wallpaper", "-p", root.previewPath, ...root.smartArg]
         stdout: StdioCollector {
             onStreamFinished: {
                 Colours.load(text, true);

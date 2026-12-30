@@ -223,6 +223,15 @@ Rules that keep it from flickering again:
   empties it after restoring them, so a new shell can undo a dim that a crash left behind.
 - `tests/shell_start_test.sh` kills a locked shell and checks both.
 
+## The `sadaf` command
+
+- `shell/cli/sadaf` is `caelestia-cli` 1.1.4 under another name; `shell/scripts/sadaf` starts it (`Paths.cli` in QML).
+  What we changed is listed in `shell/cli/README.md`; keep that list right.
+- Never call `caelestia` from the shell or its scripts: the package may be any version, or missing.
+- The arguments the shell uses are tested in `tests/command_test.sh`; add new ones there. In the whole-shell test a
+  stand-in replaces the command.
+- Its settings, state and theme files keep their `caelestia` names, so other programs still find them.
+
 ## Space at the screen edges
 
 - `drawers/Exclusions.qml` keeps windows clear of the bar and border with one `EdgeZone` (plugin, `Internal/edgezone.cpp`) per edge. It speaks Wayland directly; do not go back to `PanelWindow`s, each costs about 15 MB.
@@ -495,7 +504,7 @@ Shared flags (apply to any command): `--on-conflict ask|replace|keep|backup|new`
 `--non-interactive`, `--rebuild-quickshell`, `-v/--verbose`, `-h/--help`.
 
 Install sections:
-1. **Core** (always installed): hyprland, quickshell, caelestia-cli; the C++ QML plugin is built locally (caelestia-shell is NOT installed from AUR — it conflicts with the locally-built plugin).
+1. **Core** (always installed): hyprland, quickshell; the C++ QML plugin is built locally (caelestia-shell is NOT installed from AUR — it conflicts with the locally-built plugin).
 2. **Hyprland config**: window rules, keybinds, scripts, systemd, portal config
 3. **Shell extras** (optional): fish, starship, btop, cava, kitty, foot, fuzzel, wlogout, fonts
 4. **Quickshell config**: caelestia shell theme, modules, services

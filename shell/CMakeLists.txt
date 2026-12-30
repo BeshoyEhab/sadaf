@@ -63,6 +63,7 @@ if("shell" IN_LIST ENABLE_MODULES)
     foreach(dir assets components modules services utils)
         install(DIRECTORY ${dir} DESTINATION "${INSTALL_QSCONFDIR}")
     endforeach()
+    install(DIRECTORY cli scripts DESTINATION "${INSTALL_QSCONFDIR}" USE_SOURCE_PERMISSIONS)
 
     file(READ shell.qml SHELL_QML)
     string(REPLACE "settings.watchFiles: true" "settings.watchFiles: false" SHELL_QML "${SHELL_QML}")

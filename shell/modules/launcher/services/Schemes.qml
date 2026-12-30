@@ -40,7 +40,7 @@ Searcher {
         id: getSchemes
 
         running: true
-        command: ["caelestia", "scheme", "list"]
+        command: [Paths.cli, "scheme", "list"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -68,7 +68,7 @@ Searcher {
         id: getCurrent
 
         running: true
-        command: ["caelestia", "scheme", "get", "-nfv"]
+        command: [Paths.cli, "scheme", "get", "-nfv"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -90,7 +90,7 @@ Searcher {
 
         function onClicked(list: AppList): void {
             list.visibilities.launcher = false;
-            Quickshell.execDetached(["caelestia", "scheme", "set", "-n", name, "-f", flavour]);
+            Quickshell.execDetached([Paths.cli, "scheme", "set", "-n", name, "-f", flavour]);
         }
     }
 }

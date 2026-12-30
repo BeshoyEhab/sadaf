@@ -47,7 +47,7 @@ for c in systemctl loginctl nmcli bluetoothctl sudo pkexec ddcutil gsettings dco
 done
 # A backlight at 20%
 printf '#!/bin/sh\ncase "$1" in g) echo 20;; m) echo 100;; s) echo "$2" >> "%s/brightness";; esac\n' "$T" > "$T/bin/brightnessctl"
-cat > "$T/bin/caelestia" <<'X'
+cat > "$T/sadaf" <<'X' # Stands in for scripts/sadaf
 #!/bin/sh
 case "$*" in
     "scheme get"*) printf 'test\nplain\ntonalspot\n' ;;
@@ -108,6 +108,7 @@ wait_for test -S "$T/run/hypr/test/.socket.sock"
 # A copy, with a way to switch settings pages and dashboard tabs from outside
 mkdir "$T/shell"
 for f in "$SHELL_DIR"/*; do [[ "${f##*/}" == upstream ]] || cp -r "$f" "$T/shell/"; done
+install -m 755 "$T/sadaf" "$T/shell/scripts/sadaf"
 cat > "$T/handlers.py" <<'P'
 import sys
 def add(path, body):

@@ -45,7 +45,9 @@ jobs:
         run: |
           pacman -Syu --noconfirm
           pacman -S --noconfirm --needed base-devel git diffutils perl curl openssl \
-            nodejs lua qt6-declarative python python-pytest python-numpy python-pillow
+            nodejs lua qt6-declarative python python-pytest python-numpy python-pillow python-pip
+          # Only in the AUR; for tests/command_test.sh
+          pip install --break-system-packages --no-deps materialyoucolor==3.0.4
 
       - uses: actions/checkout@v4
 

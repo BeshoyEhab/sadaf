@@ -8,13 +8,12 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 - "Unconfirmed" means it was reported or suspected, but nobody has reproduced it.
 
 The table is in the order to work in, the most important first; `TODO.md` has the same order.
-U1 has a date: 2027-01-13. U5 is urgent: new installations are affected already.
+U1 has a date: 2027-01-13.
 
 ## Overview
 
 | ID | What | Value | Size |
 |---|---|---|---|
-| **U5** | Work with `caelestia-cli` 2.0 on the system | High | M |
 | **U1** | Keep up with upstream every 14 days | High | S each time |
 | **B3** | Taskbar at the top or bottom: all widgets, side by side | High | L |
 | **C3** | License file at the top of the repo | Medium | S |
@@ -128,11 +127,6 @@ the left edge is now kept free too when the bar is elsewhere. Still to look at o
 on every edge, fullscreen, a screen switched off and on.
 
 ## Following upstream
-
-**U5. `caelestia-cli` 2.0.** Released on the AUR on 2026-12-28 as a rewrite with other commands: wallpapers,
-colour schemes and recording stop working with it. New installations get it already.
-Plan: our own copy of 1.1.4 that the shell calls. Details in
-[the sync notes](superpowers/plans/2026-12-30-upstream-sync.md).
 
 **U1. Regular syncs.** The rule is at most 14 days between plans. The last one is
 2026-12-30, so **the next is due by 2027-01-13**. `shell/upstream` is still based
