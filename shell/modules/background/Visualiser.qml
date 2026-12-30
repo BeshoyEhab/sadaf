@@ -17,7 +17,7 @@ Item {
 
     readonly property var settings: Config.background.visualiser
     readonly property bool shouldBeActive: settings.enabled && !PowerSaver.ecoActive && DesktopView.visibleOn(screen) && (!settings.autoHide || DesktopView.emptyOn(screen))
-    property real offset: shouldBeActive ? 0 : screen.height * 0.2
+    property real offset: shouldBeActive ? 0 : (screen?.height ?? 0) * 0.2
 
     opacity: shouldBeActive ? 1 : 0
 

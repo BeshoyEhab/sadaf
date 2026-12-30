@@ -38,7 +38,6 @@ U1 has a date: 2027-01-11.
 | **N1** | Answer a message from its notification | Medium | M |
 | **F3** | Hover-to-open for every panel | Medium | M |
 | **F4** | State and restart button for system services | Medium | M |
-| **S4** | Confirm or close the old crash reports | Medium | M |
 | **P4** | Performance check that catches slowdowns | Medium | M |
 | **C8** | One way to add a card to a panel | Medium | M |
 | **K1** | Change keyboard shortcuts in Settings | Medium | L |
@@ -53,6 +52,7 @@ U1 has a date: 2027-01-11.
 | **F17** | Phone link | Medium | L |
 | **S3** | Make shell-script warnings fail the tests | Low | S |
 | **S5** | Warnings when a settings page closes | Low | S |
+| **S6** | Lock screen: stop when a screen is switched | Medium | M |
 | **C2** | Remove leftovers from the repo | Low | S |
 | **C1** | Split the two biggest files | Low | L |
 | **C5** | One meaning per component name, one list of settings pages | Low | M |
@@ -77,10 +77,20 @@ Not covered: real Wi-Fi, Bluetooth, sound and battery, and what Hyprland itself 
 **S5. Warnings on closing a page.** Going back from a settings page logs about 30 "Binding
 loop" lines. It did so before the settings were sorted anew. Nothing looks wrong on screen.
 
-**S4. Old crash reports (unconfirmed here).** From upstream's tracker, noted in
-June: disabling a monitor (#1584), killing a window with several monitors (#471),
-the weather breaking behind a VPN (#1069), YouTube in the media bar (#1594).
-Try each one; fix it or close it.
+**S6. A screen switched while locked.** Quickshell's lock window can lose a race and break the
+Wayland rules ("committed surface dimensions do not match", "surface already created"), which ends
+the shell. Seen on Sway under load, not tried on Hyprland. The start script brings the shell back
+and it asks for the password again. The cause is in Quickshell, so report it there.
+
+**S4. Old crash reports. Done.** From upstream's tracker:
+- Disabling a monitor (#1584): no crash here, but parts of the shell read the screen that was gone.
+  Fixed; `shell_start_test.sh` switches a screen off and on, also while locked.
+- Closing a window with several monitors (#471): a Quickshell bug, fixed there in `e9bad676`
+  (November 2025). The code that crashed then does not crash now.
+- Weather behind a VPN (#1069): the location service refuses such addresses. A second one is asked
+  now, and failed requests are repeated.
+- Media bar with YouTube (#1594): Firefox only. By reading the code, not tried with Firefox: Quickshell
+  learns a new position from the player's `Seeked` signal, so it cannot be fixed in the shell.
 
 ## Lighter on CPU, memory and battery
 

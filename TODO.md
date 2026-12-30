@@ -40,11 +40,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 - [ ] **N1** Answer a message from its notification
 - [ ] **F3** Hover-to-open for utilities, volume popup and session menu
 - [ ] **F4** State and restart button for sound, Bluetooth and network
-- [ ] **S4** Old crash reports: try each, then fix or close
-  - [ ] Disabling a monitor (#1584)
-  - [ ] Killing a window with several monitors (#471)
-  - [ ] Weather behind a VPN (#1069)
-  - [ ] Media bar with YouTube (#1594)
 - [ ] **P4** `tests/perf.sh` to catch slowdowns
 - [ ] **C8** One way to add a card to a panel
 
@@ -68,6 +63,7 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 ## 5. Upkeep, when working nearby
 - [ ] **S3** Fix `shellcheck` warnings and make them blocking
 - [ ] **S5** Warnings when a settings page closes ("Binding loop")
+- [ ] **S6** The shell can stop when a screen is switched off and on while locked (it restarts locked)
 - [ ] **C2** Remove leftover notes and old branches
 - [ ] **C1** Split `install.sh` and `Nmcli.qml`
 - [ ] **C5** One meaning per component name, one list of settings pages
@@ -93,6 +89,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Panels → Keyboard shortcuts
 
 ## Done recently
+- [x] **S4** Old crash reports: tried each; two fixed here, two not ours
 - [x] **U4** Lock again after a shell crash
 - [x] **A2** Text size and high contrast
 - [x] **A4** Light mode, two screens and the lock screen, now also tested on GitHub

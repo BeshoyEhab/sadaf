@@ -83,6 +83,10 @@ started from Caelestia Shell 2.0.3.
 ### Fixed
 - **Lock screen after a crash:** the password field comes back. Before, the screen stayed locked
   with no way to unlock it. A screen that was dimmed gets its brightness back too.
+- **Weather behind a VPN:** when the first service does not tell where you are, a second one is
+  asked. Without an answer, for example before the network is up at login, the shell tries again
+  by itself instead of showing no weather.
+- **Switching a screen off** no longer causes errors in the shell.
 - **Stuck lock screen:** `Ctrl+Super+R` restarts the shell there as well. It stays locked.
 - **Arranging widgets with two screens:** the controls appear only on the screen you arrange. On
   the other one they used the wrong positions.

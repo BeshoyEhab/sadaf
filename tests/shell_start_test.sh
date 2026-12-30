@@ -161,6 +161,31 @@ add(root + "/modules/lock/center/InputField.qml", """
         }
     }
 """)
+# Behind a VPN: the first service refuses, and at first nothing else answers either
+weather = root + "/services/Weather.qml"
+text = open(weather, encoding="utf-8").read()
+open(weather, "w", encoding="utf-8").write(text.replace("Requests.get(", "testGet(").replace("interval: retryDelay", "interval: 300"))
+add(weather, """
+    property int testAsked
+    function testGet(url: string, done: var, failed: var): void {
+        testAsked++;
+        const day = "2026-01-01";
+        if (url.includes("ipinfo.io") || testAsked < 6)
+            failed?.("429");
+        else if (url.includes("bigdatacloud"))
+            done(JSON.stringify({ latitude: 30, longitude: 31, city: "Cairo" }));
+        else
+            done(JSON.stringify({
+                current: { weather_code: 0, temperature_2m: 21, apparent_temperature: 20, relative_humidity_2m: 40, wind_speed_10m: 5, is_day: 1 },
+                daily: { time: [day], weather_code: [0], temperature_2m_max: [25], temperature_2m_min: [12], sunrise: [day + "T06:50"], sunset: [day + "T17:05"] },
+                hourly: { time: [], temperature_2m: [], precipitation_probability: [], weather_code: [] }
+            }));
+    }
+    IpcHandler {
+        target: "testWeather"
+        function get(): string { return root.city + " " + root.temp; }
+    }
+""")
 add(root + "/services/Notifs.qml", """
     property int testTab
     property int testFields
@@ -209,6 +234,9 @@ check() { # $1=name
 wait_for quickshell -p "$T/shell" ipc show || { check "the shell starts"; echo "  FAIL the shell does not answer"; tail -n 15 "$T/log"; exit 1; }
 sleep 3; picture "desktop"; check "the shell starts"
 ipc hypr listSpecialWorkspaces >/dev/null
+# Before anything that shows the weather is opened, which asks again
+found="$(ipc testWeather get)"
+[[ "$found" == "Cairo 21°C" ]] || { echo "  FAIL no weather after the first service refused: $found"; FAIL=1; }
 
 exec 7> >(exec python3 "$DIR/tests/shell_start/mouse.py" $((1280 * SCREENS)) 720 2>&1); PIDS+=($!)
 mapfile -t drawers < <(ipc drawers list | grep -E '^[a-zA-Z]+$' | grep -v '^launcher[A-Z]')
@@ -261,6 +289,25 @@ ipc lock unlock >/dev/null; sleep 0.8
 [[ "$locked" == true ]] || { echo "  FAIL the screen did not lock: $locked"; FAIL=1; }
 check "lock screen"
 
+# The last window of a workspace closes and the focus goes elsewhere
+for ((i = 0; i < 8; i++)); do
+    hyprctl test open 2 >/dev/null; hyprctl test focus "$SCREENS" >/dev/null; sleep 0.15
+    ipc drawers toggle dashboard >/dev/null
+    hyprctl test close 2 >/dev/null; ((i % 2)) && sleep 0.1; hyprctl test focus 1 >/dev/null; sleep 0.1
+done
+check "closing the last window of a workspace"
+
+if [[ "$SCREENS" -gt 1 ]]; then
+    screen() { swaymsg -s "$(echo "$T"/run/sway-ipc.*)" output HEADLESS-2 "$1" >/dev/null || { echo "  FAIL cannot switch the screen"; FAIL=1; }; }
+    for first in shell screen shell screen; do # Either may notice it first
+        ipc drawers toggle dashboard >/dev/null
+        if [[ "$first" == shell ]]; then hyprctl test unplug 2 >/dev/null; screen disable; else screen disable; hyprctl test unplug 2 >/dev/null; fi
+        sleep 0.7; check "a screen is switched off ($first first)"
+        hyprctl test plug 2 >/dev/null; screen enable
+        sleep 1.2; picture "screen back"; check "a screen is switched on"
+    done
+fi
+
 ipc nexus open >/dev/null; sleep 1.5; check "settings window"
 # "page sub name" for every settings page, in the order of the registry
 while read -r page sub name; do
@@ -280,5 +327,18 @@ wait_for locked_again || { echo "  FAIL not locked again after a crash"; FAIL=1;
 wait_for grep -qs '^60%$' "$T/brightness" || { echo "  FAIL the brightness did not come back after a crash"; FAIL=1; }
 sleep 1; picture "locked again"; check "locking again after a crash"
 [[ "$(<"$XDG_RUNTIME_DIR/caelestia-dim.json")" == "{}" ]] || { echo "  FAIL the old brightness is still remembered"; FAIL=1; }
+
+# Quickshell sometimes loses a race here and stops (S6 in TODO.md). The start script
+# brings it back, still locked. Only that error is let through, so this comes last.
+if [[ "$SCREENS" -gt 1 ]]; then
+    hyprctl test unplug 2 >/dev/null; screen disable; sleep 0.7; hyprctl test plug 2 >/dev/null; screen enable; sleep 1.2
+    if ! kill -0 "$QS" 2>/dev/null && tail -n +"$((SEEN + 1))" "$T/log" | grep -q '^ext_session_lock.*: error [23]:'; then
+        echo "  KNOWN a screen switched while locked: Quickshell stopped (S6)"
+    else
+        check "a screen is switched off and on while locked"
+        [[ "$(ipc lock isLocked)" == true ]] || { echo "  FAIL switching a screen unlocked the shell"; FAIL=1; }
+        picture "screen back while locked"
+    fi
+fi
 [[ -n "${SHELL_START_KEEP:-}" ]] && cp "$T/log" "$T/asked" "$SHELL_START_KEEP/"
 exit "$FAIL"

@@ -17,7 +17,7 @@ ClipRect {
 
     readonly property HyprlandMonitor monitor: Hypr.monitorFor(screen)
     readonly property bool onSpecial: Hypr.specialNameFor(monitor) !== ""
-    readonly property int activeWsId: monitor.activeWorkspace?.id ?? 1
+    readonly property int activeWsId: monitor?.activeWorkspace?.id ?? 1
     readonly property int activeWsIdx: workspaceIndex(activeWsId)
     // Active-pill target: starts on the active workspace immediately, no
     // intro glide. itemsDirty+count: itemAtIndex alone never notifies, so

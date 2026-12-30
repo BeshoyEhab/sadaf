@@ -2,6 +2,9 @@
 
 usage: fake_hyprland.py <folder for the sockets> <screen names, with commas> <log of requests>
        fake_hyprland.py hyprctl [-j] <request>     the same answers on the command line
+
+"hyprctl test open|close <workspace>", "test focus <screen number>" and "test unplug|plug <screen number>"
+make something happen: the answers change and the shell gets the events that Hyprland 0.57 sends.
 """
 import json
 import os
@@ -10,9 +13,16 @@ import sys
 import threading
 
 if sys.argv[1] == "hyprctl":
-    folder, screen, log = "", os.environ["TEST_SCREEN"], os.devnull
-else:
-    folder, screen, log = sys.argv[1:4]
+    # Asked from the one that runs, which knows what happened since the start
+    with socket.socket(socket.AF_UNIX) as s:
+        s.connect(os.path.join(os.environ["XDG_RUNTIME_DIR"], "hypr/test/.socket.sock"))
+        s.sendall(" ".join(a for a in sys.argv[2:] if not a.startswith("-")).encode())
+        s.shutdown(socket.SHUT_WR)
+        while part := s.recv(65536):
+            sys.stdout.write(part.decode())
+    print()
+    sys.exit()
+folder, screen, log = sys.argv[1:4]
 SCREENS = screen.split(",")
 screen = SCREENS[0]
 WS = [{"id": i, "name": str(i), "monitor": SCREENS[min(i, len(SCREENS)) - 1], "monitorID": min(i, len(SCREENS)) - 1, "windows": 2 - i, "hasfullscreen": False,
@@ -41,6 +51,46 @@ ANSWERS = {
     "layers": {}, "layouts": ["dwindle"], "workspacerules": [], "configerrors": [""],
 }
 ANSWERS["activewindow"] = ANSWERS["clients"][0]
+WINDOW = ANSWERS["clients"][0]
+MONITORS = list(ANSWERS["monitors"])
+LISTENERS = []
+
+
+def tell(*lines):
+    for line in lines:
+        for s in LISTENERS:
+            try:
+                s.sendall((line + "\n").encode())
+            except OSError:
+                pass
+
+
+def happen(what, number):
+    if what == "open":
+        ws = WS[number - 1]
+        window = dict(WINDOW, address=f"0x{number + 1}", workspace={"id": number, "name": str(number)}, monitor=ws["monitorID"])
+        ANSWERS["clients"].append(window)
+        ANSWERS["activewindow"] = window
+        ws["windows"] += 1
+        tell(f"openwindow>>{number + 1},{number},kitty,A window", "activewindow>>kitty,A window", f"activewindowv2>>{number + 1}")
+    elif what == "close":
+        ANSWERS["clients"][:] = [c for c in ANSWERS["clients"] if c["address"] != f"0x{number + 1}"]
+        ANSWERS["activewindow"] = {}
+        WS[number - 1]["windows"] -= 1
+        tell(f"closewindow>>{number + 1}", "activewindow>>,", "activewindowv2>>")
+    elif what == "focus":
+        for m in MONITORS:
+            m["focused"] = m["id"] == number - 1
+        ANSWERS["activeworkspace"] = WS[number - 1]
+        tell(f"focusedmon>>{SCREENS[number - 1]},{number}", f"focusedmonv2>>{SCREENS[number - 1]},{number}")
+    elif what in ("unplug", "plug"):
+        m = MONITORS[number - 1]
+        there = what == "plug"
+        ANSWERS["monitors"] = [x for x in MONITORS if there or x is not m]
+        WS[number - 1].update(monitor=SCREENS[number - 1] if there else SCREENS[0], monitorID=number - 1 if there else 0)
+        name = "monitoradded" if there else "monitorremoved"
+        tell(f"{name}>>{m['name']}", f"{name}v2>>{m['id']},{m['name']},Test",
+             f"moveworkspacev2>>{number},{number},{WS[number - 1]['monitor']}")
 
 
 def answer(request):
@@ -50,6 +100,9 @@ def answer(request):
         return "\n\n\n".join(answer(r) for r in request[9:].split(";") if r)
     flags, slash, name = request.partition("/")
     words = (name if slash else flags).split()
+    if words and words[0] == "test":
+        happen(words[1], int(words[2]))
+        return "ok"
     if words and words[0] == "locked":
         return json.dumps({"locked": os.path.exists(os.environ.get("TEST_LOCKED", ""))})
     if words and words[-1] == "misc:allow_session_lock_restore":
@@ -67,15 +120,12 @@ def listen(name):
     return s
 
 
-def events(server, keep=[]):
+def events(server):
     while True:
-        keep.append(server.accept()[0])
+        LISTENERS.append(server.accept()[0])
 
 
 if __name__ == "__main__":
-    if not folder:
-        print(answer(" ".join(a for a in sys.argv[2:] if not a.startswith("-"))))
-        sys.exit()
     os.makedirs(folder, exist_ok=True)
     threading.Thread(target=events, args=(listen(".socket2.sock"),), daemon=True).start()
     requests = listen(".socket.sock")

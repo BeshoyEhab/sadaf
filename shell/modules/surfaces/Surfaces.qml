@@ -17,9 +17,11 @@ Variants {
         id: screenScope
 
         required property ShellScreen modelData
+        // Null for a moment when the screen is switched off
+        readonly property string screenName: modelData?.name ?? ""
 
         Variants {
-            model: SurfaceLayout.windowsFor(screenScope.modelData.name)
+            model: SurfaceLayout.windowsFor(screenScope.screenName)
 
             WindowSurface {
                 required property var modelData
@@ -30,7 +32,7 @@ Variants {
         }
 
         Variants {
-            model: SurfaceLayout.panelsFor(screenScope.modelData.name)
+            model: SurfaceLayout.panelsFor(screenScope.screenName)
 
             PanelSurface {
                 required property var modelData

@@ -27,6 +27,11 @@ Singleton {
 
     readonly property var cachedCities: new Map()
 
+    // After a failed request, for example at login before the network is up: 15 s, then
+    // twice as long each time, up to 15 minutes
+    property int failures
+    readonly property int retryDelay: Math.min(15000 * Math.pow(2, failures - 1), 900000)
+
     function formatTemp(temp: var): string {
         return `${temp !== undefined ? Math.round(temp) : "--"}°C`;
     }
@@ -47,15 +52,38 @@ Singleton {
         }
     }
 
+    function tryAgainLater(): void {
+        if (retry.running)
+            return;
+        failures++;
+        retry.start();
+    }
+
     function fetchCoordsFromAddress(): void {
+        // The first service refuses addresses that many people share, like those of a VPN
+        const askOther = () => {
+            Requests.get("https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en", text => {
+                const response = JSON.parse(text);
+                if (response.latitude === undefined || response.longitude === undefined) {
+                    tryAgainLater();
+                    return;
+                }
+                city = fixCityName(response.city || response.locality);
+                loc = `${response.latitude},${response.longitude}`;
+                timer.restart();
+            }, tryAgainLater);
+        };
+
         Requests.get("https://ipinfo.io/json", text => {
             const response = JSON.parse(text);
             if (response.loc) {
                 loc = response.loc;
                 city = response.city ?? "";
                 timer.restart();
+            } else {
+                askOther();
             }
-        });
+        }, askOther);
     }
 
     function fixCityName(cityName: string): string {
@@ -127,7 +155,7 @@ Singleton {
                 } else {
                     city = "Unknown City";
                 }
-            });
+            }, tryAgainLater);
         };
 
         const nominatimUrl = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=geocodejson&accept-language=${lang}`;
@@ -162,7 +190,7 @@ Singleton {
                 placeUnknown = true;
                 fetchCoordsFromAddress();
             }
-        });
+        }, tryAgainLater);
     }
 
     function fetchWeatherData(): void {
@@ -175,6 +203,7 @@ Singleton {
             if (!json.current || !json.daily)
                 return;
 
+            failures = 0;
             cc = {
                 weatherCode: json.current.weather_code,
                 weatherDesc: getWeatherCondition(json.current.weather_code),
@@ -216,7 +245,7 @@ Singleton {
                 });
             }
             hourlyForecast = hourlyList;
-        });
+        }, tryAgainLater);
     }
 
     function getWeatherUrl(): string {
@@ -280,6 +309,16 @@ Singleton {
         running: true
         repeat: true
         onTriggered: fetchWeatherData()
+    }
+
+    Timer {
+        id: retry
+
+        interval: retryDelay
+        onTriggered: {
+            root.reload();
+            root.fetchWeatherData();
+        }
     }
 
     ElapsedTimer {
