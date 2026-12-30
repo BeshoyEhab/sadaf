@@ -100,6 +100,7 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- Settings → Apps → All apps no longer freezes the shell when many apps are installed.
 - The desktop clock can find a free place by itself on new installations; a package was missing.
 - "Hard" colours from the wallpaper have the right preview in the launcher.
 - Changing the colours keeps your own settings in cava, fuzzel, htop and GTK's `gtk.css`.

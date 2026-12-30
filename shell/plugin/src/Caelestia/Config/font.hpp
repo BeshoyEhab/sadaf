@@ -2,6 +2,7 @@
 
 #include "fontbuilder.hpp"
 
+#include <qlist.h>
 #include <qqmlintegration.h>
 
 namespace caelestia::config {
@@ -74,6 +75,7 @@ protected:
     static QFont buildFont(const FontConfig* cfg, const QString& fallbackFamily, qreal scale);
 
     FontStyleConfig* m_cfg = nullptr;
+    QList<QMetaObject::Connection> m_connections;
     qreal m_scale = 1;
     QFont m_large;
     QFont m_medium;
@@ -156,6 +158,7 @@ private:
     void rebuildScale();
 
     AppearanceFont* m_font = nullptr;
+    QList<QMetaObject::Connection> m_connections;
     FontStyle* m_headline;
     FontStyle* m_title;
     FontStyle* m_body;

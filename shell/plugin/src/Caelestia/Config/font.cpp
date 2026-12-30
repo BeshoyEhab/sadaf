@@ -41,20 +41,18 @@ void FontStyleBase::bind(FontStyleConfig* cfg) {
     if (m_cfg == cfg)
         return;
 
-    if (m_cfg) {
-        disconnect(m_cfg, nullptr, this, nullptr);
-        disconnect(m_cfg->large(), nullptr, this, nullptr);
-        disconnect(m_cfg->medium(), nullptr, this, nullptr);
-        disconnect(m_cfg->small(), nullptr, this, nullptr);
-    }
+    // Every item on the screen listens to the same few objects. Disconnecting by sender would
+    // search through all of them for each item that goes, which froze the list of all apps.
+    for (const auto& connection : std::as_const(m_connections))
+        disconnect(connection);
+    m_connections.clear();
 
     m_cfg = cfg;
 
     if (cfg) {
-        connect(cfg, &ConfigObject::propertiesChanged, this, &FontStyleBase::rebuild);
-        connect(cfg->large(), &ConfigObject::propertiesChanged, this, &FontStyleBase::rebuild);
-        connect(cfg->medium(), &ConfigObject::propertiesChanged, this, &FontStyleBase::rebuild);
-        connect(cfg->small(), &ConfigObject::propertiesChanged, this, &FontStyleBase::rebuild);
+        for (const ConfigObject* source :
+            std::initializer_list<const ConfigObject*>{ cfg, cfg->large(), cfg->medium(), cfg->small() })
+            m_connections << connect(source, &ConfigObject::propertiesChanged, this, &FontStyleBase::rebuild);
     }
 
     rebuild();
@@ -105,16 +103,11 @@ void IconFontStyle::bind(IconFontStyleConfig* cfg) {
     if (m_cfg == cfg)
         return;
 
-    if (m_cfg) {
-        // Previous cfg may or may not be an IconFontStyleConfig; guard via cast.
-        if (auto* prev = qobject_cast<IconFontStyleConfig*>(m_cfg))
-            disconnect(prev->extraLarge(), nullptr, this, nullptr);
-    }
-
     FontStyleBase::bind(cfg);
 
     if (cfg)
-        connect(cfg->extraLarge(), &ConfigObject::propertiesChanged, this, &IconFontStyle::rebuild);
+        m_connections << connect(
+            cfg->extraLarge(), &ConfigObject::propertiesChanged, this, &IconFontStyle::rebuild);
 }
 
 QFont IconFontStyle::extraLarge() const {
@@ -217,8 +210,9 @@ void FontTokens::bindFont(AppearanceFont* font) {
     if (m_font == font)
         return;
 
-    if (m_font)
-        disconnect(m_font, nullptr, this, nullptr);
+    for (const auto& connection : std::as_const(m_connections)) // See FontStyleBase::bind
+        disconnect(connection);
+    m_connections.clear();
 
     m_font = font;
 
@@ -231,9 +225,9 @@ void FontTokens::bindFont(AppearanceFont* font) {
         m_mono->bind(font->mono());
         m_icon->bind(font->icon());
 
-        connect(font, &AppearanceFont::clockChanged, this, &FontTokens::rebuildClock);
-        connect(font, &AppearanceFont::scaleChanged, this, &FontTokens::rebuildScale);
-        connect(font, &AppearanceFont::workspacesChanged, this, &FontTokens::workspacesChanged);
+        m_connections << connect(font, &AppearanceFont::clockChanged, this, &FontTokens::rebuildClock)
+                      << connect(font, &AppearanceFont::scaleChanged, this, &FontTokens::rebuildScale)
+                      << connect(font, &AppearanceFont::workspacesChanged, this, &FontTokens::workspacesChanged);
     } else {
         rebuildScale();
         m_headline->bind(nullptr);
