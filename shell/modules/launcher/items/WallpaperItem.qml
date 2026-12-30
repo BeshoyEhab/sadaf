@@ -48,7 +48,7 @@ Item {
     implicitHeight: image.height + label.height + Tokens.spacing.extraSmall + Tokens.padding.large + Tokens.padding.medium
 
     StateLayer {
-        accessibleName: root.modelData.relativePath
+        accessibleName: root.modelData?.relativePath ?? ""
         radius: Tokens.rounding.large
         onClicked: {
             Wallpapers.setWallpaper(root.modelData.path);

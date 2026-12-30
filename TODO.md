@@ -56,7 +56,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 ## 5. Upkeep, when working nearby
 - [ ] **S3** Fix `shellcheck` warnings and make them blocking
 - [ ] **S5** Warnings when a settings page closes ("Binding loop")
-- [ ] **S6** The shell can stop when a screen is switched off and on while locked (it restarts locked)
 - [ ] **C2** Remove leftover notes and old branches
 - [ ] **C1** Split `install.sh` and `Nmcli.qml`
 - [ ] **C5** One meaning per component name, one list of settings pages
@@ -82,6 +81,8 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Settings → Keyboard shortcuts
 
 ## Done recently
+- [x] **S6** The stop when a screen is switched while locked: only on Sway, which only the test uses
+- [x] Utilities panel: cards stand still while it opens, also after changing their order
 - [x] **D5** Names for screen readers, checked through the real accessibility bus
 - [x] **D2** Settings: four headings, 21 short pages, "More options" ([design](docs/superpowers/specs/2026-12-30-settings-layout-design.md))
 - [x] **S4** Old crash reports: tried each; two fixed here, two not ours

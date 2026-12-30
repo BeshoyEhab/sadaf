@@ -219,7 +219,7 @@ PageBase {
             StyledSwitch {
                 id: runSwitch
 
-                Accessible.name: row.modelData.name
+                Accessible.name: row.modelData?.name ?? ""
 
                 visible: row.canRun
                 cLayer: 2

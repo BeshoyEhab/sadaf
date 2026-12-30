@@ -101,7 +101,7 @@ ColumnLayout {
 
             // Tap opens the detail page for this interface.
             StateLayer {
-                accessibleName: ethRow.modelData.connection || ethRow.modelData.iface || qsTr("Wired connection")
+                accessibleName: ethRow.modelData?.connection || ethRow.modelData?.iface || qsTr("Wired connection")
                 onClicked: {
                     root.nState.selectedEthernetInterface = ethRow.modelData.iface;
                     root.nState.openSubPage(1);

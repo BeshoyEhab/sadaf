@@ -48,15 +48,17 @@ StyledRect {
 
                 required property int index
                 readonly property bool isFocus: root.cards[index] === "focusTimer"
+                property bool settled // Its first height is not a change
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
                 clip: isFocus
                 sourceComponent: isFocus ? focusComp : recorderComp
+                onLoaded: Qt.callLater(() => settled = true)
 
                 // The progress bar of the timer comes and goes
                 Behavior on Layout.preferredHeight {
-                    enabled: tool.isFocus
+                    enabled: tool.isFocus && tool.settled
 
                     Anim {}
                 }

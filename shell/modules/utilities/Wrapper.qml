@@ -29,11 +29,13 @@ Item {
     readonly property bool shouldBeActive: sidebar.shouldBeActive || showUtils
     readonly property real totalPadding: content.anchors.margins + CUtils.clamp(content.anchors.margins - Config.border.thickness, 0, content.anchors.margins)
     readonly property real nonAnimHeight: ((content.item as Content)?.nonAnimHeight ?? 0) + totalPadding
-    property real offsetScale: shouldBeActive ? 0 : 1
+    // Not before the cards stand in their places, or an empty strip slides in and then jumps
+    property bool laidOut
+    property real offsetScale: shouldBeActive && laidOut ? 0 : 1
     property real utilLerp: showUtils ? 0 : 1
     property real sidebarLerp
 
-    visible: offsetScale < 1
+    visible: offsetScale < 1 || shouldBeActive // Some cards take their size only when visible
     anchors.bottomMargin: (-implicitHeight - 5) * offsetScale
     implicitHeight: content.implicitHeight + totalPadding
     implicitWidth: {
@@ -82,6 +84,22 @@ Item {
         Anim {}
     }
 
+    FrameAnimation {
+        property real lastHeight: -1
+        property int still
+
+        running: root.shouldBeActive && content.status === Loader.Ready && !root.laidOut
+        onRunningChanged: {
+            lastHeight = -1;
+            still = 0;
+        }
+        onTriggered: {
+            still = content.implicitHeight === lastHeight ? still + 1 : 0;
+            root.laidOut = still >= 2;
+            lastHeight = content.implicitHeight;
+        }
+    }
+
     Loader {
         id: content
 
@@ -91,6 +109,10 @@ Item {
 
         asynchronous: true
         active: root.shouldBeActive || root.visible
+        onStatusChanged: {
+            if (status !== Loader.Ready)
+                root.laidOut = false;
+        }
 
         sourceComponent: Content {
             implicitWidth: root.implicitWidth - root.totalPadding

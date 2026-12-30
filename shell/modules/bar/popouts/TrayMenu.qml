@@ -102,7 +102,7 @@ StackView {
                         implicitHeight: label.implicitHeight
 
                         StateLayer {
-                            accessibleName: item.modelData.text
+                            accessibleName: item.modelData?.text ?? ""
                             anchors.margins: -Tokens.padding.extraSmall / 2
                             anchors.leftMargin: -Tokens.padding.small
                             anchors.rightMargin: -Tokens.padding.small

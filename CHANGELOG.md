@@ -87,6 +87,8 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- The cards of the utilities panel no longer slide around while it opens, which was easy to see
+  after changing their order.
 - **Lock screen after a crash:** the password field comes back. Before, the screen stayed locked
   with no way to unlock it. A screen that was dimmed gets its brightness back too.
 - **Weather behind a VPN:** when the first service does not tell where you are, a second one is

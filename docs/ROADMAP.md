@@ -51,7 +51,6 @@ U1 has a date: 2027-01-11.
 | **F17** | Phone link | Medium | L |
 | **S3** | Make shell-script warnings fail the tests | Low | S |
 | **S5** | Warnings when a settings page closes | Low | S |
-| **S6** | Lock screen: stop when a screen is switched | Medium | M |
 | **C2** | Remove leftovers from the repo | Low | S |
 | **C1** | Split the two biggest files | Low | L |
 | **C5** | One meaning per component name, one list of settings pages | Low | M |
@@ -76,10 +75,10 @@ Not covered: real Wi-Fi, Bluetooth, sound and battery, and what Hyprland itself 
 **S5. Warnings on closing a page.** Going back from a settings page logs about 30 "Binding
 loop" lines. It did so before the settings were sorted anew. Nothing looks wrong on screen.
 
-**S6. A screen switched while locked.** Quickshell's lock window can lose a race and break the
-Wayland rules ("committed surface dimensions do not match", "surface already created"), which ends
-the shell. Seen on Sway under load, not tried on Hyprland. The start script brings the shell back
-and it asks for the password again. The cause is in Quickshell, so report it there.
+**S6. A screen switched while locked. Not ours.** Sway tells the lock window of a screen that is
+switched off to be 0x0. Quickshell agrees, still sends a frame of the old size, and Sway ends the
+connection. Read in the source of Hyprland 0.57.2: it checks neither the size nor for a second lock
+window, so this cannot end the shell there. The test uses Sway and lets these two errors through.
 
 **S4. Old crash reports. Done.** From upstream's tracker:
 - Disabling a monitor (#1584): no crash here, but parts of the shell read the screen that was gone.

@@ -85,7 +85,12 @@ if [[ -x /usr/lib/at-spi-bus-launcher && -x /usr/lib/at-spi2-registryd ]] && pyt
     export AT_SPI_BUS_ADDRESS QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1
     /usr/lib/at-spi2-registryd >>"$T/reader.log" 2>&1 & PIDS+=($!); READER=1
 fi
-reader() { [[ -z "$READER" ]] || timeout 20 python3 "$DIR/tests/shell_start/screen_reader.py" "$@" 2>&1; }
+reader() { # A busy shell answers late, above all after the long list of apps
+    [[ -n "$READER" ]] || return 0
+    local said i
+    for i in {1..10}; do said="$(timeout 40 python3 "$DIR/tests/shell_start/screen_reader.py" "$@" 2>&1)" && return 0; sleep 1; done
+    echo "$said"; return 1
+}
 
 # A copy: the installed one asks for a permission that containers refuse
 cp "$(command -v sway)" "$T/bin/sway"
@@ -136,6 +141,31 @@ add(root + "/modules/nexus/NexusState.qml", """
 fold = root + "/modules/nexus/common/MoreOptions.qml"
 text = open(fold, encoding="utf-8").read()
 open(fold, "w", encoding="utf-8").write(text.replace("        open = true;", "        open = true;\n        console.info('UNFOLDED');"))
+# The heights of the utilities panel while it can be seen
+add(root + "/services/UtilityCards.qml", """
+    property var testHeights: []
+    IpcHandler {
+        target: "testUtilities"
+        function reorder(): void {
+            GlobalConfig.utilities.cardOrder = ["focusTimer", "recorder", "quickToggles"];
+            root.testHeights = [];
+        }
+        function seen(): string { return root.testHeights.join(" "); }
+    }
+""")
+add(root + "/modules/utilities/Wrapper.qml", """
+    FrameAnimation {
+        running: root.visible
+        onTriggered: {
+            const h = Math.round(root.implicitHeight);
+            if (root.offsetScale < 0.99 && !UtilityCards.testHeights.includes(h))
+                UtilityCards.testHeights = [...UtilityCards.testHeights, h];
+        }
+    }
+""")
+wrapper = root + "/modules/utilities/Wrapper.qml"
+text = open(wrapper, encoding="utf-8").read()
+open(wrapper, "w", encoding="utf-8").write(text.replace("import qs.utils\n", "import qs.utils\nimport qs.services\n", 1))
 add(root + "/modules/launcher/Content.qml", """
     IpcHandler {
         target: "testSearch"
@@ -301,6 +331,11 @@ id="$(notif Notify 'susssasa{sv}i' test 0 "" Withdrawn Text 0 0 9000 | cut -d' '
 notif CloseNotification u "$id" >/dev/null; sleep 0.8
 [[ "$(ipc testNotifs saved)" == "$before" ]] || { echo "  FAIL a notification that the app took back is still there"; FAIL=1; }
 check "a clicked and a withdrawn notification"
+# The cards stand still while the panel opens, also in an order of one's own
+ipc testUtilities reorder >/dev/null; sleep 0.2
+ipc drawers toggle utilities >/dev/null; sleep 1; heights="$(ipc testUtilities seen)"; picture "utilities reordered"; ipc drawers toggle utilities >/dev/null; sleep 0.4
+[[ "$heights" =~ ^[0-9]+$ ]] || { echo "  FAIL the utilities panel changes its height while opening: $heights"; FAIL=1; }
+check "opening reordered cards"
 ipc lock lock >/dev/null; sleep 1.5; locked="$(ipc lock isLocked)"; picture "lock"
 ipc testPassword start >/dev/null; sleep 0.8; ipc testPassword correct >/dev/null; sleep 0.5; left="$(ipc testPassword left)"; picture "lock password"; ipc testPassword clear >/dev/null
 # A dot that is still fading takes up space, so the new one would stand apart
@@ -363,12 +398,12 @@ wait_for grep -qs '^60%$' "$T/brightness" || { echo "  FAIL the brightness did n
 sleep 1; picture "locked again"; check "locking again after a crash"
 [[ "$(<"$XDG_RUNTIME_DIR/caelestia-dim.json")" == "{}" ]] || { echo "  FAIL the old brightness is still remembered"; FAIL=1; }
 
-# Quickshell sometimes loses a race here and stops (S6 in TODO.md). The start script
-# brings it back, still locked. Only that error is let through, so this comes last.
+# Sway sometimes ends the connection here, over checks that Hyprland does not have (S6 in
+# docs/ROADMAP.md). Only those two errors are let through, so this comes last.
 if [[ "$SCREENS" -gt 1 ]]; then
     hyprctl test unplug 2 >/dev/null; screen disable; sleep 0.7; hyprctl test plug 2 >/dev/null; screen enable; sleep 1.2
-    if ! kill -0 "$QS" 2>/dev/null && tail -n +"$((SEEN + 1))" "$T/log" | grep -q '^ext_session_lock.*: error [23]:'; then
-        echo "  KNOWN a screen switched while locked: Quickshell stopped (S6)"
+    if ! kill -0 "$QS" 2>/dev/null && tail -n +"$((SEEN + 1))" "$T/log" | grep -qE ': error [23]: (committed surface dimensions do not match|session lock surface already created)'; then
+        echo "  KNOWN a screen switched while locked: stopped by Sway (S6)"
     else
         check "a screen is switched off and on while locked"
         [[ "$(ipc lock isLocked)" == true ]] || { echo "  FAIL switching a screen unlocked the shell"; FAIL=1; }

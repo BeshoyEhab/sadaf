@@ -116,7 +116,7 @@ PageBase {
                 delegate: StateLayer {
                     id: appItem
 
-                    accessibleName: modelData.name
+                    accessibleName: modelData?.name ?? ""
 
                     required property DesktopEntry modelData
                     required property int index

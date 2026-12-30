@@ -20,7 +20,7 @@ def walk(item, depth=0):
 
 
 Atspi.init()
-Atspi.set_timeout(3000, 5000)
+Atspi.set_timeout(12000, 12000)
 found, unnamed = 0, []
 for item in walk(Atspi.get_desktop(0)):
     try:

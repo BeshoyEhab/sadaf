@@ -133,7 +133,7 @@ ColumnLayout {
                 }
 
                 StateLayer {
-                    accessibleName: networkItem.modelData.active ? qsTr("Disconnect %1").arg(networkItem.modelData.ssid) : qsTr("Connect %1").arg(networkItem.modelData.ssid)
+                    accessibleName: networkItem.modelData?.active ? qsTr("Disconnect %1").arg(networkItem.modelData?.ssid) : qsTr("Connect %1").arg(networkItem.modelData?.ssid)
                     color: networkItem.modelData.active ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
                     disabled: networkItem.loading || !Nmcli.wifiEnabled
 
@@ -309,7 +309,7 @@ ColumnLayout {
                 }
 
                 StateLayer {
-                    accessibleName: ethernetItem.modelData.connected ? qsTr("Disconnect %1").arg((ethernetItem.modelData.connection || ethernetItem.modelData.iface)) : qsTr("Connect %1").arg((ethernetItem.modelData.connection || ethernetItem.modelData.iface))
+                    accessibleName: ethernetItem.modelData?.connected ? qsTr("Disconnect %1").arg((ethernetItem.modelData?.connection || ethernetItem.modelData?.iface)) : qsTr("Connect %1").arg((ethernetItem.modelData?.connection || ethernetItem.modelData?.iface))
                     color: ethernetItem.modelData.connected ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
                     disabled: ethernetItem.loading
 

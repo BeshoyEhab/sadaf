@@ -170,7 +170,7 @@ Item {
         clip: true
 
         StateLayer {
-            accessibleName: item.modelData.name
+            accessibleName: item.modelData?.name ?? ""
             onClicked: view.currentIndex = item.index
             onDoubleClicked: {
                 if (item.modelData.isDir)
