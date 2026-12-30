@@ -85,7 +85,6 @@ Item {
 
                 IconImage {
                     anchors.centerIn: parent
-                    asynchronous: true
                     implicitSize: icon.size
                     source: OpenApps.iconOf(icon.app)
                 }

@@ -417,6 +417,11 @@ Always use palette tokens from `Colours.palette`:
 - `appearance.highContrast` changes the palette while it is loaded (`Colours.strengthen`), so use
   palette tokens and nothing else is needed.
 
+### Icons from the icon theme
+Never set `asynchronous: true` on `IconImage`, `ColouredIcon` or an `Image` with `Quickshell.iconPath`. It loads them on a
+thread that ends when the shell reloads; KDE's icon loader (`QT_QPA_PLATFORMTHEME=kde`) is broken from then on and every
+icon is blank with status `Ready`. Loading 12 new ones takes about 20 ms, once. `tests/qml_icons_test.sh` checks it.
+
 ### Component patterns
 - `NavRow` - For navigation items (icon + label + status + chevron)
 - `ToggleRow` - For boolean settings

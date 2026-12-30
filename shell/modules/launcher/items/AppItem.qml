@@ -40,7 +40,6 @@ Item {
         IconImage {
             id: icon
 
-            asynchronous: true
             source: root.modelData?.source ?? Quickshell.iconPath(root.modelData?.icon, "image-missing")
             implicitSize: parent.height * 0.8
 
