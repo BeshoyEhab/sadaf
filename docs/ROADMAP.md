@@ -16,7 +16,6 @@ U1 has a date: 2027-01-11.
 |---|---|---|---|
 | **A4** | Look at the page of a connected Bluetooth device | Low | S |
 | **U1** | Keep up with upstream every 14 days | High | S each time |
-| **A2** | Text size and high contrast | High | M |
 | **D5** | Names for screen readers | Medium | M |
 | **P5** | Find where the remaining memory goes | High | M |
 | **B1** | Open and pinned apps in the bar | High | L |
@@ -271,8 +270,8 @@ the keyboard control and changes the same files, so it needs merging by hand.
 **A1. Less motion.** One switch that shortens or removes animations. Eco mode already does
 it through `appearance.anim.durations.scale`; the two must not undo each other.
 
-**A2. Text size and high contrast.** A size setting for all texts, and stronger borders and
-greys. Panels with fixed sizes need checking with large text.
+**A2. Text size and high contrast. Done.** Settings → Displays → Reading. Fixed sizes grow through
+`utils/TextSize.qml`.
 
 **A3. Reordering. Done.** Alt+Up and Alt+Down, in `nexus/common/ListEditor.qml`.
 

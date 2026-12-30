@@ -362,6 +362,12 @@ Always use palette tokens from `Colours.palette`:
 - `m3primary` - Active/selected indicators
 - `m3onPrimary` - Text on primary
 
+### Text size and high contrast
+- `appearance.font.scale` makes all texts larger. A fixed size around text goes through `TextSize`
+  (`qs.utils`): `tall()` for the height of lines, `wide()` for the width of a panel.
+- `appearance.highContrast` changes the palette while it is loaded (`Colours.strengthen`), so use
+  palette tokens and nothing else is needed.
+
 ### Component patterns
 - `NavRow` - For navigation items (icon + label + status + chevron)
 - `ToggleRow` - For boolean settings
@@ -426,7 +432,8 @@ software drawing) and fails on any QML error, naming the panel or page. It runs 
 skipped where `sway` is missing. `tests/shell_start/fake_hyprland.py` answers for Hyprland; add
 an answer there when the shell asks something new. Settings pages and popouts are found
 automatically. `SHELL_START_KEEP=<folder>` keeps the log and a picture of every step,
-`SHELL_START_LIGHT=1` uses light mode, `SHELL_START_SCREENS=2` two screens (CI runs both together), `SHELL_START_DIR=<shell>`
+`SHELL_START_LIGHT=1` uses light mode, `SHELL_START_SCREENS=2` two screens,
+`SHELL_START_TEXT=1.5` large text, `SHELL_START_CONTRAST=true` high contrast (CI runs all four together), `SHELL_START_DIR=<shell>`
 tests another copy. It must stay sealed off from the real desktop: new system commands
 the shell runs need a stand-in in the test's `bin` folder.
 

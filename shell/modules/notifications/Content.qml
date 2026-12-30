@@ -9,6 +9,7 @@ import qs.components
 import qs.components.containers
 import qs.components.widgets
 import qs.services
+import qs.utils
 import qs.modules.utilities as Utilities
 
 Item {
@@ -25,7 +26,7 @@ Item {
     anchors.bottom: parent.bottom
     anchors.right: parent.right
 
-    implicitWidth: Tokens.sizes.notifs.width
+    implicitWidth: TextSize.wide(Tokens.sizes.notifs.width)
     implicitHeight: {
         const count = list.count;
         if (count === 0)

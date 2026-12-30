@@ -3,11 +3,14 @@ import QtQuick.Layouts
 import Caelestia.Config
 import qs.components
 import qs.services
+import qs.utils
 
 RowLayout {
     id: root
 
     required property var lock
+    // Larger text leaves room for less
+    readonly property int textHeight: height / TextSize.scale
 
     spacing: Tokens.spacing.largeIncreased * 2
 
@@ -17,12 +20,12 @@ RowLayout {
 
         WeatherInfo {
             Layout.fillWidth: true
-            rootHeight: root.height
+            rootHeight: root.textHeight
         }
 
         Fetch {
             Layout.fillWidth: true
-            rootHeight: root.height
+            rootHeight: root.textHeight
         }
 
         Media {

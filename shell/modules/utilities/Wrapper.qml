@@ -7,6 +7,7 @@ import Caelestia.Config
 import qs.components
 import qs.modules.sidebar as Sidebar
 import qs.modules.bar.popouts as BarPopouts
+import qs.utils
 
 Item {
     id: root
@@ -37,7 +38,7 @@ Item {
     implicitHeight: content.implicitHeight + totalPadding
     implicitWidth: {
         const a = sidebar.width * (1 - sidebar.offsetScale) * horizontalStretch;
-        const b = Tokens.sizes.utilities.width;
+        const b = TextSize.wide(Tokens.sizes.utilities.width);
         const t = Math.min(sidebarLerp, Math.max(0, utilLerp));
         return a * t + b * (1 - t);
     }

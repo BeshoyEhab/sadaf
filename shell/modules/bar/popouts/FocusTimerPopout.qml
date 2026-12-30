@@ -1,13 +1,14 @@
 import QtQuick.Layouts
 import Caelestia.Config
 import qs.modules.surfaces
+import qs.utils
 
 ColumnLayout {
     id: root
 
     required property PopoverBroker popouts
 
-    width: Tokens.sizes.bar.networkWidth
+    width: TextSize.wide(Tokens.sizes.bar.networkWidth)
     spacing: Tokens.spacing.medium
 
     FocusTimerView {

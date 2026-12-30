@@ -8,7 +8,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 ## 1. First
 - [ ] **A4** Look at the page of a connected Bluetooth device (the rest is done)
 - [ ] **U1** Next upstream sync plan, **due by 2027-01-11**
-- [ ] **A2** Text size and high contrast
 - [ ] **D5** Names for screen readers (written in `fix/stability-batch`, not merged)
 
 ## 2. Next: what you notice most
@@ -95,6 +94,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Panels → Keyboard shortcuts
 
 ## Done recently
+- [x] **A2** Text size and high contrast
 - [x] **A4** Light mode, two screens and the lock screen, now also tested on GitHub
 - [x] **D10** Movable cards: quick toggles, utilities panel, dashboard ([plan](docs/superpowers/plans/2026-12-28-movable-cards.md))
 - [x] **P6** Less work when idle: visualiser and microphone

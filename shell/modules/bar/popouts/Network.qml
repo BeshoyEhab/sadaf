@@ -22,7 +22,7 @@ ColumnLayout {
     property bool showPasswordDialog: false
 
     spacing: Tokens.spacing.small
-    width: Tokens.sizes.bar.networkWidth
+    width: TextSize.wide(Tokens.sizes.bar.networkWidth)
 
     PopoutHeader {
         Layout.fillWidth: true

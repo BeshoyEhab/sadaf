@@ -5,13 +5,14 @@ import QtQuick.Layouts
 import Caelestia.Config
 import qs.components
 import qs.services
+import qs.utils
 
 Item {
     id: root
 
     anchors.top: parent.top
     anchors.bottom: parent.bottom
-    implicitWidth: Tokens.sizes.dashboard.dateTimeWidth
+    implicitWidth: TextSize.wide(Tokens.sizes.dashboard.dateTimeWidth)
 
     ColumnLayout {
         anchors.left: parent.left

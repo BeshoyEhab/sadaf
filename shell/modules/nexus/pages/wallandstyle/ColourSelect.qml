@@ -286,7 +286,8 @@ PageBase {
         ToggleRow {
             last: true
             text: qsTr("Transparency")
-            subtext: qsTr("Let the wallpaper shine through panels and windows")
+            subtext: GlobalConfig.appearance.highContrast ? qsTr("Off while high contrast is on") : qsTr("Let the wallpaper shine through panels and windows")
+            enabled: !GlobalConfig.appearance.highContrast
             checked: Colours.transparency.enabled
             onToggled: GlobalConfig.appearance.transparency.enabled = checked
         }

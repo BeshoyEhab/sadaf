@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Caelestia.Config
 import qs.components
 import qs.services
+import qs.utils
 import qs.modules.bar.popouts
 
 ColumnLayout {
@@ -16,7 +17,7 @@ ColumnLayout {
     }
 
     spacing: Tokens.spacing.small
-    width: Tokens.sizes.bar.kbLayoutWidth
+    width: TextSize.wide(Tokens.sizes.bar.kbLayoutWidth)
 
     Component.onCompleted: kb.start()
 

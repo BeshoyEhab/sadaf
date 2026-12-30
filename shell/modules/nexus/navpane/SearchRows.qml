@@ -71,7 +71,7 @@ QtObject {
             subs: [3],
             title: qsTranslate("ColourSelect", "Colours"),
             label: qsTranslate("ColourSelect", "Transparency"),
-            sub: qsTranslate("ColourSelect", "Let the wallpaper shine through panels and windows")
+            sub: ""
         },
         {
             page: 0,
@@ -401,6 +401,20 @@ QtObject {
             title: "",
             label: qsTranslate("DisplaysPage", "Arrange screens"),
             sub: qsTranslate("DisplaysPage", "Duplicate, extend or use one screen")
+        },
+        {
+            page: 1,
+            subs: [],
+            title: "",
+            label: qsTranslate("DisplaysPage", "Text size"),
+            sub: qsTranslate("DisplaysPage", "In the bar, the panels and Settings, not in apps")
+        },
+        {
+            page: 1,
+            subs: [],
+            title: "",
+            label: qsTranslate("DisplaysPage", "High contrast"),
+            sub: qsTranslate("DisplaysPage", "Stronger text and borders, without transparency")
         },
         {
             page: 1,

@@ -5,6 +5,7 @@ import Quickshell
 import Caelestia
 import Caelestia.Config
 import qs.components
+import qs.utils
 
 Item {
     id: root
@@ -21,7 +22,7 @@ Item {
     visible: offsetScale < 1
     anchors.rightMargin: dockLeft ? 0 : (-implicitWidth - Tokens.spacing.extraSmall) * offsetScale
     anchors.leftMargin: dockLeft ? (-implicitWidth - Tokens.spacing.extraSmall) * offsetScale : 0
-    implicitWidth: Tokens.sizes.sidebar.width
+    implicitWidth: TextSize.wide(Tokens.sizes.sidebar.width)
     opacity: 1 - offsetScale
 
     Behavior on offsetScale {
@@ -43,7 +44,7 @@ Item {
         active: root.shouldBeActive || root.visible
 
         sourceComponent: Content {
-            implicitWidth: Tokens.sizes.sidebar.width - root.sidePad - content.anchors.margins
+            implicitWidth: TextSize.wide(Tokens.sizes.sidebar.width) - root.sidePad - content.anchors.margins
             props: root.props
             visibilities: root.visibilities
         }

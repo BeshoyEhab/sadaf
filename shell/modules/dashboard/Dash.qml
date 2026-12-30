@@ -5,6 +5,7 @@ import Caelestia.Config
 import qs.components
 import qs.components.filedialog
 import qs.services
+import qs.utils
 
 // Two rows of cards and the music beside them, as arranged in Settings. The rows keep their
 // size whatever is in them: the calendar takes what is left, or without it the others share.
@@ -19,7 +20,7 @@ GridLayout {
     readonly property var tall: DashboardCards.tall.shown
     readonly property string mediaSide: GlobalConfig.dashboard.mediaSide
     readonly property bool wideBelow: GlobalConfig.dashboard.wideRow === "bottom"
-    readonly property real rowWidth: Tokens.sizes.dashboard.weatherWidth + Tokens.sizes.dashboard.userWidth + columnSpacing
+    readonly property real rowWidth: TextSize.wide(Tokens.sizes.dashboard.weatherWidth) + TextSize.wide(Tokens.sizes.dashboard.userWidth) + columnSpacing
     readonly property bool noRows: wide.length === 0 && tall.length === 0
 
     rowSpacing: Tokens.spacing.medium
@@ -37,7 +38,7 @@ GridLayout {
 
         Rect {
             Layout.column: Math.max(0, root.wide.indexOf("weather"))
-            Layout.preferredWidth: Tokens.sizes.dashboard.weatherWidth
+            Layout.preferredWidth: TextSize.wide(Tokens.sizes.dashboard.weatherWidth)
             Layout.fillWidth: root.wide.length === 1
             Layout.fillHeight: true
             visible: root.wide.includes("weather")
@@ -51,7 +52,7 @@ GridLayout {
 
         Rect {
             Layout.column: Math.max(0, root.wide.indexOf("user"))
-            Layout.preferredWidth: Tokens.sizes.dashboard.userWidth
+            Layout.preferredWidth: TextSize.wide(Tokens.sizes.dashboard.userWidth)
             Layout.fillWidth: root.wide.length === 1
             Layout.fillHeight: true
             visible: root.wide.includes("user")

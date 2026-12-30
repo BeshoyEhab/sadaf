@@ -22,7 +22,7 @@ Item {
 
     anchors.top: parent.top
     anchors.bottom: parent.bottom
-    implicitWidth: Tokens.sizes.dashboard.mediaWidth
+    implicitWidth: TextSize.wide(Tokens.sizes.dashboard.mediaWidth)
 
     Behavior on playerProgress {
         Anim {

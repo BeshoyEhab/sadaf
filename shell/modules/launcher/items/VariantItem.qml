@@ -2,6 +2,7 @@ import QtQuick
 import Caelestia.Config
 import qs.components
 import qs.services
+import qs.utils
 import qs.modules.launcher.services
 
 Item {
@@ -10,7 +11,7 @@ Item {
     required property M3Variants.Variant modelData
     required property var list
 
-    implicitHeight: Tokens.sizes.launcher.itemHeight
+    implicitHeight: TextSize.tall(Tokens.sizes.launcher.itemHeight)
 
     anchors.left: parent?.left
     anchors.right: parent?.right

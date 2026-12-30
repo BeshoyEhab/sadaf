@@ -16,7 +16,7 @@ Item {
 
     required property PopoverBroker popouts
 
-    implicitWidth: Tokens.sizes.bar.audioWidth
+    implicitWidth: TextSize.wide(Tokens.sizes.bar.audioWidth)
     implicitHeight: layout.implicitHeight + Tokens.padding.medium * 2
 
     ButtonGroup {

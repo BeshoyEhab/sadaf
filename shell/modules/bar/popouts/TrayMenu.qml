@@ -8,6 +8,7 @@ import Quickshell.Widgets
 import Caelestia.Config
 import qs.components
 import qs.services
+import qs.utils
 
 StackView {
     id: root
@@ -82,7 +83,7 @@ StackView {
 
                 required property QsMenuEntry modelData
 
-                implicitWidth: Tokens.sizes.bar.trayMenuWidth
+                implicitWidth: TextSize.wide(Tokens.sizes.bar.trayMenuWidth)
                 implicitHeight: modelData.isSeparator ? 1 : children.implicitHeight
 
                 radius: Tokens.rounding.full
@@ -155,7 +156,7 @@ StackView {
                             font: label.font
 
                             elide: Text.ElideRight
-                            elideWidth: root.Tokens.sizes.bar.trayMenuWidth - (icon.active ? icon.implicitWidth + label.anchors.leftMargin : 0) - (expand.active ? expand.implicitWidth + root.Tokens.spacing.medium : 0)
+                            elideWidth: TextSize.wide(root.Tokens.sizes.bar.trayMenuWidth) - (icon.active ? icon.implicitWidth + label.anchors.leftMargin : 0) - (expand.active ? expand.implicitWidth + root.Tokens.spacing.medium : 0)
                         }
 
                         Loader {

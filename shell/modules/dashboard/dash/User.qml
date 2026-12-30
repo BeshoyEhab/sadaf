@@ -203,7 +203,7 @@ Item {
 
         // TRANSLATORS: %1 = how long the computer has been on, e.g. "2 d 5 h"
         text: qsTr("On for %1").arg(SysInfo.uptimeShort)
-        width: Tokens.sizes.dashboard.userWidth - x - Tokens.padding.extraLarge
+        width: TextSize.wide(Tokens.sizes.dashboard.userWidth) - x - Tokens.padding.extraLarge
         elide: Text.ElideRight
     }
 
@@ -269,7 +269,7 @@ Item {
                 text: SysInfo.wm
                 color: Colours.palette.m3onSecondaryContainer
                 font: Tokens.font.body.builders.small.vaxis("slnt", -4).build()
-                width: Math.min(implicitWidth, Tokens.sizes.dashboard.userWidth - wmContainer.x - Tokens.padding.medium * 2 - wmIcon.implicitWidth - wmLabel.spacing - Tokens.padding.extraLarge)
+                width: Math.min(implicitWidth, TextSize.wide(Tokens.sizes.dashboard.userWidth) - wmContainer.x - Tokens.padding.medium * 2 - wmIcon.implicitWidth - wmLabel.spacing - Tokens.padding.extraLarge)
                 elide: Text.ElideRight
             }
         }

@@ -7,7 +7,8 @@
 # message bus that cannot start programs, no network, and system commands that
 # do nothing.
 #
-# SHELL_START_LIGHT=1 uses light mode, SHELL_START_SCREENS=2 two screens, and
+# SHELL_START_LIGHT=1 uses light mode, SHELL_START_SCREENS=2 two screens,
+# SHELL_START_TEXT=1.5 larger text, SHELL_START_CONTRAST=true high contrast, and
 # SHELL_START_KEEP=<folder> keeps the log and a picture of every step.
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SHELL_DIR="${SHELL_START_DIR:-$DIR/shell}"
@@ -61,7 +62,7 @@ if [[ -n "${SHELL_START_LIGHT:-}" ]]; then
     mkdir -p "$XDG_STATE_HOME/caelestia"; cp "$DIR/tests/shell_start/light.json" "$XDG_STATE_HOME/caelestia/scheme.json"
 fi
 # Short animations: less to draw, less to wait for
-echo '{"appearance": {"anim": {"durations": {"scale": 0.1}}}}' > "$XDG_CONFIG_HOME/caelestia/shell.json"
+echo '{"appearance": {"anim": {"durations": {"scale": 0.1}}, "highContrast": '"${SHELL_START_CONTRAST:-false}"', "font": {"scale": '"${SHELL_START_TEXT:-1}"'}}}' > "$XDG_CONFIG_HOME/caelestia/shell.json"
 printf '[Desktop Entry]\nType=Application\nName=Testing App\nExec=true\n' > "$XDG_DATA_HOME/applications/testing.desktop"
 
 cat > "$T/bus.conf" <<X

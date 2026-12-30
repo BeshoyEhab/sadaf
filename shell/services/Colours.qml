@@ -62,9 +62,21 @@ Singleton {
         return Qt.hsla(c.hslHue, c.hslSaturation, 0.1, 1);
     }
 
+    // High contrast: plain black or white behind, and texts and borders one step
+    // stronger than the scheme has them
+    function strengthen(c: var, light: bool): void {
+        c.outlineVariant = c.outline;
+        c.outline = c.onSurfaceVariant;
+        c.onSurfaceVariant = c.onSurface;
+        c.onSurface = c.onBackground = light ? "000000" : "ffffff";
+        c.surface = c.surfaceDim = c.background = light ? "ffffff" : "000000";
+    }
+
     function load(data: string, isPreview: bool): void {
         const colours = isPreview ? preview : current;
         const scheme = JSON.parse(data);
+        if (GlobalConfig.appearance.highContrast)
+            strengthen(scheme.colours, scheme.mode === "light");
 
         if (!isPreview) {
             root.scheme = scheme.name;
@@ -137,6 +149,8 @@ Singleton {
     }
 
     FileView {
+        id: schemeFile
+
         path: `${Paths.state}/scheme.json`
         watchChanges: true
         onFileChanged: reload()
@@ -149,6 +163,14 @@ Singleton {
             const fm = GlobalConfig.services.forceMode;
             if (!fm) return;
             setMode(fm);
+        }
+    }
+
+    Connections {
+        target: GlobalConfig.appearance
+        function onHighContrastChanged(): void {
+            if (schemeFile.loaded)
+                root.load(schemeFile.text(), false);
         }
     }
 
@@ -180,7 +202,7 @@ Singleton {
     }
 
     component Transparency: QtObject {
-        readonly property bool enabled: Tokens.transparency.enabled
+        readonly property bool enabled: Tokens.transparency.enabled && !GlobalConfig.appearance.highContrast
         readonly property real base: Math.max(0, Math.min(1, Tokens.transparency.base - (root.light ? 0.1 : 0)))
         readonly property real layers: Math.max(0, Math.min(1, Tokens.transparency.layers))
 

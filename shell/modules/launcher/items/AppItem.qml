@@ -16,7 +16,7 @@ Item {
     required property var modelData
     required property DrawerVisibilities visibilities
 
-    implicitHeight: Tokens.sizes.launcher.itemHeight
+    implicitHeight: TextSize.tall(Tokens.sizes.launcher.itemHeight)
 
     anchors.left: parent?.left
     anchors.right: parent?.right

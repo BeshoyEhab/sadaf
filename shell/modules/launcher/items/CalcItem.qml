@@ -5,6 +5,7 @@ import Caelestia
 import Caelestia.Config
 import qs.components
 import qs.services
+import qs.utils
 
 Item {
     id: root
@@ -21,7 +22,7 @@ Item {
             Qalculator.evalAsync(math);
     }
 
-    implicitHeight: Tokens.sizes.launcher.itemHeight
+    implicitHeight: TextSize.tall(Tokens.sizes.launcher.itemHeight)
 
     anchors.left: parent?.left
     anchors.right: parent?.right

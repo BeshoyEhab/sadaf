@@ -16,7 +16,7 @@ Column {
     required property PopoverBroker popouts
 
     spacing: Tokens.spacing.medium
-    width: Tokens.sizes.bar.batteryWidth
+    width: TextSize.wide(Tokens.sizes.bar.batteryWidth)
 
     PopoutHeader {
         width: parent.width

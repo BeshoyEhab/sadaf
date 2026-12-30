@@ -16,7 +16,7 @@ ColumnLayout {
 
     required property PopoverBroker popouts
 
-    width: Tokens.sizes.bar.bluetoothWidth
+    width: TextSize.wide(Tokens.sizes.bar.bluetoothWidth)
     spacing: Tokens.spacing.small
 
     PopoutHeader {

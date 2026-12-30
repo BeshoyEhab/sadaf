@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import Caelestia.Config
 import qs.components
 import qs.services
+import qs.utils
 
 WlSessionLockSurface {
     id: root
@@ -143,12 +144,12 @@ WlSessionLockSurface {
                 Anim {
                     target: lockContent
                     property: "implicitWidth"
-                    to: (root.screen?.height ?? 0) * lockContent.Tokens.sizes.lock.heightMult * lockContent.Tokens.sizes.lock.ratio
+                    to: lockContent.fullWidth
                 }
                 Anim {
                     target: lockContent
                     property: "implicitHeight"
-                    to: (root.screen?.height ?? 0) * lockContent.Tokens.sizes.lock.heightMult
+                    to: lockContent.fullHeight
                 }
             }
         }
@@ -176,6 +177,9 @@ WlSessionLockSurface {
 
         readonly property int size: lockIcon.implicitHeight + Tokens.padding.large * 4
         readonly property int radius: size / 4 * Tokens.rounding.scale
+        // Larger text gets a larger card, as far as the screen allows
+        readonly property real fullHeight: Math.min((root.screen?.height ?? 0) * 0.95, TextSize.wide((root.screen?.height ?? 0) * Tokens.sizes.lock.heightMult))
+        readonly property real fullWidth: Math.min((root.screen?.width ?? 0) * 0.95, fullHeight * Tokens.sizes.lock.ratio)
 
         anchors.centerIn: parent
         implicitWidth: size
@@ -213,8 +217,8 @@ WlSessionLockSurface {
             id: content
 
             anchors.centerIn: parent
-            width: (root.screen?.height ?? 0) * Tokens.sizes.lock.heightMult * Tokens.sizes.lock.ratio - Tokens.padding.extraLargeIncreased
-            height: (root.screen?.height ?? 0) * Tokens.sizes.lock.heightMult - Tokens.padding.extraLargeIncreased
+            width: lockContent.fullWidth - Tokens.padding.extraLargeIncreased
+            height: lockContent.fullHeight - Tokens.padding.extraLargeIncreased
 
             lock: root
             opacity: 0

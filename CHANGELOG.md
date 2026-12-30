@@ -14,6 +14,9 @@ started from Caelestia Shell 2.0.3.
 ## [Unreleased]
 
 ### Added
+- **Text size:** five sizes for the bar, the panels and Settings. In Settings → Displays.
+- **High contrast:** stronger text and borders on plain black or white, without transparency. Also
+  in Settings → Displays.
 - **Dashboard cards:** choose which ones you see and in which order, put the music on the left or
   the right, and swap the two rows. In Settings → Panels → Dashboard.
 - **Arrange widgets:** click a part of the bar for its settings, to remove it or to change the
