@@ -12,6 +12,10 @@ Changed here:
 - `scheme previews` is new; it was `scripts/precompute_variants.py`.
 - `shell -d` and `shell -r` use `start_shell.sh`, which can undo a broken update.
 - Notifications come from "Sadaf".
+- Colours no longer replace the settings of cava, fuzzel, htop and GTK. GTK's are in `caelestia.css`, which
+  `gtk.css` imports.
+- Of two quick colour changes the second is no longer skipped; it waits for the first.
+- GTK 3 programs are light in light mode.
 
 Settings, colours and wallpapers stay where they were: `~/.config/caelestia/cli.json`,
 `~/.config/caelestia/templates/` and `~/.local/state/caelestia/`.

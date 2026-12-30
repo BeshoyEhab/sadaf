@@ -211,14 +211,19 @@ def get_scheme_path() -> Path:
     return get_scheme().get_colours_path()
 
 
+def read_scheme() -> Scheme | None:
+    try:
+        return Scheme(json.loads(scheme_path.read_text()))
+    except (IOError, json.JSONDecodeError):
+        return None
+
+
 def get_scheme() -> Scheme:
     global scheme
 
     if scheme is None:
-        try:
-            scheme_json = json.loads(scheme_path.read_text())
-            scheme = Scheme(scheme_json)
-        except (IOError, json.JSONDecodeError):
+        scheme = read_scheme()
+        if scheme is None:
             scheme = Scheme(None)
             scheme.save()
 

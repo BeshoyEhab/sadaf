@@ -1,5 +1,8 @@
 import json
+import os
 from argparse import Namespace
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from types import SimpleNamespace
 
 from sadaf.utils.material import get_colours_for_image
@@ -30,7 +33,7 @@ class Set:
 
         if self.args.random:
             scheme.set_random()
-            apply_colours(scheme.colours, scheme.mode)
+            apply_colours()
         elif self.args.name or self.args.flavour or self.args.mode or self.args.variant:
             if self.args.name:
                 scheme.name = self.args.name
@@ -40,7 +43,7 @@ class Set:
                 scheme.mode = self.args.mode
             if self.args.variant:
                 scheme.variant = self.args.variant
-            apply_colours(scheme.colours, scheme.mode)
+            apply_colours()
         else:
             print("No args given. Use --name, --flavour, --mode, --variant or --random to set a scheme")
 
@@ -124,6 +127,13 @@ class List:
             print(json.dumps(schemes))
 
 
+def _colours_of(look: SimpleNamespace) -> dict[str, str] | None:
+    try:
+        return get_colours_for_image(scheme=look)
+    except (OSError, ValueError):  # No wallpaper, or one without colours
+        return None
+
+
 class Previews:
     """Adds the colours of the other variants or flavours to scheme.json, for the swatches in Settings"""
 
@@ -141,13 +151,12 @@ class Previews:
         }
 
         if scheme.name == "dynamic":
-            colours = data["variantColours"] = {}
-            for variant in scheme_variants:
-                look = SimpleNamespace(name=scheme.name, flavour=scheme.flavour, mode=scheme.mode, variant=variant)
-                try:
-                    colours[variant] = scheme.colours if variant == scheme.variant else get_colours_for_image(scheme=look)
-                except (OSError, ValueError):  # No wallpaper, or one without colours
-                    pass
+            others = [v for v in scheme_variants if v != scheme.variant]
+            looks = [SimpleNamespace(name="dynamic", flavour=scheme.flavour, mode=scheme.mode, variant=v) for v in others]
+            colours = data["variantColours"] = {scheme.variant: scheme.colours}
+            # Each takes a while, so all at the same time
+            with ProcessPoolExecutor(min(4, os.cpu_count() or 1), get_context("fork")) as pool:
+                colours.update((v, found) for v, found in zip(others, pool.map(_colours_of, looks)) if found)
         else:
             colours = data["flavourColours"] = {}
             for flavour in get_scheme_flavours(scheme.name):

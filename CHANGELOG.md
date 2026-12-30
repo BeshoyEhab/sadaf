@@ -97,6 +97,9 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- Changing the colours keeps your own settings in cava, fuzzel, htop and GTK's `gtk.css`.
+- Two quick colour changes no longer leave some programs with the first colours, and GTK 3 programs are light in
+  light mode.
 - New installations work again with wallpapers, colour schemes and recording. Version 2.0 of `caelestia-cli` had
   broken them, so Sadaf now has its own command, `sadaf`, and no longer needs that package. Your settings in
   `cli.json`, your templates and your colours stay as they are.

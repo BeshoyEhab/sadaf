@@ -5,11 +5,12 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 from sadaf.utils.colour import get_dynamic_colours
 from sadaf.utils.hypr import is_lua_config
-from sadaf.utils.io import log_exception
+from sadaf.utils.io import error, log_exception
 from sadaf.utils.paths import (
     atomic_write,
     c_state_dir,
@@ -20,7 +21,10 @@ from sadaf.utils.paths import (
     theme_dir,
     user_templates_dir,
 )
-from sadaf.utils.scheme import get_scheme
+from sadaf.utils.scheme import get_scheme, read_scheme
+
+
+GTK_IMPORT = '@import "caelestia.css";'
 
 
 def gen_conf(colours: dict[str, str]) -> str:
@@ -75,6 +79,39 @@ def gen_replace_dynamic(colours: dict[str, str], template: Path, mode: str) -> s
     template_filled = re.sub(modeField, mode, template_filled)
 
     return template_filled
+
+
+def merge_section(current: str, new: str, section: str) -> str:
+    """Take the values of one section from `new`, and leave the rest of `current` as it is"""
+
+    def key(line: str) -> str | None:
+        name, sep, _ = line.partition("=")
+        return name.strip() if sep and not name.lstrip().startswith(("#", ";")) else None
+
+    def split(text: str) -> tuple[list[str], list[str], list[str]]:
+        lines = text.splitlines()
+        start = next((i for i, line in enumerate(lines) if line.strip() == f"[{section}]"), None)
+        if start is None:
+            return lines, [], []
+        end = next((i for i in range(start + 1, len(lines)) if lines[i].lstrip().startswith("[")), len(lines))
+        return lines[: start + 1], lines[start + 1 : end], lines[end:]
+
+    before, body, after = split(current)
+    values = {key(line): line for line in split(new)[1] if key(line)}
+    if f"[{section}]" not in (line.strip() for line in before):
+        before += ["", f"[{section}]"]
+
+    merged = [values.pop(key(line), line) for line in body]
+    end = len(merged)
+    while end and not merged[end - 1].strip():
+        end -= 1
+    merged[end:end] = values.values()
+    return "\n".join([*before, *merged, *after]) + "\n"
+
+
+def write_section(path: Path, new: str, section: str) -> None:
+    """Colours for a config file that also holds the user's own settings"""
+    atomic_write(path, merge_section(path.read_text(), new, section) if path.exists() else new)
 
 
 def hex_to_ansi(c: str, *i: int) -> str:
@@ -175,7 +212,7 @@ def apply_spicetify(colours: dict[str, str], mode: str) -> None:
 @log_exception
 def apply_fuzzel(colours: dict[str, str]) -> None:
     template = gen_replace(colours, templates_dir / "fuzzel.ini")
-    atomic_write(config_dir / "fuzzel/fuzzel.ini", template)
+    write_section(config_dir / "fuzzel/fuzzel.ini", template, "colors")
 
 
 @log_exception
@@ -193,9 +230,10 @@ def apply_nvtop(colours: dict[str, str]) -> None:
 
 @log_exception
 def apply_htop(colours: dict[str, str]) -> None:
-    template = gen_replace(colours, templates_dir / "htop.theme", hash=True)
-    atomic_write(config_dir / "htop/htoprc", template)
-    subprocess.run(["killall", "-USR2", "htop"], stderr=subprocess.DEVNULL)
+    # htop only knows its built-in colour schemes, so its settings are left alone once there are any
+    path = config_dir / "htop/htoprc"
+    if not path.exists():
+        atomic_write(path, gen_replace(colours, templates_dir / "htop.theme", hash=True))
 
 
 def sync_papirus_colors(hex_color: str) -> None:
@@ -303,6 +341,22 @@ def _determine_hue_color(r: int, g: int, b: int, brightness: int, use_pale: bool
         return "grey"
 
 
+def import_gtk_colours(path: Path) -> None:
+    """Load our colours from gtk.css, which belongs to the user"""
+    try:
+        lines = path.read_text().splitlines()
+    except FileNotFoundError:
+        lines = []
+
+    # Earlier versions wrote the colours into this file, where they would win over the import
+    template = (templates_dir / "gtk.css").read_text().splitlines()
+    ours = [re.compile(re.sub(r"\\{\\{.*?\\}\\}", "#[0-9a-fA-F]{6}", re.escape(line))) for line in template if line]
+    kept = [line for line in lines if line != GTK_IMPORT and not any(p.fullmatch(line) for p in ours)]
+    content = "\n".join([GTK_IMPORT, *kept]).rstrip() + "\n"
+    if content.splitlines() != lines:
+        atomic_write(path, content)
+
+
 @log_exception
 def apply_gtk(colours: dict[str, str], mode: str, icon_theme: str | None = None) -> None:
     gtk_template = gen_replace(colours, templates_dir / "gtk.css", hash=True)
@@ -310,10 +364,12 @@ def apply_gtk(colours: dict[str, str], mode: str, icon_theme: str | None = None)
 
     for gtk_version in ["gtk-3.0", "gtk-4.0"]:
         gtk_config_dir = config_dir / gtk_version
-        atomic_write(gtk_config_dir / "gtk.css", gtk_template)
+        atomic_write(gtk_config_dir / "caelestia.css", gtk_template)
+        import_gtk_colours(gtk_config_dir / "gtk.css")
         atomic_write(gtk_config_dir / "thunar.css", thunar_template)
 
-    subprocess.run(["dconf", "write", "/org/gnome/desktop/interface/gtk-theme", "'adw-gtk3-dark'"])
+    gtk_theme = "adw-gtk3" if mode == "light" else "adw-gtk3-dark"
+    subprocess.run(["dconf", "write", "/org/gnome/desktop/interface/gtk-theme", f"'{gtk_theme}'"])
     subprocess.run(["dconf", "write", "/org/gnome/desktop/interface/color-scheme", f"'prefer-{mode}'"])
     gtk_icon_theme = icon_theme if icon_theme is not None else f"Papirus-{mode.capitalize()}"
     subprocess.run(["dconf", "write", "/org/gnome/desktop/interface/icon-theme", f"'{gtk_icon_theme}'"])
@@ -376,6 +432,7 @@ def apply_chromium(colours: dict[str, str]) -> None:
         )
 
 
+@log_exception
 def apply_zed(colours: dict[str, str], mode: str) -> None:
     theme_path = config_dir / "zed/themes/caelestia.json"
     # Zed's file watcher does not detect changes through symlinks,
@@ -390,7 +447,7 @@ def apply_zed(colours: dict[str, str], mode: str) -> None:
 @log_exception
 def apply_cava(colours: dict[str, str]) -> None:
     template = gen_replace(colours, templates_dir / "cava.conf", hash=True)
-    atomic_write(config_dir / "cava/config", template)
+    write_section(config_dir / "cava/config", template, "color")
     subprocess.run(["killall", "-USR2", "cava"], stderr=subprocess.DEVNULL)
 
 
@@ -405,74 +462,78 @@ def apply_user_templates(colours: dict[str, str], mode: str) -> None:
             atomic_write(theme_dir / file.name, content)
 
 
-def apply_colours(colours: dict[str, str], mode: str) -> None:
-    # Use file-based lock to prevent concurrent theme changes
+def apply_colours() -> None:
+    """Give every program the colours in scheme.json"""
+
+    # One change after the other. The lock file stays: deleting it would let two in at once.
     lock_file = c_state_dir / "theme.lock"
     c_state_dir.mkdir(parents=True, exist_ok=True)
 
-    try:
-        with open(lock_file, "w") as lock_fd:
+    with open(lock_file, "w") as lock_fd:
+        give_up = time.monotonic() + 20
+        while True:
             try:
                 fcntl.flock(lock_fd.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
             except BlockingIOError:
-                return
+                if time.monotonic() > give_up:
+                    error("another colour change does not finish")
+                    return
+                time.sleep(0.05)
 
-            cfg = get_config().get("theme", {})
+        # Another change may have come in while waiting: the newest one counts
+        scheme = read_scheme() or get_scheme()
+        colours, mode = scheme.colours, scheme.mode
 
-            def check(key: str) -> bool:
-                return cfg[key] if key in cfg else True
+        cfg = get_config().get("theme", {})
 
-            if check("enableTerm"):
-                apply_terms(gen_sequences(colours))
-            if check("enableHypr"):
-                apply_hypr(gen_lua(colours) if is_lua_config() else gen_conf(colours))
-            if check("enableDiscord"):
-                apply_discord(gen_scss(colours))
-            if check("enableSpicetify"):
-                apply_spicetify(colours, mode)
-            if check("enablePandora"):
-                apply_pandora(colours, mode)
-            if check("enableFuzzel"):
-                apply_fuzzel(colours)
-            if check("enableBtop"):
-                apply_btop(colours)
-            if check("enableNvtop"):
-                apply_nvtop(colours)
-            if check("enableHtop"):
-                apply_htop(colours)
-            icon_theme = cfg.get(f"iconTheme{mode.capitalize()}") or cfg.get("iconTheme")
-            if check("enableGtk"):
-                apply_gtk(colours, mode, icon_theme)
-            if check("enableQt"):
-                apply_qt(colours, mode, icon_theme)
-            if check("enableWarp"):
-                apply_warp(colours, mode)
-            if check("enableChromium"):
-                apply_chromium(colours)
-            if check("enableZed"):
-                apply_zed(colours, mode)
-            if check("enableCava"):
-                apply_cava(colours)
-            apply_user_templates(colours, mode)
+        def check(key: str) -> bool:
+            return cfg[key] if key in cfg else True
 
-            if post_hook := cfg.get("postHook"):
-                scheme = get_scheme()
-                subprocess.run(
-                    post_hook,
-                    shell=True,
-                    env={
-                        **os.environ,
-                        "SCHEME_NAME": scheme.name,
-                        "SCHEME_FLAVOUR": scheme.flavour,
-                        "SCHEME_MODE": scheme.mode,
-                        "SCHEME_VARIANT": scheme.variant,
-                        "SCHEME_COLOURS": json.dumps(scheme.colours),
-                    },
-                    stderr=subprocess.DEVNULL,
-                )
+        if check("enableTerm"):
+            apply_terms(gen_sequences(colours))
+        if check("enableHypr"):
+            apply_hypr(gen_lua(colours) if is_lua_config() else gen_conf(colours))
+        if check("enableDiscord"):
+            apply_discord(gen_scss(colours))
+        if check("enableSpicetify"):
+            apply_spicetify(colours, mode)
+        if check("enablePandora"):
+            apply_pandora(colours, mode)
+        if check("enableFuzzel"):
+            apply_fuzzel(colours)
+        if check("enableBtop"):
+            apply_btop(colours)
+        if check("enableNvtop"):
+            apply_nvtop(colours)
+        if check("enableHtop"):
+            apply_htop(colours)
+        icon_theme = cfg.get(f"iconTheme{mode.capitalize()}") or cfg.get("iconTheme")
+        if check("enableGtk"):
+            apply_gtk(colours, mode, icon_theme)
+        if check("enableQt"):
+            apply_qt(colours, mode, icon_theme)
+        if check("enableWarp"):
+            apply_warp(colours, mode)
+        if check("enableChromium"):
+            apply_chromium(colours)
+        if check("enableZed"):
+            apply_zed(colours, mode)
+        if check("enableCava"):
+            apply_cava(colours)
+        apply_user_templates(colours, mode)
 
-    finally:
-        try:
-            lock_file.unlink()
-        except FileNotFoundError:
-            pass
+        if post_hook := cfg.get("postHook"):
+            subprocess.run(
+                post_hook,
+                shell=True,
+                env={
+                    **os.environ,
+                    "SCHEME_NAME": scheme.name,
+                    "SCHEME_FLAVOUR": scheme.flavour,
+                    "SCHEME_MODE": scheme.mode,
+                    "SCHEME_VARIANT": scheme.variant,
+                    "SCHEME_COLOURS": json.dumps(scheme.colours),
+                },
+                stderr=subprocess.DEVNULL,
+            )

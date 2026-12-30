@@ -233,7 +233,7 @@ def set_wallpaper(wall: Path, no_smart: bool) -> None:
 
     # Update colours
     scheme.update_colours()
-    apply_colours(scheme.colours, scheme.mode)
+    apply_colours()
 
     # Run custom post-hook if configured
     cfg = get_config().get("wallpaper", {})

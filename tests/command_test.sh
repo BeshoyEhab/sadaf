@@ -75,5 +75,33 @@ run record -p; check "pause" "$(tail -n 1 "$T/signals")" "-USR2 -f gpu-screen-re
 run record; check "the recording is saved" "$(cat "$HOME"/Videos/Recordings/recording_*.mp4)" film
 grep -q -- '-a Sadaf .*Recording started' "$T/told" && ok "notifications come from Sadaf" || bad "notifications come from Sadaf: $(cat "$T/told")"
 
+# Config files that also hold the user's own settings
+C="$HOME/.config"; rm -rf "$C/htop"; mkdir -p "$C/htop"
+printf '# mine\n[general]\nframerate = 30\n\n[color]\nbackground = default\ngradient_color_1 = '"'#000000'"'\n\n[eq]\n1 = 5\n' > "$C/cava/config"
+printf 'font=Mine:size=9\n' > "$C/fuzzel/fuzzel.ini"; echo 'fields=1' > "$C/htop/htoprc"
+printf '@define-color accent_color #123456;\n@define-color theme_selected_fg_color @primary;\n@import "thunar.css";\nwindow { margin: 1px; }\n' > "$C/gtk-3.0/gtk.css"
+printf '#!/bin/sh\necho "$*" >> "%s/dconf"\n' "$T" > "$T/bin/dconf"
+run scheme set -m light; run scheme set -m dark; run scheme set -m light
+check "cava keeps its other settings" "$(sed -E "s/'#[0-9a-f]{6}'/X/" "$C/cava/config" | paste -sd' ')" \
+    "# mine [general] framerate = 30  [color] background = default gradient_color_1 = X gradient = 1 gradient_count = 8 gradient_color_2 = X gradient_color_3 = X gradient_color_4 = X gradient_color_5 = X gradient_color_6 = X gradient_color_7 = X gradient_color_8 = X  [eq] 1 = 5"
+grep -q "'#000000'" "$C/cava/config" && bad "cava gets the new colours" || ok "cava gets the new colours"
+check "fuzzel keeps its font" "$(grep -c '^font=Mine:size=9$\|^\[colors\]$\|^border=' "$C/fuzzel/fuzzel.ini")" 3
+check "htop's settings stay" "$(cat "$C/htop/htoprc")" "fields=1"
+check "own GTK rules stay, old colours go" "$(cat "$C/gtk-3.0/gtk.css")" $'@import "caelestia.css";\nwindow { margin: 1px; }'
+grep -q "accent_color #$(json "$STATE/scheme.json" 'd["colours"]["primary"]')" "$C/gtk-3.0/caelestia.css" && ok "GTK gets the new colours" || bad "GTK gets the new colours"
+check "a light GTK theme in light mode" "$(grep gtk-theme "$T/dconf" | tail -n 1)" "write /org/gnome/desktop/interface/gtk-theme 'adw-gtk3'"
+
+# One theme that fails does not stop the ones after it
+rm -rf "$C/zed" "$STATE/theme"; mkdir -p "$C/zed"; touch "$C/zed/themes"
+"$DIR/shell/scripts/sadaf" scheme set -m dark >/dev/null 2>"$T/err"; rm "$C/zed/themes"
+grep -q 'apply_zed' "$T/err" && [[ -s "$STATE/theme/mine.txt" ]] && ok "one failing theme does not stop the others" || bad "one failing theme does not stop the others: $(tail -n 1 "$T/err")"
+
+# Two changes at once: the second must not be skipped
+printf '#!/bin/sh\nsleep 1\n' > "$T/bin/sass"
+"$DIR/shell/scripts/sadaf" scheme set -n gruvbox & first=$!
+sleep 0.5; run scheme set -n dracula; wait "$first"
+check "the newest of two quick changes wins" "$(cat "$STATE/theme/mine.txt")" "p=$(json "$STATE/scheme.json" 'd["colours"]["primary"]')"
+check "and it is the second one" "$(json "$STATE/scheme.json" 'd["name"]')" dracula
+
 check "leaves nothing beside the installed files" "$(find "$DIR/shell/cli" "$DIR/shell/scripts" -name '__pycache__')" ""
 echo "RESULT: $PASS passed, $FAIL failed"; [[ "$FAIL" -eq 0 ]]
