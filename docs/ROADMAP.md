@@ -16,7 +16,7 @@ U1 has a date: 2027-01-11.
 |---|---|---|---|
 | **A4** | Look at the page of a connected Bluetooth device | Low | S |
 | **U1** | Keep up with upstream every 14 days | High | S each time |
-| **P5** | Find where the remaining memory goes | High | M |
+| **P7** | Reserve the screen edges without drawn windows | High | M |
 | **B1** | Open and pinned apps in the bar | High | L |
 | **I1** | Show when an app uses the microphone, camera or screen | High | M |
 | **H1** | Welcome on the first start | High | M |
@@ -108,10 +108,26 @@ visualiser off completely.
 `tests/perf.sh`: frames per second and CPU, compared with a stored result. The
 clock blur that doubled every redraw would have been caught by it.
 
-**P5. Remaining memory.** The live shell used 509 MB on 2026-12-28. No steady leak
-was seen. Wallpaper, visualiser, notifications, tray and media made little
-difference when switched off, so the next step is measuring the Qt and graphics
-driver share before changing anything.
+**P5. Remaining memory. Measured on 2026-12-30.** The live shell held about 340 MB (with what was
+swapped out) and 250 MB of graphics memory, which comes out of the normal RAM on integrated
+graphics. Copies with one part removed, on an invisible 1920x1200 screen with the real graphics
+card, medians of 3 to 6 runs, of 350 MB own and 197 MB graphics memory:
+
+| Removed | Own | Graphics |
+|---|---|---|
+| Bar, panels and border, with their edge windows | -160 MB | -127 MB |
+| Only the four edge windows (`Exclusions.qml`) | -63 MB | about 0 |
+| Wallpaper and desktop | -76 MB | -42 MB |
+| Shadow and layer of the border | about 0 | up to -36 MB, unsure |
+| Displays, shortcuts and region picker | 0 | 0 |
+
+An empty Quickshell needs about 61 MB. The same copy differs by up to 45 MB between runs, so
+measure at least three times.
+
+**P7. Screen edges.** `Exclusions.qml` opens four 1x1 windows per screen only to reserve space, and
+each brings a complete Qt Quick window. A small part in the plugin could make the same
+layer surfaces with a plain buffer. Try it on Hyprland by hand: bar on every edge, fullscreen,
+screen off and on.
 
 ## Following upstream
 
