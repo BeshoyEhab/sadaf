@@ -87,7 +87,7 @@ Item {
 
     clip: true
     readonly property int gap: Tokens.spacing.small
-    readonly property real thickness: Math.max(icon.implicitWidth, icon.implicitHeight, current.implicitHeight)
+    readonly property real thickness: Math.max(vertical ? icon.implicitWidth : icon.implicitHeight, current.implicitHeight)
     property real length: Math.min(maxLength, (vertical ? icon.implicitHeight : icon.implicitWidth) + current.implicitWidth + gap)
 
     implicitWidth: vertical ? thickness : length
