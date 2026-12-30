@@ -7,7 +7,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 
 ## 1. First: has a date, is broken, or you asked for it
 - [ ] **U1** Next upstream sync plan, **due by 2027-01-13**
-- [ ] **B3** Taskbar at the top or bottom shows only one widget
 - [ ] **C3** License file at the top of the repo
 - [ ] **D11** Panels and cards that go anywhere and share hover areas ([plan](docs/superpowers/plans/2026-12-30-movable-panels.md), steps 1 and 2 done, look at them before step 3; includes C8)
 - [ ] **I1** Show when an app uses the microphone, camera or screen
@@ -78,6 +77,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Settings → Keyboard shortcuts
 
 ## Done recently
+- [x] **B3** Taskbar at the top or bottom with all widgets
 - [x] The `sadaf` command in C++, about four times as fast ([plan](docs/superpowers/plans/2026-12-30-sadaf-cpp.md))
 - [x] **U5** Our own `sadaf` command instead of `caelestia-cli`
 - [x] **U1** Upstream fixes up to 2026-12-30

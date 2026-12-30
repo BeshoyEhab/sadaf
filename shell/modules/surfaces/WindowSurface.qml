@@ -24,7 +24,7 @@ FloatingWindow {
     readonly property PopoverBroker popovers: broker
 
     readonly property bool fullscreen: Hypr.isFullscreenOn(win.screen)
-    readonly property real activeWindowMaxHeight: Math.max(0, win.height * 0.5)
+    readonly property real activeWindowMaxHeight: win.horizontal ? win.screen.width * 0.25 : Math.max(0, win.height * 0.5)
 
     readonly property var surfaceItems: SurfaceLayout.itemsFor(surface, "")
 

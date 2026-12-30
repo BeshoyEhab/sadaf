@@ -351,7 +351,7 @@ Item {
 
         screen: root.screen
         borderThickness: root.borderThickness
-        barIsRight: root.barIsRight
+        edge: PanelPlaces.barEdge
     }
 
     Utilities.Wrapper {

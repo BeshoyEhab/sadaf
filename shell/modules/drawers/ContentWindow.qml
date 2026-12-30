@@ -252,15 +252,19 @@ StyledWindow {
         PanelBg {
             id: popoutBg
 
-            // Extra width to prevent vertical movement deformation partially detaching panel from bar
-            property real extraWidth: panels.popouts.isDetached ? 0 : 0.2
+            // Reaches under the bar, so that bending while it moves does not part it from the bar
+            property real extra: panels.popouts.isDetached ? 0 : 0.2
+            readonly property real extraWidth: root.barIsVertical ? panels.popouts.width * extra : 0
+            readonly property real extraHeight: root.barIsVertical ? 0 : panels.popouts.height * extra
 
             panel: panels.popoutsWrapper
             deformAmount: panels.popouts.isDetached ? 0.05 : panels.popouts.hasCurrent ? 0.15 : 0.1
-            x: panels.popoutsWrapper.x + panels.popouts.x + panels.x - panels.popouts.width * extraWidth
-            implicitWidth: panels.popouts.width * (1 + extraWidth)
+            x: panels.popoutsWrapper.x + panels.popouts.x + panels.x - (root.barIsLeft ? extraWidth : 0)
+            y: panels.popoutsWrapper.y + panels.popouts.y + panels.y - (root.barIsTop ? extraHeight : 0)
+            implicitWidth: panels.popouts.width + extraWidth
+            implicitHeight: panels.popouts.height + extraHeight
 
-            Behavior on extraWidth {
+            Behavior on extra {
                 Anim {}
             }
         }

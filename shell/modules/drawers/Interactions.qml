@@ -309,6 +309,12 @@ CustomMouseArea {
 
     function inPopout(x: real, y: real): bool {
         const p = panels.popoutsWrapper, round = Config.border.rounding;
+        if (!barIsVertical) {
+            const left = panels.x + p.x;
+            if (x < left - round || x > left + p.width + round)
+                return false;
+            return barIsBottom ? y > panels.y + p.y : y < panels.y + p.y + p.height;
+        }
         const top = panels.y + p.y;
         if (y < top - round || y > top + p.height + round)
             return false;

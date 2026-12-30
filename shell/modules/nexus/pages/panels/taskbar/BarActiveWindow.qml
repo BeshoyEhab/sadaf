@@ -24,6 +24,7 @@ PageBase {
         }
 
         ToggleRow {
+            visible: GlobalConfig.bar.positioningEdge < 2 // Along the top and bottom it is not turned
             text: qsTr("Turn the text around")
             checked: Config.bar.activeWindow.inverted
             onToggled: GlobalConfig.bar.activeWindow.inverted = checked

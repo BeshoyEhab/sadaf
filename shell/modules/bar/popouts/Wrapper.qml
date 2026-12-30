@@ -109,6 +109,8 @@ Item {
     PopoverBroker {
         id: popoutState
 
+        horizontal: GlobalConfig.bar.positioningEdge >= 2
+
         onDetachRequested: mode => root.detach(mode)
     }
 

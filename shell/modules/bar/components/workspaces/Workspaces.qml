@@ -14,6 +14,10 @@ ClipRect {
     required property ShellScreen screen
     required property bool fullscreen
     property var bar
+    // For a bar at the top or bottom the finished strip is turned by a quarter, and what is
+    // in the circles is turned back. The list can only run downwards.
+    property bool turned: false
+    property real length: workspaces.layoutHeight + workspaces.anchors.margins * 2
 
     readonly property HyprlandMonitor monitor: Hypr.monitorFor(screen)
     readonly property bool onSpecial: Hypr.specialNameFor(monitor) !== ""
@@ -135,14 +139,17 @@ ClipRect {
             Hypr.dispatch(Hypr.usingLua ? 'hl.dsp.workspace.toggle_special("special")' : "togglespecialworkspace special");
     }
 
-    implicitWidth: Tokens.sizes.bar.innerWidth
-    implicitHeight: workspaces.layoutHeight + workspaces.anchors.margins * 2
+    implicitWidth: turned ? length : Tokens.sizes.bar.innerWidth
+    implicitHeight: turned ? Tokens.sizes.bar.innerWidth : length
 
     color: Colours.tPalette.m3surfaceContainer
     radius: Tokens.rounding.full
 
     Item {
-        anchors.fill: parent
+        anchors.centerIn: parent
+        width: root.turned ? parent.height : parent.width
+        height: root.turned ? parent.width : parent.height
+        rotation: root.turned ? -90 : 0
         scale: root.onSpecial ? 0.8 : 1
         opacity: root.onSpecial ? 0.5 : 1
         visible: !root.fullscreen || Config.general.showOverFullscreen
@@ -218,6 +225,7 @@ ClipRect {
                 ws: root.showUnoccupied ? root.groupOffset + index + 1 : modelData
                 monitor: root.monitor
                 bar: root.bar
+                turned: root.turned
 
                 showWindows: Config.bar.workspaces.showWindows
                 // Backend default is Icons (2); ?? must match it, because
@@ -297,6 +305,7 @@ ClipRect {
                     // backend default exists. Fallback matches backend default.
                     WorkspaceContent {
                         anchors.fill: parent
+                        rotation: root.turned ? 90 : 0
                         ws: parent.ws
                         occupied: parent.occupied
                         focused: parent.focused
@@ -324,14 +333,15 @@ ClipRect {
                 if (event.button === Qt.RightButton) {
                     if (!Config.bar.workspaces.workspacePreviewEnabled)
                         return;
-                    if (root.bar?.popouts) {
-                        root.bar.popouts.cancelClose();
-                        root.bar.popouts.workspacePreviewId = ws;
+                    if (root.bar?.popovers) {
+                        root.bar.popovers.cancelClose();
+                        root.bar.popovers.workspacePreviewId = ws;
                         const wsObj = Hypr.workspaces.values.find(w => w.id === ws);
-                        root.bar.popouts.workspacePreviewName = wsObj?.name || ws.toString();
-                        root.bar.popouts.currentName = "workspacepreview";
-                        root.bar.popouts.currentCenter = mapToItem(root.bar, 0, event.y).y;
-                        root.bar.popouts.hasCurrent = true;
+                        root.bar.popovers.workspacePreviewName = wsObj?.name || ws.toString();
+                        root.bar.popovers.currentName = "workspacepreview";
+                        const at = mapToItem(root.bar, event.x, event.y);
+                        root.bar.popovers.currentCenter = root.turned ? at.x : at.y;
+                        root.bar.popovers.hasCurrent = true;
                     }
                     return;
                 }
@@ -359,7 +369,10 @@ ClipRect {
     Loader {
         id: specialWs
 
-        anchors.fill: parent
+        anchors.centerIn: parent
+        width: root.turned ? parent.height : parent.width
+        height: root.turned ? parent.width : parent.height
+        rotation: root.turned ? -90 : 0
 
         asynchronous: true
         active: opacity > 0
@@ -376,6 +389,7 @@ ClipRect {
                 anchors.fill: parent
                 anchors.margins: Tokens.padding.extraSmall
                 monitor: root.monitor
+                turned: root.turned
 
                 scale: 0.5
                 Component.onCompleted: scale = Qt.binding(() => root.onSpecial ? 1 : 0.5)
@@ -402,7 +416,7 @@ ClipRect {
         }
     }
 
-    Behavior on implicitHeight {
+    Behavior on length {
         enabled: root.animationsReady
         Anim {}
     }

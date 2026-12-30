@@ -25,6 +25,14 @@ QtObject {
     property var anchorItem: null
     property var coordinateItem: null
     property real currentCenter: 0
+    // Beside a bar at the top or bottom the centre is an x, else a y
+    property bool horizontal: false
+
+    // Where the middle of an item stands along the bar
+    function centerOf(item: Item, space: Item): real {
+        const p = item.mapToItem(space, item.implicitWidth / 2, item.implicitHeight / 2);
+        return root.horizontal ? p.x : p.y;
+    }
 
     property string pendingName
     property var pendingAnchor: null
@@ -87,7 +95,7 @@ QtObject {
             if (!item)
                 return 0;
             const space = root.coordinateItem || item.parent;
-            return item.mapToItem(space, 0, item.implicitHeight / 2).y;
+            return root.centerOf(item, space);
         });
         root.hasCurrent = true;
     }

@@ -14,6 +14,8 @@ started from Caelestia Shell 2.0.3.
 ## [Unreleased]
 
 ### Added
+- **Taskbar at the top or bottom:** all parts stand side by side, with the clock and window title in one line. Popouts,
+  scrolling and "Arrange widgets" work there too. In Settings → Taskbar.
 - **Panels open where you want them:** the dashboard, launcher, sidebar, utilities, volume popup
   and session menu can each be put at another edge or corner of the screen. Their settings pages
   have "Where it opens" under "More options". Two panels never cover each other.
@@ -103,6 +105,9 @@ started from Caelestia Shell 2.0.3.
 - App icons in the launcher, taskbar, menus and settings no longer turn blank after an update or a changed file reloads
   the shell.
 - Settings → Apps → All apps no longer freezes the shell when many apps are installed.
+- "Arrange widgets": the bin and the list of widgets no longer cover a taskbar on the right or at the bottom.
+- With the taskbar on the right, the background of popouts no longer reaches too far into the screen.
+- Widgets in a row outside the taskbar, for example in a window, show their sideways form.
 - The desktop clock can find a free place by itself on new installations; a package was missing.
 - "Hard" colours from the wallpaper have the right preview in the launcher.
 - Changing the colours keeps your own settings in cava, fuzzel, htop and GTK's `gtk.css`.

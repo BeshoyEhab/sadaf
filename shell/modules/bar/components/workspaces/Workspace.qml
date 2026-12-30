@@ -25,6 +25,7 @@ Item {
     // strip can hide whatever icon the circle already shows.
     property int displayType: BarWorkspaceDisplay.Text
     property bool showAppIcon: true
+    property bool turned: false // See Workspaces
 
     // Chain from the bar (popout wiring lives in Workspaces/Bar); kept for
     // hook parity with the previous delegate.
@@ -194,6 +195,7 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: root.windowIconSize * root.windowStripCols + (root.windowStripCols - 1)
                 spacing: 1
+                layoutDirection: root.turned ? Qt.RightToLeft : Qt.LeftToRight
 
                 Repeater {
                     model: root.displayedWindows
@@ -216,6 +218,7 @@ Item {
 
                         width: root.windowIconSize
                         height: root.windowIconSize
+                        rotation: root.turned ? 90 : 0
 
                         // Plain IconImage (same as the overlay): identical
                         // rendering with no async-loader incubation races.

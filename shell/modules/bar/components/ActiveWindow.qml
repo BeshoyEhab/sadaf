@@ -11,7 +11,8 @@ Item {
 
     required property var bar
     required property Brightness.Monitor monitor
-    property int maxHeight: bar.height * 0.25
+    property bool vertical: true
+    property int maxLength: bar.height * 0.25
     property color colour: Colours.palette.m3primary
 
     readonly property string windowTitle: {
@@ -85,8 +86,12 @@ Item {
     }
 
     clip: true
-    implicitWidth: Math.max(icon.implicitWidth, current.implicitHeight)
-    implicitHeight: Math.min(maxHeight, icon.implicitHeight + current.implicitWidth + current.anchors.topMargin)
+    readonly property int gap: Tokens.spacing.small
+    readonly property real thickness: Math.max(icon.implicitWidth, icon.implicitHeight, current.implicitHeight)
+    property real length: Math.min(maxLength, (vertical ? icon.implicitHeight : icon.implicitWidth) + current.implicitWidth + gap)
+
+    implicitWidth: vertical ? thickness : length
+    implicitHeight: vertical ? length : thickness
 
     Loader {
         asynchronous: true
@@ -97,18 +102,18 @@ Item {
             cursorShape: Qt.PointingHandCursor
             hoverEnabled: true
             onPositionChanged: {
-                const popouts = root.bar.popouts;
+                const popouts = root.bar.popovers;
                 if (popouts.hasCurrent && popouts.currentName !== "activewindow")
                     popouts.hasCurrent = false;
             }
             onClicked: {
-                const popouts = root.bar.popouts;
+                const popouts = root.bar.popovers;
                 if (popouts.hasCurrent) {
                     popouts.hasCurrent = false;
                 } else {
                     popouts.cancelClose();
                     popouts.currentName = "activewindow";
-                    popouts.currentCenter = root.mapToItem(root.bar, 0, root.implicitHeight / 2).y;
+                    popouts.currentCenter = popouts.centerOf(root, root.bar);
                     popouts.hasCurrent = true;
                 }
             }
@@ -118,7 +123,8 @@ Item {
     MaterialIcon {
         id: icon
 
-        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenter: root.vertical ? parent.horizontalCenter : undefined
+        anchors.verticalCenter: root.vertical ? undefined : parent.verticalCenter
 
         animate: true
         text: Icons.getAppCategoryIcon(Hypr.activeToplevel?.lastIpcObject.class, "desktop_windows")
@@ -139,7 +145,7 @@ Item {
         text: root.windowTitle
         font: root.Tokens.font.body.builders.small.letterSpacing(1.4).build()
         elide: Qt.ElideRight
-        elideWidth: root.maxHeight - icon.height
+        elideWidth: root.maxLength - (root.vertical ? icon.height : icon.width + root.gap)
 
         onTextChanged: {
             root.animateTitleChange = root.levenshteinGreaterThan(root.current.text, elidedText, 2);
@@ -150,7 +156,7 @@ Item {
         onElideWidthChanged: root.current.text = elidedText
     }
 
-    Behavior on implicitHeight {
+    Behavior on length {
         enabled: root.animationsReady
         Anim {}
     }
@@ -158,9 +164,11 @@ Item {
     component Title: StyledText {
         id: text
 
-        anchors.horizontalCenter: icon.horizontalCenter
-        anchors.top: icon.bottom
-        anchors.topMargin: Tokens.spacing.small
+        // A title at the side is turned to read along the bar
+        readonly property int angle: !root.vertical ? 0 : root.Config.bar.activeWindow.inverted ? 270 : 90
+
+        x: root.vertical ? icon.x + (icon.width - width) / 2 : icon.x + icon.width + root.gap
+        y: root.vertical ? icon.y + icon.height + root.gap : (root.height - height) / 2
 
         font: metrics.font
         color: root.colour
@@ -168,17 +176,17 @@ Item {
 
         transform: [
             Translate {
-                x: root.Config.bar.activeWindow.inverted ? -text.implicitWidth + text.implicitHeight : 0
+                x: text.angle === 270 ? -text.implicitWidth + text.implicitHeight : 0
             },
             Rotation {
-                angle: root.Config.bar.activeWindow.inverted ? 270 : 90
+                angle: text.angle
                 origin.x: text.implicitHeight / 2
                 origin.y: text.implicitHeight / 2
             }
         ]
 
-        width: implicitHeight
-        height: implicitWidth
+        width: root.vertical ? implicitHeight : implicitWidth
+        height: root.vertical ? implicitWidth : implicitHeight
 
         Behavior on opacity {
             enabled: root.animateTitleChange && root.animationsReady

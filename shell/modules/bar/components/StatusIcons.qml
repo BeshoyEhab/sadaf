@@ -13,8 +13,10 @@ import qs.utils
 StyledRect {
     id: root
 
+    property bool vertical: true
     property color colour: Colours.palette.m3secondary
-    readonly property alias items: iconColumn
+    readonly property alias items: icons
+    readonly property real gap: Tokens.spacing.medium / 2
 
     property bool animationsReady: false
 
@@ -33,36 +35,40 @@ StyledRect {
     radius: Tokens.rounding.full
 
     clip: true
-    implicitWidth: Tokens.sizes.bar.innerWidth
-    implicitHeight: iconColumn.implicitHeight + Tokens.padding.medium * 2 - (root.enabledIcons.includes("lockStatus") && !Hypr.capsLock && !Hypr.numLock ? iconColumn.spacing : 0)
+    readonly property real length: (vertical ? icons.implicitHeight : icons.implicitWidth) + Tokens.padding.medium * 2 - (root.enabledIcons.includes("lockStatus") && !Hypr.capsLock && !Hypr.numLock ? gap : 0)
 
-    ColumnLayout {
-        id: iconColumn
+    implicitWidth: vertical ? Tokens.sizes.bar.innerWidth : length
+    implicitHeight: vertical ? length : Tokens.sizes.bar.innerWidth
 
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Tokens.padding.medium
+    StatusLine {
+        id: icons
 
-        spacing: Tokens.spacing.medium / 2
+        vertical: root.vertical
+        width: root.vertical ? root.width : implicitWidth
+        height: root.vertical ? implicitHeight : root.height
+        x: root.vertical ? 0 : root.width - width - Tokens.padding.medium
+        y: root.vertical ? root.height - height - Tokens.padding.medium : 0
+
+        rowSpacing: root.gap
 
         // Focus timer, only while it is used
         WrappedLoader {
             name: "focustimer"
             active: FocusTimer.active
 
-            sourceComponent: ColumnLayout {
-                spacing: 0
+            sourceComponent: StatusLine {
+                vertical: root.vertical
+                rowSpacing: 0
 
                 MaterialIcon {
-                    Layout.alignment: Qt.AlignHCenter
+                    Layout.alignment: Qt.AlignCenter
                     animate: true
                     text: FocusTimer.paused ? "timer_pause" : FocusTimer.icon
                     color: root.colour
                 }
 
                 StyledText {
-                    Layout.alignment: Qt.AlignHCenter
+                    Layout.alignment: Qt.AlignCenter
                     text: FocusTimer.minutesLeft
                     color: root.colour
                     font: Tokens.font.mono.small
@@ -75,12 +81,13 @@ StyledRect {
             name: "lockstatus"
             active: root.enabledIcons.includes("lockStatus")
 
-            sourceComponent: ColumnLayout {
-                spacing: 0
+            sourceComponent: StatusLine {
+                vertical: root.vertical
+                rowSpacing: 0
 
                 Item {
-                    implicitWidth: capslockIcon.implicitWidth
-                    implicitHeight: Hypr.capsLock ? capslockIcon.implicitHeight : 0
+                    implicitWidth: Hypr.capsLock || root.vertical ? capslockIcon.implicitWidth : 0
+                    implicitHeight: Hypr.capsLock || !root.vertical ? capslockIcon.implicitHeight : 0
 
                     MaterialIcon {
                         id: capslockIcon
@@ -106,6 +113,11 @@ StyledRect {
                         }
                     }
 
+                    Behavior on implicitWidth {
+                        enabled: root.animationsReady
+                        Anim {}
+                    }
+
                     Behavior on implicitHeight {
                         enabled: root.animationsReady
                         Anim {}
@@ -113,10 +125,13 @@ StyledRect {
                 }
 
                 Item {
-                    Layout.topMargin: Hypr.capsLock && Hypr.numLock ? iconColumn.spacing : 0
+                    readonly property real apart: Hypr.capsLock && Hypr.numLock ? root.gap : 0
 
-                    implicitWidth: numlockIcon.implicitWidth
-                    implicitHeight: Hypr.numLock ? numlockIcon.implicitHeight : 0
+                    Layout.topMargin: root.vertical ? apart : 0
+                    Layout.leftMargin: root.vertical ? 0 : apart
+
+                    implicitWidth: Hypr.numLock || root.vertical ? numlockIcon.implicitWidth : 0
+                    implicitHeight: Hypr.numLock || !root.vertical ? numlockIcon.implicitHeight : 0
 
                     MaterialIcon {
                         id: numlockIcon
@@ -140,6 +155,11 @@ StyledRect {
                             enabled: root.animationsReady
                             Anim {}
                         }
+                    }
+
+                    Behavior on implicitWidth {
+                        enabled: root.animationsReady
+                        Anim {}
                     }
 
                     Behavior on implicitHeight {
@@ -213,13 +233,15 @@ StyledRect {
 
         // Bluetooth section
         WrappedLoader {
+            Layout.preferredWidth: implicitWidth
             Layout.preferredHeight: implicitHeight
 
             name: "bluetooth"
             active: root.enabledIcons.includes("bluetooth")
 
-            sourceComponent: ColumnLayout {
-                spacing: Tokens.spacing.medium / 2
+            sourceComponent: StatusLine {
+                vertical: root.vertical
+                rowSpacing: root.gap
 
                 // Bluetooth icon
                 MaterialIcon {
@@ -272,6 +294,11 @@ StyledRect {
                 }
             }
 
+            Behavior on Layout.preferredWidth {
+                enabled: root.animationsReady
+                Anim {}
+            }
+
             Behavior on Layout.preferredHeight {
                 enabled: root.animationsReady
                 Anim {}
@@ -305,7 +332,7 @@ StyledRect {
         required property string name
 
         asynchronous: true
-        Layout.alignment: Qt.AlignHCenter
+        Layout.alignment: Qt.AlignCenter
         visible: active
     }
 }

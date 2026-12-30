@@ -51,7 +51,8 @@ Region {
 
     R {
         panel: root.panels.popoutsWrapper
-        width: panel.width * (1 - root.panels.popoutsWrapper.offsetScale)
+        width: panel.width * (root.barIsLeft || root.barIsRight ? 1 - root.panels.popoutsWrapper.offsetScale : 1)
+        height: panel.height * (root.barIsLeft || root.barIsRight ? 1 : 1 - root.panels.popoutsWrapper.offsetScale)
     }
 
     // Hover areas take the mouse also over windows

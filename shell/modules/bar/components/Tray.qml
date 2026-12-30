@@ -10,6 +10,7 @@ import qs.services
 StyledRect {
     id: root
 
+    property bool vertical: true
     readonly property alias layout: layout
     readonly property alias items: items
     readonly property alias expandIcon: expandIcon
@@ -27,27 +28,31 @@ StyledRect {
         onTriggered: root.animationsReady = true
     }
 
-    readonly property real nonAnimHeight: {
+    property real length: {
+        const all = vertical ? layout.implicitHeight : layout.implicitWidth;
+        const arrow = vertical ? expandIcon.implicitHeight : expandIcon.implicitWidth;
         if (!Config.bar.tray.compact)
-            return layout.implicitHeight + padding * 2;
-        return (expanded ? expandIcon.implicitHeight + layout.implicitHeight + spacing : expandIcon.implicitHeight) + padding * 2;
+            return all + padding * 2;
+        return (expanded ? arrow + all + spacing : arrow) + padding * 2;
     }
 
     clip: true
-    visible: height > 0
+    visible: length > 0
 
-    implicitWidth: Tokens.sizes.bar.innerWidth
-    implicitHeight: nonAnimHeight
+    implicitWidth: vertical ? Tokens.sizes.bar.innerWidth : length
+    implicitHeight: vertical ? length : Tokens.sizes.bar.innerWidth
 
     color: Qt.alpha(Colours.tPalette.m3surfaceContainer, (Config.bar.tray.background && items.count > 0) ? Colours.tPalette.m3surfaceContainer.a : 0)
     radius: Tokens.rounding.full
 
-    Column {
+    Grid {
         id: layout
 
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.top
-        anchors.topMargin: root.padding
+        x: root.vertical ? (root.width - width) / 2 : root.padding
+        y: root.vertical ? root.padding : (root.height - height) / 2
+        flow: root.vertical ? Grid.TopToBottom : Grid.LeftToRight
+        rows: root.vertical ? -1 : 1
+        columns: root.vertical ? 1 : -1
         spacing: Tokens.spacing.small
 
         opacity: root.expanded || !Config.bar.tray.compact ? 1 : 0
@@ -97,31 +102,32 @@ StyledRect {
 
         asynchronous: true
 
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
+        x: root.vertical ? (root.width - width) / 2 : root.width - width
+        y: root.vertical ? root.height - height : (root.height - height) / 2
 
         active: Config.bar.tray.compact && items.count > 0
 
         sourceComponent: Item {
-            implicitWidth: expandIconInner.implicitWidth
-            implicitHeight: expandIconInner.implicitHeight - Tokens.padding.small
+            implicitWidth: expandIconInner.implicitWidth - (root.vertical ? 0 : Tokens.padding.small)
+            implicitHeight: expandIconInner.implicitHeight - (root.vertical ? Tokens.padding.small : 0)
 
             MaterialIcon {
                 id: expandIconInner
 
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: Config.bar.tray.background ? Tokens.padding.extraSmall : -Tokens.padding.extraSmall
+                property real inset: Config.bar.tray.background ? Tokens.padding.extraSmall : -Tokens.padding.extraSmall
+
+                x: root.vertical ? (parent.width - width) / 2 : parent.width - width - inset
+                y: root.vertical ? parent.height - height - inset : (parent.height - height) / 2
                 text: "expand_less"
                 fontStyle: Tokens.font.icon.large
-                rotation: root.expanded ? 180 : 0
+                rotation: (root.expanded ? 180 : 0) - (root.vertical ? 0 : 90)
 
                 Behavior on rotation {
                     enabled: root.animationsReady
                     Anim {}
                 }
 
-                Behavior on anchors.bottomMargin {
+                Behavior on inset {
                     enabled: root.animationsReady
                     Anim {}
                 }
@@ -129,7 +135,7 @@ StyledRect {
         }
     }
 
-    Behavior on implicitHeight {
+    Behavior on length {
         enabled: root.animationsReady
         Anim {}
     }

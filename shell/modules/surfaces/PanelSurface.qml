@@ -29,7 +29,7 @@ StyledWindow {
     // Host contract, part 1. `screen` comes from PanelWindow.
     readonly property PopoverBroker popovers: broker
     readonly property bool fullscreen: Hypr.isFullscreenOn(panel.screen)
-    readonly property real activeWindowMaxHeight: Math.max(0, panel.height * 0.5)
+    readonly property real activeWindowMaxHeight: panel.horizontal ? panel.screen.width * 0.25 : Math.max(0, panel.height * 0.5)
 
     // Only a widget that wants keys may take them; a passive strip would
     // otherwise steal focus from the app underneath whenever it is clicked.

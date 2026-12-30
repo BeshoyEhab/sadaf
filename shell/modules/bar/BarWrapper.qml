@@ -113,7 +113,8 @@ Item {
         active: root.shouldBeVisible || root.visible
 
         sourceComponent: Bar {
-            width: root.contentWidth
+            width: root.isVertical ? root.contentWidth : root.width
+            height: root.isVertical ? root.height : root.contentHeight
             screen: root.screen
             visibilities: root.visibilities
             popouts: root.popouts // qmllint disable incompatible-type

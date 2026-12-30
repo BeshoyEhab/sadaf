@@ -1,11 +1,9 @@
 import "popouts" as BarPopouts
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Caelestia.Config
 import qs.components
 import qs.services
-import qs.modules.widgets
 import qs.modules.surfaces
 
 Item {
@@ -30,11 +28,22 @@ Item {
     readonly property var centerItems: SurfaceLayout.itemsFor(SurfaceLayout.frame, "center")
     readonly property var endItems: SurfaceLayout.itemsFor(SurfaceLayout.frame, "end")
 
-    readonly property int activeWindowMaxHeight: Math.max(0, centerWrapper.height - root.vPadding * 2)
+    // Along the bar: a height at the side, a width at the top or bottom
+    readonly property int activeWindowMaxHeight: Math.max(0, along(centerWrapper.width, centerWrapper.height) - root.vPadding * 2)
 
     // The three region hosts, read by BarWrapper once the bar loads so the
     // editor can ask each host for its live widget rects.
-    readonly property var regionHosts: ({ start: startHost, center: centerHost, end: endHost })
+    readonly property var regionHosts: ({ start: startHost.item, center: centerHost.item, end: endHost.item })
+
+    function along(x: real, y: real): real {
+        return isVertical ? y : x;
+    }
+
+    // The point in an item that lies at this position along the bar, in the middle of its thickness
+    function pointIn(target: Item, pos: real): point {
+        const p = target.mapFromItem(root, isVertical ? 0 : pos, isVertical ? pos : 0);
+        return isVertical ? Qt.point(target.width / 2, p.y) : Qt.point(p.x, target.height / 2);
+    }
 
     function closeTray(): void {
         if (!Config.bar.tray.compact)
@@ -56,11 +65,10 @@ Item {
 
     function findEntry(pos: real): var {
         // The active window region first, matching the old ordering.
-        const hosts = [centerHost, startHost, endHost];
-        for (let i = 0; i < hosts.length; i++) {
-            const host = hosts[i];
-            const p = host.mapFromItem(root, 0, pos);
-            const frame = host.hitTest(host.width / 2, p.y);
+        const hosts = [centerHost.item, startHost.item, endHost.item];
+        for (const host of hosts) {
+            const p = pointIn(host, pos);
+            const frame = host.hitTest(p.x, p.y);
             if (frame)
                 return frame;
         }
@@ -84,7 +92,8 @@ Item {
 
         if (id === "statusIcons" && Config.bar.popouts.statusIcons) {
             const items = ch.widgetItem?.items;
-            const icon = items ? items.childAt(items.width / 2, mapToItem(items, 0, pos).y) : null;
+            const p = items ? pointIn(items, pos) : null;
+            const icon = items?.childAt(p.x, p.y) ?? null;
             if (icon) {
                 popovers.request(icon.name, icon, root);
             } else {
@@ -93,12 +102,12 @@ Item {
             }
         } else if (id === "tray" && Config.bar.popouts.tray) {
             const tray = ch.widgetItem;
-            const trayPos = mapToItem(ch, 0, pos).y;
+            const p = tray ? pointIn(tray, pos) : null;
             if (!tray) {
                 popovers.cancelPending();
                 popouts.closeSoon();
-            } else if (!Config.bar.tray.compact || (tray.expanded && !tray.expandIcon.contains(mapToItem(tray.expandIcon, tray.implicitWidth / 2, trayPos)))) {
-                const index = Math.floor(((trayPos - tray.padding * 2 + tray.spacing) / tray.layout.implicitHeight) * tray.items.count);
+            } else if (!Config.bar.tray.compact || (tray.expanded && !tray.expandIcon.contains(tray.mapToItem(tray.expandIcon, p)))) {
+                const index = Math.floor(((along(p.x, p.y) - tray.padding * 2 + tray.spacing) / along(tray.layout.implicitWidth, tray.layout.implicitHeight)) * tray.items.count);
                 const trayItem = tray.items.itemAt(index);
                 if (trayItem) {
                     popovers.request(`traymenu${index}`, trayItem, root);
@@ -112,8 +121,8 @@ Item {
                 tray.expanded = true;
             }
         } else if (id === "apps" && Config.bar.popouts.apps) {
-            const p = mapToItem(ch.widgetItem, 0, pos);
-            const icon = ch.widgetItem?.iconAt(ch.widgetItem.width / 2, p.y);
+            const p = ch.widgetItem ? pointIn(ch.widgetItem, pos) : null;
+            const icon = ch.widgetItem?.iconAt(p.x, p.y);
             if (icon) {
                 ch.widgetItem.showDetails(icon);
             } else {
@@ -136,7 +145,7 @@ Item {
                 Hypr.dispatch(Hypr.usingLua ? `hl.dsp.workspace.toggle_special("${specialWs.slice(8)}")` : `togglespecialworkspace ${specialWs.slice(8)}`);
             else if (angleDelta.y < 0 || mon.activeWorkspace?.id > 1)
                 Hypr.dispatch(Hypr.usingLua ? `hl.dsp.focus({ workspace = "r${angleDelta.y > 0 ? "-" : "+"}1" })` : `workspace r${angleDelta.y > 0 ? "-" : "+"}1`);
-        } else if (pos < screen.height / 2 && Config.bar.scrollActions.volume) {
+        } else if (pos < along(screen.width, screen.height) / 2 && Config.bar.scrollActions.volume) {
             if (angleDelta.y > 0)
                 Audio.incrementVolume();
             else if (angleDelta.y < 0)
@@ -150,54 +159,55 @@ Item {
         }
     }
 
-    WidgetHost {
+    BarRegion {
         id: startHost
 
-        anchors.top: parent.top
-        anchors.topMargin: root.vPadding
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: root.width
+        x: root.isVertical ? (root.width - width) / 2 : root.vPadding
+        y: root.isVertical ? root.vPadding : (root.height - height) / 2
+        width: root.isVertical ? root.width : implicitWidth
+        height: root.isVertical ? implicitHeight : root.height
 
+        vertical: root.isVertical
         spacing: Tokens.spacing.medium
-
         items: root.startItems
-        hostContext: root
+        bar: root
     }
 
     Item {
         id: centerWrapper
 
-        anchors.top: startHost.bottom
-        anchors.bottom: endHost.top
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: root.width
+        x: root.isVertical ? 0 : startHost.x + startHost.width
+        y: root.isVertical ? startHost.y + startHost.height : 0
+        width: root.isVertical ? root.width : endHost.x - x
+        height: root.isVertical ? endHost.y - y : root.height
 
         clip: true
 
-        WidgetHost {
+        BarRegion {
             id: centerHost
 
-            anchors.verticalCenter: parent.verticalCenter
-            width: root.width
+            anchors.centerIn: parent
+            width: root.isVertical ? root.width : implicitWidth
+            height: root.isVertical ? implicitHeight : root.height
 
+            vertical: root.isVertical
             spacing: Tokens.spacing.medium
-
             items: root.centerItems
-            hostContext: root
+            bar: root
         }
     }
 
-    WidgetHost {
+    BarRegion {
         id: endHost
 
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.vPadding
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: root.width
+        x: root.isVertical ? (root.width - width) / 2 : root.width - width - root.vPadding
+        y: root.isVertical ? root.height - height - root.vPadding : (root.height - height) / 2
+        width: root.isVertical ? root.width : implicitWidth
+        height: root.isVertical ? implicitHeight : root.height
 
+        vertical: root.isVertical
         spacing: Tokens.spacing.medium
-
         items: root.endItems
-        hostContext: root
+        bar: root
     }
 }

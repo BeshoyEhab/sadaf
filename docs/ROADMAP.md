@@ -15,7 +15,6 @@ U1 has a date: 2027-01-13.
 | ID | What | Value | Size |
 |---|---|---|---|
 | **U1** | Keep up with upstream every 14 days | High | S each time |
-| **B3** | Taskbar at the top or bottom: all widgets, side by side | High | L |
 | **C3** | License file at the top of the repo | Medium | S |
 | **D11** | Panels and cards that go anywhere, with shared hover areas | High | L |
 | **I1** | Show when an app uses the microphone, camera or screen | High | M |
@@ -223,11 +222,6 @@ From other desktops' release notes and design guides; missing here when checked 
 
 **B1. Open and pinned apps in the bar. Done.** The widget "Open apps" in the arrange mode
 (`OpenApps.qml`, `AppGroups.js`). Not made: dragging icons in the bar; the order is set in Settings.
-
-**B3. Taskbar at the top or bottom.** Settings offers it, but `Bar.qml` only draws a column, so one
-widget is visible. Needs `WidgetRowHost` for the regions, popouts that open below or above, scrolling
-and hovering along the other axis, and sideways forms of clock, workspaces, tray and window title.
-Do it before step 2 of D11, which relies on every edge.
 
 **B2. Right-click menus in the bar.** Only tray icons and workspaces answer a right click.
 A small menu ("Settings for this", "Hide") on each part. *Noctalia* has this.

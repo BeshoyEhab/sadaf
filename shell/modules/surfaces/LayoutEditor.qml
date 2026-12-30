@@ -54,9 +54,14 @@ Singleton {
 
     // Single source of editor chrome geometry: the canvas renders these rects,
     // the canvas tells the drop resolver about them, and IPC reports them.
+    // The palette and the bin stand clear of a bar at the bottom or on the right
+    readonly property var dockRect: dockRectFor(targets)
+    readonly property real clearRight: dockRect && dockRect.h > dockRect.w && dockRect.x > screenWidth / 2 ? screenWidth - dockRect.x : 0
+    readonly property real clearBottom: dockRect && dockRect.w > dockRect.h && dockRect.y > screenHeight / 2 ? screenHeight - dockRect.y + 28 : 0 // And of the names of its parts
+
     readonly property var trashRect: ({
-        x: screenWidth - 72,
-        y: screenHeight - 72,
+        x: screenWidth - clearRight - 72,
+        y: screenHeight - clearBottom - 72,
         w: 56,
         h: 56
     })
@@ -75,7 +80,7 @@ Singleton {
         const w = Math.min(screenWidth * 0.6, 720);
         const h = paletteRows * paletteChipHeight + (paletteRows - 1) * Tokens.spacing.small
             + Tokens.padding.medium * 2;
-        return { x: (screenWidth - w) / 2, y: screenHeight - h - 16, w: w, h: h };
+        return { x: (screenWidth - w) / 2, y: screenHeight - clearBottom - h - 16, w: w, h: h };
     }
 
     property var surfaceProviders: []
@@ -484,7 +489,8 @@ Singleton {
         }
         if (left === Infinity)
             return null;
-        if (bottom - top >= right - left)
+        const horizontal = targets.some(t => t && t.kind === "frame" && t.orientation === "horizontal");
+        if (!horizontal)
             return { x: left, y: 0, w: right - left, h: root.screenHeight };
         return { x: 0, y: top, w: root.screenWidth, h: bottom - top };
     }

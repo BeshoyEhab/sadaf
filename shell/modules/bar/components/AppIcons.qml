@@ -66,8 +66,8 @@ Item {
                 readonly property int windows: app?.windows.length ?? 0
                 readonly property bool active: OpenApps.isActive(app)
 
-                implicitWidth: Tokens.sizes.bar.innerWidth
-                implicitHeight: icon.size + Tokens.padding.small * 2
+                implicitWidth: icon.vertical ? Tokens.sizes.bar.innerWidth : icon.size + Tokens.padding.small * 2
+                implicitHeight: icon.vertical ? icon.size + Tokens.padding.small * 2 : Tokens.sizes.bar.innerWidth
 
                 StateLayer {
                     accessibleName: icon.windows > 0 ? qsTr("%1, open").arg(OpenApps.nameOf(icon.app)) : OpenApps.nameOf(icon.app)
@@ -94,7 +94,7 @@ Item {
                     property real length: icon.active ? icon.size * 0.6 : 4
 
                     x: !icon.vertical ? (parent.width - width) / 2 : GlobalConfig.bar.positioningEdge === 1 ? parent.width - width : 0
-                    y: icon.vertical ? (parent.height - height) / 2 : parent.height - height
+                    y: icon.vertical ? (parent.height - height) / 2 : GlobalConfig.bar.positioningEdge === 2 ? 0 : parent.height - height
                     implicitWidth: icon.vertical ? 3 : length
                     implicitHeight: icon.vertical ? length : 3
                     radius: Tokens.rounding.full
@@ -116,8 +116,10 @@ Item {
 
         StyledText {
             visible: root.hidden > 0
-            width: Tokens.sizes.bar.innerWidth
+            width: root.vertical ? Tokens.sizes.bar.innerWidth : implicitWidth
+            height: root.vertical ? implicitHeight : Tokens.sizes.bar.innerWidth
             horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
             text: qsTr("+%1").arg(root.hidden)
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.label.small

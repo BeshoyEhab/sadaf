@@ -29,7 +29,7 @@ Item {
     readonly property var surfaceItems: SurfaceLayout.itemsFor(surface, "")
 
     // Host contract, same properties a widget reads on the dock or in a window.
-    readonly property real activeWindowMaxHeight: Math.max(0, height * 0.5)
+    readonly property real activeWindowMaxHeight: horizontal ? screen.width * 0.25 : Math.max(0, height * 0.5)
 
     // Screen-space provider for the layout editor. The dock's own provider
     // covers the frame regions; this one covers the strip pinned inside it.

@@ -72,7 +72,6 @@ PageBase {
             first: true
             last: true
             label: qsTr("Screen edge")
-            subtext: qsTr("Top and bottom are not finished: only one widget fits there")
             menuItems: root.edgeItems
             active: root.edgeItems[GlobalConfig.bar.positioningEdge] ?? root.edgeItems[0]
             onSelected: item => GlobalConfig.bar.positioningEdge = root.edgeItems.indexOf(item)

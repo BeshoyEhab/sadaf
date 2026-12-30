@@ -56,7 +56,7 @@ import qs.modules.nexus.common
 
 ### Bar Rendering (modules/bar/)
 
-The dock is three `WidgetHost` regions (`start`, `center`, `end`) inside `Bar.qml`'s `Item` root, replacing upstream's `DelegateChooser` and the old hardcoded `TopLoader`/`BottomLoader` loaders. Widgets come from the **frame surface** in `Config.layout.surfaces` (`SurfaceLayout.itemsFor(SurfaceLayout.frame, region)`); when that list is empty the layout is migrated in memory from `Config.bar.entries` through `WidgetRegistry.fromBarEntries(entries, region)` (spacers and unknown ids dropped, defaults merged), so an upgrade never rewrites `shell.json`. `WidgetHost` renders them as `WidgetFrame`s and answers `hitTest` for popout/wheel routing, with `hostContext` set to the `Bar` root so the adapters can bind `screen`, `fullscreen`, `visibilities` and `activeWindowMaxHeight`.
+The dock is three regions (`start`, `center`, `end`), each a `BarRegion` that holds a `WidgetHost` (column) for a bar at the side or a `WidgetRowHost` (row) for one at the top or bottom, inside `Bar.qml`'s `Item` root, replacing upstream's `DelegateChooser` and the old hardcoded `TopLoader`/`BottomLoader` loaders. Widgets come from the **frame surface** in `Config.layout.surfaces` (`SurfaceLayout.itemsFor(SurfaceLayout.frame, region)`); when that list is empty the layout is migrated in memory from `Config.bar.entries` through `WidgetRegistry.fromBarEntries(entries, region)` (spacers and unknown ids dropped, defaults merged), so an upgrade never rewrites `shell.json`. `WidgetHost` renders them as `WidgetFrame`s and answers `hitTest` for popout/wheel routing, with `hostContext` set to the `Bar` root so the adapters can bind `screen`, `fullscreen`, `visibilities` and `activeWindowMaxHeight`.
 
 **Current entry regions (the frame's regions, identical to the old `Config.bar.entries` order):**
 - `start` (`startHost`): `logo`, `workspaces`
@@ -67,12 +67,18 @@ The dock is three `WidgetHost` regions (`start`, `center`, `end`) inside `Bar.qm
 
 **Critical rules:**
 1. **`pragma ComponentBehavior: Bound` must NOT be used in Bar.qml** — it prevents inline component loaders from resolving component references.
-2. **No `ColumnLayout` root** — the root is `Item`; the three regions are `WidgetHost`s (`startHost`, `centerHost` inside the clipping `centerWrapper`, `endHost`), each a `ColumnLayout` that lays out `WidgetFrame`s. Do not reintroduce `topLayout`/`bottomLayout` or per-region `ColumnLayout`s in `Bar.qml`.
+2. **No `ColumnLayout` root** — the root is `Item`; the three regions are `BarRegion`s (`startHost`, `centerHost` inside the clipping `centerWrapper`, `endHost`), each lays out `WidgetFrame`s. Do not reintroduce `topLayout`/`bottomLayout` or per-region `ColumnLayout`s in `Bar.qml`.
 3. **Popout widths use Tokens** — each popout has a dedicated token: `batteryWidth` (250), `networkWidth` (320), `kbLayoutWidth` (320), `bluetoothWidth` (300), `trayMenuWidth` (300). Never hardcode pixel values.
 4. **ContentWindow.qml BarWrapper anchoring**: For vertical bars, use `anchors.top/parent.top` + `anchors.bottom/parent.bottom`. For horizontal bars, use `anchors.left/parent.left` + `anchors.right/parent.right`. Never use conditional logic that removes both top AND bottom anchors for vertical bars — the BarWrapper gets 0 height and nothing renders.
 5. **BarWrapper has no `implicitHeight`** — it gets its height from parent anchors (top+bottom for vertical, left+right for horizontal).
 6. **`Tokens.sizes.bar.innerWidth`** is the content width; `contentWidth = innerWidth + padding*2`.
 7. **Hosts never branch on widget ids** to decide focus, popover routing or minimum size — those read the registry's capability fields (`role`, `ownsPopover`, `wantsFocus`, `minSize`). `Bar.checkPopout` still routes hover by id (`tray`, `activeWindow`, status icons) until Plan C's per-widget routing; that is the only id branching left in a host.
+
+8. **Both directions.** A widget gets `orientation` and needs both forms. Along the bar means y at the side and x at the
+   top or bottom: use `Bar.pointIn(item, pos)` and `PopoverBroker.centerOf(item, space)`, never `mapToItem(..., 0, pos).y`.
+   `activeWindowMaxHeight` is a length along the bar.
+9. **Workspaces are turned** by -90 degrees for a bar at the top or bottom, because `LazyListView` only runs downwards.
+   What stands in the circles is turned back (`turned`), so anything new with text or a picture there needs that too.
 
 **Popouts** start with `PopoutHeader` and end with `PopoutSettings` when Settings has a page for them.
 
@@ -243,7 +249,7 @@ Rules that keep it from flickering again:
 - The old and new shell share the surfaces during a live reload (`EdgeSurface::get`), otherwise all windows would jump.
 
 - `Drawers.qml` makes the bar's window again when `bar.positioningEdge` changes. The new one comes before the old one goes, so whatever registers itself by name must be removed only by its owner (`LayoutEditor.registerSurface`, `SurfaceLayout.registerBroker`).
-- A top or bottom bar still draws a column and shows one widget (B3 in the roadmap).
+- The whole-shell test puts the bar on every edge and checks all widgets and a popout (`tests/shell_start/bar_widgets.py`).
 
 ## Where panels open
 

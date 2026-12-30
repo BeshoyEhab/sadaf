@@ -13,6 +13,7 @@ Item {
     id: root
 
     required property HyprlandMonitor monitor
+    property bool turned: false // See Workspaces
 
     readonly property string activeSpecialKey: Hypr.specialNameFor(monitor)
     readonly property var wsKeys: {
@@ -216,6 +217,7 @@ Item {
             activeWsId: root.activeSpecialKey
             ws: modelData
             monitor: root.monitor
+            turned: root.turned
             offMonitorColour: Colours.palette.m3outline
             showWindows: Config.bar.workspaces.showWindowsOnSpecialWorkspaces
             displayType: Config.bar.workspaces.specialDisplayType ?? BarWorkspaceDisplay.Icons
@@ -266,6 +268,7 @@ Item {
                     // Shared look with the normal list; special settings.
                     WorkspaceContent {
                         anchors.fill: parent
+                        rotation: root.turned ? 90 : 0
                         ws: parent.ws
                         occupied: parent.occupied
                         focused: parent.focused

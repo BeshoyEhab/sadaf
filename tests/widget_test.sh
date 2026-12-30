@@ -27,7 +27,7 @@ elif grep -q '^\s*ColumnLayout\b' "$BAR_QML"; then
 fi
 
 # The dock is three widget-host regions, not hardcoded loaders/entry lists
-grep -q 'WidgetHost' "$BAR_QML" && pass "Bar.qml hosts widgets" || fail "Bar.qml does not use WidgetHost"
+grep -q "WidgetHost {" "$REPO_DIR/shell/modules/bar/BarRegion.qml" && grep -q "WidgetRowHost {" "$REPO_DIR/shell/modules/bar/BarRegion.qml" && pass "the bar uses WidgetHost and WidgetRowHost" || fail "the bar does not use both hosts"
 grep -q 'startHost' "$BAR_QML" && pass "Bar.qml has startHost" || fail "Bar.qml missing startHost"
 grep -q 'centerHost' "$BAR_QML" && pass "Bar.qml has centerHost" || fail "Bar.qml missing centerHost"
 grep -q 'endHost' "$BAR_QML" && pass "Bar.qml has endHost" || fail "Bar.qml missing endHost"

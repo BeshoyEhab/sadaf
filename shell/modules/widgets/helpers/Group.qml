@@ -18,12 +18,28 @@ StyledRect {
 
     color: root.item?.options?.background === false ? "transparent" : Colours.tPalette.m3surfaceContainer
 
-    Widgets.WidgetHost {
+    Loader {
         id: content
 
         anchors.centerIn: parent
+        sourceComponent: root.orientation === "vertical" ? column : row
+    }
 
-        items: root.item?.children ?? []
-        hostContext: root.host
+    Component {
+        id: column
+
+        Widgets.WidgetHost {
+            items: root.item?.children ?? []
+            hostContext: root.host
+        }
+    }
+
+    Component {
+        id: row
+
+        Widgets.WidgetRowHost {
+            items: root.item?.children ?? []
+            hostContext: root.host
+        }
     }
 }

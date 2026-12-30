@@ -428,7 +428,7 @@ QtObject {
             subs: [],
             title: "",
             label: qsTranslate("TaskbarPanel", "Screen edge"),
-            sub: qsTranslate("TaskbarPanel", "Top and bottom are not finished: only one widget fits there")
+            sub: ""
         },
         {
             page: 3,

@@ -256,6 +256,11 @@ add(root + "/services/Notifs.qml", """
         function set(panel: string, option: string, value: string): void {
             GlobalConfig[panel][option] = value === "true" ? true : value === "false" ? false : /^\\d+$/.test(value) ? +value : value;
         }
+        // Name, middle and size of the open popout
+        function popout(): string {
+            const panels = shellWindow().interactionWrapper.panels, p = panels.popoutsWrapper;
+            return [panels.popouts.currentName || "none", panels.x + p.x + p.width / 2, panels.y + p.y + p.height / 2, p.width, p.height].map(v => v > 0 ? Math.round(v) : v).join(" ");
+        }
         function restore(): void {
             for (const n of PanelPlaces.names)
                 GlobalConfig[n].hoverEdge = "";
@@ -463,6 +468,23 @@ for panel in dashboard launcher sidebar utilities session osd; do
 done
 check "panels open at every place"
 fi
+
+# On every edge the whole bar is there, and the popouts open beside it
+for edge in 1 2 3 0; do
+    ipc testBar edge "$edge" >/dev/null; wait_for bar_on "$edge"; sleep 0.6
+    ipc layout edit on >/dev/null; sleep 0.8; picture "arrange on edge $edge"
+    said="$(ipc layout targets | python3 "$DIR/tests/shell_start/bar_widgets.py" "$edge" 1280 720)" || { echo "  FAIL bar on edge $edge: $said"; FAIL=1; }
+    ipc layout edit off >/dev/null; sleep 0.4
+    read -r x y <<<"${said##*$'\n'}"
+    echo "$x $y" >&7; sleep 1.2; picture "bar on edge $edge"
+    read -r name px py pw ph <<<"$(ipc testBar popout)"
+    # Beside the bar, and in front of the icon as far as the screen allows
+    if ((edge < 2)); then away=$((px - x)); along=$((py - y)); size=$pw; else away=$((py - y)); along=$((px - x)); size=$ph; fi
+    ((size > 50 && ${away#-} < size / 2 + 60 && ${along#-} < 260)) || { echo "  FAIL bar on edge $edge: the popout $name of the icon at $x $y is at $px $py, $pw x $ph"; FAIL=1; }
+    echo "600 360" >&7; sleep 0.7
+    [[ "$(ipc testBar popout)" == none* ]] || { echo "  FAIL bar on edge $edge: the popout stays open"; FAIL=1; }
+    check "bar on edge $edge"
+done
 
 # Open and pinned apps: only there when someone adds them
 printf '[Desktop Entry]\nType=Application\nName=Terminal\nExec=true\nIcon=utilities-terminal\nStartupWMClass=kitty\n' > "$XDG_DATA_HOME/applications/kitty.desktop"

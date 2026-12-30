@@ -9,6 +9,7 @@ import qs.services
 StyledRect {
     id: root
 
+    property bool vertical: true
     readonly property color colour: Colours.palette.m3tertiary
     readonly property int padding: Config.bar.clock.background ? Tokens.padding.medium : Tokens.padding.extraSmall
     readonly property var font: Tokens.font.body.builders.small.scale(1.1)
@@ -19,15 +20,27 @@ StyledRect {
         return root.font.width(scale * 100).letterSpacing(scale).build();
     }
 
-    implicitWidth: Tokens.sizes.bar.innerWidth
-    implicitHeight: layout.implicitHeight + root.padding * 2
+    implicitWidth: vertical ? Tokens.sizes.bar.innerWidth : row.implicitWidth + root.padding * 2
+    implicitHeight: vertical ? layout.implicitHeight + root.padding * 2 : Tokens.sizes.bar.innerWidth
 
     color: Qt.alpha(Colours.tPalette.m3surfaceContainer, Config.bar.clock.background ? Colours.tPalette.m3surfaceContainer.a : 0)
     radius: Tokens.rounding.full
 
+    Loader {
+        id: row
+
+        anchors.centerIn: parent
+        active: !root.vertical
+
+        sourceComponent: ClockRow {
+            colour: root.colour
+        }
+    }
+
     ColumnLayout {
         id: layout
 
+        visible: root.vertical
         anchors.centerIn: parent
         spacing: Tokens.spacing.extraSmall
 
@@ -99,7 +112,7 @@ StyledRect {
             Layout.topMargin: -parent.spacing - Tokens.spacing.extraSmall
             Layout.alignment: Qt.AlignHCenter
             asynchronous: true
-            active: Config.bar.clock.showSeconds
+            active: root.vertical && Config.bar.clock.showSeconds
             visible: active
 
             sourceComponent: StyledText {
