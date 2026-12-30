@@ -53,6 +53,13 @@ for line in sys.stdin:
         send(POINTER, 2, int(time.monotonic() * 1000) & 0xFFFFFFFF, 0x110, int(line.strip() == "press"))
         send(POINTER, 4)
         continue
+    if line.startswith("wheel"):
+        step = int(line.split()[1])
+        now = int(time.monotonic() * 1000) & 0xFFFFFFFF
+        send(POINTER, 5, 0)
+        send(POINTER, 7, now, 0, (step * 15 * 256) & 0xFFFFFFFF, step & 0xFFFFFFFF)
+        send(POINTER, 4)
+        continue
     x, y = (int(v) for v in line.split())
     # Twice: the first one only enters the window
     for dx in (1, 0):

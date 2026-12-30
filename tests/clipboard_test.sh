@@ -51,6 +51,8 @@ clip pin "$(id second)"
 ok "a pinned entry comes first" "$(clip list | sed 's/pin:[0-9]*/pin/' | head -1)" "$(printf 'pin\tsecond')"
 copied "second" "text/plain\n"
 ok "and is not listed twice" "$(clip list | grep -c second)" 1
+copied "later" "text/plain\n"; clip pin "$(id later)"
+ok "the next one pinned comes after it" "$(texts | cut -d'|' -f1,2)" "second|later"; clip delete "$(id later)"
 clip clear; ok "clearing keeps it" "$(texts)" "second|"
 copied "third" "text/plain\n"; clip unpin "$(id second)"
 ok "unpinned it is an ordinary entry" "$(clip list | grep -c pin:) $(texts)" "0 second|third|"

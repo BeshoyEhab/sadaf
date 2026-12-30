@@ -9,6 +9,7 @@ import qs.components
 import qs.components.controls
 import qs.services
 import qs.utils
+import "../../services/ClipRows.js" as ClipRows
 
 FocusScope {
     id: root
@@ -20,9 +21,7 @@ FocusScope {
     property bool clearing // Asked once, a second click clears
 
     function change(action: string, entry: var): void {
-        const index = Clipboard.rows.findIndex(r => r.id === entry.id);
-        // A pinned entry goes to the top, so the ones above it move down
-        list.place = action === "pin" ? index + 1 : index;
+        list.follow(action === "unpin" ? "newest" : action, Clipboard.rows.findIndex(r => r.id === entry.id));
         Clipboard.change([action, entry.id]);
     }
 
@@ -42,10 +41,11 @@ FocusScope {
 
     function save(id: string, text: string): void {
         if (id === "new") {
+            list.follow("newest", 0);
             Clipboard.write(["new"], text);
         } else {
             // Its new version is the newest, except for a pinned one
-            list.place = id.startsWith("pin:") ? list.currentIndex : -1;
+            list.follow(id.startsWith("pin:") ? "edit" : "newest", list.currentIndex);
             Clipboard.write(["edit", id], text);
         }
         finish();
@@ -80,9 +80,9 @@ FocusScope {
             else
                 Clipboard.close();
         } else if (event.key === Qt.Key_Down)
-            list.incrementCurrentIndex();
+            list.step(1);
         else if (event.key === Qt.Key_Up)
-            list.decrementCurrentIndex();
+            list.step(-1);
         else if (entry && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter))
             Clipboard.use(entry.id, !(event.modifiers & Qt.ShiftModifier));
         else if (entry && event.key === Qt.Key_Delete)
@@ -102,7 +102,10 @@ FocusScope {
     }
 
     Connections {
-        // The first list since it opened. After deleting or pinning, the selection stays where it was.
+        function onArriving(): void {
+            list.kept = list.contentY - list.originY;
+        }
+
         function onAllChanged(): void {
             Qt.callLater(list.settle); // Once the list has the new rows
         }
@@ -184,15 +187,37 @@ FocusScope {
         ListView {
             id: list
 
-            property int place: -1 // To come back to after a change
+            // What was changed, to stay on it: see ClipRows.after
+            property string action
+            property int place
+            property bool settled // Not the first list since it opened
+            property real kept // How far it was scrolled
+
+            function follow(what: string, at: int): void {
+                action = what;
+                place = at;
+            }
 
             function settle(): void {
-                if (place < 0)
+                if (!settled) {
+                    settled = true;
                     root.selectFirst();
-                else
-                    currentIndex = Math.min(place, Clipboard.rows.length - 1);
-                place = -1;
+                    return;
+                }
+                currentIndex = ClipRows.after(Clipboard.rows, action, action ? place : currentIndex);
+                action = "";
+                // The list itself stays where it is
+                forceLayout();
+                contentY = originY + Math.max(0, Math.min(kept, contentHeight - height));
             }
+
+            function step(by: int): void {
+                currentIndex = Math.max(0, Math.min(currentIndex + by, count - 1));
+                positionViewAtIndex(currentIndex, ListView.Contain);
+            }
+
+            // Only scrolling and the arrow keys move it, never a click
+            highlightFollowsCurrentItem: false
 
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -204,7 +229,6 @@ FocusScope {
             model: ScriptModel {
                 values: Clipboard.rows.map(r => r.id)
             }
-            highlightMoveDuration: 100
 
             StyledScrollBar.vertical: StyledScrollBar {
                 flickable: list

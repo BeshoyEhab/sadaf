@@ -24,6 +24,13 @@ function parse(text) {
     return rows.filter(function (r) { return r.picture || r.text !== ""; });
 }
 
+// Where an entry is after a change, which gives it a new id. at: its place before.
+function after(rows, action, at) {
+    var pins = rows.filter(function (r) { return r.pinned; }).length;
+    var place = action === "pin" ? pins - 1 : action === "newest" ? pins : at;
+    return Math.max(0, Math.min(place, rows.length - 1));
+}
+
 // Every word must appear, in any order. "picture" (in the user's language) finds the pictures.
 function filter(rows, query, pictureWord) {
     var words = String(query || "").toLowerCase().split(/\s+/).filter(function (w) { return w; });

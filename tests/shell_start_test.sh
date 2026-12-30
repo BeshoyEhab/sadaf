@@ -14,7 +14,7 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SHELL_DIR="${SHELL_START_DIR:-$DIR/shell}"
 
 missing=()
-for c in sway quickshell dbus-daemon busctl python3 unshare; do command -v "$c" >/dev/null || missing+=("$c"); done
+for c in sway quickshell dbus-daemon busctl python3 unshare grim; do command -v "$c" >/dev/null || missing+=("$c"); done
 [[ -d "$DIR/build/qml/Caelestia" ]] || missing+=("the built plugin")
 if [[ ${#missing[@]} -gt 0 ]]; then
     [[ -n "${SHELL_START_REQUIRED:-}" ]] && { echo "  FAIL missing: ${missing[*]}"; exit 1; }
@@ -724,9 +724,9 @@ sys.exit(sum(abs(d[i] - 240) < 25 and abs(d[i + 1] - 120) < 25 and abs(d[i + 2] 
     pinned 0 "nothing pinned"
     reader press "$pin" 1 >/dev/null; sleep 1; pinned 1 "picture pinned"
     reader press "$pin" 2 >/dev/null; sleep 1; pinned 2 "second one pinned"
-    reader press "Show everything (F7)" 1 >/dev/null; sleep 0.8; reader says "17 characters" >/dev/null || { echo "  FAIL clipboard: a pinned text does not open up"; FAIL=1; }
+    reader press "Show everything (F7)" 2 >/dev/null; sleep 0.8; reader says "17 characters" >/dev/null || { echo "  FAIL clipboard: a pinned text does not open up"; FAIL=1; }
     reader press "Show less (F7)" 1 >/dev/null; sleep 0.4
-    reader press "Show everything (F7)" 2 >/dev/null; sleep 1; pinned 2 "picture opened up" 8000
+    reader press "Show everything (F7)" 1 >/dev/null; sleep 1; pinned 2 "picture opened up" 8000
     reader press "Show less (F7)" 1 >/dev/null; sleep 0.4
     reader press "Unpin (Ctrl+P)" 2 >/dev/null; sleep 1; pinned 1 "second one unpinned"
     reader press "Unpin (Ctrl+P)" 1 >/dev/null; sleep 1; pinned 0 "all unpinned"
@@ -734,6 +734,27 @@ sys.exit(sum(abs(d[i] - 240) < 25 and abs(d[i + 1] - 120) < 25 and abs(d[i + 2] 
     reader press "New entry (Ctrl+N)" >/dev/null; sleep 0.8; picture "clipboard new entry"
     reader press "Cancel" >/dev/null; sleep 0.4
     grep -q '"preview":true' "$XDG_STATE_HOME/caelestia/clipboard-window.json" || { echo "  FAIL the clipboard window forgets how it was left"; FAIL=1; }
+    # A long list: it stays where it is when something is pinned, and the selection goes along with that entry
+    for i in {10..29}; do printf 'line %s' "$i" | cliphist -config-path /dev/null -db-path "$XDG_STATE_HOME/caelestia/clipboard/history" store; done
+    where() { timeout 40 python3 "$DIR/tests/shell_start/screen_reader.py" where "$1" | tr '\n' ' '; }
+    ipc clipboard close >/dev/null; sleep 0.3; ipc clipboard open >/dev/null; sleep 1.2
+    for i in 3 4; do reader press "$pin" "$i" >/dev/null; sleep 0.8; done
+    picture "clipboard two pinned in a long list"
+    read -r first second third below <<<"$(where "line 27") $(where "line 25") $(where "line 29") $(where "line 22")"
+    ((first < second && second < third)) || { echo "  FAIL clipboard: pinned one after the other, but they are at $first and $second, the rest from $third"; FAIL=1; }
+    open="$(where "Show less (F7)")"; ((open >= second && open < third)) || { echo "  FAIL clipboard: the selection is at $open, not on what was pinned at $second"; FAIL=1; }
+    # It can be on either screen, and closes when the mouse goes to the other
+    read -r x y <<<"$(swaymsg -s "$(echo "$T"/run/sway-ipc.*)" -t get_tree -r | python3 -c '
+import json, sys
+def walk(n):
+    yield n
+    for c in n["nodes"] + n["floating_nodes"]: yield from walk(c)
+print(*[v for n in walk(json.load(sys.stdin)) if n["name"] == "Clipboard" for v in (n["rect"]["x"] + n["rect"]["width"] // 2, n["rect"]["y"])][:2])')"
+    echo "$x $((y + below + 5))" >&7; sleep 0.2; for i in 1 2; do echo "wheel 1" >&7; sleep 0.3; done; sleep 0.6
+    for i in {10..29}; do before="$(where "line $i")"; [[ -z "$before" ]] || break; done # The lowest that is seen
+    reader press "$pin" 3 >/dev/null; sleep 1; picture "clipboard scrolled and pinned"
+    [[ -n "$before" && "$(where "line $i")" == "$before" ]] || { echo "  FAIL clipboard: the list moved, line $i was at $before and is at $(where "line $i")"; FAIL=1; }
+    /usr/bin/wl-copy "An address to pin"; sleep 0.6; ipc clipboard close >/dev/null; sleep 0.3; ipc clipboard open >/dev/null; sleep 1
     printf '#!/bin/sh\ncat > "%s/copied"\n' "$T" > "$T/bin/wl-copy"
     reader press "An address to pin" >/dev/null; sleep 1
     [[ "$(cat "$T/copied" 2>/dev/null)" == "An address to pin" ]] || { echo "  FAIL a click in the clipboard history copies: $(cat "$T/copied" 2>&1 | head -c 80)"; FAIL=1; }

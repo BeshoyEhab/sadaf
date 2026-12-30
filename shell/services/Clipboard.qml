@@ -24,6 +24,7 @@ Singleton {
     property var all: []
     property bool loaded
     readonly property var rows: ClipRows.filter(all, query, qsTr("picture"))
+    signal arriving // Right before the list changes
     property var waiting: [] // Changes, one after the other
 
     // How the window was left: { width, height, preview }
@@ -125,6 +126,7 @@ Singleton {
         environment: root.environment
         stdout: StdioCollector {
             onStreamFinished: {
+                root.arriving();
                 root.all = ClipRows.parse(text);
                 root.loaded = true;
             }

@@ -13,3 +13,5 @@ eq(rows.map(r => [r.pinned, r.picture, r.text]), [[true, false, "My address"], [
 const find = q => c.filter(rows, q, "picture").map(r => r.id);
 eq([find(""), find("PUSH git"), find("1920"), find("Picture"), find("nothing")], [["pin:17", "12", "11"], ["11"], ["12"], ["12"], []], "search: any case, any order, numbers, pictures");
 eq(c.parse(undefined), [], "nothing yet");
+const many = [1, 2, 0, 0, 0].map((p, i) => ({ id: String(i), pinned: p > 0 }));
+eq([c.after(many, "pin", 4), c.after(many, "newest", 0), c.after(many, "delete", 3), c.after(many, "delete", 5), c.after([], "delete", 0)], [1, 2, 3, 4, 0], "after a change: the last pinned, the newest, or the same place");

@@ -2,7 +2,7 @@
 # The clipboard history: cliphist keeps it, this adds pinned entries and pasting.
 # Used by services/Clipboard.qml, tested in tests/clipboard_test.sh.
 #   keep                    what "wl-paste --watch" runs for every copy
-#   list                    "<id><tab><text>" per entry, the pinned ones first ("pin:<file>")
+#   list                    "<id><tab><text>" per entry, the pinned ones first ("pin:<file>"), in the order they were pinned
 #   picture <id>            writes it to a file for showing it and prints the path
 #   text <id>               all of its text
 #   edit <id>               replaces it with the text on standard input
@@ -100,7 +100,7 @@ case "${1:-}" in
             else
                 printf 'pin:%s\t%s\n' "$pin" "$(head -c 1200 -- "$home/pins/$pin" | tr -s '[:space:]' ' ')"
             fi
-        done < <(ls -1r "$home/pins")
+        done < <(ls -1 "$home/pins") # Named after the time: the last pinned is the last
         history list
         ;;
     picture)
