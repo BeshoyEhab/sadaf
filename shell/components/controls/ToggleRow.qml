@@ -22,6 +22,8 @@ RowLayout {
     StyledSwitch {
         id: toggle
 
+        Accessible.name: root.label
+
         cLayer: 2
     }
 }

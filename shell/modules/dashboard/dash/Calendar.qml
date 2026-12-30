@@ -62,6 +62,7 @@ CustomMouseArea {
                 implicitHeight: monthYearDisplay.implicitHeight + Tokens.padding.extraSmall * 2
 
                 StateLayer {
+                    accessibleName: qsTr("Go to today")
                     color: Colours.palette.m3primary
                     radius: pressed ? Tokens.rounding.small : Tokens.rounding.large
                     disabled: {

@@ -16,7 +16,6 @@ U1 has a date: 2027-01-11.
 |---|---|---|---|
 | **A4** | Look at the page of a connected Bluetooth device | Low | S |
 | **U1** | Keep up with upstream every 14 days | High | S each time |
-| **D5** | Names for screen readers | Medium | M |
 | **P5** | Find where the remaining memory goes | High | M |
 | **B1** | Open and pinned apps in the bar | High | L |
 | **I1** | Show when an app uses the microphone, camera or screen | High | M |
@@ -267,11 +266,9 @@ first thing a visitor looks for.
 **D4. Hints on icon buttons. Done.** `IconButton` has a `tooltip` text;
 `tests/qml_icon_hints_test.sh` fails when a new one has none.
 
-**D5. Screen readers.** Icon buttons have a name and a role (their hint). Next: the other
-shared buttons, switches, sliders and text fields, which covers most screens at once.
-
-An unmerged branch, `fix/stability-batch` (`81545f63`), has this already. It is older than
-the keyboard control and changes the same files, so it needs merging by hand.
+**D5. Screen readers. Done.** Clickable parts, switches, sliders and fields have names, and
+plain text is read. The whole-shell test reads them the way a screen reader does. Not done:
+moving through the panels with the Tab key, announcing new notifications, and a try with Orca.
 
 **A1. Less motion.** One switch that shortens or removes animations. Eco mode already does
 it through `appearance.anim.durations.scale`; the two must not undo each other.

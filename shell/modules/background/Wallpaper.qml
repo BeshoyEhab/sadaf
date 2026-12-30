@@ -159,6 +159,7 @@ Item {
                         }
 
                         StateLayer {
+                            accessibleName: qsTr("Set it now!")
                             radius: parent.radius
                             color: Colours.palette.m3onPrimary
                             onClicked: dialog.open()

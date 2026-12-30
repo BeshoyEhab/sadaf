@@ -36,6 +36,8 @@ StyledRect {
     StateLayer {
         id: toggleStateLayer
 
+        accessibleName: root.tooltip || root.label
+
         color: root.toggled ? Colours.palette[`m3on${root.accent}`] : Colours.palette[`m3on${root.accent}Container`]
         onClicked: root.clicked()
     }

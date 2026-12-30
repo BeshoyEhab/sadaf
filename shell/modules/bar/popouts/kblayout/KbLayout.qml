@@ -95,6 +95,8 @@ ColumnLayout {
             StateLayer {
                 id: layer
 
+                accessibleName: kbDelegate.label
+
                 onClicked: {
                     if (!kbDelegate.isDisabled)
                         kb.switchTo(kbDelegate.layoutIndex);

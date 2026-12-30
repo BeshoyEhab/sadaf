@@ -346,6 +346,7 @@ ColumnLayout {
                 }
 
                 StateLayer {
+                    accessibleName: qsTr("Password")
                     hoverEnabled: false
                     cursorShape: Qt.IBeamCursor
                     radius: Tokens.rounding.large

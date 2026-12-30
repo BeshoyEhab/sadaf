@@ -23,6 +23,8 @@ ConnectedRect {
     StateLayer {
         id: stateLayer
 
+        accessibleName: root.label
+
         manualHoverOverride: popup.hovered && !popup.open
         onClicked: {
             popup.openedByKey = keyFocus;

@@ -186,6 +186,9 @@ VerticalFadeFlickable {
                     StateLayer {
                         id: stateLayer
 
+                        accessibleName: (root.showingResults ? item.result?.label : item.modelData?.label) ?? ""
+                        Accessible.description: root.showingResults ? item.resultSub : (item.modelData?.description ?? "")
+                        Accessible.selected: item.isCurrentPage
                         anchors.fill: parent
                         topLeftRadius: parent.topLeftRadius
                         topRightRadius: parent.topRightRadius
@@ -224,6 +227,7 @@ VerticalFadeFlickable {
                             spacing: 0
 
                             StyledText {
+                                Accessible.ignored: true // Said by the button
                                 Layout.fillWidth: true
                                 text: root.showingResults ? (item.result?.label ?? "") : (item.modelData?.label ?? "")
                                 font: Tokens.font.body.medium
@@ -231,6 +235,7 @@ VerticalFadeFlickable {
                             }
 
                             StyledText {
+                                Accessible.ignored: true // Said by the button
                                 Layout.fillWidth: true
                                 visible: root.showingResults
                                 text: item.resultSub

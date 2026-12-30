@@ -17,6 +17,7 @@ Item {
     anchors.right: parent?.right
 
     StateLayer {
+        accessibleName: root.modelData?.name ?? ""
         radius: Tokens.rounding.large
         onClicked: root.modelData?.onClicked(root.list)
     }

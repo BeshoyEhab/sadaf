@@ -16,6 +16,7 @@ RowLayout {
     property alias repeatRate: timer.interval
 
     property bool isEditing: false
+    property string accessibleName
     property string displayText: root.value.toString()
 
     signal valueModified(value: real)
@@ -41,6 +42,8 @@ RowLayout {
 
     StyledTextField {
         id: textField
+
+        Accessible.name: root.accessibleName
 
         Keys.onUpPressed: root.stepBy(1)
         Keys.onDownPressed: root.stepBy(-1)
@@ -117,6 +120,7 @@ RowLayout {
             onPressAndHold: timer.start()
             onReleased: timer.stop()
 
+            accessibleName: qsTr("Increase")
             tabStop: false // The arrow keys do this in the field
             onClicked: root.stepBy(1)
         }
@@ -140,6 +144,7 @@ RowLayout {
         StateLayer {
             id: downState
 
+            accessibleName: qsTr("Decrease")
             tabStop: false // The arrow keys do this in the field
             onClicked: root.stepBy(-1)
 

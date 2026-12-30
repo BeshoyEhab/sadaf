@@ -102,6 +102,7 @@ StackView {
                         implicitHeight: label.implicitHeight
 
                         StateLayer {
+                            accessibleName: item.modelData.text
                             anchors.margins: -Tokens.padding.extraSmall / 2
                             anchors.leftMargin: -Tokens.padding.small
                             anchors.rightMargin: -Tokens.padding.small
@@ -201,6 +202,7 @@ StackView {
                         color: Colours.palette.m3secondaryContainer
 
                         StateLayer {
+                            accessibleName: qsTr("Back")
                             radius: parent.radius
                             color: Colours.palette.m3onSecondaryContainer
                             onClicked: root.pop()

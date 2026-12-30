@@ -28,6 +28,7 @@ StyledRect {
             implicitHeight: upIcon.implicitHeight + Tokens.padding.small
 
             StateLayer {
+                accessibleName: qsTr("Up one folder")
                 radius: Tokens.rounding.medium
                 disabled: root.dialog.cwd.length === 1
                 onClicked: root.dialog.cwd.pop()
@@ -91,6 +92,7 @@ StyledRect {
                                 anchors.fill: parent
                                 active: folder.index < root.dialog.cwd.length - 1
                                 sourceComponent: StateLayer {
+                                    accessibleName: folder.modelData
                                     onClicked: {
                                         root.dialog.cwd = root.dialog.cwd.slice(0, folder.index + 1);
                                     }

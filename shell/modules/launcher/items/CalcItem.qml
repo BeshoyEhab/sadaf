@@ -28,6 +28,7 @@ Item {
     anchors.right: parent?.right
 
     StateLayer {
+        accessibleName: qsTr("Copy the result")
         radius: Tokens.rounding.large
         onClicked: root.onClicked()
     }
@@ -76,6 +77,8 @@ Item {
 
             StateLayer {
                 id: stateLayer
+
+                accessibleName: qsTr("Open in calculator")
 
                 onClicked: {
                     Quickshell.execDetached(["app2unit", "--", ...GlobalConfig.general.apps.terminal, "qalc", "-i", root.math]);

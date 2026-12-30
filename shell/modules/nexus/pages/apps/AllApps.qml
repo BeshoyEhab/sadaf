@@ -39,6 +39,7 @@ PageBase {
                 implicitHeight: appRow.implicitHeight + appRow.anchors.margins * 2
 
                 StateLayer {
+                    accessibleName: appItem.modelData.name
                     onClicked: {
                         root.nState.selectedApp = appItem.modelData;
                         root.nState.openSubPage(2);

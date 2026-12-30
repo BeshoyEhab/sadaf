@@ -164,6 +164,7 @@ StyledRect {
                     radius: Tokens.rounding.full
 
                     StateLayer {
+                        accessibleName: root.expanded ? qsTr("Show less") : qsTr("Show more")
                         color: root.urgency === NotificationUrgency.Critical ? Colours.palette.m3onError : Colours.palette.m3onSurface
                         onClicked: root.toggleExpand(!root.expanded)
                     }

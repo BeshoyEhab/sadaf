@@ -55,6 +55,7 @@ ConnectedRect {
         }
 
         CustomSpinBox {
+            accessibleName: root.label
             min: root.from
             max: root.to
             step: root.stepSize

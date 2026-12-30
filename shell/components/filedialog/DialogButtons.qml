@@ -49,6 +49,7 @@ StyledRect {
             implicitHeight: cancelText.implicitHeight + Tokens.padding.medium * 2
 
             StateLayer {
+                accessibleName: qsTr("Select")
                 disabled: !root.dialog.selectionValid
                 onClicked: root.dialog.accepted(root.folder.currentItem.modelData.path)
             }
@@ -72,6 +73,7 @@ StyledRect {
             implicitHeight: cancelText.implicitHeight + Tokens.padding.medium * 2
 
             StateLayer {
+                accessibleName: qsTr("Cancel")
                 onClicked: {
                     root.dialog.rejected();
                 }

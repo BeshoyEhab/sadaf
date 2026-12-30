@@ -44,6 +44,8 @@ ItemList {
     delegate: StateLayer {
         id: network
 
+        accessibleName: modelData.ssid
+
         required property int index
         required property var modelData
         property bool currentSelected

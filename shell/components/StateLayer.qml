@@ -9,6 +9,7 @@ MouseArea {
     id: root
 
     property bool disabled
+    property string accessibleName // Read aloud by screen readers; without it they skip this
     property bool showHoverBackground: true
     property bool manualPressOverride
     property bool tabStop: true // False when another control does the same
@@ -63,6 +64,16 @@ MouseArea {
     function keyClick(): void {
         press(width / 2, height / 2);
         clicked(null);
+    }
+
+    Accessible.role: Accessible.Button
+    Accessible.name: accessibleName
+    Accessible.ignored: !accessibleName
+    Accessible.focusable: activeFocusOnTab
+    Accessible.focused: activeFocus
+    Accessible.onPressAction: {
+        if (!disabled)
+            keyClick();
     }
 
     Component.onCompleted: {

@@ -124,6 +124,7 @@ ColumnLayout {
                 }
 
                 StateLayer {
+                    accessibleName: device.modelData.connected ? qsTr("Disconnect %1").arg(device.modelData.name) : qsTr("Connect %1").arg(device.modelData.name)
                     color: device.modelData.state === BluetoothDeviceState.Connected ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface // qmllint disable unresolved-type
                     disabled: device.loading
                     onClicked: device.modelData.connected = !device.modelData.connected
@@ -156,6 +157,7 @@ ColumnLayout {
                     implicitHeight: connectBtn.implicitHeight
 
                     StateLayer {
+                        accessibleName: qsTr("Forget %1").arg(device.modelData.name)
                         radius: Tokens.rounding.full
                         onClicked: device.modelData.forget()
                     }
@@ -192,6 +194,8 @@ ColumnLayout {
 
         StyledSwitch {
             id: toggle
+
+            Accessible.name: parent.label
         }
     }
 }

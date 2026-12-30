@@ -132,6 +132,7 @@ Column {
         }
 
         StyledSwitch {
+            Accessible.name: qsTr("Eco mode")
             checked: PowerSaver.enabled
             onToggled: PowerSaver.enabled = checked
         }
@@ -211,6 +212,7 @@ Column {
 
             profile: PowerProfile.PowerSaver
             icon: "energy_savings_leaf"
+            name: qsTr("Power saver")
         }
 
         Profile {
@@ -220,6 +222,7 @@ Column {
 
             profile: PowerProfile.Balanced
             icon: "balance"
+            name: qsTr("Balanced")
         }
 
         Profile {
@@ -231,6 +234,7 @@ Column {
 
             profile: PowerProfile.Performance
             icon: "rocket_launch"
+            name: qsTr("Performance")
         }
     }
 
@@ -253,11 +257,13 @@ Column {
     component Profile: Item {
         required property string icon
         required property int profile
+        required property string name
 
         implicitWidth: icon.implicitHeight + Tokens.padding.small
         implicitHeight: icon.implicitHeight + Tokens.padding.small
 
         StateLayer {
+            accessibleName: parent.name
             radius: Tokens.rounding.full
             color: profiles.current === parent.icon ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
             onClicked: PowerProfiles.profile = parent.profile

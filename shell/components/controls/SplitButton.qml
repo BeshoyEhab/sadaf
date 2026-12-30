@@ -16,6 +16,7 @@ Row {
     property real verticalPadding: Tokens.padding.small
     property int type: SplitButton.Filled
     property bool disabled
+    property string accessibleName // What is being chosen
     property bool menuOnTop
     property bool single // One button that opens the list
     property alias expandTabStop: expandStateLayer.tabStop
@@ -54,6 +55,8 @@ Row {
         StateLayer {
             id: stateLayer
 
+            accessibleName: [root.accessibleName, label.text].filter(t => t).join(": ")
+
             topRightRadius: parent.topRightRadius
             bottomRightRadius: parent.bottomRightRadius
             color: root.textColour
@@ -81,6 +84,7 @@ Row {
             StyledText {
                 id: label
 
+                Accessible.ignored: true // Said by the button
                 Layout.alignment: Qt.AlignVCenter
                 Layout.preferredWidth: implicitWidth
                 animate: true
@@ -126,6 +130,8 @@ Row {
 
         StateLayer {
             id: expandStateLayer
+
+            accessibleName: qsTr("Show options")
 
             rect.topLeftRadius: parent.topLeftRadius
             rect.bottomLeftRadius: parent.bottomLeftRadius

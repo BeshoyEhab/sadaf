@@ -466,6 +466,8 @@ ListView {
                 StyledSwitch {
                     id: enabledSwitch
 
+                    Accessible.name: label.text
+
                     checked: root.toggledFor(item.modelData)
                     font: Tokens.font.icon.medium
                     activeFocusOnTab: false // The row does the same

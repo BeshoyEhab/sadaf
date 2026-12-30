@@ -46,6 +46,7 @@ StyledRect {
     }
 
     StateLayer {
+        accessibleName: qsTr("Password")
         hoverEnabled: false
         cursorShape: Qt.IBeamCursor
         onClicked: parent.forceActiveFocus()

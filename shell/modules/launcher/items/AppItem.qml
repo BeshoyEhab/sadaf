@@ -22,6 +22,8 @@ Item {
     anchors.right: parent?.right
 
     StateLayer {
+        accessibleName: root.modelData?.name ?? ""
+        Accessible.description: comment.text
         radius: Tokens.rounding.large
         onClicked: {
             Extras.open(root.modelData);
@@ -56,6 +58,7 @@ Item {
             StyledText {
                 id: name
 
+                Accessible.ignored: true // Said by the button
                 text: root.modelData?.name ?? ""
                 font: Tokens.font.body.medium
             }
@@ -63,6 +66,7 @@ Item {
             StyledText {
                 id: comment
 
+                Accessible.ignored: true // Said by the button
                 text: (root.modelData?.comment || root.modelData?.genericName || root.modelData?.name) ?? ""
                 font: Tokens.font.body.small
                 color: Colours.palette.m3onSurfaceVariant

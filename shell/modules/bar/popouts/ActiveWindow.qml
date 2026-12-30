@@ -66,6 +66,7 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
 
                 StateLayer {
+                    accessibleName: qsTr("Window details")
                     radius: Tokens.rounding.large
                     onClicked: root.popouts.detachRequested("winfo")
                 }

@@ -109,6 +109,7 @@ StyledRect {
                     Layout.preferredWidth: root.notifs.length > Config.notifs.groupPreviewNum ? implicitWidth : 0
 
                     StateLayer {
+                        accessibleName: root.expanded ? qsTr("Show less") : qsTr("Show more")
                         color: root.urgency === "critical" ? Colours.palette.m3onError : Colours.palette.m3onSurface
                         onClicked: root.expanded = !root.expanded
                     }

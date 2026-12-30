@@ -16,10 +16,7 @@ ButtonBase {
             hint.active = true;
     }
 
-    Accessible.role: Accessible.Button
-    Accessible.name: tooltip
-    Accessible.onPressAction: clicked()
-
+    accessibleName: tooltip
     font: Tokens.font.icon.medium
     padding: type === IconButton.Text ? Tokens.padding.extraSmall / 2 : Tokens.padding.small
 

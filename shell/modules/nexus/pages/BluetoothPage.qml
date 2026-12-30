@@ -75,6 +75,7 @@ PageBase {
                 }
 
                 StateLayer {
+                    accessibleName: device.modelData?.name ?? qsTr("Unknown")
                     disabled: device.loading
                     onClicked: {
                         if (!device.modelData || device.loading)

@@ -105,6 +105,7 @@ PageBase {
                 }
 
                 StateLayer {
+                    accessibleName: newDevice.modelData?.name || qsTr("Unknown device")
                     radius: Tokens.rounding.extraSmall
                     bottomLeftRadius: newDevice.index === deviceList?.list.count - 1 ? Tokens.rounding.extraLarge : radius
                     bottomRightRadius: newDevice.index === deviceList?.list.count - 1 ? Tokens.rounding.extraLarge : radius

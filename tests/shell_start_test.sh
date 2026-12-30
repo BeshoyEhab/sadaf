@@ -73,6 +73,19 @@ cat > "$T/bus.conf" <<X
 X
 dbus-daemon --config-file="$T/bus.conf" --nofork >"$T/bus.log" 2>&1 & PIDS+=($!)
 export DBUS_SESSION_BUS_ADDRESS="unix:path=$T/run/bus"
+# What a screen reader is told, where its parts are installed
+READER=
+if [[ -x /usr/lib/at-spi-bus-launcher && -x /usr/lib/at-spi2-registryd ]] && python3 -c 'import gi; gi.require_version("Atspi", "2.0")' 2>/dev/null; then
+    for ((i = 0; i < 20; i++)); do [[ -S "$T/run/bus" ]] && break; sleep 0.1; done
+    /usr/lib/at-spi-bus-launcher --launch-immediately >"$T/reader.log" 2>&1 & PIDS+=($!)
+    for ((i = 0; i < 30; i++)); do
+        AT_SPI_BUS_ADDRESS="$(timeout 2 busctl --address="$DBUS_SESSION_BUS_ADDRESS" call org.a11y.Bus /org/a11y/bus org.a11y.Bus GetAddress 2>/dev/null | cut -d'"' -f2)"
+        [[ -n "$AT_SPI_BUS_ADDRESS" ]] && break; sleep 0.1
+    done
+    export AT_SPI_BUS_ADDRESS QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1
+    /usr/lib/at-spi2-registryd >>"$T/reader.log" 2>&1 & PIDS+=($!); READER=1
+fi
+reader() { [[ -z "$READER" ]] || timeout 20 python3 "$DIR/tests/shell_start/screen_reader.py" "$@" 2>&1; }
 
 # A copy: the installed one asks for a permission that containers refuse
 cp "$(command -v sway)" "$T/bin/sway"
@@ -249,6 +262,7 @@ mapfile -t drawers < <(ipc drawers list | grep -E '^[a-zA-Z]+$' | grep -v '^laun
 [[ ${#drawers[@]} -ge 7 ]] || { echo "  FAIL only ${#drawers[@]} panels found"; FAIL=1; }
 for d in "${drawers[@]}"; do
     ipc drawers toggle "$d" >/dev/null; sleep 0.5
+    said="$(reader names)" || { echo "  FAIL screen reader, $d: $said"; FAIL=1; }
     if [[ "$d" == dashboard ]]; then for t in 0 1 2 3 4; do ipc testTabs go "$t" >/dev/null; sleep 0.4; picture "dashboard $t"; check "dashboard, tab $((t + 1))"; done; fi
     if [[ "$d" == launcher ]]; then
         for t in testing '>' '>calc 1+1' '>scheme ' '>variant '; do
@@ -320,6 +334,7 @@ while read -r page sub name; do
     # It closes itself without a device, and there is no Bluetooth here
     [[ "$name" == BtDeviceInfo ]] && continue
     ipc testPages go "$page" "$sub" >/dev/null; sleep 0.35; picture "settings $name"; check "settings: $name"
+    said="$(reader names)" || { echo "  FAIL screen reader, $name: $said"; FAIL=1; }
 done < <(awk '/StackPage \{/ {p++; s = 0} p && /^ +[A-Z][A-Za-z]+ \{\}$/ && !/PlaceholderComp/ {print p - 1, s++, $1}' "$SHELL_DIR/modules/nexus/PageCompRegistry.qml")
 
 # A result of the search that is folded away, and a link to a sub-page
@@ -328,6 +343,13 @@ grep -q UNFOLDED "$T/log" || { echo "  FAIL a search result stays hidden under M
 ipc testPages link barClock >/dev/null; sleep 1; at="$(ipc testPages at)"
 [[ "$at" == taskbar4 ]] || { echo "  FAIL a link between pages leads to $at"; FAIL=1; }
 check "settings: search result and link"
+if [[ -n "$READER" ]]; then
+    reader press "Workspaces & overview" >/dev/null; sleep 0.8; at="$(ipc testPages at)"
+    [[ "$at" == workspaces ]] || { echo "  FAIL a screen reader cannot press a button: $at"; FAIL=1; }
+    check "pressing a button with a screen reader"
+else
+    echo "  SKIP screen reader: at-spi2-core or python-gobject is missing"
+fi
 
 # The shell dies while the screen is locked and dimmed. The screen stays locked,
 # so the next shell has to ask for the password and bring the brightness back.

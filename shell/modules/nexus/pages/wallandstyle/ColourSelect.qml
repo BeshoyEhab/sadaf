@@ -342,6 +342,7 @@ PageBase {
                         StateLayer {
                             radius: Tokens.rounding.medium
                             color: textColor
+                            accessibleName: schemeLabel
                             onClicked: {
                                 Colours.scheme = schemeName;
                                 Quickshell.execDetached(["sh", "-c", `caelestia scheme set -n ${root.shQuote(schemeName)} --notify && python3 ${root.shQuote(root.precomputeScript)}`]);
@@ -437,6 +438,7 @@ PageBase {
                         StateLayer {
                             radius: Tokens.rounding.medium
                             color: textColor
+                            accessibleName: vLabel
                             onClicked: {
                                 if (root.isCatppuccin) {
                                     Colours.flavour = vName;

@@ -9,6 +9,9 @@ Text {
 
     property bool animate: false
 
+    Accessible.role: Accessible.StaticText
+    Accessible.name: text
+
     renderType: Text.NativeRendering
     textFormat: Text.PlainText
     color: Colours.palette.m3onSurface

@@ -62,6 +62,7 @@ StyledRect {
             }
 
             CustomSpinBox {
+                accessibleName: qsTr("Size")
                 min: 0
                 max: 200
                 step: 4

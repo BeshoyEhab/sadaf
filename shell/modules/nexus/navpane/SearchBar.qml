@@ -85,6 +85,7 @@ StyledRect {
         IconButton {
             icon: "close"
             tooltip: qsTr("Clear search")
+            accessibleName: searchField.text ? tooltip : "" // Invisible without text
             font: Tokens.font.icon.medium
             type: IconButton.Text
             padding: Tokens.padding.extraSmall

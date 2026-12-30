@@ -107,6 +107,7 @@ Item {
     Row {
         id: empty
 
+        visible: opacity > 0
         opacity: root.currentList?.count === 0 ? 1 : 0
         scale: root.currentList?.count === 0 ? 1 : 0.5
 

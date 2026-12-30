@@ -9,6 +9,7 @@ ButtonBase {
     property alias text: label.text
     readonly property alias label: label
 
+    accessibleName: text
     horizontalPadding: Tokens.padding.medium
     verticalPadding: Tokens.padding.small
 
@@ -37,6 +38,7 @@ ButtonBase {
     StyledText {
         id: label
 
+        Accessible.ignored: true // The button has the name
         anchors.centerIn: parent
         color: root.onColour
         font: root.font

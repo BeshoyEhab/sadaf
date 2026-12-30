@@ -12,6 +12,7 @@ Item {
     implicitHeight: icon.implicitHeight
 
     StateLayer {
+        accessibleName: qsTr("Session menu")
         // Cursed workaround to make the height larger than the parent
         anchors.fill: undefined
         anchors.centerIn: parent

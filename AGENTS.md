@@ -385,6 +385,7 @@ Always use palette tokens from `Colours.palette`:
 - `NavRow` - For navigation items (icon + label + status + chevron)
 - `ToggleRow` - For boolean settings
 - `IconButton` - Always give it a translated `tooltip`; it is also its name for screen readers
+- `StateLayer` and the shared controls - Set `accessibleName` (sliders, switches: `Accessible.name`). When the text beside it says the same, set `Accessible.ignored: true` on the text. `tests/qml_spoken_names_test.sh` checks the code, `tests/shell_start/screen_reader.py` the running shell
 - `StepperRow` - For numeric settings with +/- buttons
 - `SelectRow` - For dropdown selections
 - `InfoRow` - For read-only display values

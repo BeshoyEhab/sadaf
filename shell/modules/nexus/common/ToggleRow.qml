@@ -14,6 +14,7 @@ StyledSwitch {
     property alias last: bg.last
     readonly property alias bg: bg
 
+    Accessible.description: subtext
     Layout.fillWidth: true
 
     horizontalPadding: Tokens.padding.largeIncreased
@@ -72,6 +73,7 @@ StyledSwitch {
             StyledText {
                 id: label
 
+                Accessible.ignored: true // Said by the switch
                 anchors.left: parent.left
                 anchors.right: parent.right
 
@@ -84,6 +86,7 @@ StyledSwitch {
                 anchors.left: parent.left
                 anchors.right: parent.right
 
+                Accessible.ignored: true // Said by the switch
                 visible: root.subtext
                 text: root.subtext
                 color: Colours.palette.m3onSurfaceVariant

@@ -27,6 +27,9 @@ ConnectedRect {
     StateLayer {
         id: stateLayer
 
+        accessibleName: root.text
+        Accessible.description: root.subtext
+
         onClicked: e => root.clicked(e)
     }
 
@@ -62,6 +65,7 @@ ConnectedRect {
             StyledText {
                 id: label
 
+                Accessible.ignored: true // Said by the button
                 anchors.left: parent.left
                 anchors.right: parent.right
 
@@ -72,6 +76,7 @@ ConnectedRect {
             StyledText {
                 id: subLabel
 
+                Accessible.ignored: true // Said by the button
                 anchors.left: parent.left
                 anchors.right: parent.right
 

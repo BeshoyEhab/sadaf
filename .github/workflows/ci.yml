@@ -86,7 +86,7 @@ jobs:
             qt6-base qt6-declarative qt6-shadertools qt6-svg qt6-wayland qt6-multimedia \
             libqalculate libpipewire pipewire aubio fftw iniparser vulkan-headers \
             cli11 cpptrace jemalloc libdrm libxcb mesa pam polkit spirv-tools wayland-protocols \
-            qt6-imageformats sway dbus fd ttf-dejavu adwaita-icon-theme
+            qt6-imageformats sway dbus at-spi2-core python-gobject fd ttf-dejavu adwaita-icon-theme
 
       - uses: actions/checkout@v4
 

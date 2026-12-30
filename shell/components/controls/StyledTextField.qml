@@ -31,6 +31,8 @@ TextField {
     property int verticalPadding: Tokens.padding.small
     property int horizontalPadding: Tokens.padding.small
 
+    Accessible.name: placeholderText
+
     color: Colours.palette.m3onSurface
     // In a form the name stands above the box
     placeholderTextColor: formField ? "transparent" : Colours.palette.m3onSurfaceVariant

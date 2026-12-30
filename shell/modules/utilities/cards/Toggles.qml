@@ -76,6 +76,7 @@ StyledRect {
             }
 
             StyledSlider {
+                Accessible.name: qsTr("Night light strength")
                 Layout.fillWidth: true
                 implicitHeight: Tokens.padding.medium * 2
                 radius: Tokens.rounding.small

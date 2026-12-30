@@ -77,6 +77,7 @@ ConnectedRect {
                 implicitHeight: Tokens.padding.medium * 2
 
                 StyledSlider {
+                    Accessible.name: root.label
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter

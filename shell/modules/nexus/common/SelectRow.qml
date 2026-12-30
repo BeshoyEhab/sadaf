@@ -58,6 +58,8 @@ ConnectedRect {
         SplitButton {
             id: splitButton
 
+            accessibleName: root.label
+
             type: SplitButton.Tonal
             single: true
             stateLayer.onClicked: splitButton.expanded = !splitButton.expanded

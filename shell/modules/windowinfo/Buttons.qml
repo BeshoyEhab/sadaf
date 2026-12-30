@@ -36,6 +36,7 @@ ColumnLayout {
             implicitHeight: Math.max(moveToWsIcon.implicitHeight + Tokens.padding.medium, 32)
 
             StateLayer {
+                accessibleName: qsTr("Move to workspace")
                 color: Colours.palette.m3onPrimary
                 cursorShape: Qt.PointingHandCursor
                 onClicked: root.moveToWsExpanded = !root.moveToWsExpanded
@@ -159,6 +160,8 @@ ColumnLayout {
 
         StateLayer {
             id: stateLayer
+
+            accessibleName: parent.text
 
             color: parent.onColor
             onClicked: parent.clicked()

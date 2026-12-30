@@ -73,6 +73,12 @@ Item {
         }
     }
 
+    Accessible.role: Accessible.StaticText
+    Accessible.name: {
+        const name = String(ws).replace(/^special:/, "");
+        return focused ? qsTr("Workspace %1, current").arg(name) : occupied ? qsTr("Workspace %1").arg(name) : qsTr("Workspace %1, empty").arg(name);
+    }
+
     function displayText(): string {
         // Backend label defaults are blank padding ("  "), so only
         // non-blank labels override the number.
@@ -102,6 +108,7 @@ Item {
 
     StyledText {
         anchors.centerIn: parent
+        Accessible.ignored: true
         visible: !root.showShape && (root.shownIcon === "" || appImage.status === Image.Error)
         animate: true
         text: root.displayText()

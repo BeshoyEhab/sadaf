@@ -37,6 +37,7 @@ ItemList {
         implicitHeight: deviceLayout.implicitHeight + deviceLayout.anchors.margins * 2
 
         StateLayer {
+            accessibleName: device.modelData?.description || device.modelData?.name || qsTr("Unknown")
             radius: Tokens.rounding.extraSmall
             bottomLeftRadius: device.index === root?.list.count - 1 ? Tokens.rounding.extraLarge : radius
             bottomRightRadius: device.index === root?.list.count - 1 ? Tokens.rounding.extraLarge : radius

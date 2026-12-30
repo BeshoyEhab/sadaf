@@ -178,6 +178,7 @@ MouseArea {
                         }
 
                         StateLayer {
+                            accessibleName: item.modelData?.text ?? ""
                             Keys.onUpPressed: root.moveFrom(item.index, -1)
                             Keys.onDownPressed: root.moveFrom(item.index, 1)
                             Keys.onTabPressed: root.moveFrom(item.index, 1)

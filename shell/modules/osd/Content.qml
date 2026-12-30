@@ -44,6 +44,7 @@ Item {
             implicitHeight: Tokens.sizes.osd.sliderHeight
 
             FilledSlider {
+                Accessible.name: qsTr("Volume")
                 anchors.fill: parent
 
                 icon: Icons.getVolumeIcon(value, root.muted)
@@ -69,6 +70,7 @@ Item {
                 implicitHeight: Tokens.sizes.osd.sliderHeight
 
                 FilledSlider {
+                    Accessible.name: qsTr("Microphone")
                     anchors.fill: parent
 
                     icon: Icons.getMicVolumeIcon(value, root.sourceMuted)
@@ -98,6 +100,7 @@ Item {
                 implicitHeight: Tokens.sizes.osd.sliderHeight
 
                 FilledSlider {
+                    Accessible.name: qsTr("Brightness")
                     anchors.fill: parent
 
                     icon: `brightness_${(Math.round(value * 6) + 1)}`

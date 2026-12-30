@@ -14,6 +14,7 @@ started from Caelestia Shell 2.0.3.
 ## [Unreleased]
 
 ### Added
+- **Screen readers** can now read the panels and settings, and press their buttons.
 - **Text size:** five sizes for the bar, the panels and Settings. In Settings → Text & contrast.
 - **High contrast:** stronger text and borders on plain black or white, without transparency. Also
   in Settings → Text & contrast.

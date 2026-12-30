@@ -13,6 +13,7 @@ StyledRect {
     }
 
     property bool checked
+    property string accessibleName // Read aloud by screen readers
     property alias disabled: stateLayer.disabled
     property bool isToggle
     property bool isRound
@@ -70,6 +71,9 @@ StyledRect {
     StateLayer {
         id: stateLayer
 
+        accessibleName: root.accessibleName
+        Accessible.checkable: root.isToggle
+        Accessible.checked: root.internalChecked
         color: root.internalChecked ? root.activeOnColour : root.inactiveOnColour
         disabled: root.disabled
         onClicked: {

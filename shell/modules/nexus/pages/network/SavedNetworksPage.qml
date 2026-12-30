@@ -39,6 +39,8 @@ PageBase {
             delegate: StateLayer {
                 id: saved
 
+                accessibleName: modelData
+
                 required property int index
                 required property var modelData
                 readonly property var ap: Nmcli.findNetwork(modelData)
