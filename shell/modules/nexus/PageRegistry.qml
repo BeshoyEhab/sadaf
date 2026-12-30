@@ -168,6 +168,14 @@ QtObject {
             keywords: "extension install start stop login autostart copyq emote pyprland wayscriber easyeffects tesseract"
         },
         {
+            id: "backup",
+            label: qsTr("Backup & sharing"),
+            icon: "settings_backup_restore",
+            description: qsTr("Save, restore and share settings"),
+            category: "system",
+            keywords: "export import theme look rice file copy"
+        },
+        {
             id: "updates",
             label: qsTr("Updates"),
             icon: "update",

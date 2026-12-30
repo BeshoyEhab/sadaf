@@ -16,7 +16,6 @@ U1 has a date: 2027-01-13.
 |---|---|---|---|
 | **U1** | Keep up with upstream every 14 days | High | S each time |
 | **D11** | Panels and cards that go anywhere, with shared hover areas | High | L |
-| **F5** | Save, restore and share settings and looks | Medium | M |
 | **H1** | Welcome on the first start | High | M |
 | **D3** | Screenshots in the README | High for visitors | S |
 | **D1** | Settings pages: retry buttons, loading and empty states | Medium | S |
@@ -154,12 +153,9 @@ a switch for it in Settings.
 **F4. System services.** Show the state of sound, Bluetooth, network and the idle
 service, with a restart button for each.
 
-**F5. Save, restore and share.** Export `shell.json`, the bar layout, the clock
-position and the `custom/` Hyprland files as one file, and import it elsewhere.
-Also only the looks (bar layout, colours, clock) as one file, and
-loading someone else's. Personal paths, keys and
-commands must be removed on export, and an imported file must never be able to run a
-command. *end4-pC* has a gallery of these.
+**F5. Save, restore and share. Done.** Settings → Backup & sharing, or `sadaf settings save|show|load|undo`. A backup has
+`shell.json`, `cli.json`, the settings per screen, the clock position and the `custom/` files. A look has only the settings
+on the list in `look.cpp`. *end4-pC* has a gallery of looks; that could be the next step.
 
 **F6. Per-plugin settings.** For example EasyEffects presets or the OCR language.
 

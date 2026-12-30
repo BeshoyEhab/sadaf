@@ -145,6 +145,7 @@ Variants {
             property bool custom: false
             property real dx: 0
             property real dy: 0
+            property string from // The place it was moved from
         }
 
         FileView {
@@ -152,29 +153,44 @@ Variants {
 
             path: `${Paths.state}/desktopClockPos-${win.modelData?.name ?? "default"}.json`
             printErrors: false
+            watchChanges: true // A restored backup
+            onFileChanged: {
+                if (!dragArea.dragging)
+                    reload();
+            }
             onLoaded: {
                 try {
                     const d = JSON.parse(text());
-                    if (typeof d.dx === "number" && typeof d.dy === "number") {
-                        clockPos.dx = d.dx;
-                        clockPos.dy = d.dy;
-                        clockPos.custom = true;
-                    }
+                    const moved = typeof d.dx === "number" && typeof d.dy === "number";
+                    clockPos.dx = moved ? d.dx : 0;
+                    clockPos.dy = moved ? d.dy : 0;
+                    clockPos.custom = moved;
+                    clockPos.from = d.from ?? "";
+                    if (moved && !d.from) // Written by an older version
+                        saveClockPos();
                 } catch (e) {}
             }
             onLoadFailed: err => {
                 if (err === FileViewError.FileNotFound)
                     Qt.callLater(() => clockPosFile.setText("{}"));
             }
+            onSaved: {
+                if (!loaded) // Only a file that was read is watched
+                    reload();
+            }
         }
 
         function saveClockPos(): void {
-            clockPosFile.setText(JSON.stringify(clockPos.custom ? { dx: clockPos.dx, dy: clockPos.dy } : {}));
+            clockPos.from = win.desktopClockConfig.position;
+            clockPosFile.setText(JSON.stringify(clockPos.custom ? { dx: clockPos.dx, dy: clockPos.dy, from: clockPos.from } : {}));
         }
 
         Connections {
             target: win.desktopClockConfig
             function onPositionChanged(): void {
+                // A backup brings the place and the move together
+                if (clockPos.custom && clockPos.from === win.desktopClockConfig.position)
+                    return;
                 clockPos.custom = false;
                 clockPos.dx = 0;
                 clockPos.dy = 0;

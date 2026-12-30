@@ -1862,102 +1862,116 @@ QtObject {
             page: 19,
             subs: [],
             title: "",
-            label: qsTranslate("UpdatesPage", "Sadaf combines the Caelestia shell with fast keybinds and utilities."),
+            label: qsTranslate("BackupPage", "Saved"),
+            sub: ""
+        },
+        {
+            page: 19,
+            subs: [],
+            title: "",
+            label: qsTranslate("BackupPage", "That did not work"),
             sub: ""
         },
         {
             page: 20,
+            subs: [],
+            title: "",
+            label: qsTranslate("UpdatesPage", "Sadaf combines the Caelestia shell with fast keybinds and utilities."),
+            sub: ""
+        },
+        {
+            page: 21,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Advanced"),
             sub: qsTranslate("AboutPage", "Refresh times, graphics card")
         },
         {
-            page: 20,
+            page: 21,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Hostname"),
             sub: ""
         },
         {
-            page: 20,
+            page: 21,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Device"),
             sub: ""
         },
         {
-            page: 20,
+            page: 21,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Distro"),
             sub: ""
         },
         {
-            page: 20,
+            page: 21,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Kernel"),
             sub: ""
         },
         {
-            page: 20,
+            page: 21,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Firmware"),
             sub: ""
         },
         {
-            page: 20,
+            page: 21,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Shell"),
             sub: ""
         },
         {
-            page: 20,
+            page: 21,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Quickshell"),
             sub: ""
         },
         {
-            page: 20,
+            page: 21,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Qt"),
             sub: ""
         },
         {
-            page: 20,
+            page: 21,
             subs: [],
             title: "",
             label: qsTranslate("AboutPage", "Loaded plugins"),
             sub: ""
         },
         {
-            page: 20,
+            page: 21,
             subs: [1],
             title: qsTranslate("AdvancedPage", "Advanced"),
             label: qsTranslate("AdvancedPage", "Playback position"),
             sub: qsTranslate("AdvancedPage", "Milliseconds. Lower is smoother and uses more power.")
         },
         {
-            page: 20,
+            page: 21,
             subs: [1],
             title: qsTranslate("AdvancedPage", "Advanced"),
             label: qsTranslate("AdvancedPage", "Processor and memory use"),
             sub: qsTranslate("AdvancedPage", "Seconds")
         },
         {
-            page: 20,
+            page: 21,
             subs: [1],
             title: qsTranslate("AdvancedPage", "Advanced"),
             label: qsTranslate("AdvancedPage", "Wi-Fi list"),
             sub: qsTranslate("AdvancedPage", "Seconds between searches while the list is open")
         },
         {
-            page: 20,
+            page: 21,
             subs: [1],
             title: qsTranslate("AdvancedPage", "Advanced"),
             label: qsTranslate("AdvancedPage", "Graphics card"),

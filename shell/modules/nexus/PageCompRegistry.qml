@@ -234,6 +234,13 @@ QtObject {
         Component {
             StackPage {
                 Component {
+                    BackupPage {}
+                }
+            }
+        },
+        Component {
+            StackPage {
+                Component {
                     UpdatesPage {}
                 }
             }

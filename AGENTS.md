@@ -250,6 +250,18 @@ Rules that keep it from flickering again:
 - Throw `Failure` for what the user can understand. One program that cannot take the colours must not stop the others.
 - Its settings, state and theme files keep their `caelestia` names, so other programs still find them.
 
+## Backup & sharing
+
+- `sadaf settings save|show|load|undo` (`settings.cpp`, rules in `look.cpp`); `services/SavedSettings.qml` runs it for
+  `pages/BackupPage.qml`.
+- A look is made of the settings listed in `settingsOfLook()`, each with a rule for its values, and goes through that list
+  when it is saved **and** when it is loaded. Add a new setting there only if it says how something looks and can never be a
+  command, path, link, app name or the user's own text. Text size, contrast and motion belong to the person, so they stay out.
+- Only `load --everything` brings files, and only to the places `placeOf()` knows. It can bring commands, so the page says it is
+  for one's own backups.
+- Whatever `load` writes must be in `rememberFor()` first, or `undo` misses it.
+- The clock saves which corner it was moved from (`from`), so that a restored place and move are not taken for a change of place.
+
 ## Space at the screen edges
 
 - `drawers/Exclusions.qml` keeps windows clear of the bar and border with one `EdgeZone` (plugin, `Internal/edgezone.cpp`) per edge. It speaks Wayland directly; do not go back to `PanelWindow`s, each costs about 15 MB.

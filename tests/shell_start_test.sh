@@ -52,8 +52,10 @@ cat > "$T/sadaf" <<'X' # Stands in for scripts/sadaf
 case "$*" in
     "scheme get"*) printf 'test\nplain\ntonalspot\n' ;;
     "scheme list"*) echo '{"test": {"plain": {"primary": "aabbcc", "surface": "112233"}}}' ;;
+    settings*) exec "$TEST_COMMAND" "$@" ;; # Only files in this HOME
 esac
 X
+export TEST_COMMAND="$DIR/shell/scripts/sadaf"
 printf '#!/bin/sh\nexec python3 "%s" hyprctl "$@"\n' "$DIR/tests/shell_start/fake_hyprland.py" > "$T/bin/hyprctl"
 chmod +x "$T/bin/"*
 # What the shell shows: a profile picture, an application and a file
@@ -139,6 +141,25 @@ add(root + "/modules/nexus/NexusState.qml", """
         function at(): string { return PageRegistry.pages[currentPageIdx].id + subPageIdxStack.join(); }
     }
 """)
+add(root + "/services/SavedSettings.qml", """
+    IpcHandler {
+        target: "testSaved"
+        function save(): void { root.save(true); }
+        function open(path: string): void { root.open(path); }
+        function load(everything: bool): void { root.load(everything); }
+        function undo(): void { root.undo(); }
+        function state(): string { return root.busy ? "busy" : root.error || root.savedTo || root.opened?.kind || "nothing"; }
+    }
+""")
+desktop = root + "/modules/background/Background.qml"
+text = open(desktop, encoding="utf-8").read()
+open(desktop, "w", encoding="utf-8").write(text.replace("        FileView {\n            id: clockPosFile", """        IpcHandler {
+            target: "testClock-" + win.modelData?.name
+            function moved(): string { return clockPos.custom + " " + clockPos.dx + " " + clockPos.dy; }
+        }
+
+        FileView {
+            id: clockPosFile"""))
 add(root + "/services/InUse.qml", """
     IpcHandler {
         target: "testInUse"
@@ -674,6 +695,41 @@ if [[ -n "$READER" ]]; then
 else
     echo "  SKIP screen reader: at-spi2-core or python-gobject is missing"
 fi
+
+# A file with settings. None of them has colours, which would reach open terminals.
+SETTINGS="$XDG_CONFIG_HOME/caelestia/shell.json"; cp "$SETTINGS" "$T/before.json"
+python3 - "$T" "$SETTINGS" <<'P'
+import json, sys
+now = json.load(open(sys.argv[2]))
+look = {"border": {"rounding": 7}}
+clock = {"desktopClock": {"enabled": True, "position": "top-left"}}
+files = {"shell.json": json.dumps(now | {"background": clock}), "clock/HEADLESS-1.json": '{"dx": 40, "dy": 30, "from": "top-left"}'}
+for kind, more in ("look", {}), ("backup", {"files": files}):
+    saved = {"format": "sadaf", "version": 1, "kind": kind, "made": "2026-01-02", "look": {"settings": look}} | more
+    json.dump(saved, open(f"{sys.argv[1]}/{kind}.sadaf", "w"))
+P
+saved() { # $1=what the page then shows, a pattern; the rest is what to do
+    local state; ipc testSaved "${@:2}" >/dev/null
+    for _ in {1..40}; do sleep 0.1; state="$(ipc testSaved state)"; [[ "$state" != busy ]] && break; done
+    # shellcheck disable=SC2053
+    [[ "$state" == $1 ]] || { echo "  FAIL saved settings, ${*:2}: $state"; FAIL=1; }
+}
+holds() { # $1=file, $2=what is true of it, $3=name
+    python3 -c 'import json, sys; sys.exit(not eval(sys.argv[2], {"d": json.load(open(sys.argv[1]))}))' "$1" "$2" \
+        || { echo "  FAIL saved settings, $3: $(tr -d '\n ' < "$1" | cut -c1-300)"; FAIL=1; }
+}
+ipc testPages link backup >/dev/null; sleep 0.8
+saved "*/look-*.sadaf" save; picture "saved a look"
+saved "Cannot open*" open "$T/none.sadaf"; picture "a file that is not there"
+saved look open "$T/look.sadaf"; picture "opened a look"
+saved nothing load false; sleep 0.5; holds "$SETTINGS" 'd["border"] == {"rounding": 7} and "anim" in d["appearance"]' "a look"
+saved nothing undo; sleep 0.5; holds "$SETTINGS" '"border" not in d' "undo"
+saved backup open "$T/backup.sadaf"; picture "opened a backup"
+saved nothing load true; sleep 2; MOVED="$(ipc testClock-HEADLESS-1 moved)"
+[[ "$MOVED" == "true 40 30" ]] || { echo "  FAIL saved settings, the clock is not where it was moved: $MOVED"; FAIL=1; }
+picture "restored a backup"
+saved nothing undo; sleep 1; cmp -s "$SETTINGS" "$T/before.json" || { echo "  FAIL undo left other settings"; FAIL=1; }
+check "settings: save, load and undo"
 
 # The shell dies while the screen is locked and dimmed. The screen stays locked,
 # so the next shell has to ask for the password and bring the brightness back.

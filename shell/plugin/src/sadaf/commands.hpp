@@ -16,5 +16,9 @@ void clipboard(const Arguments& arguments);
 void emoji(const Arguments& arguments);
 void toggle(const Arguments& arguments);
 void resizer(const Arguments& arguments);
+void settingsSave(const Arguments& arguments);
+void settingsShow(const Arguments& arguments);
+void settingsLoad(const Arguments& arguments);
+void settingsUndo(const Arguments& arguments);
 
 } // namespace sadaf

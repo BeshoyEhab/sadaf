@@ -8,7 +8,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 ## 1. First: has a date, is broken, or you asked for it
 - [ ] **U1** Next upstream sync plan, **due by 2027-01-13**
 - [ ] **D11** Panels and cards that go anywhere and share hover areas ([plan](docs/superpowers/plans/2026-12-30-movable-panels.md), steps 1 and 2 done, look at them before step 3; includes C8)
-- [ ] **F5** Save, restore and share settings and looks
 
 ## 2. Next: noticed every day, or quick
 - [ ] **H1** Welcome on the first start
@@ -75,6 +74,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Settings → Keyboard shortcuts
 
 ## Done recently
+- [x] **F5** Save, restore and share settings and looks
 - [x] **I1** Show when an app uses the microphone, camera or screen
 - [x] **C3** License file at the top of the repo
 - [x] New "Arrange widgets" ([plan](docs/superpowers/plans/2026-12-30-widget-editor.md)); try it on the real desktop

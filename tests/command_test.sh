@@ -138,6 +138,51 @@ run emoji --fetch; run emoji
 check "emojis are fetched" "$(tail -n 2 <<<"$OUT")" $'😀 :D grinning face happy\nB  nf-x-a nf-x-b'
 check "with our own signs first" "$(head -n 1 <<<"$OUT")" "$(head -n 1 "$DIR/shell/cli/data/emojis.txt")"
 
+# Settings in one file
+C="$HOME/.config/caelestia"; H="$HOME/.config/hypr/custom"; mkdir -p "$H/scripts" "$C/monitors/DP-1"
+cat > "$C/shell.json" <<'X5'
+{"border": {"rounding": 12}, "bar": {"positioningEdge": 2, "apps": {"pinned": ["secret.app"], "maxShown": 5}, "workspaces": {"label": "  ", "windowIcons": [{"regex": "bank"}]}},
+ "background": {"desktopClock": {"enabled": true, "quote": {"text": "my own words"}}, "visualiser": {"enabled": true, "mic": true}},
+ "general": {"logo": "/home/me/logo.png", "apps": {"terminal": ["foot"]}, "idle": {"timeouts": [{"idleAction": ["rm", "-rf"]}]}},
+ "session": {"hoverEdge": "left", "commands": {"logout": ["sh", "-c", "evil"]}}, "services": {"weatherLocation": "Cairo"}, "appearance": {"highContrast": true},
+ "layout": {"surfaces": [{"id": "shell", "kind": "frame", "screen": "eDP-1", "regions": {"end": [{"type": "spacer", "options": {"size": 30, "run": "sh"}}, {"type": "a/b"}]}}]}}
+X5
+echo '{"border": {"rounding": 3}}' > "$C/monitors/DP-1/shell.json"; echo 'hl.bind("SUPER + Y")' > "$H/keybinds.lua"; echo 'echo hi' > "$H/scripts/mine.sh"
+printf '\377\376\000' > "$H/picture.png"
+run scheme set -n dynamic -m dark; run settings save --look "$T/look.sadaf"; check "it says where" "$OUT" "$T/look.sadaf"
+check "a shared look has no paths, commands, apps, places or words" "$(grep -cE 'secret|bank|words|logo|foot|evil|Cairo|eDP|"run"|"mic"|a/b|highContrast|"rm"' "$T/look.sadaf")" 0
+check "but it has the look" "$(json "$T/look.sadaf" 'd["kind"], "files" in d, d["look"]["settings"]["bar"], d["look"]["settings"]["session"], d["look"]["settings"]["layout"]["surfaces"][0]["regions"]["end"][0]["options"], d["look"]["scheme"]["name"]')" \
+    "('look', False, {'apps': {'maxShown': 5}, 'positioningEdge': 2, 'workspaces': {'label': '  '}}, {'hoverEdge': 'left'}, {'size': 30}, 'dynamic')"
+"$DIR/shell/scripts/sadaf" settings save "$T/all.sadaf" >"$T/out" 2>&1; check "a backup leaves out what is no text, and ends with its place" "$(grep -c picture.png "$T/out") $(tail -n 1 "$T/out")" "1 $T/all.sadaf"
+check "a backup is private" "$(stat -c %a "$T/all.sadaf")" 600
+run settings show "$T/all.sadaf"; check "what is in a backup" "$(json - 'd["kind"], d["files"]' <<<"$OUT")" "('backup', ['cli.json', 'custom/keybinds.lua', 'custom/scripts/mine.sh', 'monitors/DP-1/shell.json', 'shell.json'])"
+run settings save; run settings save; check "without a name it finds a free one" "$(basename "$OUT")" "backup-$(date +%F)-2.sadaf"
+
+cp "$C/shell.json" "$T/mine.json"
+cat > "$T/evil.sadaf" <<'X6'
+{"format": "sadaf", "version": 1, "kind": "look", "look": {"scheme": {"name": "gruvbox; reboot", "mode": "light"}, "settings": {
+ "border": {"rounding": 1e9, "thickness": "sh"}, "bar": {"clock": {"showDate": true}, "workspaces": {"label": "<img src='http://x'>", "shown": 3}},
+ "general": {"apps": {"terminal": ["evil"]}}, "session": {"commands": {"logout": ["evil"]}}, "launcher": {"actions": [{"command": ["evil"]}]}, "background": {"visualiser": {"mic": true}},
+ "layout": {"surfaces": []}}}, "files": {"cli.json": "{\"wallpaper\": {\"postHook\": \"evil\"}}", "../../.bashrc": "evil", "custom/../../x": "evil"}}
+X6
+run settings load "$T/evil.sadaf"
+check "a look from someone else brings no command" "$(cat "$C/shell.json" "$C/cli.json" | grep -c 'evil\|http')" 1
+check "and keeps what is yours" "$(json "$C/shell.json" 'd["general"]["apps"]["terminal"], d["session"], d["bar"]["apps"], d["background"], d["appearance"]')" \
+    "(['foot'], {'commands': {'logout': ['sh', '-c', 'evil']}}, {'pinned': ['secret.app']}, {'desktopClock': {'quote': {'text': 'my own words'}}, 'visualiser': {'mic': True}}, {'highContrast': True})"
+check "no screen keeps its old look" "$(json "$C/monitors/DP-1/shell.json" 'd')" "{}"
+check "its values stay within limits" "$(json "$C/shell.json" 'd["border"], d["bar"]["workspaces"], "layout" in d')" "({'rounding': 80}, {'shown': 3, 'windowIcons': [{'regex': 'bank'}]}, False)"
+check "its mode counts, its unknown scheme does not" "$(json "$STATE/scheme.json" 'd["name"], d["mode"]')" "('dynamic', 'light')"
+OUT="$("$DIR/shell/scripts/sadaf" settings load --everything "$T/evil.sadaf" 2>&1)"; check "a backup that reaches elsewhere is refused" "$?$(ls "$HOME/.bashrc" "$HOME/x" 2>/dev/null)" 1
+run settings undo; check "undo of what a screen had" "$(json "$C/monitors/DP-1/shell.json" 'd')" "{'border': {'rounding': 3}}"
+check "undo" "$(json "$C/shell.json" 'd')$(json "$STATE/scheme.json" 'd["mode"]')" "$(json "$T/mine.json" 'd')$(json "$T/all.sadaf" 'd["look"]["scheme"]["mode"]')"
+
+echo '{}' > "$C/shell.json"; echo 'changed' > "$H/keybinds.lua"; rm "$H/scripts/mine.sh"; echo stays > "$H/new.lua"
+run settings load --everything "$T/all.sadaf"
+check "a backup brings everything back" "$(cmp "$C/shell.json" "$T/mine.json" && cat "$H/keybinds.lua" "$H/scripts/mine.sh" "$H/new.lua")" $'hl.bind("SUPER + Y")\necho hi\nstays'
+run settings undo; check "and that can be undone" "$(cat "$C/shell.json" "$H/keybinds.lua"; ls "$H/scripts")" $'{}\nchanged'
+for f in "$T/mine.json" "$T/none" "$W/blue.png"; do "$DIR/shell/scripts/sadaf" settings load "$f" >/dev/null 2>"$T/err" && bad "$f was taken"; done
+echo '{"format": "sadaf", "version": 9, "look": {}}' > "$T/new.sadaf"; "$DIR/shell/scripts/sadaf" settings show "$T/new.sadaf" >/dev/null 2>"$T/err"; check "a file from a newer version" "$(grep -c 'Update first' "$T/err")" 1
+
 mkdir "$T/colours"; OUT="$(HOME="$T/colours" python3 "$DIR/tests/command_colours.py" "$DIR/shell/scripts/sadaf" 2>&1)" \
     && ok "the same colours as ever" || bad "the same colours as ever: $OUT"
 echo "RESULT: $PASS passed, $FAIL failed"; [[ "$FAIL" -eq 0 ]]

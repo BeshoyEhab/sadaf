@@ -9,6 +9,7 @@ add_executable(sadaf
     main.cpp arguments.cpp io.cpp
     material.cpp generator.cpp scheme.cpp theme.cpp
     wallpaper.cpp schemecommands.cpp record.cpp shell.cpp extras.cpp resizer.cpp
+    look.cpp settings.cpp
 )
 target_link_libraries(sadaf PRIVATE sadaf-material Qt::Gui)
 set_target_properties(sadaf PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${QT_QML_OUTPUT_DIRECTORY}/Caelestia/bin")

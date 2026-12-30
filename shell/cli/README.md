@@ -12,7 +12,7 @@ from there. It can be installed beside any version of `caelestia-cli`.
 
 What differs from caelestia-cli:
 - `install` and `update` are gone: they replace the desktop with Caelestia's dotfiles.
-- `scheme previews` is new.
+- `scheme previews` and `settings` (save, show, load, undo) are new.
 - `shell -d` and `shell -r` use `start_shell.sh`, which can undo a broken update.
 - Notifications come from "Sadaf".
 - Colours no longer replace the settings of cava, fuzzel, htop and GTK. GTK's are in `caelestia.css`, which
