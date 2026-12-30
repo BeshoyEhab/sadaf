@@ -140,7 +140,8 @@ Rules that must not regress:
 10. **Palette/trash geometry is single-source.** The editor computes the rects, the canvas draws them, and `actionFor` gives them to the drop resolver as chrome/trash.
 
 11. **A click selects.** `LayoutEditor.selected` opens `LayoutWidgetCard` (settings page, remove, size). The page is the registry's `settings`, a name from `NexusState.openPlace`. The palette leaves out a `singleton` that is already placed.
-12. **Only real fullscreen refuses the editor** (`Hypr.hasFullscreen`), with a toast. A maximised window is fine, and `showMessage` before `active` is never seen.
+12. **One screen is arranged.** `ContentWindow.arranging` and the canvas compare `LayoutEditor.screenName`; every position belongs to that screen, so controls on another one would drop widgets in the wrong place.
+13. **Only real fullscreen refuses the editor** (`Hypr.hasFullscreen`), with a toast. A maximised window is fine, and `showMessage` before `active` is never seen.
 
 Visible-to-raw indexing: `itemsFor` renders only enabled items, so the nth visible widget is not the nth stored item. Every write converts with `rawIndexFor` (`LayoutDrop.js`) instead of using the visible index directly.
 
@@ -424,7 +425,8 @@ PageBase {
 software drawing) and fails on any QML error, naming the panel or page. It runs in CI and is
 skipped where `sway` is missing. `tests/shell_start/fake_hyprland.py` answers for Hyprland; add
 an answer there when the shell asks something new. Settings pages and popouts are found
-automatically. `SHELL_START_KEEP=<folder>` keeps the log and pictures, `SHELL_START_DIR=<shell>`
+automatically. `SHELL_START_KEEP=<folder>` keeps the log and a picture of every step,
+`SHELL_START_LIGHT=1` uses light mode, `SHELL_START_SCREENS=2` two screens (CI runs both together), `SHELL_START_DIR=<shell>`
 tests another copy. It must stay sealed off from the real desktop: new system commands
 the shell runs need a stand-in in the test's `bin` folder.
 

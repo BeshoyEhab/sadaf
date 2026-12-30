@@ -23,7 +23,8 @@ Item {
     id: root
 
     anchors.fill: parent
-    visible: LayoutEditor.active
+    // Every position is one of the edited screen
+    visible: LayoutEditor.active && LayoutEditor.screenName === (QsWindow.window as QsWindow)?.screen?.name
     enabled: visible
     // Above the instance-site `Panels`/`BarWrapper` children of Interactions,
     // which are created after this component's own children.
@@ -405,7 +406,7 @@ Item {
         id: keyScope
 
         anchors.fill: parent
-        focus: LayoutEditor.active
+        focus: root.visible
 
         // The dock is a layer surface with OnDemand keyboard focus: an item
         // must take active focus for the compositor to hand the keys over.

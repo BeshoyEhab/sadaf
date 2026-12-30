@@ -85,10 +85,13 @@ SPIKE_REFS=$(grep -rn 'LayoutSpike' "$REPO_DIR/shell" "$REPO_DIR/tests" --includ
     && pass "no LayoutSpike references remain" \
     || fail "$SPIKE_REFS LayoutSpike reference(s) remain"
 
-grep -q 'LayoutEditor.active ? WlrLayer.Overlay' "$CONTENT" 2>/dev/null \
+grep -q 'arranging: LayoutEditor.active && LayoutEditor.screenName === screen?.name' "$CONTENT" 2>/dev/null \
+    && pass "only the edited screen is in arrange mode" \
+    || fail "arrange mode is not limited to the edited screen"
+grep -q 'arranging ? WlrLayer.Overlay' "$CONTENT" 2>/dev/null \
     && pass "ContentWindow forces the Overlay layer while editing" \
     || fail "layer override missing"
-grep -q 'mask: LayoutEditor.active ? fullScreenRegion' "$CONTENT" 2>/dev/null \
+grep -q 'mask: arranging ? fullScreenRegion' "$CONTENT" 2>/dev/null \
     && pass "ContentWindow masks the full screen while editing" \
     || fail "full-screen mask override missing"
 grep -q 'hasFullscreen ? emptyRegion : regions' "$CONTENT" 2>/dev/null \

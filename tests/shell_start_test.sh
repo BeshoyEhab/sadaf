@@ -6,6 +6,9 @@
 # this also runs on GitHub. Nothing reaches the real desktop: own home, own
 # message bus that cannot start programs, no network, and system commands that
 # do nothing.
+#
+# SHELL_START_LIGHT=1 uses light mode, SHELL_START_SCREENS=2 two screens, and
+# SHELL_START_KEEP=<folder> keeps the log and a picture of every step.
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SHELL_DIR="${SHELL_START_DIR:-$DIR/shell}"
 
@@ -33,9 +36,10 @@ wait_for() { local i; for ((i = 0; i < 100; i++)); do "$@" >/dev/null 2>&1 && re
 
 mkdir -p "$T/bin" "$T/run" "$T/home"; chmod 700 "$T/run"
 unset DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE SWAYSOCK DBUS_SESSION_BUS_ADDRESS
+SCREENS="${SHELL_START_SCREENS:-1}"
 export HOME="$T/home" XDG_RUNTIME_DIR="$T/run" XDG_CONFIG_HOME="$T/home/.config" XDG_STATE_HOME="$T/home/.local/state" \
     XDG_CACHE_HOME="$T/home/.cache" XDG_DATA_HOME="$T/home/.local/share" XDG_CURRENT_DESKTOP=Hyprland LC_ALL=C.UTF-8 \
-    TEST_SCREEN=HEADLESS-1 DBUS_SYSTEM_BUS_ADDRESS="unix:path=$T/run/no-system-bus"
+    TEST_SCREEN="$(seq -s, -f HEADLESS-%g "$SCREENS")" DBUS_SYSTEM_BUS_ADDRESS="unix:path=$T/run/no-system-bus"
 for c in systemctl loginctl nmcli bluetoothctl sudo pkexec brightnessctl ddcutil gsettings dconf pkill killall app2unit \
     xdg-open wpctl pactl powerprofilesctl hyprsunset hyprpicker checkupdates yay paru reboot poweroff asdbctl rfkill mpvpaper swappy wl-copy notify-send; do
     printf '#!/bin/sh\nexit 0\n' > "$T/bin/$c"
@@ -53,6 +57,9 @@ chmod +x "$T/bin/"*
 mkdir -p "$XDG_DATA_HOME/applications"
 cp "$DIR/tests/shell_start/face.png" "$HOME/.face"; touch "$HOME/testing notes.txt"
 mkdir -p "$XDG_CONFIG_HOME/caelestia"
+if [[ -n "${SHELL_START_LIGHT:-}" ]]; then
+    mkdir -p "$XDG_STATE_HOME/caelestia"; cp "$DIR/tests/shell_start/light.json" "$XDG_STATE_HOME/caelestia/scheme.json"
+fi
 # Short animations: less to draw, less to wait for
 echo '{"appearance": {"anim": {"durations": {"scale": 0.1}}}}' > "$XDG_CONFIG_HOME/caelestia/shell.json"
 printf '[Desktop Entry]\nType=Application\nName=Testing App\nExec=true\n' > "$XDG_DATA_HOME/applications/testing.desktop"
@@ -66,8 +73,12 @@ export DBUS_SESSION_BUS_ADDRESS="unix:path=$T/run/bus"
 
 # A copy: the installed one asks for a permission that containers refuse
 cp "$(command -v sway)" "$T/bin/sway"
-printf 'xwayland disable\noutput * mode 1280x720\n' > "$T/sway.conf"
-WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman "$T/bin/sway" -c "$T/sway.conf" >"$T/sway.log" 2>&1 & PIDS+=($!)
+{
+    printf 'xwayland disable\noutput * mode 1280x720\n'
+    # In the order that fake_hyprland.py tells
+    for ((i = 0; i < SCREENS; i++)); do echo "output HEADLESS-$((i + 1)) position $((1280 * i)) 0"; done
+} > "$T/sway.conf"
+WLR_BACKENDS=headless WLR_HEADLESS_OUTPUTS="$SCREENS" WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman "$T/bin/sway" -c "$T/sway.conf" >"$T/sway.log" 2>&1 & PIDS+=($!)
 wait_for test -S "$T/run/wayland-1" || { echo "  FAIL no invisible screen"; tail -n 5 "$T/sway.log"; exit 1; }
 export WAYLAND_DISPLAY=wayland-1 HYPRLAND_INSTANCE_SIGNATURE=test LIBGL_ALWAYS_SOFTWARE=1 PATH="$T/bin:$PATH"
 python3 "$DIR/tests/shell_start/fake_hyprland.py" "$T/run/hypr/test" "$TEST_SCREEN" "$T/asked" & PIDS+=($!)
@@ -110,13 +121,22 @@ add(root + "/modules/launcher/Content.qml", """
         function rows(): int { return list.currentList?.count ?? 0; }
     }
 """)
+# Every screen has its own state, so they all follow one number
 add(root + "/components/DashboardState.qml", """
-    property IpcHandler testTabs: IpcHandler {
-        target: "testTabs"
-        function go(tab: int): void { currentTab = tab; }
+    property Connections testTabs: Connections {
+        target: Notifs
+        function onTestTabChanged(): void { currentTab = Notifs.testTab; }
     }
 """)
+state = root + "/components/DashboardState.qml"
+text = open(state, encoding="utf-8").read()
+open(state, "w", encoding="utf-8").write("import QtQuick\nimport qs.services\n" + text)
 add(root + "/services/Notifs.qml", """
+    property int testTab
+    IpcHandler {
+        target: "testTabs"
+        function go(tab: int): void { root.testTab = tab; }
+    }
     IpcHandler {
         target: "testNotifs"
         function use(): bool { return root.activate(root.list[0]); }
@@ -132,13 +152,17 @@ ipc() { timeout 10 quickshell -p "$T/shell" ipc call "$@" 2>&1; }
 
 # Problems logged since the last call. What only a real computer can offer
 # (graphics card, sound, system services, Hyprland's own protocols) is not one.
-SEEN=0
+SEEN=0; PICTURE=0
 problems() {
     local total; total=$(wc -l < "$T/log")
     sed -n "$((SEEN + 1)),${total}p" "$T/log" | sed 's/\x1b\[[0-9;]*m//g' \
         | grep -E 'ERROR|FATAL| scene: |TypeError|ReferenceError|is not a type|Unable to assign|Cannot assign' \
         | grep -vE 'wayland\.buffer|pipewire|scene: QML FileView .*File does not exist' | cut -c1-220 | sort -u
     return 0
+}
+picture() { # $1=name
+    PICTURE=$((PICTURE + 1))
+    [[ -z "${SHELL_START_KEEP:-}" ]] || grim "$SHELL_START_KEEP/$(printf '%02d' "$PICTURE")-${1//[^a-zA-Z0-9]/_}.png"
 }
 check() { # $1=name
     local found; found="$(problems)"; SEEN=$(wc -l < "$T/log")
@@ -152,20 +176,20 @@ check() { # $1=name
 }
 
 wait_for quickshell -p "$T/shell" ipc show || { check "the shell starts"; echo "  FAIL the shell does not answer"; tail -n 15 "$T/log"; exit 1; }
-sleep 3; check "the shell starts"
+sleep 3; picture "desktop"; check "the shell starts"
 ipc hypr listSpecialWorkspaces >/dev/null
 
-exec 7> >(exec python3 "$DIR/tests/shell_start/mouse.py" 1280 720 2>&1); PIDS+=($!)
+exec 7> >(exec python3 "$DIR/tests/shell_start/mouse.py" $((1280 * SCREENS)) 720 2>&1); PIDS+=($!)
 mapfile -t drawers < <(ipc drawers list | grep -E '^[a-zA-Z]+$' | grep -v '^launcher[A-Z]')
 [[ ${#drawers[@]} -ge 7 ]] || { echo "  FAIL only ${#drawers[@]} panels found"; FAIL=1; }
 for d in "${drawers[@]}"; do
     ipc drawers toggle "$d" >/dev/null; sleep 0.5
-    if [[ "$d" == dashboard ]]; then for t in 0 1 2 3 4; do ipc testTabs go "$t" >/dev/null; sleep 0.4; check "dashboard, tab $((t + 1))"; done; fi
+    if [[ "$d" == dashboard ]]; then for t in 0 1 2 3 4; do ipc testTabs go "$t" >/dev/null; sleep 0.4; picture "dashboard $t"; check "dashboard, tab $((t + 1))"; done; fi
     if [[ "$d" == launcher ]]; then
         for t in testing '>' '>calc 1+1' '>scheme ' '>variant '; do
             ipc testSearch type "$t" >/dev/null; sleep 0.7; rows="$(ipc testSearch rows)"
             [[ "$rows" =~ ^[1-9] || "$t" == '>scheme ' ]] || { echo "  FAIL launcher: \"$t\" finds nothing ($rows)"; FAIL=1; }
-            [[ -n "${SHELL_START_KEEP:-}" ]] && grim "$SHELL_START_KEEP/launcher$((++n)).png"
+            picture "launcher $t"
             check "launcher: $t"
         done
         ipc testSearch type "" >/dev/null
@@ -175,20 +199,21 @@ for d in "${drawers[@]}"; do
         echo "1223 168" >&7; sleep 1.2; echo "600 360" >&7
         grep -q 'HINT Log out' "$T/log" || { echo "  FAIL no hint when the mouse rests on a button"; FAIL=1; }
     fi
+    picture "panel $d"
     ipc drawers toggle "$d" >/dev/null; sleep 0.2; check "panel: $d"
 done
 
 while read -r p; do
-    ipc layout popover "$p" >/dev/null; sleep 0.3; check "popout: $p"
+    ipc layout popover "$p" >/dev/null; sleep 0.3; picture "popout $p"; check "popout: $p"
 done < <(grep -oP '^\s+name: "\K[a-z]+' "$SHELL_DIR/modules/bar/popouts/Content.qml" | sort -u)
 ipc layout popover "" >/dev/null
 
-for w in cheatsheet displays; do ipc "$w" open >/dev/null; sleep 1; ipc "$w" close >/dev/null; check "window: $w"; done
-ipc layout edit on >/dev/null; sleep 0.8; ipc layout edit off >/dev/null; check "arranging widgets"
+for w in cheatsheet displays; do ipc "$w" open >/dev/null; sleep 1; picture "window $w"; ipc "$w" close >/dev/null; check "window: $w"; done
+ipc layout edit on >/dev/null; sleep 0.8; picture "arrange"; ipc layout edit off >/dev/null; check "arranging widgets"
 ipc toaster error Title Text error >/dev/null
 timeout 5 busctl --address="$DBUS_SESSION_BUS_ADDRESS" call org.freedesktop.Notifications /org/freedesktop/Notifications \
     org.freedesktop.Notifications Notify 'susssasa{sv}i' test 0 "" Title Text 2 ok OK 0 4000 >/dev/null || { echo "  FAIL notifications are not accepted"; FAIL=1; }
-sleep 1; check "a message and a notification"
+sleep 1; picture "message"; check "a message and a notification"
 notif() { timeout 5 busctl --address="$DBUS_SESSION_BUS_ADDRESS" call org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications "$@"; }
 notif Notify 'susssasa{sv}i' test 0 "" Clicked Text 2 default Open 0 9000 >/dev/null; sleep 0.4
 before="$(ipc testNotifs saved)"; ipc testNotifs use >/dev/null; sleep 0.8; after="$(ipc testNotifs saved)"
@@ -197,7 +222,7 @@ id="$(notif Notify 'susssasa{sv}i' test 0 "" Withdrawn Text 0 0 9000 | cut -d' '
 notif CloseNotification u "$id" >/dev/null; sleep 0.8
 [[ "$(ipc testNotifs saved)" == "$before" ]] || { echo "  FAIL a notification that the app took back is still there"; FAIL=1; }
 check "a clicked and a withdrawn notification"
-ipc lock lock >/dev/null; sleep 1.5; locked="$(ipc lock isLocked)"; ipc lock unlock >/dev/null; sleep 0.8
+ipc lock lock >/dev/null; sleep 1.5; locked="$(ipc lock isLocked)"; picture "lock"; ipc lock unlock >/dev/null; sleep 0.8
 [[ "$locked" == true ]] || { echo "  FAIL the screen did not lock: $locked"; FAIL=1; }
 check "lock screen"
 
@@ -206,7 +231,7 @@ ipc nexus open >/dev/null; sleep 1.5; check "settings window"
 while read -r page sub name; do
     # It closes itself without a device, and there is no Bluetooth here
     [[ "$name" == BtDeviceInfo ]] && continue
-    ipc testPages go "$page" "$sub" >/dev/null; sleep 0.35; check "settings: $name"
+    ipc testPages go "$page" "$sub" >/dev/null; sleep 0.35; picture "settings $name"; check "settings: $name"
 done < <(awk '/StackPage \{/ {p++; s = 0} p && /^ +[A-Z][A-Za-z]+ \{\}$/ && !/PlaceholderComp/ {print p - 1, s++, $1}' "$SHELL_DIR/modules/nexus/PageCompRegistry.qml")
 [[ -n "${SHELL_START_KEEP:-}" ]] && cp "$T/log" "$T/asked" "$SHELL_START_KEEP/"
 exit "$FAIL"

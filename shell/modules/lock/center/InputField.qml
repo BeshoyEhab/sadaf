@@ -60,6 +60,8 @@ Item {
 
         anchors.centerIn: parent
         anchors.verticalCenterOffset: 1
+        width: Math.min(implicitWidth, parent.width)
+        elide: Text.ElideRight
 
         text: nonAnimPlaceholder.text
 

@@ -63,12 +63,15 @@ StyledWindow {
         panels.popouts.close();
     }
 
+    // Arranging happens on one screen; the others stay as they are
+    readonly property bool arranging: LayoutEditor.active && LayoutEditor.screenName === screen?.name
+
     name: "drawers"
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: LayoutEditor.active ? WlrLayer.Overlay : ((fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top)
-    WlrLayershell.keyboardFocus: LayoutEditor.active || visibilities.launcher || visibilities.session || visibilities.workspaceOverview ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.layer: arranging ? WlrLayer.Overlay : ((fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top)
+    WlrLayershell.keyboardFocus: arranging || visibilities.launcher || visibilities.session || visibilities.workspaceOverview ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    mask: LayoutEditor.active ? fullScreenRegion : (visibilities.workspaceOverview ? fullScreenRegion : (hasFullscreen ? emptyRegion : regions))
+    mask: arranging ? fullScreenRegion : (visibilities.workspaceOverview ? fullScreenRegion : (hasFullscreen ? emptyRegion : regions))
 
     anchors.top: true
     anchors.bottom: true
@@ -315,7 +318,7 @@ StyledWindow {
             popouts: panels.popouts
 
             fullscreen: root.hasFullscreen
-            forceVisible: LayoutEditor.active && LayoutEditor.screenName === root.screen?.name
+            forceVisible: root.arranging
 
             Component.onCompleted: Visibilities.bars.set(root.screen, this)
         }

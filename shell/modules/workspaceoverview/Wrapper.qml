@@ -20,16 +20,23 @@ Item {
     readonly property int activeWsId: monitor?.activeWorkspace?.id ?? 1
     readonly property int rows: Config.bar.workspaces.overviewRows ?? 2
     readonly property int columns: Config.bar.workspaces.overviewColumns ?? 5
-    readonly property real overviewScale: Config.bar.workspaces.overviewScale ?? 0.18
 
     readonly property real cardPadding: Tokens.padding.largeIncreased
     readonly property real cardSpacing: 10
     readonly property real searchHeight: 46
     readonly property real footerHeight: 30
-    readonly property real wsWidth: (QsWindow.window?.width ?? 1920) * overviewScale
-    readonly property real wsHeight: (QsWindow.window?.height ?? 1080) * overviewScale
-    readonly property real cardWidth: columns * wsWidth + (columns - 1) * cardSpacing + cardPadding * 2
-    readonly property real cardHeight: rows * wsHeight + (rows - 1) * cardSpacing + cardPadding * 2 + searchHeight + footerHeight + cardSpacing * 2
+    readonly property real cardMargin: Tokens.padding.large
+    // Everything on the card except the workspaces
+    readonly property real frameWidth: (columns - 1) * cardSpacing + cardPadding * 2
+    readonly property real frameHeight: (rows - 1) * cardSpacing + cardPadding * 2 + searchHeight + footerHeight + cardSpacing * 2
+    readonly property real screenWidth: QsWindow.window?.width ?? 1920
+    readonly property real screenHeight: QsWindow.window?.height ?? 1080
+    // The chosen size, or the largest that fits this screen
+    readonly property real overviewScale: Math.max(0.01, Math.min(Config.bar.workspaces.overviewScale ?? 0.18, (width - cardMargin * 2 - frameWidth) / columns / screenWidth, (height - cardMargin * 2 - frameHeight) / rows / screenHeight))
+    readonly property real wsWidth: screenWidth * overviewScale
+    readonly property real wsHeight: screenHeight * overviewScale
+    readonly property real cardWidth: columns * wsWidth + frameWidth
+    readonly property real cardHeight: rows * wsHeight + frameHeight
 
     visible: opacity > 0
     opacity: shouldBeActive ? 1 : 0

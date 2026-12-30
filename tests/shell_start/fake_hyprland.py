@@ -1,6 +1,6 @@
-"""Answers what the shell asks Hyprland: one screen, two workspaces, one window.
+"""Answers what the shell asks Hyprland: one or more screens side by side, two workspaces, one window.
 
-usage: fake_hyprland.py <folder for the sockets> <screen name> <log of requests>
+usage: fake_hyprland.py <folder for the sockets> <screen names, with commas> <log of requests>
        fake_hyprland.py hyprctl [-j] <request>     the same answers on the command line
 """
 import json
@@ -13,17 +13,19 @@ if sys.argv[1] == "hyprctl":
     folder, screen, log = "", os.environ["TEST_SCREEN"], os.devnull
 else:
     folder, screen, log = sys.argv[1:4]
-WS = [{"id": i, "name": str(i), "monitor": screen, "monitorID": 0, "windows": 2 - i, "hasfullscreen": False,
+SCREENS = screen.split(",")
+screen = SCREENS[0]
+WS = [{"id": i, "name": str(i), "monitor": SCREENS[min(i, len(SCREENS)) - 1], "monitorID": min(i, len(SCREENS)) - 1, "windows": 2 - i, "hasfullscreen": False,
        "lastwindow": "0x1" if i == 1 else "0x0", "lastwindowtitle": "", "ispersistent": False} for i in (1, 2)]
 ANSWERS = {
     "version": {"branch": "test", "commit": "test", "tag": "v0.57.2", "version": "0.57.2"},
     "status": {"configProvider": "lua"},
     "monitors": [{
-        "id": 0, "name": screen, "description": "Test", "make": "Test", "model": "Test", "serial": "", "width": 1280,
-        "height": 720, "physicalWidth": 300, "physicalHeight": 170, "refreshRate": 60.0, "x": 0, "y": 0, "scale": 1.0,
-        "transform": 0, "focused": True, "disabled": False, "dpmsStatus": True, "mirrorOf": "none", "vrr": False,
-        "activeWorkspace": {"id": 1, "name": "1"}, "specialWorkspace": {"id": 0, "name": ""},
-        "reserved": [0, 0, 0, 0], "availableModes": ["1280x720@60.00Hz"], "currentFormat": "XRGB8888"}],
+        "id": n, "name": name, "description": "Test", "make": "Test", "model": "Test", "serial": "", "width": 1280,
+        "height": 720, "physicalWidth": 300, "physicalHeight": 170, "refreshRate": 60.0, "x": 1280 * n, "y": 0, "scale": 1.0,
+        "transform": 0, "focused": n == 0, "disabled": False, "dpmsStatus": True, "mirrorOf": "none", "vrr": False,
+        "activeWorkspace": {"id": n + 1, "name": str(n + 1)}, "specialWorkspace": {"id": 0, "name": ""},
+        "reserved": [0, 0, 0, 0], "availableModes": ["1280x720@60.00Hz"], "currentFormat": "XRGB8888"} for n, name in enumerate(SCREENS)],
     "workspaces": WS,
     "activeworkspace": WS[0],
     "clients": [{

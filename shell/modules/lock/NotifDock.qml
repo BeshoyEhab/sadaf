@@ -31,7 +31,7 @@ ColumnLayout {
     StyledText {
         Layout.fillWidth: true
         text: Notifs.count > 0 ? qsTr("%1 notification%2").arg(Notifs.count).arg(Notifs.count === 1 ? "" : "s") : qsTr("Notifications")
-        color: Colours.palette.m3outline
+        color: Colours.palette.m3onSurfaceVariant
         font: Tokens.font.mono.builders.small.weight(Font.Medium).build()
         elide: Text.ElideRight
     }

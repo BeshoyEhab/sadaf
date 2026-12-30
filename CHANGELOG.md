@@ -78,6 +78,12 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- **Arranging widgets with two screens:** the controls appear only on the screen you arrange. On
+  the other one they used the wrong positions.
+- **Workspace overview:** it always fits the screen; on small ones it covered the bar.
+- **Lock screen:** "Enter your password" is no longer cut off on small screens, and the
+  notification count and times are easier to read.
+- **Bluetooth:** a device that does not tell its battery level no longer shows a battery warning.
 - "Arrange widgets" did nothing when a window was maximised.
 - The arrange mode offered parts that were already in the bar and added them twice.
 - **Settings → Updates** could not find the downloaded copy of the project.

@@ -14,7 +14,7 @@ U1 has a date: 2027-01-11.
 
 | ID | What | Value | Size |
 |---|---|---|---|
-| **A4** | Check light mode, two screens and the lock screen | High | M |
+| **A4** | Look at the page of a connected Bluetooth device | Low | S |
 | **U1** | Keep up with upstream every 14 days | High | S each time |
 | **A2** | Text size and high contrast | High | M |
 | **D5** | Names for screen readers | Medium | M |
@@ -279,8 +279,9 @@ greys. Panels with fixed sizes need checking with large text.
 **A5. Size of buttons.** WCAG 2.2 asks for at least 24 by 24 pixels. Measure the small ones
 (tray, status icons, the arrows of number fields) with a test.
 
-**A4. Unchecked looks.** The review used dark mode on one screen. Light mode, several
-screens, the lock screen and the page of a connected Bluetooth device were not looked at.
+**A4. Unchecked looks.** Light mode, two screens and the lock screen are checked, and CI starts
+the shell that way. Only the page of a connected Bluetooth device was not looked at: the test
+has no Bluetooth.
 
 ## Code and repo upkeep
 
