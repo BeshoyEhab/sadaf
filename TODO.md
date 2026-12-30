@@ -11,6 +11,8 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 
 ## 2. Next: what you use every day
 - [ ] **F18** Our own window for choosing what to share (screen, window or area), with pictures
+- [x] **V1** Volume of each app in the sound popout, like pavucontrol: apps only, level bars, mute
+- [ ] **V2** Clipboard history of our own instead of CopyQ, opening at the mouse: one click pastes and closes, 200 entries, pictures, pins, numbers
 - [ ] **D12** Widget windows, in small steps: details on hover also in panels at the edges; size; look
 - [ ] **B2** Right-click menu on every part of the bar
 - [ ] **T1** Dark or light: quick toggle and by time of day

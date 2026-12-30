@@ -317,6 +317,13 @@ Rules that keep it from flickering again:
 - The shell's own visualiser (`caelestia-shell-mic`) is named in the popout but does not light the icon by itself.
 - `Recorder.running` stands for our own screen recording, which does not go through PipeWire.
 
+## App volumes
+
+- `AppStreams.js` says which streams are apps (as "Applications" in pavucontrol) and what to call them. Use `Audio.playing` and
+  `Audio.recording` for people; `Audio.streams` holds everything, helpers too.
+- `VolumeLine.qml` is one app or device in the sound popout. Its level bar (`PwNodePeakMonitor`) runs only while it is shown, and never
+  for a microphone, which it would open.
+
 ## Workspace identity (Hyprland 0.57)
 
 Special workspaces have no numeric `id` since Hyprland 0.57: they all look like 0 or -1. Identify workspaces with `Hypr.wsKey(ws)`, `Hypr.workspaceByKey(key)`, `Hypr.wsKeyForToplevel(t)` and `Hypr.specialNameFor(monitor)` (pure logic in `shell/services/WorkspaceKeys.js`, tests in `tests/workspace_keys_test.js`). A key is the id for a normal workspace and the full name (`special:music`) for a special one, so properties that hold one are `var`, not `int`. Never read `specialWorkspace.id`.

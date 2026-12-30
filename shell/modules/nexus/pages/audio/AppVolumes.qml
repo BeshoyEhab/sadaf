@@ -44,7 +44,7 @@ PageBase {
             list.spacing: Tokens.spacing.extraSmall / 2
 
             model: ScriptModel {
-                values: [...Audio.streams]
+                values: [...Audio.playing]
             }
 
             delegate: SliderRow {

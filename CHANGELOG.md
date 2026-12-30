@@ -14,6 +14,7 @@ started from Caelestia Shell 2.0.3.
 ## [Unreleased]
 
 ### Added
+- The sound popout shows every app that plays sound, with its own volume, a level bar and mute (click its picture). Apps that use the microphone are listed too.
 - **Taskbar at the top or bottom:** all parts stand side by side, with the clock and window title in one line. Popouts,
   scrolling and "Arrange widgets" work there too. In Settings → Taskbar.
 - **Who is listening or watching:** an icon in the bar while an app uses the microphone, the camera or the screen. Hover it to

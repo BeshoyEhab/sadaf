@@ -15,6 +15,8 @@ Item {
     id: root
 
     required property PopoverBroker popouts
+    readonly property int playing: Audio.playing.length
+    readonly property int most: 6 // Lines, so that it fits on the screen
 
     implicitWidth: TextSize.wide(Tokens.sizes.bar.audioWidth)
     implicitHeight: layout.implicitHeight + Tokens.padding.medium * 2
@@ -65,6 +67,35 @@ Item {
 
         StyledText {
             Layout.topMargin: Tokens.spacing.small
+            text: root.playing > 0 ? qsTr("Apps") : qsTr("No app is playing sound")
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.body.small
+        }
+
+        Repeater {
+            model: Math.min(root.playing, root.most)
+
+            VolumeLine {
+                required property int index
+
+                Layout.fillWidth: true
+                node: Audio.playing[index] ?? null
+                name: Audio.getStreamName(node)
+                title: Audio.getStreamTitle(node)
+                picture: Audio.getStreamPicture(node)
+                metered: true
+            }
+        }
+
+        StyledText {
+            visible: root.playing > root.most
+            text: qsTr("%1 more in Settings").arg(root.playing - root.most)
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.label.small
+        }
+
+        StyledText {
+            Layout.topMargin: Tokens.spacing.small
             text: qsTr("Speakers and headphones")
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.small
@@ -91,6 +122,28 @@ Item {
             text: qsTr("Microphone")
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.small
+        }
+
+        VolumeLine {
+            visible: Audio.source !== null
+            Layout.fillWidth: true
+            node: Audio.source
+            name: qsTr("Microphone volume")
+            symbol: "mic"
+        }
+
+        Repeater {
+            model: Math.min(Audio.recording.length, root.most)
+
+            VolumeLine {
+                required property int index
+
+                Layout.fillWidth: true
+                node: Audio.recording[index] ?? null
+                name: Audio.getStreamName(node)
+                title: qsTr("uses the microphone")
+                picture: Audio.getStreamPicture(node)
+            }
         }
 
         Repeater {

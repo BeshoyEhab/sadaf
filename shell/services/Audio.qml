@@ -8,6 +8,7 @@ import Caelestia
 import Caelestia.Config
 import Caelestia.Services
 import qs.services
+import "AppStreams.js" as AppStreams
 
 Singleton {
     id: root
@@ -18,6 +19,10 @@ Singleton {
     property list<PwNode> sinks: []
     property list<PwNode> sources: []
     property list<PwNode> streams: []
+
+    // Only apps, in the order they came
+    readonly property list<PwNode> playing: streams.filter(n => AppStreams.kind(n?.properties) === "playing").sort((a, b) => a.id - b.id)
+    readonly property list<PwNode> recording: streams.filter(n => AppStreams.kind(n?.properties) === "recording").sort((a, b) => a.id - b.id)
 
     readonly property PwNode sink: Pipewire.defaultAudioSink
     readonly property PwNode source: Pipewire.defaultAudioSource
@@ -102,8 +107,20 @@ Singleton {
     function getStreamName(stream: PwNode): string {
         if (!stream)
             return qsTr("Unknown");
-        // Try application name first, then description, then name
-        return stream.properties["application.name"] || stream.description || stream.name || qsTr("Unknown Application");
+        return InUse.nameOf(AppStreams.names(stream.properties));
+    }
+
+    function getStreamTitle(stream: PwNode): string {
+        return stream ? AppStreams.title(stream.properties, getStreamName(stream)) : "";
+    }
+
+    function getStreamPicture(stream: PwNode): string {
+        for (const name of stream ? AppStreams.names(stream.properties) : []) {
+            const icon = DesktopEntries.heuristicLookup(name)?.icon;
+            if (icon)
+                return Quickshell.iconPath(icon, true);
+        }
+        return "";
     }
 
     function refreshNodes(): void {

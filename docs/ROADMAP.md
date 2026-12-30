@@ -17,6 +17,8 @@ U1 has a date: 2027-01-13.
 | **R7** | Hand checks, then release 2.3.0 | High | S |
 | **U1** | Keep up with upstream every 14 days | High | S each time |
 | **F18** | Our own window for choosing what to share | High | M |
+| **V1** | Volume of each app in the sound popout | High | S |
+| **V2** | Clipboard history of our own | High | M to L |
 | **D12** | Better widget windows, in small steps | High | S each |
 | **B2** | Right-click menu on every part of the bar | Medium | M |
 | **T1** | Dark or light: quick toggle and by time of day | Medium | S |
@@ -175,6 +177,14 @@ right-to-left check of every panel.
 **F18. Choosing what to share.** Today it is Hyprland's plain `hyprland-share-picker`. Its portal can start another
 program instead (`custom_picker_binary`; check its documentation for what that has to answer). Ours would show screens and
 windows with pictures, and an area. When the shell does not answer, the old one must open, or nobody can share.
+
+**V1. Volume of each app.** As pavucontrol is set up here: applications only, no monitors, with level bars. Rules in
+`AppStreams.js`, lines in `VolumeLine.qml`. Later: send one app to other speakers.
+
+**V2. Clipboard history.** As CopyQ is set up here: opens at the mouse and closes on a click elsewhere, one click pastes, 200 entries, pictures,
+pinned entries, search without regard to case, a number picks a row, Delete removes, F2 edits, no tabs or toolbar, no notifications, and it
+stays out of screen recordings. Entries that a password manager marks as secret must not be kept. `cliphist` is installed already
+and could store them. SUPER+V is bound in the user's `custom/keybinds.lua`, which updates never touch.
 
 ### Ideas from other desktops
 
