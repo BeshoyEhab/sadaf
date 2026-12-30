@@ -125,7 +125,7 @@ Any widget can live in any container. A **surface** is a placement; a **widget**
    `HostHover` opens details on hover in a widget window. Such a popover (`PopoverBroker.byHover`) does not grab the focus. `PopoverSurface`
    never opens without a size (a Wayland error that ends the shell) and waits until the size rests, or it is drawn squeezed.
 6. **`Surfaces.qml` lists surfaces by id.** By object, every layout change would close and open them again.
-7. **New popover renderers keep the `ClipRect` count in `tests/qml_cliprect_test.sh` in sync** (currently 16 call sites).
+7. **New popover renderers keep the `ClipRect` count in `tests/qml_cliprect_test.sh` in sync** (currently 15 call sites).
 
 ### Layout editor (SUPER+SHIFT+E)
 
@@ -402,7 +402,7 @@ Special workspaces have no numeric `id` since Hyprland 0.57: they all look like 
 
 ## Settings App ("Nexus")
 
-The settings are compiled when first opened. Importing a module compiles all of its singletons, so `PageCompRegistry` must not be one, and nothing outside `modules/nexus/` may name `Nexus` as a type (`tests/lazy_settings_test.sh`). `WindowFactory` creates `NexusWindow.qml`, the bar's popout loads `NexusPopout.qml`, both by file name.
+The settings are compiled when first opened. Importing a module compiles all of its singletons, so `PageCompRegistry` must not be one, and nothing outside `modules/nexus/` may name `Nexus` as a type (`tests/lazy_settings_test.sh`). `WindowFactory` creates `NexusWindow.qml` by file name. Settings is always a window of its own, also from a popout, so that SUPER+Q closes it.
 
 The settings app lives at `shell/modules/nexus/`. Key files:
 

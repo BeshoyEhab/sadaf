@@ -14,37 +14,37 @@ U1 has a date: 2027-01-13.
 
 | ID | What | Value | Size |
 |---|---|---|---|
-| **U1** | Keep up with upstream every 14 days | High | S each time |
-| **P8** | The running shell works too much when nothing plays | High | S to M |
 | **R7** | Hand checks, then release 2.3.0 | High | S |
+| **U1** | Keep up with upstream every 14 days | High | S each time |
+| **F18** | Our own window for choosing what to share | High | M |
 | **D12** | Better widget windows, in small steps | High | S each |
-| **D11** | Panels and cards that go anywhere, with shared hover areas | High | L |
-| **D3** | Screenshots in the README | High for visitors | S |
 | **B2** | Right-click menu on every part of the bar | Medium | M |
-| **E1** | Settings: put a single setting back to its default | Medium | M |
 | **T1** | Dark or light: quick toggle and by time of day | Medium | S |
+| **E1** | Settings: put a single setting back to its default | Medium | M |
+| **A5** | Buttons at least 24 pixels large | Medium | S |
+| **D3** | Screenshots in the README | High for visitors | S |
+| **D11** | Panels and cards that go anywhere, with shared hover areas | High | L |
 | **W3** | Wi-Fi: mark a network as limited data; airplane mode | Medium | S |
 | **W1** | Wi-Fi: hotspot, and share a network with a QR code | Medium | M |
-| **A5** | Buttons at least 24 pixels large | Medium | S |
-| **A1** | Less motion | Medium | S |
 | **N1** | Answer a message from its notification | Medium | M |
 | **F4** | State and restart button for system services | Medium | M |
-| **P4** | Performance check that catches slowdowns | Medium | M |
-| **F2** | New region picker with drawing tools | High | L |
-| **F10** | Translate text from the screen | High | M |
+| **A1** | Less motion | Medium | S |
 | **K1** | Change keyboard shortcuts in Settings | Medium | L |
-| **S5** | Warnings when a settings page closes | Low | S |
-| **S3** | Make shell-script warnings fail the tests | Low | S |
-| **C2** | Remove leftovers from the repo | Low | S |
+| **P4** | Performance check that catches slowdowns | Medium | M |
+| **F10** | Translate text from the screen | High | M |
+| **F2** | New region picker with drawing tools | High | L |
 | **F14** | Calendar events in the dashboard | Medium | M |
 | **F12** | Task manager in the dashboard | Medium | M |
 | **R5** | Uninstall command | Medium | M |
 | **F16** | Dim windows that are suddenly bright | Medium | M |
 | **P2** | Video thumbnails without starting a player | Medium | M |
 | **U4** | Smaller upstream features | Medium | S to M each |
-| **F7** | Translations | Medium | L |
 | **U2** | Upstream's notification module | Medium | M |
+| **F7** | Translations | Medium | L |
 | **F17** | Phone link | Medium | L |
+| **S5** | Warnings when a settings page closes | Low | S |
+| **S3** | Make shell-script warnings fail the tests | Low | S |
+| **C2** | Remove leftovers from the repo | Low | S |
 | **C5** | One meaning per component name, one list of settings pages | Low | M |
 | **C1** | Split the two biggest files | Low | L |
 | **C7** | Shared click areas | Low | M |
@@ -126,10 +126,10 @@ itself, with one transparent pixel each. Own memory went from 285 to 236 MB (med
 the left edge is now kept free too when the bar is elsewhere. Still to look at on Hyprland: the bar
 on every edge, fullscreen, a screen switched off and on.
 
-**P8. Work while nothing plays.** Measured on the real desktop on 2026-12-30: 17% of a core over 19 seconds with all players
-paused, and 356 MB of own memory after 25 minutes; copies on the test screen need about 5% and 236 MB. The visualiser
-moves with any sound, and a Discord call may have been running then, so this may be its normal work. Measure again in silence, with it off, with the microphone off, and with
-each part of the desktop off. Belongs with P4.
+**P8. Work while nothing plays. Done on 2026-12-30.** The 17% on the real desktop were the visualiser moving with a call. Measured with the
+real graphics card on an invisible 1920x1200 screen, with a private PipeWire: 0-1% of a core in silence and in a quiet room with the microphone on,
+5% with music or speech. Sound from the speakers that nobody can hear also cost 6%; `NoiseGate` now holds it back too. Memory
+of such a copy is 305 to 385 MB from the start, so 356 MB on the real desktop is not a leak. The measuring script belongs in P4.
 
 ## Following upstream
 
@@ -171,6 +171,10 @@ on the list in `look.cpp`. *end4-pC* has a gallery of looks; that could be the n
 **F7. Translations.** About 1,190 texts are already marked for translation, but
 there are no translation files or loading code. Arabic would also need a
 right-to-left check of every panel.
+
+**F18. Choosing what to share.** Today it is Hyprland's plain `hyprland-share-picker`. Its portal can start another
+program instead (`custom_picker_binary`; check its documentation for what that has to answer). Ours would show screens and
+windows with pictures, and an area. When the shell does not answer, the old one must open, or nobody can share.
 
 ### Ideas from other desktops
 

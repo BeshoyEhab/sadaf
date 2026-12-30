@@ -5,33 +5,32 @@ The most important tasks come first.
 Tick a box when the change is merged, and add new ideas to both files.
 The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-06.md).
 
-## 1. First: has a date, is broken, or you asked for it
-- [ ] **U1** Next upstream sync plan, **due by 2027-01-13**
-- [ ] **P8** Find out why the running shell uses 17% of a processor core; measure again without a call
+## 1. Now: make sure what is built works, then release
 - [ ] **R7** Try the list "Try by hand" below, then release 2.3.0
+- [ ] **U1** Next upstream sync plan, **due by 2027-01-13**
+
+## 2. Next: what you use every day
+- [ ] **F18** Our own window for choosing what to share (screen, window or area), with pictures
 - [ ] **D12** Widget windows, in small steps: details on hover also in panels at the edges; size; look
+- [ ] **B2** Right-click menu on every part of the bar
+- [ ] **T1** Dark or light: quick toggle and by time of day
+- [ ] **E1** Settings: put a single setting back to its default
+- [ ] **A5** Buttons at least 24 pixels large
+- [ ] **D3** Screenshots in the README
 - [ ] **D11** Panels and cards that go anywhere and share hover areas ([plan](docs/superpowers/plans/2026-12-30-movable-panels.md), steps 1 and 2 done, look at them before step 3; includes C8)
 
-## 2. Next: noticed every day, or quick
-- [ ] **D3** Screenshots in the README
-- [ ] **B2** Right-click menu on every part of the bar
-- [ ] **E1** Settings: put a single setting back to its default
-- [ ] **T1** Dark or light: quick toggle and by time of day
+## 3. Then: useful, not urgent
 - [ ] **W3** Wi-Fi: mark a network as limited data; airplane mode
 - [ ] **W1** Wi-Fi: hotspot, and share a network with a QR code
-- [ ] **A5** Buttons at least 24 pixels large
-- [ ] **A1** Less motion
 - [ ] **N1** Answer a message from its notification
 - [ ] **F4** State and restart button for sound, Bluetooth and network
-- [ ] **P4** `tests/perf.sh` to catch slowdowns
-
-## 3. Later: bigger or for fewer people
-- [ ] **F2** Region picker with drawing tools
-- [ ] **F10** Translate text from the screen
+- [ ] **A1** Less motion
 - [ ] **K1** Change keyboard shortcuts in Settings
-- [ ] **S5** Warnings when a settings page closes ("Binding loop")
-- [ ] **S3** Fix `shellcheck` warnings and make them blocking
-- [ ] **C2** Remove leftover notes and old branches
+- [ ] **P4** `tests/perf.sh` to catch slowdowns
+- [ ] **F10** Translate text from the screen
+- [ ] **F2** Region picker with drawing tools
+
+## 4. Later: bigger or for fewer people
 - [ ] **F14** Calendar events in the dashboard
 - [ ] **F12** Task manager in the dashboard
 - [ ] **R5** `./install.sh --uninstall`
@@ -43,11 +42,14 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
   - [ ] Settings page for the volume/brightness popup
   - [ ] Better file picker
   - [ ] Video profile pictures
-- [ ] **F7** Translations
 - [ ] **U2** Plan upstream's notification module; colours are in C++ already
+- [ ] **F7** Translations
 - [ ] **F17** Phone link
 
-## 4. Upkeep, when working nearby
+## 5. Upkeep, when working nearby
+- [ ] **S5** Warnings when a settings page closes ("Binding loop")
+- [ ] **S3** Fix `shellcheck` warnings and make them blocking
+- [ ] **C2** Remove leftover notes and old branches
 - [ ] **C5** One meaning per component name, one list of settings pages
 - [ ] **C1** Split `install.sh` and `Nmcli.qml`
 - [ ] **C7** Shared click areas instead of 38 separate ones
@@ -81,6 +83,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Settings → Keyboard shortcuts
 
 ## Done recently
+- [x] **P8** Processor use: 0-1% in silence; the visualiser rests when nobody can hear anything
 - [x] **D1** Bluetooth: messages and trying again when something fails
 - [x] **H1** Welcome on the first start
 - [x] **F5** Save, restore and share settings and looks

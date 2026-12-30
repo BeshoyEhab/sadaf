@@ -7,6 +7,7 @@ import Quickshell.Wayland
 import Caelestia.Config
 import qs.components
 import qs.services
+import qs.modules.nexus
 import qs.modules.windowinfo
 import qs.modules.surfaces
 
@@ -18,7 +19,6 @@ Item {
 
     readonly property alias content: content
     readonly property alias winfo: winfo
-    readonly property alias nexus: nexus
 
     readonly property real nonAnimWidth: children.find(c => c.shouldBeActive)?.implicitWidth ?? content.implicitWidth
     readonly property real nonAnimHeight: children.find(c => c.shouldBeActive)?.implicitHeight ?? content.implicitHeight
@@ -36,7 +36,6 @@ Item {
     property alias currentCenter: popoutState.currentCenter
 
     property string detachedMode
-    property string queuedMode
 
     // Dummy object so Tokens attached prop resolves to global config
     // Anim configs are not per-monitor
@@ -50,14 +49,18 @@ Item {
         animCurve = dummy.Tokens.anim[type];
     }
 
+    // "winfo" shows the details of a window here; anything else is a place in Settings, which is a
+    // window of its own, so that it closes, moves and tiles like any other.
     function detach(mode: string): void {
-        setAnims(true);
-        if (mode === "winfo") {
-            detachedMode = mode;
-        } else {
-            queuedMode = mode;
-            detachedMode = "any";
+        if (mode !== "winfo") {
+            close();
+            WindowFactory.create(null, {
+                place: mode
+            });
+            return;
         }
+        setAnims(true);
+        detachedMode = mode;
         setAnims(false);
         focus = true;
     }
@@ -160,44 +163,6 @@ Item {
         sourceComponent: WindowInfo {
             screen: root.screen
             client: Hypr.activeToplevel
-        }
-    }
-
-    Comp {
-        id: nexus
-
-        shouldBeActive: root.detachedMode === "any"
-        anchors.centerIn: parent
-
-        sourceComponent: ClipRect {
-            radius: Tokens.rounding.extraLarge
-            implicitWidth: nexusInner.implicitWidth
-            implicitHeight: nexusInner.implicitHeight
-
-            // By name, so that the settings are not read before they are needed
-            Loader {
-                id: nexusInner
-
-                anchors.fill: parent
-                Component.onCompleted: setSource(Qt.resolvedUrl("../../nexus/NexusPopout.qml"), {
-                    screen: root.screen,
-                    place: root.queuedMode
-                })
-
-                Binding {
-                    target: nexusInner.item
-                    property: "animating"
-                    value: nexus.opacity < 1
-                }
-
-                Connections {
-                    function onClose(): void {
-                        root.close();
-                    }
-
-                    target: nexusInner.item
-                }
-            }
         }
     }
 

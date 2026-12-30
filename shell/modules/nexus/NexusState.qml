@@ -5,8 +5,6 @@ import qs.modules.nexus.common
 
 QtObject {
     property ShellScreen screen
-    property bool isWindow
-    property bool animatingContainer
     property int currentPageIdx
     property var subPageIdxStack: []
     property bool searchOpen

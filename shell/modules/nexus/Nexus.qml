@@ -97,31 +97,26 @@ Item {
 
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.margins: root.nState.isWindow ? 0 : Tokens.padding.extraSmall
 
         group: blobGroup
         opacity: root.blobColour.a
         radius: Tokens.rounding.medium
 
-        implicitWidth: windowBtn.implicitWidth + (root.nState.isWindow ? Tokens.padding.extraSmall : Tokens.padding.small) * 2
-        implicitHeight: windowBtn.implicitHeight + (root.nState.isWindow ? Tokens.padding.extraSmall : Tokens.padding.small)
+        implicitWidth: windowBtn.implicitWidth + Tokens.padding.extraSmall * 2
+        implicitHeight: windowBtn.implicitHeight + Tokens.padding.extraSmall
     }
 
     IconButton {
         id: windowBtn
 
         anchors.centerIn: windowBtnRect
-        icon: nState.isWindow ? "close" : "pip"
-        tooltip: nState.isWindow ? qsTr("Close") : qsTr("Open in a window")
+        icon: "close"
+        tooltip: qsTr("Close")
         type: IconButton.Text
         label.fill: 0
-        inactiveOnColour: hovered ? nState.isWindow ? Colours.palette.m3error : Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+        inactiveOnColour: hovered ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant
         stateLayer.opacity: 0
-        onClicked: {
-            if (!nState.isWindow)
-                WindowFactory.create();
-            root.close();
-        }
+        onClicked: root.close()
 
         label.scale: pressed ? 0.8 : 1
         label.renderType: Text.QtRendering

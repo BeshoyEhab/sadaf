@@ -116,6 +116,8 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- **"Open settings" in a popout** opens the normal Settings window, so SUPER+Q closes it and it can be moved.
+- The visualiser rests while the speakers play only what nobody can hear, such as the pauses of a call.
 - **Menus of tray icons** and other popouts stay at a taskbar at the top, bottom or right. They came loose for a moment, or
   covered it, when their size changed.
 - **A widget in its own window** gets the mouse also at the screen edge. A hidden taskbar opened over it there.

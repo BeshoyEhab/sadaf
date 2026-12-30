@@ -644,6 +644,16 @@ done
 hyprctl test close 1 >/dev/null; hyprctl test close 2 >/dev/null; sleep 0.3
 check "details in a widget window"
 
+# "Open settings" in a popout opens a real window, which SUPER+Q closes
+if [[ -n "$READER" ]]; then
+    settings_windows() { swaymsg -s "$(echo "$T"/run/sway-ipc.*)" -t get_tree -r | grep -c '"name": "Settings — '; }
+    ipc layout popover inuse >/dev/null; sleep 0.8; reader press "Open settings" >/dev/null; sleep 1.5; picture "settings from a popout"
+    [[ "$(settings_windows)" == 1 && "$(ipc layout popoverState)" == closed* ]] || { echo "  FAIL settings from a popout: $(settings_windows) windows, popout $(ipc layout popoverState)"; FAIL=1; }
+    swaymsg -s "$(echo "$T"/run/sway-ipc.*)" '[title="^Settings"] kill' >/dev/null; sleep 0.6
+    [[ "$(settings_windows)" == 0 ]] || { echo "  FAIL settings from a popout: the window does not close"; FAIL=1; }
+    check "settings from a popout"
+fi
+
 # Open and pinned apps: only there when someone adds them
 printf '[Desktop Entry]\nType=Application\nName=Terminal\nExec=true\nIcon=utilities-terminal\nStartupWMClass=kitty\n' > "$XDG_DATA_HOME/applications/kitty.desktop"
 printf '[Desktop Entry]\nType=Application\nName=Pinned one\nExec=true\nIcon=folder\n' > "$XDG_DATA_HOME/applications/pinned.desktop"

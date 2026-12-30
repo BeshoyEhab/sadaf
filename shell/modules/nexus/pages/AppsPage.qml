@@ -82,7 +82,7 @@ PageBase {
         signal selected(app: DesktopEntry)
 
         keepPopupAsChild: {
-            if (root.nState.animatingContainer || root.opacity < 1)
+            if (root.opacity < 1)
                 return true;
 
             let p = root.parent;

@@ -28,6 +28,8 @@ private:
     double* m_micIn;
     double* m_out;
     NoiseGate m_micGate;
+    // The speakers: below -54 dB nobody hears it (the pauses of a call), and cava would turn it up
+    NoiseGate m_speakerGate{ 0.002, 0.001 };
 
     int m_bars;
     QVector<double> m_values;

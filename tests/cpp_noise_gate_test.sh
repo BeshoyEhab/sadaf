@@ -25,6 +25,7 @@ int main() {
     { NoiseGate g; auto v = noise(0.03); check("speech opens it at once", g.pass(v.data(), v.size())); 
       auto q = noise(0.001); bool all = true; for (int i = 0; i < NoiseGate::HOLD - 1; ++i) all &= g.pass(q.data(), q.size());
       check("a pause between words does not close it", all); check("silence does", !g.pass(q.data(), q.size())); }
+    { NoiseGate g(0.002, 0.001); check("speakers: what nobody hears stays out", !ever(g, 0.0008, 2000)); check("quiet music gets through", ever(g, 0.004, 1)); }
     { NoiseGate g; check("no samples, no sound", !g.pass(nullptr, 0)); }
 #ifdef WITH_CAVA
     const auto moves = [](bool gated) {

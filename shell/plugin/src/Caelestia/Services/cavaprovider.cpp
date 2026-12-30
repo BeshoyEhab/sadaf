@@ -34,6 +34,9 @@ void CavaProcessor::process() {
 
     const int count = static_cast<int>(AudioCollector::instance().readChunk(m_in));
 
+    if (!m_speakerGate.pass(m_in, static_cast<size_t>(std::max(count, 0))))
+        std::fill_n(m_in, std::max(count, 0), 0.0);
+
     // Mix microphone input sample-wise (loudest wins, sign preserved) when
     // enabled. The mic stream only exists while the option is on; silence
     // otherwise leaves the monitor signal untouched.

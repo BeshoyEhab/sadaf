@@ -40,7 +40,6 @@ FloatingWindow {
 
         anchors.fill: parent
         nState.screen: win.screen
-        nState.isWindow: true
         Component.onCompleted: {
             if (win.place)
                 nState.openPlace(win.place);
