@@ -131,8 +131,36 @@ add(root + "/components/DashboardState.qml", """
 state = root + "/components/DashboardState.qml"
 text = open(state, encoding="utf-8").read()
 open(state, "w", encoding="utf-8").write("import QtQuick\nimport qs.services\n" + text)
+add(root + "/modules/lock/center/InputField.qml", """
+    IpcHandler {
+        target: "testPassword"
+        // Every screen has a field; the first one answers
+        enabled: false
+        Component.onCompleted: enabled = Notifs.testFields++ === 0
+        function start(): void { root.pam.buffer = "abcdefgh"; }
+        // Deletes the last character and types the next before it has faded out
+        function correct(): void {
+            testTimer.leaving = charList.itemAtIndex(7).children[0];
+            root.pam.buffer = "abcdefg";
+            testTimer.start();
+        }
+        function left(): real { return testTimer.left; }
+        function clear(): void { root.pam.buffer = ""; }
+    }
+    Timer {
+        id: testTimer
+        property var leaving
+        property real left: -1
+        interval: 5
+        onTriggered: {
+            root.pam.buffer = "abcdefgi";
+            left = leaving?.opacity ?? 0;
+        }
+    }
+""")
 add(root + "/services/Notifs.qml", """
     property int testTab
+    property int testFields
     IpcHandler {
         target: "testTabs"
         function go(tab: int): void { root.testTab = tab; }
@@ -222,7 +250,11 @@ id="$(notif Notify 'susssasa{sv}i' test 0 "" Withdrawn Text 0 0 9000 | cut -d' '
 notif CloseNotification u "$id" >/dev/null; sleep 0.8
 [[ "$(ipc testNotifs saved)" == "$before" ]] || { echo "  FAIL a notification that the app took back is still there"; FAIL=1; }
 check "a clicked and a withdrawn notification"
-ipc lock lock >/dev/null; sleep 1.5; locked="$(ipc lock isLocked)"; picture "lock"; ipc lock unlock >/dev/null; sleep 0.8
+ipc lock lock >/dev/null; sleep 1.5; locked="$(ipc lock isLocked)"; picture "lock"
+ipc testPassword start >/dev/null; sleep 0.8; ipc testPassword correct >/dev/null; sleep 0.5; left="$(ipc testPassword left)"; picture "lock password"; ipc testPassword clear >/dev/null
+# A dot that is still fading takes up space, so the new one would stand apart
+[[ "$left" == 0 ]] || { echo "  FAIL a deleted password dot stays while the next is typed: $left"; FAIL=1; }
+ipc lock unlock >/dev/null; sleep 0.8
 [[ "$locked" == true ]] || { echo "  FAIL the screen did not lock: $locked"; FAIL=1; }
 check "lock screen"
 

@@ -25,11 +25,15 @@ Item {
         return shapes;
     }
 
+    // A character is about to be added
+    signal typing
+
     clip: true
 
     Connections {
         function onBufferChanged(): void {
             if (root.pam.buffer.length > root.buffer.length) {
+                root.typing();
                 charList.bindImWidth();
             } else if (root.pam.buffer.length === 0) {
                 charList.implicitWidth = charList.implicitWidth;
@@ -128,6 +132,16 @@ Item {
         ListView.onRemove: {
             initAnim.stop();
             removeAnim.start();
+        }
+
+        // A deleted dot keeps its place while it fades, which left a gap in
+        // front of the next character
+        Connections {
+            function onTyping(): void {
+                removeAnim.complete();
+            }
+
+            target: root
         }
 
         MaterialShape {

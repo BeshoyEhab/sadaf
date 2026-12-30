@@ -239,6 +239,9 @@ ColumnLayout {
 
                 property string passwordBuffer: ""
 
+                // A character is about to be added
+                signal typing
+
                 objectName: "passwordContainer"
                 Layout.topMargin: Tokens.spacing.largeIncreased
                 Layout.fillWidth: true
@@ -286,6 +289,7 @@ ColumnLayout {
                             event.accepted = false;
                             return;
                         }
+                        typing();
                         passwordBuffer += event.text;
                         event.accepted = true;
                     }
@@ -397,6 +401,16 @@ ColumnLayout {
                             scale = 1;
                         }
                         ListView.onRemove: removeAnim.start()
+
+                        // A deleted dot keeps its place while it fades, which left
+                        // a gap in front of the next character
+                        Connections {
+                            function onTyping(): void {
+                                removeAnim.complete();
+                            }
+
+                            target: passwordContainer
+                        }
 
                         SequentialAnimation {
                             id: removeAnim

@@ -83,6 +83,8 @@ started from Caelestia Shell 2.0.3.
 - **Workspace overview:** it always fits the screen; on small ones it covered the bar.
 - **Lock screen:** "Enter your password" is no longer cut off on small screens, and the
   notification count and times are easier to read.
+- **Password dots:** correcting a character no longer leaves a gap for a moment, on the lock
+  screen and in the Wi-Fi password box.
 - **Bluetooth:** a device that does not tell its battery level no longer shows a battery warning.
 - "Arrange widgets" did nothing when a window was maximised.
 - The arrange mode offered parts that were already in the bar and added them twice.
