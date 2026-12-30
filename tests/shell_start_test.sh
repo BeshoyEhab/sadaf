@@ -25,7 +25,7 @@ fi
 if [[ -z "${SHELL_START_INSIDE:-}" ]]; then
     T="$(mktemp -d "${TMPDIR:-/tmp}/shell-start-XXXXXX")"; trap 'rm -rf "$T"' EXIT
     net=(); unshare -rn true 2>/dev/null && net=(unshare -rn)
-    SHELL_START_INSIDE="$T" timeout -k 5 300 "${net[@]}" bash "${BASH_SOURCE[0]}"
+    SHELL_START_INSIDE="$T" timeout -k 5 330 "${net[@]}" bash "${BASH_SOURCE[0]}"
     exit $?
 fi
 
@@ -40,11 +40,13 @@ unset DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE SWAYSOCK DBUS_SESSION_
 SCREENS="${SHELL_START_SCREENS:-1}"
 export HOME="$T/home" XDG_RUNTIME_DIR="$T/run" XDG_CONFIG_HOME="$T/home/.config" XDG_STATE_HOME="$T/home/.local/state" \
     XDG_CACHE_HOME="$T/home/.cache" XDG_DATA_HOME="$T/home/.local/share" XDG_CURRENT_DESKTOP=Hyprland LC_ALL=C.UTF-8 \
-    TEST_SCREEN="$(seq -s, -f HEADLESS-%g "$SCREENS")" DBUS_SYSTEM_BUS_ADDRESS="unix:path=$T/run/no-system-bus"
-for c in systemctl loginctl nmcli bluetoothctl sudo pkexec brightnessctl ddcutil gsettings dconf pkill killall app2unit \
+    TEST_LOCKED="$T/locked" TEST_SCREEN="$(seq -s, -f HEADLESS-%g "$SCREENS")" DBUS_SYSTEM_BUS_ADDRESS="unix:path=$T/run/no-system-bus"
+for c in systemctl loginctl nmcli bluetoothctl sudo pkexec ddcutil gsettings dconf pkill killall app2unit \
     xdg-open wpctl pactl powerprofilesctl hyprsunset hyprpicker checkupdates yay paru reboot poweroff asdbctl rfkill mpvpaper swappy wl-copy notify-send; do
     printf '#!/bin/sh\nexit 0\n' > "$T/bin/$c"
 done
+# A backlight at 20%
+printf '#!/bin/sh\ncase "$1" in g) echo 20;; m) echo 100;; s) echo "$2" >> "%s/brightness";; esac\n' "$T" > "$T/bin/brightnessctl"
 cat > "$T/bin/caelestia" <<'X'
 #!/bin/sh
 case "$*" in
@@ -266,5 +268,17 @@ while read -r page sub name; do
     [[ "$name" == BtDeviceInfo ]] && continue
     ipc testPages go "$page" "$sub" >/dev/null; sleep 0.35; picture "settings $name"; check "settings: $name"
 done < <(awk '/StackPage \{/ {p++; s = 0} p && /^ +[A-Z][A-Za-z]+ \{\}$/ && !/PlaceholderComp/ {print p - 1, s++, $1}' "$SHELL_DIR/modules/nexus/PageCompRegistry.qml")
+
+# The shell dies while the screen is locked and dimmed. The screen stays locked,
+# so the next shell has to ask for the password and bring the brightness back.
+ipc lock lock >/dev/null; sleep 1; touch "$TEST_LOCKED"
+kill -KILL "$QS"; wait "$QS" 2>/dev/null
+echo '{"HEADLESS-1": 0.6}' > "$XDG_RUNTIME_DIR/caelestia-dim.json"; rm -f "$T/brightness"
+quickshell -p "$T/shell" -n >>"$T/log" 2>&1 & QS=$!; PIDS+=("$QS")
+locked_again() { [[ "$(ipc lock isLocked)" == true ]]; }
+wait_for locked_again || { echo "  FAIL not locked again after a crash"; FAIL=1; }
+wait_for grep -qs '^60%$' "$T/brightness" || { echo "  FAIL the brightness did not come back after a crash"; FAIL=1; }
+sleep 1; picture "locked again"; check "locking again after a crash"
+[[ "$(<"$XDG_RUNTIME_DIR/caelestia-dim.json")" == "{}" ]] || { echo "  FAIL the old brightness is still remembered"; FAIL=1; }
 [[ -n "${SHELL_START_KEEP:-}" ]] && cp "$T/log" "$T/asked" "$SHELL_START_KEEP/"
 exit "$FAIL"

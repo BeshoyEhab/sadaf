@@ -119,8 +119,6 @@ popups per monitor and custom actions. Unlocks the smaller fixes `8c92a8cf`
 (clicking a notification), `6dfba122` (long text) and `6243d2dd` (image changes).
 
 **U4. Smaller features**, each usable alone:
-- `ef5f7656`, `179c6203`: lock again after a shell crash. A security benefit, but
-  it must be fitted to this fork's dimming before the lock.
 - `e357dfb2`: a setting that turns the lock off completely.
 - `df1bf2a5`: rounded screen corners.
 - `08a82412`: a Settings page for the volume/brightness popup.

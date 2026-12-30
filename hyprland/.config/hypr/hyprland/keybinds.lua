@@ -35,9 +35,10 @@ hl.bind("SUPER + SHIFT + E", hl.dsp.global("caelestia:arrange"), { description =
 -- Cheat sheet (SUPER+/) — OSD moved to SUPER+SHIFT+/
 hl.bind("SUPER + Slash", hl.dsp.global("caelestia:cheatsheet"), { description = "Shell: Toggle cheat sheet" })
 hl.bind("SUPER + SHIFT + Slash", hl.dsp.exec_cmd("qs -c $qsConfig ipc call drawers toggle osd"), { description = "Shell: Toggle OSD" })
--- Restart widgets
+-- Restart widgets. Also while locked, for a lock screen that is stuck: Hyprland
+-- stays locked without the shell, and the new one asks for the password again.
 hl.bind("CTRL + SUPER + R", hl.dsp.exec_cmd("s=~/.config/quickshell/$qsConfig/scripts/start_shell.sh; if [ -x $s ]; then $s --restart; else killall qs quickshell; qs -c $qsConfig & fi"),
-    { description = "Shell: Restart widgets" })
+    { locked = true, description = "Shell: Restart widgets" })
 
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(qsIpcCall .. " brightness set +5% || brightnessctl s 5%+"),
     { locked = true, repeating = true, description = "Media: Brightness up" })

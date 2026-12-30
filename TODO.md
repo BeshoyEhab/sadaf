@@ -56,7 +56,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 - [ ] **P2** Video thumbnails without starting a player
 - [ ] **R5** `./install.sh --uninstall`
 - [ ] **U4** Smaller features
-  - [ ] Lock again after a shell crash
   - [ ] Setting to turn the lock off completely
   - [ ] Rounded screen corners
   - [ ] Settings page for the volume/brightness popup
@@ -94,6 +93,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Panels → Keyboard shortcuts
 
 ## Done recently
+- [x] **U4** Lock again after a shell crash
 - [x] **A2** Text size and high contrast
 - [x] **A4** Light mode, two screens and the lock screen, now also tested on GitHub
 - [x] **D10** Movable cards: quick toggles, utilities panel, dashboard ([plan](docs/superpowers/plans/2026-12-28-movable-cards.md))

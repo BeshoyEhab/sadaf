@@ -27,6 +27,19 @@ Scope {
         value: lock.locked
     }
 
+    // Hyprland stays locked when the shell crashes. Take the lock over, or there
+    // is no password field and no way in.
+    Process {
+        running: true
+        command: ["sh", "-c", "hyprctl -j getoption misc:allow_session_lock_restore; hyprctl -j locked"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (/"locked":\s*true/.test(text) && /"(bool|int)":\s*(true|1)/.test(text) && !lock.locked)
+                    lock.locked = true;
+            }
+        }
+    }
+
     Pam {
         id: pam
 

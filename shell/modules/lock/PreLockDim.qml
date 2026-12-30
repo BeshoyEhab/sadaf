@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Caelestia.Config
 import qs.services
@@ -79,6 +80,10 @@ Scope {
         }
 
         root.saved = entries;
+        const before = {};
+        for (const entry of entries)
+            before[entry.screen.name] = entry.value;
+        levels.setText(JSON.stringify(before));
         root.progress = 0;
         root.restoring = false;
         root.dimming = true;
@@ -126,6 +131,7 @@ Scope {
         }
 
         root.saved = [];
+        levels.setText("{}");
         root.restoring = false;
         root.progress = 0;
     }
@@ -214,6 +220,54 @@ Scope {
             const monitor = Brightness.getMonitorForScreen(root.saved[i].screen);
             if (monitor)
                 monitor.setBrightness(root.saved[i].value);
+        }
+        if (root.saved.length > 0)
+            levels.setText("{}");
+    }
+
+    // The levels from before the dim, for a shell that starts after a crash.
+    // They would otherwise be lost and the screen would stay dark.
+    FileView {
+        id: levels
+
+        path: `${Quickshell.env("XDG_RUNTIME_DIR")}/caelestia-dim.json`
+        printErrors: false
+        blockWrites: true
+        onLoaded: {
+            try {
+                recovery.left = JSON.parse(text());
+            } catch (e) {
+                return;
+            }
+            recovery.running = Object.keys(recovery.left).length > 0;
+        }
+    }
+
+    // The brightness of a screen is known a moment after the start
+    Timer {
+        id: recovery
+
+        property var left: ({})
+        property int tries: 0
+
+        interval: 500
+        repeat: true
+        onTriggered: {
+            for (const monitor of Brightness.monitors) {
+                const level = left[monitor.modelData.name];
+                // 0 and NaN: not known yet
+                if (level === undefined || !(monitor.brightness > 0))
+                    continue;
+                delete left[monitor.modelData.name];
+                // Brighter by now: somebody has set it already
+                if (monitor.brightness < level)
+                    root.setBrightnessSilently(monitor, level);
+            }
+            if (Object.keys(left).length > 0 && ++tries < 10)
+                return;
+            running = false;
+            if (!root.dimming)
+                levels.setText("{}");
         }
     }
 

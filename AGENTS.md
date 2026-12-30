@@ -215,6 +215,14 @@ Rules that keep it from flickering again:
 - Order: preview rows keep their order, the rest follow AppDb. A preview id that no longer exists is skipped by the merge; a newly installed app is appended.
 - The preview order therefore equals the first rows of the previous session; it converges to the live order on the next settle, and nothing moves mid-open.
 
+## Lock screen after a crash
+
+- Hyprland stays locked when the shell ends, however it ends. `Lock.qml` asks `hyprctl locked` on
+  every start and takes the lock over. Without that there is no password field.
+- `PreLockDim.qml` writes the levels from before a dim to `$XDG_RUNTIME_DIR/caelestia-dim.json` and
+  empties it after restoring them, so a new shell can undo a dim that a crash left behind.
+- `tests/shell_start_test.sh` kills a locked shell and checks both.
+
 ## Idle work
 
 - `Hypr.hasFullscreen(workspace)`, `isFullscreenOnMonitor` and `isFullscreenOn(screen)` are the only fullscreen checks; do not read `lastIpcObject.fullscreen` elsewhere.

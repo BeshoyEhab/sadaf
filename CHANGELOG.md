@@ -81,6 +81,9 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- **Lock screen after a crash:** the password field comes back. Before, the screen stayed locked
+  with no way to unlock it. A screen that was dimmed gets its brightness back too.
+- **Stuck lock screen:** `Ctrl+Super+R` restarts the shell there as well. It stays locked.
 - **Arranging widgets with two screens:** the controls appear only on the screen you arrange. On
   the other one they used the wrong positions.
 - **Workspace overview:** it always fits the screen; on small ones it covered the bar.

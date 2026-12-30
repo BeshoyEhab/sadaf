@@ -50,6 +50,10 @@ def answer(request):
         return "\n\n\n".join(answer(r) for r in request[9:].split(";") if r)
     flags, slash, name = request.partition("/")
     words = (name if slash else flags).split()
+    if words and words[0] == "locked":
+        return json.dumps({"locked": os.path.exists(os.environ.get("TEST_LOCKED", ""))})
+    if words and words[-1] == "misc:allow_session_lock_restore":
+        return json.dumps({"option": words[-1], "bool": True, "set": True})
     if words and words[0] == "getoption":
         return json.dumps({"option": words[-1], "int": 0, "float": 0.0, "str": "", "set": False})
     found = ANSWERS.get(words[0]) if words else None
