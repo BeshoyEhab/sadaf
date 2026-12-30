@@ -64,8 +64,11 @@ Item {
     }
 
     function findEntry(pos: real): var {
-        // The active window region first, matching the old ordering.
-        const hosts = [centerHost.item, startHost.item, endHost.item];
+        // The active window region first, matching the old ordering. Without room it is cut off, and
+        // what cannot be seen must not cover the icons beside it.
+        const inCenter = pointIn(centerWrapper, pos);
+        const seen = along(inCenter.x, inCenter.y) >= 0 && along(inCenter.x, inCenter.y) < along(centerWrapper.width, centerWrapper.height);
+        const hosts = seen ? [centerHost.item, startHost.item, endHost.item] : [startHost.item, endHost.item];
         for (const host of hosts) {
             const p = pointIn(host, pos);
             const frame = host.hitTest(p.x, p.y);

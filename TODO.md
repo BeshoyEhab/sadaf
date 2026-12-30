@@ -5,23 +5,41 @@ The most important tasks come first.
 Tick a box when the change is merged, and add new ideas to both files.
 The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-06.md).
 
-## 1. Now: make sure what is built works, then release
-- [ ] **R7** Try the list "Try by hand" below, then release 2.3.0
+## Now: ready for others, in six phases ([plan](docs/superpowers/plans/2026-12-30-ready-for-others.md))
+
+### 1. What is built works, then 2.3.0
+- [ ] **R7** Try the first six points of the plan by hand, then release 2.3.0
 - [ ] **U1** Next upstream sync plan, **due by 2027-01-13**
 
-## 2. Next: what you use every day
+### 2. People can see it
+- [ ] **D3** README anew: the message first, pictures made by a script, a short video
+- [ ] **R8** GitHub page: description, topics, published releases
+
+### 3. Easy to try, easy to leave (2.4.0)
+- [ ] **R5** `./install.sh --uninstall`
+- [ ] **H2** Looks to choose from on the first start: Sadaf, Minimal, Familiar
+
+### 4. One style everywhere (2.5.0)
+- [ ] **V3** Emoji picker of our own instead of Emote, in the window of the clipboard: recent ones, groups, skin tone, Shift+click for several
 - [ ] **F18** Our own window for choosing what to share (screen, window or area), with pictures
-- [x] **V1** Volume of each app in the sound popout, like pavucontrol: apps only, level bars, mute
-- [ ] **V2** Clipboard history of our own instead of CopyQ, opening at the mouse: one click pastes and closes, 200 entries, pictures, pins, numbers
-- [ ] **D12** Widget windows, in small steps: details on hover also in panels at the edges; size; look
+
+### 5. Simple on the first day
+- [ ] **D14** One role each for popouts, panels and Settings
+- [ ] **D13** Five things to know, and a launcher that finds every action
 - [ ] **B2** Right-click menu on every part of the bar
+- [ ] **A5** Buttons at least 24 pixels large
+
+### 6. Arabic (3.0.0)
+- [ ] **F7** Translations, Arabic first, with right-to-left layout
+
+## Next: what you use every day
+- [ ] **D12** Widget windows, in small steps: details on hover also in panels at the edges; size; look
 - [ ] **T1** Dark or light: quick toggle and by time of day
 - [ ] **E1** Settings: put a single setting back to its default
-- [ ] **A5** Buttons at least 24 pixels large
-- [ ] **D3** Screenshots in the README
 - [ ] **D11** Panels and cards that go anywhere and share hover areas ([plan](docs/superpowers/plans/2026-12-30-movable-panels.md), steps 1 and 2 done, look at them before step 3; includes C8)
+- [ ] **V5** Later: draw on a copied picture, choose several clipboard entries, send an app's sound to other speakers
 
-## 3. Then: useful, not urgent
+## Then: useful, not urgent
 - [ ] **W3** Wi-Fi: mark a network as limited data; airplane mode
 - [ ] **W1** Wi-Fi: hotspot, and share a network with a QR code
 - [ ] **N1** Answer a message from its notification
@@ -32,10 +50,9 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 - [ ] **F10** Translate text from the screen
 - [ ] **F2** Region picker with drawing tools
 
-## 4. Later: bigger or for fewer people
+## Later: bigger or for fewer people
 - [ ] **F14** Calendar events in the dashboard
 - [ ] **F12** Task manager in the dashboard
-- [ ] **R5** `./install.sh --uninstall`
 - [ ] **F16** Dim windows that are suddenly bright
 - [ ] **P2** Video thumbnails without starting a player
 - [ ] **U4** Smaller features
@@ -45,10 +62,9 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
   - [ ] Better file picker
   - [ ] Video profile pictures
 - [ ] **U2** Plan upstream's notification module; colours are in C++ already
-- [ ] **F7** Translations
 - [ ] **F17** Phone link
 
-## 5. Upkeep, when working nearby
+## Upkeep, when working nearby
 - [ ] **S5** Warnings when a settings page closes ("Binding loop")
 - [ ] **S3** Fix `shellcheck` warnings and make them blocking
 - [ ] **C2** Remove leftover notes and old branches
@@ -60,6 +76,9 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 
 ## Try by hand
 Built, but never confirmed on a real desktop:
+- [ ] Clipboard: opens at the mouse, pastes into Brave, kitty and Discord, keeps its size
+- [ ] Sound popout with real apps and EasyEffects; "Mute notification sounds" with do not disturb
+- [ ] Focus timer options in the card and the popout
 - [ ] Tray menus with the taskbar at the bottom; the map in "Where it opens"
 - [ ] Widget window: click and hover at the screen edge; one below the windows; tray icons in it
 - [ ] Welcome window: large enough, floats in the middle
@@ -85,6 +104,10 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Settings → Keyboard shortcuts
 
 ## Done recently
+- [x] **V1** Volume of each app in the sound popout, like pavucontrol: apps only, level bars, mute
+- [x] **V2** Clipboard history of our own instead of CopyQ, opening at the mouse: one click pastes and closes, 200 entries, pictures, pins, search
+- [x] **V4** Options of the focus timer folded out in its card and popout
+- [x] **V6** Do not disturb mutes the sounds of apps that send notifications, if wanted
 - [x] **P8** Processor use: 0-1% in silence; the visualiser rests when nobody can hear anything
 - [x] **D1** Bluetooth: messages and trying again when something fails
 - [x] **H1** Welcome on the first start

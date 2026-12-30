@@ -8,7 +8,8 @@ idea; [`TODO.md`](../TODO.md) is the short checklist. Both use the same IDs.
 - "Unconfirmed" means it was reported or suspected, but nobody has reproduced it.
 
 The table is in the order to work in, the most important first; `TODO.md` has the same order.
-U1 has a date: 2027-01-13.
+U1 has a date: 2027-01-13. R7 to F7 are planned in detail in
+[`2026-12-30-ready-for-others.md`](superpowers/plans/2026-12-30-ready-for-others.md).
 
 ## Overview
 
@@ -16,16 +17,22 @@ U1 has a date: 2027-01-13.
 |---|---|---|---|
 | **R7** | Hand checks, then release 2.3.0 | High | S |
 | **U1** | Keep up with upstream every 14 days | High | S each time |
+| **D3** | README anew, with pictures and a video | High for visitors | M |
+| **R8** | GitHub page: description, topics, releases | High for visitors | S |
+| **R5** | Uninstall command | High for visitors | M |
+| **H2** | Looks to choose from on the first start | High for visitors | M |
+| **V3** | Emoji picker of our own | High | M |
 | **F18** | Our own window for choosing what to share | High | M |
-| **V1** | Volume of each app in the sound popout | High | S |
-| **V2** | Clipboard history of our own | High | M to L |
-| **D12** | Better widget windows, in small steps | High | S each |
+| **D14** | One role each for popouts, panels and Settings | High | M |
+| **D13** | Five things to know; the launcher finds every action | High | M |
 | **B2** | Right-click menu on every part of the bar | Medium | M |
+| **A5** | Buttons at least 24 pixels large | Medium | S |
+| **F7** | Translations, Arabic first | High | L |
+| **D12** | Better widget windows, in small steps | High | S each |
 | **T1** | Dark or light: quick toggle and by time of day | Medium | S |
 | **E1** | Settings: put a single setting back to its default | Medium | M |
-| **A5** | Buttons at least 24 pixels large | Medium | S |
-| **D3** | Screenshots in the README | High for visitors | S |
 | **D11** | Panels and cards that go anywhere, with shared hover areas | High | L |
+| **V5** | Drawing on a copied picture, several entries at once; an app's sound to other speakers | Low | S |
 | **W3** | Wi-Fi: mark a network as limited data; airplane mode | Medium | S |
 | **W1** | Wi-Fi: hotspot, and share a network with a QR code | Medium | M |
 | **N1** | Answer a message from its notification | Medium | M |
@@ -37,12 +44,10 @@ U1 has a date: 2027-01-13.
 | **F2** | New region picker with drawing tools | High | L |
 | **F14** | Calendar events in the dashboard | Medium | M |
 | **F12** | Task manager in the dashboard | Medium | M |
-| **R5** | Uninstall command | Medium | M |
 | **F16** | Dim windows that are suddenly bright | Medium | M |
 | **P2** | Video thumbnails without starting a player | Medium | M |
 | **U4** | Smaller upstream features | Medium | S to M each |
 | **U2** | Upstream's notification module | Medium | M |
-| **F7** | Translations | Medium | L |
 | **F17** | Phone link | Medium | L |
 | **S5** | Warnings when a settings page closes | Low | S |
 | **S3** | Make shell-script warnings fail the tests | Low | S |
@@ -182,9 +187,12 @@ windows with pictures, and an area. When the shell does not answer, the old one 
 `AppStreams.js`, lines in `VolumeLine.qml`. Later: send one app to other speakers.
 
 **V2. Clipboard history.** As CopyQ is set up here: opens at the mouse and closes on a click elsewhere, one click pastes, 200 entries, pictures,
-pinned entries, search without regard to case, a number picks a row, Delete removes, F2 edits, no tabs or toolbar, no notifications, and it
-stays out of screen recordings. Entries that a password manager marks as secret must not be kept. `cliphist` is installed already
-and could store them. SUPER+V is bound in the user's `custom/keybinds.lua`, which updates never touch.
+pinned entries, search without regard to case (numbers too), Delete removes, F7 shows all of an entry and F2 changes it (Ctrl+Enter saves), no tabs or toolbar, no notifications, and it
+stays out of screen recordings. Entries that a password manager marks as secret must not be kept. `cliphist` stores them. SUPER+V is bound in the user's `custom/keybinds.lua`, which updates never touch.
+
+**V3. Emoji picker.** Emote is used with its own defaults: recent emojis first (60), groups, search over names and keywords, one skin tone,
+a click pastes and closes, Shift+click collects several. Reuse the clipboard's window, place and `clipboard.sh paste`.
+Take over the recent ones from `~/.local/share/Emote/user_data`. `cli/data/emojis.txt` has the names, but no groups.
 
 ### Ideas from other desktops
 

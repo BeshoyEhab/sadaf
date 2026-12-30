@@ -121,9 +121,11 @@ Any widget can live in any container. A **surface** is a placement; a **widget**
 5. **A widget's own window is not a real window.** Hyprland chooses where those go, and none can lie below tiled ones.
    `LayoutEditor.cornerOf` is the only place that works out its position; a drag gives the action `place`.
    At the edges the dock's own window waits for the mouse (hidden bar, hover areas). `SurfaceLayout.windowAreas` tells it
-   where widgets are, and a `WidgetHole` per widget in `Regions.qml` lets the mouse through. An open bar or panel comes later in that list and wins.
+   where widgets are, and a `widget` entry for each in `Regions.qml` lets the mouse through. An open bar or panel comes later in that list and wins.
    `HostHover` opens details on hover in a widget window. Such a popover (`PopoverBroker.byHover`) does not grab the focus. `PopoverSurface`
    never opens without a size (a Wayland error that ends the shell) and waits until the size rests, or it is drawn squeezed.
+   An entry in `Regions.qml` has only an `objectName`; `place()` says where it is. Never give one a property of its own: after a
+   live reload Qt can lose it ("Cannot find member data"), and popouts close when the mouse enters them (`tests/mouse_mask_test.sh`).
 6. **`Surfaces.qml` lists surfaces by id.** By object, every layout change would close and open them again.
 7. **New popover renderers keep the `ClipRect` count in `tests/qml_cliprect_test.sh` in sync** (currently 15 call sites).
 
@@ -317,6 +319,16 @@ Rules that keep it from flickering again:
 - The shell's own visualiser (`caelestia-shell-mic`) is named in the popout but does not light the icon by itself.
 - `Recorder.running` stands for our own screen recording, which does not go through PipeWire.
 
+## Clipboard history (SUPER+V)
+
+- `scripts/clipboard.sh` stores (`cliphist`, own file in `~/.local/state/caelestia/clipboard`), pins and pastes; `services/Clipboard.qml`
+  runs it and `wl-paste --watch`; `modules/clipboard` is the window, title `Clipboard` in `rules.lua`.
+- Never store what is marked secret (`CLIPBOARD_STATE`, `passwordManagerHint`), and never paste unless the window it was opened from
+  has the focus again. Terminals get Ctrl+Shift+V, recognised by the program's name.
+- Entries are untrusted text: `Text.PlainText` only.
+- `Clipboard.look` keeps the size and whether entries open up (`clipboard-window.json`). While an entry is changed, the window
+  stays open when another one is used.
+
 ## App volumes
 
 - `AppStreams.js` says which streams are apps (as "Applications" in pavucontrol) and what to call them. Use `Audio.playing` and
@@ -403,7 +415,8 @@ Special workspaces have no numeric `id` since Hyprland 0.57: they all look like 
 - Saved notifications are plain records in `Notifs.older`. A sidebar group loads its own (`Notifs.load(n, app)`); 5 s after the last viewer (`Notifs.viewers`) is gone they become records again. Use `Notifs.count`, not `list.length`, for "how many".
 - Nothing on a card may change its size or text while the pointer is on it, or a link moves away and hovering flickers. A link's address goes in the hint (`NotifBody`).
 - A clicked notification stays in the history (`NotifData.used`, `retire()`), although the server and most apps close it then. One the app takes back without a click goes away.
-- `DndMute.qml` mutes chosen apps with do not disturb; rules in `DndMute.js`. WirePlumber remembers a mute after the stream ends, so whatever we mute is written to `dnd-mute.json` (`held`) and given back when the app next plays.
+- `DndMute.qml` mutes chosen apps with do not disturb; rules in `DndMute.js`. With `messages` also every app that ever sent a
+  notification (`senders`), except while it plays music or a video (MPRIS) or is in a call. WirePlumber remembers a mute after the stream ends, so whatever we mute is written to `dnd-mute.json` (`held`) and given back when the app next plays.
 - Do not add an inline `component` to an existing QML file: Qt does not find it when the running shell reloads, so a live update fails with "X is not a type" although a fresh start works. Use a new file.
 - Qt's JavaScript lacks `matchAll`, `replaceAll`, `flat`, `Object.fromEntries`; the node tests delete them so that using one fails.
 

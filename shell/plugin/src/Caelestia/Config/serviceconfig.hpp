@@ -23,6 +23,8 @@ class ServiceConfig : public ConfigObject {
     CONFIG_GLOBAL_PROPERTY(qreal, brightnessIncrement, 0.1)
     CONFIG_GLOBAL_PROPERTY(qreal, maxVolume, 1.0)
     CONFIG_GLOBAL_PROPERTY(bool, smartScheme, true)
+    CONFIG_GLOBAL_PROPERTY(bool, clipboardHistory, true)
+    CONFIG_GLOBAL_PROPERTY(int, clipboardItems, 200)
     // ponytail: "" = auto (follow wallpaper), "light" = force light, "dark" = force dark
     CONFIG_GLOBAL_PROPERTY(QString, forceMode, u""_s)
     CONFIG_GLOBAL_PROPERTY(QString, defaultPlayer, u"Spotify"_s)

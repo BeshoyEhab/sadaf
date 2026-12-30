@@ -14,6 +14,13 @@ started from Caelestia Shell 2.0.3.
 ## [Unreleased]
 
 ### Added
+- **Clipboard history** on SUPER+V, in the look of the shell: opens at the mouse, one click pastes, with pictures, search and
+  pinned entries. F7 shows all of an entry and F2 changes it, both in its place; Ctrl+N writes a new one. The window
+  keeps the size you give it. It leaves out what password managers mark as secret. In Settings → Apps. If you chose another program for
+  SUPER+V in your own keys, that one stays.
+- Do not disturb can also mute the sounds of all apps that send notifications, but not calls, music or videos. In Settings →
+  Notifications.
+- The focus timer has its lengths and options right in its card and popout.
 - The sound popout shows every app that plays sound, with its own volume, a level bar and mute (click its picture). Apps that use the microphone are listed too.
 - **Taskbar at the top or bottom:** all parts stand side by side, with the clock and window title in one line. Popouts,
   scrolling and "Arrange widgets" work there too. In Settings → Taskbar.
@@ -117,6 +124,9 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- **Popouts of the taskbar** could close as soon as the mouse left the icon, after an update while the shell was running. Now you can
+  always move into them.
+- On a full taskbar the window title no longer covers the first tray icon with an invisible part.
 - **"Open settings" in a popout** opens the normal Settings window, so SUPER+Q closes it and it can be moved.
 - The visualiser rests while the speakers play only what nobody can hear, such as the pauses of a call.
 - **Menus of tray icons** and other popouts stay at a taskbar at the top, bottom or right. They came loose for a moment, or

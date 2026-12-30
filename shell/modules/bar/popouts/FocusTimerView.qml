@@ -9,6 +9,8 @@ import qs.services
 ColumnLayout {
     id: root
 
+    property bool showOptions
+
     spacing: Tokens.spacing.medium
 
     RowLayout {
@@ -56,6 +58,8 @@ ColumnLayout {
                 }
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.small
+                wrapMode: Text.WordWrap
+                maximumLineCount: 2
                 elide: Text.ElideRight
             }
         }
@@ -77,6 +81,13 @@ ColumnLayout {
         }
 
         IconButton {
+            type: IconButton.Text
+            icon: root.showOptions ? "expand_less" : "expand_more"
+            tooltip: root.showOptions ? qsTr("Hide the options") : qsTr("Lengths and options")
+            onClicked: root.showOptions = !root.showOptions
+        }
+
+        IconButton {
             icon: FocusTimer.active && !FocusTimer.paused ? "pause" : "play_arrow"
             tooltip: FocusTimer.active ? (FocusTimer.paused ? qsTr("Resume") : qsTr("Pause")) : qsTr("Start")
             onClicked: FocusTimer.active ? FocusTimer.togglePause() : FocusTimer.start()
@@ -88,5 +99,13 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: Tokens.padding.small
         value: FocusTimer.progress
+    }
+
+    Loader {
+        Layout.fillWidth: true
+        active: root.showOptions
+        visible: active
+
+        sourceComponent: FocusTimerOptions {}
     }
 }

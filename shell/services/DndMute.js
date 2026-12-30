@@ -62,11 +62,24 @@ function plan(dnd, apps, streams, held, applied) {
     return result;
 }
 
+// "Telegram Desktop" and "telegram-desktop" are the same app
+function plain(name) {
+    return String(name ?? "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+}
+
+// The apps among the streams that send notifications and are not playing music or a video now.
+// streams: [{ app, names }], senders and players: names in any spelling
+function messengers(streams, senders, players) {
+    const sends = new Set(senders.map(plain)), plays = new Set(players.map(plain));
+    const has = (set, s) => [s.app, ...(s.names ?? [])].map(plain).some(n => n !== "" && set.has(n));
+    return [...new Set(streams.filter(s => !s.capture && s.app && has(sends, s) && !has(plays, s)).map(s => s.app))];
+}
+
 function clean(raw) {
     const d = raw && typeof raw === "object" ? raw : {};
     const names = list => Array.isArray(list) ? [...new Set(list.filter(n => typeof n === "string" && n !== ""))] : [];
     const held = {};
     for (const key of Object.keys(d.held && typeof d.held === "object" ? d.held : {}))
         held[key] = true;
-    return { apps: names(d.apps), seen: names(d.seen).slice(-30), held: held };
+    return { apps: names(d.apps), seen: names(d.seen).slice(-30), held: held, messages: d.messages === true, senders: names(d.senders).slice(-60) };
 }

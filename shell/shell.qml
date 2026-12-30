@@ -11,6 +11,7 @@ import "modules/background"
 import "modules/areapicker"
 import "modules/displays"
 import "modules/cheatsheet"
+import "modules/clipboard"
 import "modules/welcome"
 import "modules/lock"
 import QtQuick
@@ -41,6 +42,7 @@ ShellRoot {
     AreaPicker {}
     DisplaySwitcher {}
     CheatSheet {}
+    ClipboardWindow {}
     WelcomeWindow {}
     Lock {
         id: lock

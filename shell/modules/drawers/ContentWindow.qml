@@ -100,12 +100,10 @@ StyledWindow {
         height: panels.notifications.height
 
         Region {
-            readonly property rect area: panels.strip("osd")
-
-            x: area.x
-            y: area.y
-            width: area.width
-            height: area.height
+            x: panels.strip("osd").x
+            y: panels.strip("osd").y
+            width: panels.strip("osd").width
+            height: panels.strip("osd").height
         }
     }
 

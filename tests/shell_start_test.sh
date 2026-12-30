@@ -25,7 +25,7 @@ fi
 if [[ -z "${SHELL_START_INSIDE:-}" ]]; then
     T="$(mktemp -d "${TMPDIR:-/tmp}/shell-start-XXXXXX")"; trap 'rm -rf "$T"' EXIT
     net=(); unshare -rn true 2>/dev/null && net=(unshare -rn)
-    SHELL_START_INSIDE="$T" timeout -k 5 330 "${net[@]}" bash "${BASH_SOURCE[0]}"
+    SHELL_START_INSIDE="$T" timeout -k 5 420 "${net[@]}" bash "${BASH_SOURCE[0]}"
     exit $?
 fi
 
@@ -42,7 +42,7 @@ export HOME="$T/home" XDG_RUNTIME_DIR="$T/run" XDG_CONFIG_HOME="$T/home/.config"
     XDG_CACHE_HOME="$T/home/.cache" XDG_DATA_HOME="$T/home/.local/share" XDG_CURRENT_DESKTOP=Hyprland LC_ALL=C.UTF-8 \
     TEST_LOCKED="$T/locked" TEST_SCREEN="$(seq -s, -f HEADLESS-%g "$SCREENS")" DBUS_SYSTEM_BUS_ADDRESS="unix:path=$T/run/system-bus"
 for c in systemctl loginctl nmcli bluetoothctl sudo pkexec ddcutil gsettings dconf pkill killall app2unit \
-    xdg-open wpctl pactl powerprofilesctl hyprsunset hyprpicker checkupdates yay paru reboot poweroff asdbctl rfkill mpvpaper swappy wl-copy notify-send; do
+    xdg-open wpctl pactl powerprofilesctl hyprsunset hyprpicker checkupdates yay paru reboot poweroff asdbctl rfkill mpvpaper swappy wl-copy wtype notify-send; do
     printf '#!/bin/sh\nexit 0\n' > "$T/bin/$c"
 done
 # A backlight at 20%
@@ -587,6 +587,16 @@ for edge in 1 2 3 0; do
     check "bar on edge $edge"
 done
 
+# From a status icon into its popout, slowly, with a taskbar that hides: the popout stays until the mouse leaves it
+ipc testBar set bar persistent false >/dev/null; sleep 0.6; echo "2 $y" >&7; sleep 0.8; echo "$x $y" >&7; sleep 1.2
+read -r name px py pw ph <<<"$(ipc testBar popout)"; picture "popout of a hiding taskbar"
+for ((i = 1; i <= 12; i++)); do echo "$((x + (px - x) * i / 12)) $((y + (py - y) * i / 12))" >&7; sleep 0.04; done
+sleep 0.6
+[[ "$name" != none && "$(ipc testBar popout)" == "$name "* ]] || { echo "  FAIL into a popout: $name became $(ipc testBar popout)"; FAIL=1; }
+echo "900 200" >&7; sleep 0.8
+[[ "$(ipc testBar popout)" == none* ]] || { echo "  FAIL into a popout: it stays open"; FAIL=1; }
+ipc testBar set bar persistent true >/dev/null; sleep 0.6; check "the mouse can go into a popout"
+
 # The menus of tray icons, at every edge: always right at the bar, also while they open and change
 if python3 -c 'import gi' 2>/dev/null; then
     python3 "$DIR/tests/shell_start/fake_tray.py" >"$T/tray.log" 2>&1 & tray=$!; PIDS+=("$tray")
@@ -691,6 +701,25 @@ for w in cheatsheet displays welcome; do
     fi
     ipc "$w" close >/dev/null; check "window: $w"
 done
+
+# What is copied appears in the clipboard history, and a click copies it again
+if command -v cliphist >/dev/null && [[ -x /usr/bin/wl-copy ]]; then
+    clip_is() { said=$(ipc clipboard state); [[ "$said" == *"rows=$1 "* ]]; }
+    for t in "An address to pin" "https://example.org/a-long-address-that-needs-more-than-one-line/of-the-window/to-be-shown"; do /usr/bin/wl-copy "$t"; sleep 0.6; done
+    /usr/bin/wl-copy --type image/png < "$DIR/tests/shell_start/copied.png"; sleep 0.8
+    ipc clipboard open >/dev/null
+    wait_for clip_is 3 || { echo "  FAIL three copies, but the clipboard history says: $said"; FAIL=1; }
+    sleep 1; picture "clipboard"
+    reader press "Show everything (F7)" >/dev/null; sleep 0.8; picture "clipboard opened up"
+    reader press "New entry (Ctrl+N)" >/dev/null; sleep 0.8; picture "clipboard new entry"
+    reader press "Cancel" >/dev/null; sleep 0.4
+    grep -q '"preview":true' "$XDG_STATE_HOME/caelestia/clipboard-window.json" || { echo "  FAIL the clipboard window forgets how it was left"; FAIL=1; }
+    printf '#!/bin/sh\ncat > "%s/copied"\n' "$T" > "$T/bin/wl-copy"
+    reader press "An address to pin" >/dev/null; sleep 1
+    [[ "$(cat "$T/copied" 2>/dev/null)" == "An address to pin" ]] || { echo "  FAIL a click in the clipboard history copies: $(cat "$T/copied" 2>&1 | head -c 80)"; FAIL=1; }
+    [[ "$(ipc clipboard state)" == open=false* ]] || { echo "  FAIL the clipboard history stays open after a click"; FAIL=1; }
+    check "clipboard history"
+fi
 ipc layout edit on >/dev/null; sleep 0.8; picture "arrange"; ipc layout edit off >/dev/null; check "arranging widgets"
 
 # With the mouse: the widgets move, nothing is made again on the way, and only the bar takes them

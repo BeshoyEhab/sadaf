@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Caelestia.Config
 import qs.modules.bar as Bar
+import qs.modules.surfaces
 
 Region {
     id: root
@@ -27,24 +28,50 @@ Region {
     height: win.height - (barIsTop || barIsBottom ? bar.clampedHeight : 0) - clampedThickness * 2 - win.dragMaskPadding * 2
     intersection: Intersection.Xor
 
+    // Where an entry of the list below is. The entries keep no values of their own: after a live
+    // reload Qt can throw those away (they are only listed here, nothing else holds them), and then
+    // the mouse goes through an open popout to the window below. objectName is kept by Qt itself.
+    function place(entry: string): rect {
+        const [kind, name] = entry.split(" ");
+        if (kind === "hover")
+            return interactions.hoverable(name) ? interactions.area(name) : Qt.rect(0, 0, 0, 0);
+        if (kind === "strip")
+            return panels.strip(name);
+        if (kind === "widget")
+            return SurfaceLayout.windowAreas.filter(a => a.screen === win.screen?.name)[Number(name)]?.area ?? Qt.rect(0, 0, 0, 0);
+        if (kind === "slot") {
+            const item = panels.slotItem(name);
+            const at = item ? item.mapToItem(win.contentItem, 0, 0) : Qt.point(0, 0);
+            return Qt.rect(Math.round(at.x), Math.round(at.y), item ? Math.round(item.width) : 0, item ? Math.round(item.height) : 0);
+        }
+        if (kind === "bar")
+            return Qt.rect(barIsRight ? win.width - bar.width : 0, barIsBottom ? win.height - bar.height : 0, barOpen ? bar.width : 0, barOpen ? bar.height : 0);
+        if (kind === "notifications") {
+            const n = panels.notifications;
+            return Qt.rect(panels.x + n.x, panels.y + n.y, n.width, n.height);
+        }
+        const p = panels.popoutsWrapper, shown = 1 - p.offsetScale, side = barIsLeft || barIsRight;
+        return Qt.rect(panels.x + p.x, panels.y + p.y, p.width * (side ? shown : 1), p.height * (side ? 1 : shown));
+    }
+
     // Hover areas take the mouse also over windows
-    Hover {
-        name: "dashboard"
+    R {
+        objectName: "hover dashboard"
     }
-    Hover {
-        name: "launcher"
+    R {
+        objectName: "hover launcher"
     }
-    Hover {
-        name: "session"
+    R {
+        objectName: "hover session"
     }
-    Hover {
-        name: "sidebar"
+    R {
+        objectName: "hover sidebar"
     }
-    Hover {
-        name: "osd"
+    R {
+        objectName: "hover osd"
     }
-    Hover {
-        name: "utilities"
+    R {
+        objectName: "hover utilities"
     }
 
     // ponytail: bar hover zone — only as wide/tall as the bar itself so input doesn't leak to windows below
@@ -56,135 +83,112 @@ Region {
         intersection: Intersection.Subtract
     }
 
-    // Widgets in their own windows, but not over a bar or panel that is open
-    WidgetHole {
-        index: 0
-        screenName: root.win.screen?.name ?? ""
-    }
-    WidgetHole {
-        index: 1
-        screenName: root.win.screen?.name ?? ""
-    }
-    WidgetHole {
-        index: 2
-        screenName: root.win.screen?.name ?? ""
-    }
-    WidgetHole {
-        index: 3
-        screenName: root.win.screen?.name ?? ""
-    }
-    WidgetHole {
-        index: 4
-        screenName: root.win.screen?.name ?? ""
-    }
-    WidgetHole {
-        index: 5
-        screenName: root.win.screen?.name ?? ""
-    }
-    WidgetHole {
-        index: 6
-        screenName: root.win.screen?.name ?? ""
-    }
-    WidgetHole {
-        index: 7
-        screenName: root.win.screen?.name ?? ""
+    // Widgets in their own windows, at the edges and beside them on an empty desktop, but not over
+    // a bar or panel that is open
+    R {
+        objectName: "widget 0"
+        intersection: Intersection.Combine
     }
     R {
-        panel: root.bar
-        x: root.barIsRight ? root.win.width - width : 0
-        y: root.barIsBottom ? root.win.height - height : 0
-        width: root.barOpen ? panel.width : 0
-        height: root.barOpen ? panel.height : 0
+        objectName: "widget 1"
+        intersection: Intersection.Combine
     }
-
-    Strip {
-        name: "dashboard"
+    R {
+        objectName: "widget 2"
+        intersection: Intersection.Combine
     }
-    Strip {
-        name: "launcher"
+    R {
+        objectName: "widget 3"
+        intersection: Intersection.Combine
     }
-    Strip {
-        name: "session"
+    R {
+        objectName: "widget 4"
+        intersection: Intersection.Combine
     }
-    Strip {
-        name: "sidebar"
+    R {
+        objectName: "widget 5"
+        intersection: Intersection.Combine
     }
-    Strip {
-        name: "osd"
+    R {
+        objectName: "widget 6"
+        intersection: Intersection.Combine
     }
-    Strip {
-        name: "utilities"
+    R {
+        objectName: "widget 7"
+        intersection: Intersection.Combine
     }
 
     R {
-        panel: root.panels.notifications
+        objectName: "bar"
+    }
+    R {
+        objectName: "strip dashboard"
+    }
+    R {
+        objectName: "strip launcher"
+    }
+    R {
+        objectName: "strip session"
+    }
+    R {
+        objectName: "strip sidebar"
+    }
+    R {
+        objectName: "strip osd"
+    }
+    R {
+        objectName: "strip utilities"
+    }
+    R {
+        objectName: "notifications"
+    }
+    R {
+        objectName: "popout"
     }
 
+    // Attached panels stand inside the part that lets the mouse through
     R {
-        panel: root.panels.popoutsWrapper
-        width: panel.width * (root.barIsLeft || root.barIsRight ? 1 - root.panels.popoutsWrapper.offsetScale : 1)
-        height: panel.height * (root.barIsLeft || root.barIsRight ? 1 : 1 - root.panels.popoutsWrapper.offsetScale)
+        objectName: "slot top-start"
+    }
+    R {
+        objectName: "slot top-center"
+    }
+    R {
+        objectName: "slot top-end"
+    }
+    R {
+        objectName: "slot bottom-start"
+    }
+    R {
+        objectName: "slot bottom-center"
+    }
+    R {
+        objectName: "slot bottom-end"
+    }
+    R {
+        objectName: "slot left-start"
+    }
+    R {
+        objectName: "slot left-center"
+    }
+    R {
+        objectName: "slot left-end"
+    }
+    R {
+        objectName: "slot right-start"
+    }
+    R {
+        objectName: "slot right-center"
+    }
+    R {
+        objectName: "slot right-end"
     }
 
     component R: Region {
-        required property Item panel
-
-        x: root.panels.x + panel.x
-        y: root.panels.y + panel.y
-        width: panel.width
-        height: panel.height
+        x: root.place(objectName).x
+        y: root.place(objectName).y
+        width: root.place(objectName).width
+        height: root.place(objectName).height
         intersection: Intersection.Subtract
     }
-
-    component Strip: Region {
-        required property string name
-        readonly property rect area: root.panels.strip(name)
-
-        x: area.x
-        y: area.y
-        width: area.width
-        height: area.height
-        intersection: Intersection.Subtract
-    }
-
-    component Hover: Region {
-        required property string name
-        readonly property rect area: root.interactions.hoverable(name) ? root.interactions.area(name) : Qt.rect(0, 0, 0, 0)
-
-        x: area.x
-        y: area.y
-        width: area.width
-        height: area.height
-        intersection: Intersection.Subtract
-    }
-
-    // Attached panels sit inside the pass-through interior, so their rectangles
-    // must be cut out of the mask exactly like a drawer, or clicks go to the
-    // window below. Geometry is mapped into the content item, which is the
-    // coordinate space the mask uses (the R offsets above are an approximation
-    // of the same thing).
-    component S: Region {
-        required property var slotItem
-
-        property point origin: slotItem ? slotItem.mapToItem(root.win.contentItem, 0, 0) : Qt.point(0, 0)
-
-        x: Math.round(origin.x)
-        y: Math.round(origin.y)
-        width: slotItem ? Math.round(slotItem.width) : 0
-        height: slotItem ? Math.round(slotItem.height) : 0
-        intersection: Intersection.Subtract
-    }
-
-    S { slotItem: root.panels.slotItem("top-start") }
-    S { slotItem: root.panels.slotItem("top-center") }
-    S { slotItem: root.panels.slotItem("top-end") }
-    S { slotItem: root.panels.slotItem("bottom-start") }
-    S { slotItem: root.panels.slotItem("bottom-center") }
-    S { slotItem: root.panels.slotItem("bottom-end") }
-    S { slotItem: root.panels.slotItem("left-start") }
-    S { slotItem: root.panels.slotItem("left-center") }
-    S { slotItem: root.panels.slotItem("left-end") }
-    S { slotItem: root.panels.slotItem("right-start") }
-    S { slotItem: root.panels.slotItem("right-center") }
-    S { slotItem: root.panels.slotItem("right-end") }
 }

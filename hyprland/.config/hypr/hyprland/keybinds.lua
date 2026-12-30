@@ -50,8 +50,8 @@ hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO
     { locked = true, repeating = true, description = "Media: Volume down" })
 
 -- ##! Utilities
--- Clipboard (CopyQ)
-hl.bind("SUPER + V", hl.dsp.exec_cmd("env QT_QPA_PLATFORM=xcb copyq toggle"), { description = "Utilities: Clipboard history" })
+-- Clipboard
+hl.bind("SUPER + V", hl.dsp.global("caelestia:clipboard"), { description = "Utilities: Clipboard history" })
 
 -- Emoji (emote)
 hl.bind("SUPER + Period", hl.dsp.exec_cmd("emote --class=emote"), { description = "Utilities: Emoji picker" })

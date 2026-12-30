@@ -72,6 +72,31 @@ PageBase {
             status: qsTr("Browse installed apps, set favourites and hidden")
             onClicked: root.nState.openSubPage(1)
         }
+
+        SectionHeader {
+            text: qsTr("Clipboard")
+        }
+
+        ToggleRow {
+            first: true
+            last: !GlobalConfig.services.clipboardHistory
+            text: qsTr("Clipboard history")
+            subtext: qsTr("Remembers what you copy, on this computer only. Leaves out what password managers mark as secret.")
+            checked: GlobalConfig.services.clipboardHistory
+            onToggled: GlobalConfig.services.clipboardHistory = checked
+        }
+
+        StepperRow {
+            visible: GlobalConfig.services.clipboardHistory
+            last: true
+            label: qsTr("Entries to keep")
+            subtext: qsTr("Pinned ones always stay")
+            value: GlobalConfig.services.clipboardItems
+            from: 50
+            to: 1000
+            stepSize: 50
+            onMoved: v => GlobalConfig.services.clipboardItems = v
+        }
     }
 
     component DefaultRow: PopupRow {

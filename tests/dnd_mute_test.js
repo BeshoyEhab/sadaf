@@ -51,5 +51,10 @@ eq("not before the sound system is done", ctx.plan(false, ["a"], [young(play(1, 
 eq("nothing left behind", (() => { const w = world(["a"]); w.step(add(play(1, "a"), play(2, "a"))); w.step(on); w.step(off); return w.held; })(), {});
 eq("the shell restarted while muted", ctx.plan(false, ["a"], [play(1, "a", true)], { "a||x": true }, {}).set, [{ id: 1, muted: false }]);
 eq("an app taken off the list", (() => { const r = ctx.plan(true, [], [play(1, "a", true)], { "a||x": true }, { 1: true }); return [r.set, r.held]; })(), [[{ id: 1, muted: false }], {}]);
-eq("damaged file", [null, 3, { apps: "x", held: 4, seen: [1, "a", "a"] }].map(ctx.clean), [{ apps: [], seen: [], held: {} }, { apps: [], seen: [], held: {} }, { apps: [], seen: ["a"], held: {} }]);
+eq("damaged file", [null, 3, { apps: "x", held: 4, seen: [1, "a", "a"] }].map(ctx.clean), [{ apps: [], seen: [], held: {}, messages: false, senders: [] }, { apps: [], seen: [], held: {}, messages: false, senders: [] }, { apps: [], seen: ["a"], held: {}, messages: false, senders: [] }]);
+const st = (app, ...names) => ({ app, names, capture: false });
+eq("apps that send notifications", ctx.messengers([st("discord", "WEBRTC VoiceEngine"), st("mpv"), st("telegram-desktop"), st("", "x")], ["Discord", "Telegram Desktop", "Sadaf"], []), ["discord", "telegram-desktop"]);
+eq("not while they play music or a video", ctx.messengers([st("brave"), st("discord")], ["Brave", "discord"], ["Brave"]), ["discord"]);
+eq("no names, no match", ctx.messengers([st("a", undefined, "")], ["", undefined], []), []);
+eq("saved choice", (({ messages, senders }) => [messages, senders])(ctx.clean({ messages: true, senders: ["Brave", 3] })), [true, ["Brave"]]);
 process.exit(failed ? 1 : 0);

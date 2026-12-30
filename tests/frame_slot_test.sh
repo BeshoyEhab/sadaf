@@ -53,12 +53,12 @@ want "$PANELS" 'fullscreen: root.fullscreen' "Panels passes fullscreen down"
 want "$PANELS" 'function slotItem(' "Panels exposes slot items for the mask"
 want "$PANELS" 'registerSlot(' "slots register themselves with the frame"
 want "$PANELS" 'unregisterSlot(' "slots unregister when they go away"
-want "$REGIONS" 'root.panels.slotItem(' "the mask cuts attached slots out of the pass-through interior"
-want "$REGIONS" 'mapToItem(root.win.contentItem' "slot geometry is mapped into the mask's coordinate space"
+want "$REGIONS" 'panels.slotItem(' "the mask cuts attached slots out of the pass-through interior"
+want "$REGIONS" 'mapToItem(win.contentItem' "slot geometry is mapped into the mask's coordinate space"
 want "$LAYOUT" 'FRAME_SLOTS' "the mount is inferred from a frame slot"
 want "$SCHEMA" 'var FRAME_SLOTS' "the schema owns the twelve slot names"
 
-SLOT_REGIONS=$(grep -c 'S { slotItem: root.panels.slotItem(' "$REGIONS" 2>/dev/null || true)
+SLOT_REGIONS=$(grep -cE 'objectName: "slot (top|bottom|left|right)-(start|center|end)"' "$REGIONS" 2>/dev/null || true)
 [[ "$SLOT_REGIONS" -eq 12 ]] && pass "all twelve frame slots are cut out of the mask" || fail "expected 12 slot regions, found $SLOT_REGIONS"
 
 echo ""

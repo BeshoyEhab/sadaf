@@ -1407,6 +1407,13 @@ QtObject {
             page: 8,
             subs: [],
             title: "",
+            label: qsTranslate("NotificationsPage", "Mute notification sounds"),
+            sub: qsTranslate("NotificationsPage", "Mutes all apps that send you notifications. Calls, and an app that plays music or a video, are still heard.")
+        },
+        {
+            page: 8,
+            subs: [],
+            title: "",
             label: qsTranslate("NotificationsPage", "Open in full"),
             sub: qsTranslate("NotificationsPage", "Show the whole text and the buttons at once")
         },
@@ -1836,6 +1843,20 @@ QtObject {
             title: "",
             label: qsTranslate("AppsPage", "All apps"),
             sub: qsTranslate("AppsPage", "Browse installed apps, set favourites and hidden")
+        },
+        {
+            page: 15,
+            subs: [],
+            title: "",
+            label: qsTranslate("AppsPage", "Clipboard history"),
+            sub: qsTranslate("AppsPage", "Remembers what you copy, on this computer only. Leaves out what password managers mark as secret.")
+        },
+        {
+            page: 15,
+            subs: [],
+            title: "",
+            label: qsTranslate("AppsPage", "Entries to keep"),
+            sub: qsTranslate("AppsPage", "Pinned ones always stay")
         },
         {
             page: 16,

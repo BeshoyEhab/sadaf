@@ -85,11 +85,21 @@ PageBase {
             text: qsTr("Mute with do not disturb")
         }
 
+        ToggleRow {
+            first: true
+            last: true
+            text: qsTr("Mute notification sounds")
+            subtext: qsTr("Mutes all apps that send you notifications. Calls, and an app that plays music or a video, are still heard.")
+            checked: DndMute.messages
+            onToggled: DndMute.setMessages(checked)
+        }
+
         StyledText {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.small
+            Layout.topMargin: Tokens.spacing.small
             Layout.bottomMargin: Tokens.spacing.small
-            text: DndMute.choices.length > 0 ? qsTr("These apps make no sound while do not disturb is on: no messages, music or videos. Calls are still heard.") : qsTr("Apps appear here once they have played a sound.")
+            text: DndMute.choices.length > 0 ? qsTr("Or choose apps that make no sound at all then: no messages, music or videos. Calls are still heard.") : qsTr("Apps appear here once they have played a sound.")
             color: Colours.palette.m3onSurfaceVariant
             font: Tokens.font.body.small
             wrapMode: Text.WordWrap

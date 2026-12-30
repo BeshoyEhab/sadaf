@@ -19,12 +19,20 @@ Singleton {
     property var applied: ({})
     property var born: ({}) // When each stream appeared, by id
     property bool loaded
+    property bool messages // Also every app that sends notifications
+    property var senders: [] // Those that ever did
+
+    readonly property var heard: [...new Set([...Notifs.older, ...Notifs.list].map(n => n?.appName ?? "").filter(n => n))]
+    // Whoever plays music or a video now
+    readonly property var players: Players.list.filter(p => p?.isPlaying).reduce((names, p) => [...names, p.identity, p.desktopEntry], [])
+    readonly property var quiet: messages ? [...new Set([...apps, ...Rules.messengers(streams, senders, players)])] : apps
 
     readonly property var choices: [...new Set([...seen, ...apps])].sort()
 
     readonly property var streams: Audio.streams.filter(n => n?.ready && n.audio).map(n => ({
                 id: n.id,
                 app: Rules.appOf(n.properties),
+                names: [n.properties["application.name"], n.properties["application.id"], n.properties["pipewire.access.portal.app_id"]].filter(v => v),
                 memory: Rules.memoryOf(n.properties),
                 capture: Rules.isCapture(n.properties),
                 muted: n.audio.muted
@@ -40,6 +48,20 @@ Singleton {
         apply();
     }
 
+    function setMessages(on: bool): void {
+        messages = on;
+        save();
+        apply();
+    }
+
+    function learn(): void {
+        const news = heard.filter(n => !senders.includes(n));
+        if (!loaded || news.length === 0)
+            return;
+        senders = [...senders, ...news].slice(-60);
+        save();
+    }
+
     function apply(): void {
         if (!loaded)
             return;
@@ -52,7 +74,7 @@ Singleton {
             births[s.id] = now - s.age;
         born = births;
         const news = streams.filter(s => !s.capture && s.app && s.app !== "quickshell" && !seen.includes(s.app)).map(s => s.app);
-        const result = Rules.plan(Notifs.dnd, apps, current, held, applied);
+        const result = Rules.plan(Notifs.dnd, quiet, current, held, applied);
         // Look again at the sounds that are too new to decide about
         if (current.some(s => !s.capture && s.app && result.applied[s.id] === undefined))
             young.restart();
@@ -77,11 +99,15 @@ Singleton {
         file.setText(JSON.stringify({
             apps: apps,
             seen: seen,
-            held: held
+            held: held,
+            messages: messages,
+            senders: senders
         }, null, 4));
     }
 
     onStreamsChanged: Qt.callLater(apply)
+    onQuietChanged: Qt.callLater(apply)
+    onHeardChanged: Qt.callLater(learn)
 
     Timer {
         id: young
@@ -115,11 +141,15 @@ Singleton {
             root.apps = d.apps;
             root.seen = d.seen;
             root.held = d.held;
+            root.messages = d.messages;
+            root.senders = d.senders;
             root.loaded = true;
+            root.learn();
             root.apply();
         }
         onLoadFailed: {
             root.loaded = true;
+            root.learn();
             root.apply();
         }
     }
