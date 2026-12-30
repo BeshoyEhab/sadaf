@@ -5,7 +5,7 @@
 [![OS](https://img.shields.io/badge/OS-Arch%20Linux-blue?logo=arch-linux&logoColor=white)](https://archlinux.org/)
 [![WM](https://img.shields.io/badge/WM-Hyprland%20%28v0.55%2B%29-ff69b4?logo=wayland&logoColor=white)](https://github.com/hyprwm/Hyprland)
 [![Shell](https://img.shields.io/badge/Shell-Quickshell-9c27b0?logo=qt&logoColor=white)](https://github.com/outfoxxed/quickshell)
-[![License](https://img.shields.io/badge/License-GPL--3.0-green)](shell/LICENSE)
+[![License](https://img.shields.io/badge/License-GPL--3.0-green)](LICENSE)
 
 Welcome to **Sadaf** (formerly custom-caelestia), a unified, high-performance, and visually gorgeous desktop environment. This configuration merges the beauty, theming, and animations of the **Caelestia Shell** with the extreme speed, productivity utilities, and keybindings of **End-4's illogical-impulse**.
 
@@ -186,3 +186,16 @@ The Nexus settings app drives the same scripts headlessly:
 | `Super+Period` | Open Emoji Picker |
 | `Super+Shift+D` | Toggle Screen Annotation Laser (wayscriber) |
 | `Super+Shift+G` | Toggle Drawing Mode (wayscriber) |
+
+## 📄 License
+
+Sadaf is free software under the [GNU GPL, version 3](LICENSE), like Caelestia and end-4's illogical-impulse, which it is built on. You may use, change and share it. If you share a changed version, keep it under the same license and include the source.
+
+Some parts come from others and keep their own license, which stands in the file or beside it:
+
+| Part | License |
+| --- | --- |
+| [`material-color-utilities`](shell/plugin/third_party/material-color-utilities/LICENSE) (Google) | Apache 2.0 |
+| [Google Sans Flex](shell/assets/google-sans-flex/LICENSE) font | SIL Open Font License 1.1 |
+| [`fzf.js`](shell/utils/scripts/fzf.js) | BSD 3-Clause |
+| [`fuzzysort.js`](shell/utils/scripts/fuzzysort.js), [`done.fish`](configs/.config/fish/conf.d/done.fish) | MIT |

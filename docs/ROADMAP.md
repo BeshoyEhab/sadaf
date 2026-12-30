@@ -15,7 +15,6 @@ U1 has a date: 2027-01-13.
 | ID | What | Value | Size |
 |---|---|---|---|
 | **U1** | Keep up with upstream every 14 days | High | S each time |
-| **C3** | License file at the top of the repo | Medium | S |
 | **D11** | Panels and cards that go anywhere, with shared hover areas | High | L |
 | **I1** | Show when an app uses the microphone, camera or screen | High | M |
 | **F5** | Save, restore and share settings and looks | Medium | M |
@@ -311,8 +310,8 @@ service), `ShellState.qml`'s find helpers, and unmerged branches to review befor
 deleting: `colourselect-rework`, `feat/bar-container-slice`,
 `fix/anchor-consistent-numbers-ui`, `origin/feature/hover-fixes`.
 
-**C3. License.** `shell/LICENSE` exists, but the top of the repo has none, so
-GitHub does not show one. Add one that fits the upstream projects used here.
+**C3. License. Done.** `LICENSE` at the top is GPL-3.0, like Caelestia and end-4's
+dots; the README lists the parts that keep their own license.
 
 **C4. Smaller download.** `shell/upstream` is 14 MB and the default wallpaper 5.4 MB.
 The upstream copy is needed for syncing, but could live on its own branch.
