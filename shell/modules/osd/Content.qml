@@ -40,6 +40,8 @@ Item {
 
         // Speaker volume
         CustomMouseArea {
+            scrolls: GlobalConfig.services.scrollSliders
+
             function onWheel(event: WheelEvent) {
                 if (event.angleDelta.y > 0)
                     Audio.incrementVolume();
@@ -66,6 +68,8 @@ Item {
             shouldBeActive: Config.osd.enableMicrophone && (!Config.osd.enableBrightness || !root.visibilities.session)
 
             sourceComponent: CustomMouseArea {
+                scrolls: GlobalConfig.services.scrollSliders
+
                 function onWheel(event: WheelEvent) {
                     if (event.angleDelta.y > 0)
                         Audio.incrementSourceVolume();
@@ -93,6 +97,8 @@ Item {
             shouldBeActive: Config.osd.enableBrightness
 
             sourceComponent: CustomMouseArea {
+                scrolls: GlobalConfig.services.scrollSliders
+
                 function onWheel(event: WheelEvent) {
                     const monitor = root.monitor;
                     if (!monitor)

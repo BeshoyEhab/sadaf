@@ -2,11 +2,18 @@ import QtQuick
 
 MouseArea {
     property int scrollAccumulatedY: 0
+    // Off: the wheel goes to what lies below
+    property bool scrolls: true
 
     function onWheel(event: WheelEvent): void {
     }
 
     onWheel: event => {
+        if (!scrolls) {
+            event.accepted = false;
+            return;
+        }
+
         // Update accumulated scroll
         if (Math.sign(event.angleDelta.y) !== Math.sign(scrollAccumulatedY))
             scrollAccumulatedY = 0;

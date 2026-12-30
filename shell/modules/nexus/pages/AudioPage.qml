@@ -143,7 +143,6 @@ PageBase {
         }
 
         StepperRow {
-            last: true
             label: qsTr("Loudest volume")
             subtext: qsTr("In %. Above 100 can distort the sound.")
             value: Math.round(GlobalConfig.services.maxVolume * 100)
@@ -151,6 +150,15 @@ PageBase {
             to: 200
             stepSize: 5
             onMoved: v => GlobalConfig.services.maxVolume = v / 100
+        }
+
+        LinkRow {
+            last: true
+            nState: root.nState
+            icon: "swipe_vertical"
+            text: qsTr("Change by scrolling")
+            subtext: qsTr("On the taskbar and over sliders. Under More options")
+            place: "taskbar"
         }
 
         SectionHeader {

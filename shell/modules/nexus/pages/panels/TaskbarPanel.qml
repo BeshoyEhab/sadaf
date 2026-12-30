@@ -134,7 +134,7 @@ PageBase {
 
         MoreOptions {
             SectionHeader {
-                text: qsTr("Scrolling on the taskbar")
+                text: qsTr("Scrolling")
             }
 
             ToggleRow {
@@ -153,11 +153,18 @@ PageBase {
             }
 
             ToggleRow {
-                last: true
                 text: qsTr("Brightness")
                 subtext: qsTr("Scroll on the bottom half of the bar to adjust brightness")
                 checked: Config.bar.scrollActions.brightness
                 onToggled: GlobalConfig.bar.scrollActions.brightness = checked
+            }
+
+            ToggleRow {
+                last: true
+                text: qsTr("Sliders")
+                subtext: qsTr("Scroll over a volume or brightness slider in a popout or panel to change it")
+                checked: GlobalConfig.services.scrollSliders
+                onToggled: GlobalConfig.services.scrollSliders = checked
             }
         }
     }

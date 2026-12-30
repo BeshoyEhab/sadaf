@@ -44,10 +44,11 @@ Item {
         }
 
         CustomMouseArea {
+            scrolls: GlobalConfig.services.scrollSliders
             Layout.fillWidth: true
             implicitHeight: Tokens.padding.medium * 2
 
-            onWheel: event => {
+            function onWheel(event: WheelEvent): void {
                 if (event.angleDelta.y > 0)
                     Audio.incrementVolume();
                 else if (event.angleDelta.y < 0)

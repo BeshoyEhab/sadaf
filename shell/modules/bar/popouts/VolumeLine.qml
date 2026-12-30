@@ -27,7 +27,11 @@ CustomMouseArea {
         Audio.setStreamVolume(node, volume + by);
     }
 
-    onWheel: event => change(event.angleDelta.y > 0 ? GlobalConfig.services.audioIncrement : -GlobalConfig.services.audioIncrement)
+    function onWheel(event: WheelEvent): void {
+        change(event.angleDelta.y > 0 ? GlobalConfig.services.audioIncrement : -GlobalConfig.services.audioIncrement);
+    }
+
+    scrolls: GlobalConfig.services.scrollSliders
 
     implicitWidth: 200
     implicitHeight: line.implicitHeight

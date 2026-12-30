@@ -495,6 +495,13 @@ QtObject {
         },
         {
             page: 3,
+            subs: [],
+            title: "",
+            label: qsTranslate("TaskbarPanel", "Sliders"),
+            sub: qsTranslate("TaskbarPanel", "Scroll over a volume or brightness slider in a popout or panel to change it")
+        },
+        {
+            page: 3,
             subs: [1],
             title: qsTranslate("BarActiveWindow", "Active window"),
             label: qsTranslate("BarActiveWindow", "Short title"),

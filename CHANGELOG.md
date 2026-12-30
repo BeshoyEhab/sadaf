@@ -21,6 +21,8 @@ started from Caelestia Shell 2.0.3.
 - Do not disturb can also mute the sounds of all apps that send notifications, but not calls, music or videos. In Settings →
   Notifications.
 - The focus timer has its lengths and options right in its card and popout.
+- Scrolling over a volume or brightness slider can be switched off, in Settings → Taskbar → More options, with the other
+  switches for scrolling.
 - The sound popout shows every app that plays sound, with its own volume, a level bar and mute (click its picture). Apps that use the microphone are listed too.
 - **Taskbar at the top or bottom:** all parts stand side by side, with the clock and window title in one line. Popouts,
   scrolling and "Arrange widgets" work there too. In Settings → Taskbar.
@@ -124,6 +126,7 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- A touchpad no longer jumps through the volume in the sound popout: small movements are added up.
 - **Popouts of the taskbar** could close as soon as the mouse left the icon, after an update while the shell was running. Now you can
   always move into them.
 - On a full taskbar the window title no longer covers the first tray icon with an invisible part.
