@@ -63,6 +63,9 @@ Scope {
             contentItem.Config.screen: screen.name
             contentItem.Tokens.screen: screen.name
 
+            // Stays there: following the focus would hide it for a moment, which looks like closing it
+            Component.onCompleted: screen = root.targetScreen
+
             // SUPER+Q closes the focused window; keep our state in sync.
             onVisibleChanged: {
                 if (!visible && root.opened)
@@ -112,7 +115,7 @@ Scope {
         }
 
         function state(): string {
-            return `mode=${Displays.mode} main=${Displays.mainName} secondary=${Displays.secondaryName} placement=${Displays.placement} workspace=${Displays.pinnedWorkspace} busy=${Displays.busy} error=${Displays.lastError}`;
+            return `mode=${Displays.mode} main=${Displays.mainName} secondary=${Displays.secondaryName} placement=${Displays.placement} workspace=${Displays.pinnedWorkspace} busy=${Displays.busy} error=${Displays.lastError} open=${root.opened}`;
         }
 
         function setMode(mode: string): void {

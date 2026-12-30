@@ -392,6 +392,18 @@ check() { # $1=name
 
 wait_for quickshell -p "$T/shell" ipc show || { check "the shell starts"; echo "  FAIL the shell does not answer"; tail -n 15 "$T/log"; exit 1; }
 sleep 3; picture "desktop"; check "the shell starts"
+# The first start: a welcome that stays away once it was closed
+WELCOME="$XDG_STATE_HOME/caelestia/welcome"
+welcome() { [[ "$(ipc welcome state) $(cat "$WELCOME")" == "$1" ]] || { echo "  FAIL welcome, $2: $(ipc welcome state), $(cat "$WELCOME")"; FAIL=1; }; }
+welcome "open no" "first start"; picture "welcome"
+if [[ -n "$READER" ]]; then
+    PRESSED="$(reader press "Top")" # Saved a moment later, more on a busy computer
+    wait_for grep -q '"positioningEdge": 2' "$XDG_CONFIG_HOME/caelestia/shell.json" || { echo "  FAIL welcome: the taskbar does not move ($PRESSED)"; FAIL=1; }
+    sleep 0.5; picture "welcome, taskbar at the top"
+    reader press "Left" >/dev/null; sleep 0.5
+fi
+ipc welcome close >/dev/null; sleep 0.3; welcome "closed yes" "after closing it"
+check "welcome on the first start"
 ipc hypr listSpecialWorkspaces >/dev/null
 
 # Windows keep clear of the bar, on every edge, and of the border on the others.
@@ -548,7 +560,14 @@ while read -r p; do
 done < <(grep -oP '^\s+name: "\K[a-z]+' "$SHELL_DIR/modules/bar/popouts/Content.qml" | sort -u)
 ipc layout popover "" >/dev/null
 
-for w in cheatsheet displays; do ipc "$w" open >/dev/null; sleep 1; picture "window $w"; ipc "$w" close >/dev/null; check "window: $w"; done
+for w in cheatsheet displays welcome; do
+    ipc "$w" open >/dev/null; sleep 1; picture "window $w"
+    if [[ "$SCREENS" -gt 1 ]]; then # Looking at another screen does not close it
+        for s in 2 1; do hyprctl test focus "$s" >/dev/null; sleep 0.4; done
+        [[ "$(ipc "$w" state)" =~ (^open$|open=true) ]] || { echo "  FAIL $w closes when another screen is used: $(ipc "$w" state)"; FAIL=1; }
+    fi
+    ipc "$w" close >/dev/null; check "window: $w"
+done
 ipc layout edit on >/dev/null; sleep 0.8; picture "arrange"; ipc layout edit off >/dev/null; check "arranging widgets"
 
 # With the mouse: the widgets move, nothing is made again on the way, and only the bar takes them
@@ -735,11 +754,12 @@ check "settings: save, load and undo"
 # so the next shell has to ask for the password and bring the brightness back.
 ipc lock lock >/dev/null; sleep 1; touch "$TEST_LOCKED"
 kill -KILL "$QS"; wait "$QS" 2>/dev/null
-echo '{"HEADLESS-1": 0.6}' > "$XDG_RUNTIME_DIR/caelestia-dim.json"; rm -f "$T/brightness"
+echo '{"HEADLESS-1": 0.6}' > "$XDG_RUNTIME_DIR/caelestia-dim.json"; rm -f "$T/brightness" "$WELCOME"
 quickshell -p "$T/shell" -n >>"$T/log" 2>&1 & QS=$!; PIDS+=("$QS")
 locked_again() { [[ "$(ipc lock isLocked)" == true ]]; }
 wait_for locked_again || { echo "  FAIL not locked again after a crash"; FAIL=1; }
 wait_for grep -qs '^60%$' "$T/brightness" || { echo "  FAIL the brightness did not come back after a crash"; FAIL=1; }
+welcome "closed yes" "someone who used the shell before"
 sleep 1; picture "locked again"; check "locking again after a crash"
 [[ "$(<"$XDG_RUNTIME_DIR/caelestia-dim.json")" == "{}" ]] || { echo "  FAIL the old brightness is still remembered"; FAIL=1; }
 

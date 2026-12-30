@@ -63,6 +63,9 @@ Scope {
             contentItem.Config.screen: screen.name
             contentItem.Tokens.screen: screen.name
 
+            // Stays there: following the focus would hide it for a moment, which looks like closing it
+            Component.onCompleted: screen = root.targetScreen
+
             // The compositor closes a window with SUPER+Q; mirror that back
             // into our state so the next toggle reopens it.
             onVisibleChanged: {

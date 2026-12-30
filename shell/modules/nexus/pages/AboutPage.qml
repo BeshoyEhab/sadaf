@@ -83,8 +83,15 @@ PageBase {
             text: qsTr("Rarely needed")
         }
 
-        NavRow {
+        RowButton {
             first: true
+            icon: "waving_hand"
+            text: qsTr("Show the welcome window")
+            subtext: qsTr("The first shortcuts, and where the taskbar is")
+            onClicked: root.nState.visit("welcome", root, () => Welcome.open())
+        }
+
+        NavRow {
             last: true
             icon: "tune"
             label: qsTr("Advanced")

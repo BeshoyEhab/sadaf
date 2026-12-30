@@ -189,7 +189,7 @@ QtObject {
             icon: "info",
             description: qsTr("Version, credits, refresh times"),
             category: "system",
-            keywords: "information license gpu poll interval services performance"
+            keywords: "welcome first start information license gpu poll interval services performance"
         }
     ]
 }

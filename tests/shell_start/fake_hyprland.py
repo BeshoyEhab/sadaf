@@ -43,8 +43,10 @@ ANSWERS = {
         "workspace": {"id": 1, "name": "1"}, "monitor": 0, "at": [10, 10], "size": [600, 400], "floating": False,
         "fullscreen": 0, "fullscreenClient": 0, "pinned": False, "mapped": True, "hidden": False, "pid": 1,
         "focusHistoryID": 0, "grouped": [], "tags": [], "xwayland": False}],
-    "binds": [{"modmask": 64, "key": "Return", "description": "App: Terminal", "dispatcher": "exec", "arg": "",
-               "submap": "", "keycode": 0, "mouse": False, "release": False, "repeat": False, "locked": False}],
+    "binds": [{"modmask": 64, "key": key, "description": does, "dispatcher": "exec", "arg": "",
+               "submap": "", "keycode": 0, "mouse": False, "release": False, "repeat": False, "locked": False}
+              for key, does in (("Return", "App: Terminal"), ("SUPER_L", "Shell: Toggle launcher"),
+                                ("I", "Shell: Toggle nexus/settings"), ("Slash", "Shell: Toggle cheat sheet"))],
     "devices": {"mice": [], "tablets": [], "touch": [], "switches": [], "keyboards": [
         {"address": "0x2", "name": "test", "main": True, "layout": "us", "variant": "", "rules": "", "model": "",
          "options": "", "active_keymap": "English (US)", "capsLock": False, "numLock": False}]},

@@ -225,6 +225,21 @@ function parseBinds(json, includeUnlabeled) {
     return binds;
 }
 
+// The keycaps of the first bind for each of these descriptions, [] without one
+function keysOf(json, descriptions) {
+    let binds = [];
+    try {
+        binds = parseBinds(json);
+    } catch (e) {}
+    return descriptions.map(d => {
+        const bind = binds.find(b => b.description === d);
+        if (!bind)
+            return [];
+        // Super on its own is bound as Super + Super_L
+        return /^super_[lr]$/i.test(bind.key) ? bind.keys.slice(0, -1) : bind.keys;
+    });
+}
+
 function group(binds) {
     const byCategory = new Map();
     for (const bind of binds || []) {

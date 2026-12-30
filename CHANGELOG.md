@@ -18,6 +18,8 @@ started from Caelestia Shell 2.0.3.
   scrolling and "Arrange widgets" work there too. In Settings → Taskbar.
 - **Who is listening or watching:** an icon in the bar while an app uses the microphone, the camera or the screen. Hover it to
   see which app. Can be switched off in Settings → Taskbar → Status icons.
+- **Welcome window** on the first start: the shortcuts to begin with, where the taskbar should be, wallpaper and Wi-Fi. Later it is
+  in Settings → About & advanced.
 - **Backup & sharing** (in Settings): save all settings and your own Hyprland files in one file and bring them back, here or on
   another computer. Or save only the look and give it to others: it has no commands, folders, app names or texts of yours.
   A look from someone else cannot run anything, and the last load can be undone. In a terminal: `sadaf settings --help`.
@@ -112,6 +114,7 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- The windows for keyboard shortcuts and displays no longer close when you move to another screen.
 - App icons in the launcher, taskbar, menus and settings no longer turn blank after an update or a changed file reloads
   the shell.
 - Settings → Apps → All apps no longer freezes the shell when many apps are installed.

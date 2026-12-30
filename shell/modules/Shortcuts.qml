@@ -71,6 +71,18 @@ Scope {
         }
     }
 
+    Connections {
+        target: Welcome
+
+        function onWindowClosed(): void {
+            WindowFactory.comeBack("welcome");
+        }
+
+        function onSettingsRequested(place: string): void {
+            WindowFactory.create(null, { place });
+        }
+    }
+
     // qmllint disable unresolved-type
     CustomShortcut {
         // qmllint enable unresolved-type

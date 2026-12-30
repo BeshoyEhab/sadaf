@@ -41,7 +41,7 @@ echo "═══ captive_portal_probe ═══"
 # port) for up to ~5 s. Sets PORT (empty if the fixture never came up).
 start_fixture() { # <mode> [--tls]
     stop_fixture
-    PORT=""
+    PORT=""; : > "$PORT_FILE" # Else a busy computer finds the last port in it
     local args=("$1")
     if [[ "${2:-}" == "--tls" ]]; then
         args+=(--tls "$TLS_CERT" "$TLS_KEY")

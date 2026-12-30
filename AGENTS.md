@@ -206,6 +206,15 @@ Dynamic sheet built from `hyprctl binds -j` (the OSD moved to SUPER+Shift+/).
 - **Both this popup and the display switcher are real `FloatingWindow` toplevels**, not layer-shell surfaces, so SUPER+Q closes them instead of the app behind. They get `float` + `center` window rules matched by title (`^(Keyboard shortcuts)$`, `^(Displays)$`) in `hyprland/.config/hypr/hyprland/rules.lua`; keep the titles and rules in sync. `onVisibleChanged` mirrors a compositor close back into `opened`, otherwise the next toggle would be a no-op.
 - Use the attached form `StyledScrollBar.vertical: StyledScrollBar { flickable: list }`. Putting it as a plain child of a `ListView` makes the list scroll itself to the end instead of drawing a bar.
 
+## Welcome window
+
+- `services/Welcome.qml` opens it on the first start and remembers in `~/.local/state/caelestia/welcome` ("no" until it is closed,
+  then "yes"). Whoever has a `launcher-preview.json` from before never sees it by itself. IPC target `welcome`.
+- `modules/welcome/WelcomeCard.qml` shows the user's own keys (`Keybinds.keysOf`), found by the descriptions in `keybinds.lua`: keep
+  `wanted` equal to them. The title `Welcome` has rules in `rules.lua`.
+- This window, the cheat sheet and Displays stay on the screen they opened on (`Component.onCompleted: screen = …`). Following the
+  focus hides them for a moment, which `onVisibleChanged` takes for closing.
+
 ## Launcher first open (SUPER+SUPER_L)
 
 Opening the launcher during the startup app-DB load used to show a partial list that grew and re-sorted two or three times (rows jumped, panel height steady).

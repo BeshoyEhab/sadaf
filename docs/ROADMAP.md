@@ -16,7 +16,6 @@ U1 has a date: 2027-01-13.
 |---|---|---|---|
 | **U1** | Keep up with upstream every 14 days | High | S each time |
 | **D11** | Panels and cards that go anywhere, with shared hover areas | High | L |
-| **H1** | Welcome on the first start | High | M |
 | **D3** | Screenshots in the README | High for visitors | S |
 | **D1** | Settings pages: retry buttons, loading and empty states | Medium | S |
 | **B2** | Right-click menu on every part of the bar | Medium | M |
@@ -228,8 +227,8 @@ only when the Wi-Fi card can do it, and say that Wi-Fi itself may disconnect.
 **W3. Limited data and airplane mode.** NetworkManager's "metered" switch per network, and one
 quick toggle for all radios.
 
-**H1. Welcome.** After the first start: the five main shortcuts, wallpaper, bar edge, Wi-Fi. It
-must be possible to skip it and to open it again.
+**H1. Welcome. Done.** `modules/welcome`: main shortcuts, taskbar edge, wallpaper and Wi-Fi after the first
+start, and again from Settings → About & advanced.
 
 **I1. In use. Done.** `services/InUse.qml`: icons in the bar while an app uses the microphone, camera or
 screen, with its name in the popout. A program that copies the screen without PipeWire is not seen.
