@@ -6,7 +6,7 @@ import qs.modules.surfaces
 // The last line of a popout: opens its page in Settings.
 IconTextButton {
     required property PopoverBroker popouts
-    required property string place // See NexusState.openPlace
+    required property string place // See NexusState.locate
 
     type: IconTextButton.Tonal
     text: qsTr("Open settings")

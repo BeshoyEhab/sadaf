@@ -15,13 +15,7 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 - [ ] **B1** Open and pinned apps in the bar
 - [ ] **I1** Show when an app uses the microphone, camera or screen
 - [ ] **H1** Welcome on the first start
-- [ ] **D2** Settings: the rest of the layout
-  - [ ] Notifications page: plainer words, seconds instead of milliseconds
-  - [ ] Network page: section headings; round corners on first and last rows (Sound, pairing)
-  - [ ] Choice rows look like two buttons; the search field is pure black
-  - [ ] Long descriptions are cut off and cannot be read in full
-  - [ ] Status icons: the delete button sits next to the on/off switch
-  - [ ] Moving the taskbar to another edge needs a restart
+- [ ] **D2** Moving the taskbar to another edge needs a restart
 - [ ] **D1** Bluetooth: retry when scanning fails; loading and empty states elsewhere
 - [ ] **D3** Screenshots in the README
 - [ ] **C3** License file at the top of the repo
@@ -86,9 +80,10 @@ Built, but never confirmed on a real desktop:
 - [ ] Top-right corner opens notifications
 - [ ] `Ctrl+Alt+Delete` opens the session menu
 - [ ] Tab and Enter in the display switcher and the shortcut list
-- [ ] Settings → Displays → Arrange screens, and Panels → Keyboard shortcuts
+- [ ] Settings → Displays → Arrange screens, and Settings → Keyboard shortcuts
 
 ## Done recently
+- [x] **D2** Settings: four headings, 21 short pages, "More options" ([design](docs/superpowers/specs/2026-12-30-settings-layout-design.md))
 - [x] **S4** Old crash reports: tried each; two fixed here, two not ours
 - [x] **U4** Lock again after a shell crash
 - [x] **A2** Text size and high contrast

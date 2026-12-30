@@ -15,6 +15,7 @@ ColumnLayout {
     required property int defaultWidth
     required property int defaultHeight
     property int maxHeight: 200
+    property string title: qsTr("Opening with the mouse")
     readonly property var options: GlobalConfig[panel]
 
     readonly property list<string> edges: ["top", "bottom", "left", "right", "topLeft", "topRight", "bottomLeft", "bottomRight"]
@@ -49,7 +50,7 @@ ColumnLayout {
         options.hoverEdge = defaultEdge;
         options.hoverWidth = defaultWidth;
         options.hoverHeight = defaultHeight;
-        options.showHoverIndicator = true;
+        options.showHoverIndicator = false;
         const monitor = nState.screen?.name ? GlobalConfig.forScreen(nState.screen.name)?.[panel] : null;
         for (const o of monitor ? ["hoverEdge", "hoverWidth", "hoverHeight", "showHoverIndicator"] : [])
             monitor.resetOption(o);
@@ -59,7 +60,7 @@ ColumnLayout {
     spacing: Tokens.spacing.extraSmall / 2
 
     SectionHeader {
-        text: qsTr("Opening with the mouse")
+        text: root.title
     }
 
     SelectRow {

@@ -115,7 +115,7 @@ Any widget can live in any container. A **surface** is a placement; a **widget**
 
 ### Layout editor (SUPER+SHIFT+E)
 
-Modal arrange mode: the dock becomes a canvas where widgets can be dragged between regions and surfaces, new widgets can be dragged out of the palette, and widgets can be dropped on the trash. Enter from `SUPER+SHIFT+E` (`caelestia:arrange`), Nexus → Panels → "Arrange widgets", or `qs -c caelestia ipc call layout edit on`. Escape clears a drag, then leaves; Ctrl+Z / Ctrl+Shift+Z undo and redo.
+Modal arrange mode: the dock becomes a canvas where widgets can be dragged between regions and surfaces, new widgets can be dragged out of the palette, and widgets can be dropped on the trash. Enter from `SUPER+SHIFT+E` (`caelestia:arrange`), Settings → Taskbar → "Arrange widgets", or `qs -c caelestia ipc call layout edit on`. Escape clears a drag, then leaves; Ctrl+Z / Ctrl+Shift+Z undo and redo.
 
 | File | Purpose |
 |---|---|
@@ -139,7 +139,7 @@ Rules that must not regress:
 9. **The editor is modal.** Entering sets the dock's layer to `Overlay` and refuses while a fullscreen window is on the focused workspace; `Shortcuts.qml` closes Nexus on entry (`WindowFactory.closeAll`) so the floating toplevel cannot sit over the canvas, and that is why `LayoutEditor` never imports the Nexus module.
 10. **Palette/trash geometry is single-source.** The editor computes the rects, the canvas draws them, and `actionFor` gives them to the drop resolver as chrome/trash.
 
-11. **A click selects.** `LayoutEditor.selected` opens `LayoutWidgetCard` (settings page, remove, size). The page is the registry's `settings`, a name from `NexusState.openPlace`. The palette leaves out a `singleton` that is already placed.
+11. **A click selects.** `LayoutEditor.selected` opens `LayoutWidgetCard` (settings page, remove, size). The page is the registry's `settings`, a name from `NexusState.locate`. The palette leaves out a `singleton` that is already placed.
 12. **One screen is arranged.** `ContentWindow.arranging` and the canvas compare `LayoutEditor.screenName`; every position belongs to that screen, so controls on another one would drop widgets in the wrong place.
 13. **Only real fullscreen refuses the editor** (`Hypr.hasFullscreen`), with a toast. A maximised window is fine, and `showMessage` before `active` is never seen.
 
@@ -333,11 +333,16 @@ The settings app lives at `shell/modules/nexus/`. Key files:
 `PageRegistry.qml` (id, label, icon, keywords) and `PageCompRegistry.qml` (components) have the
 same order, checked by `tests/settings_search_rows.py`. The place of a component inside its
 `StackPage` is the number for `nState.openSubPage()`; keep Network's equal to upstream's.
-From outside Settings, name a page by its id, or a sub-page listed in `NexusState.openPlace`
+From outside Settings, name a page by its id, or a sub-page listed in `NexusState.locate`
 (`WindowFactory.create(null, { place })`, `PopoutSettings.place`), never by number.
 
-- There is no "Services" page: a setting goes where someone would look for it. `AdvancedPage`
+- Pages stand under four headings (`PageRegistry.categories`), at most two clicks deep. There is no
+  "Services" or "Panels" page: a setting goes where someone would look for it. `AdvancedPage`
   is only for refresh times and hardware overrides.
+- A page starts with what most people change; the rest goes in one `MoreOptions` at the end. The
+  search opens it (`reveal()` in `Pages.qml`).
+- `LinkRow { place }` leads to a related page. Hide an option that does nothing at the moment
+  (`visible`), and keep `first`/`last` right for the rows that stay.
 - Lists that people put in order use `common/ListEditor.qml` (drag, Alt+arrows, search) and
   `utils/CardOrder.js`, which completes and cleans a saved list. A fixed set with an order and
   switches is one `OrderEditor { source: QuickToggles }` (or `UtilityCards`, `DashboardCards.wide`,

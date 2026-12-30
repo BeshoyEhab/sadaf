@@ -19,7 +19,7 @@ PageBase {
         }
     ]
 
-    title: qsTr("Language & region")
+    title: qsTr("Time & region")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -27,9 +27,39 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // Language
+        // Time & date
         SectionHeader {
             first: true
+            text: qsTr("Time")
+        }
+
+        SelectRow {
+            first: true
+            last: true
+            label: qsTr("Clock format")
+            subtext: qsTr("How times are shown across the shell")
+            menuItems: root.clockItems
+            active: root.clockItems[GlobalConfig.services.useTwelveHourClock ? 1 : 0]
+            onSelected: item => GlobalConfig.services.useTwelveHourClock = root.clockItems.indexOf(item) === 1
+        }
+
+        // Weather
+        SectionHeader {
+            text: qsTr("Weather")
+        }
+
+        TextFieldRow {
+            first: true
+            last: true
+            label: qsTr("Place")
+            subtext: Weather.placeUnknown ? qsTr("Not found. Showing %1 instead.").arg(Weather.city) : Weather.city ? qsTr("Now %1. Leave empty to find it automatically.").arg(Weather.city) : qsTr("City name. Leave empty to find it automatically.")
+            placeholderText: qsTr("Automatic")
+            value: GlobalConfig.services.weatherLocation
+            onEditingFinished: v => GlobalConfig.services.weatherLocation = v.trim()
+        }
+
+        // Language
+        SectionHeader {
             text: qsTr("Language")
         }
 
@@ -75,37 +105,6 @@ PageBase {
                     font: Tokens.font.body.small
                 }
             }
-        }
-
-        // Weather
-        SectionHeader {
-            text: qsTr("Weather")
-        }
-
-        TextFieldRow {
-            first: true
-            last: true
-            label: qsTr("Place")
-            subtext: Weather.placeUnknown ? qsTr("Not found. Showing %1 instead.").arg(Weather.city) : Weather.city ? qsTr("Now %1. Leave empty to find it automatically.").arg(Weather.city) : qsTr("City name. Leave empty to find it automatically.")
-            placeholderText: qsTr("Automatic")
-            value: GlobalConfig.services.weatherLocation
-            onEditingFinished: v => GlobalConfig.services.weatherLocation = v.trim()
-        }
-
-        // Time & date
-        SectionHeader {
-            text: qsTr("Time & date")
-        }
-
-        SelectRow {
-            first: true
-            last: true
-            label: qsTr("Clock format")
-            subtext: qsTr("How times are shown across the shell")
-            menuOnTop: true
-            menuItems: root.clockItems
-            active: root.clockItems[GlobalConfig.services.useTwelveHourClock ? 1 : 0]
-            onSelected: item => GlobalConfig.services.useTwelveHourClock = root.clockItems.indexOf(item) === 1
         }
     }
 }

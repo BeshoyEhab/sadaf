@@ -18,15 +18,15 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: qsTr("Coloured background")
-            checked: Config.bar.clock.background
-            onToggled: GlobalConfig.bar.clock.background = checked
-        }
-
-        ToggleRow {
             text: qsTr("Date")
             checked: Config.bar.clock.showDate
             onToggled: GlobalConfig.bar.clock.showDate = checked
+        }
+
+        ToggleRow {
+            text: qsTr("Seconds")
+            checked: Config.bar.clock.showSeconds
+            onToggled: GlobalConfig.bar.clock.showSeconds = checked
         }
 
         ToggleRow {
@@ -36,10 +36,18 @@ PageBase {
         }
 
         ToggleRow {
+            text: qsTr("Coloured background")
+            checked: Config.bar.clock.background
+            onToggled: GlobalConfig.bar.clock.background = checked
+        }
+
+        LinkRow {
             last: true
-            text: qsTr("Seconds")
-            checked: Config.bar.clock.showSeconds
-            onToggled: GlobalConfig.bar.clock.showSeconds = checked
+            nState: root.nState
+            icon: "schedule"
+            text: qsTr("24 or 12 hours")
+            subtext: qsTr("The same for every clock")
+            place: "region"
         }
     }
 }

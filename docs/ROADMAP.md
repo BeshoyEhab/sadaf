@@ -21,7 +21,7 @@ U1 has a date: 2027-01-11.
 | **B1** | Open and pinned apps in the bar | High | L |
 | **I1** | Show when an app uses the microphone, camera or screen | High | M |
 | **H1** | Welcome on the first start | High | M |
-| **D2** | Settings: the rest of the layout | Medium | M |
+| **D2** | Move the taskbar to another edge without a restart | Medium | M |
 | **D1** | Settings pages: retry buttons, loading and empty states | Medium | S |
 | **D3** | Screenshots in the README | High for visitors | S |
 | **C3** | License file at the top of the repo | Medium | S |
@@ -248,10 +248,8 @@ means remembering the old value.
 **D1. Retry, loading and empty states.** Network has a retry; Bluetooth has no
 retry when scanning fails.
 
-**D2. Settings, the rest.** The pages were sorted anew and most texts rewritten. Left:
-the texts on the Notifications page, headings on the Network page, a few wrong corners
-(set by hand with `first`/`last`; working them out in one place would end these mistakes),
-calmer choice rows, long descriptions, and changing the taskbar's edge without a restart.
+**D2. Settings.** The layout is done, see `docs/superpowers/specs/2026-12-30-settings-layout-design.md`.
+Left: changing the taskbar's edge without a restart.
 
 **D6. Dashboard. Done.** The rings have names and numbers (`dash/Resources.qml`), and the
 uptime uses short units (`SysInfo.uptimeShort`).
@@ -278,7 +276,7 @@ the keyboard control and changes the same files, so it needs merging by hand.
 **A1. Less motion.** One switch that shortens or removes animations. Eco mode already does
 it through `appearance.anim.durations.scale`; the two must not undo each other.
 
-**A2. Text size and high contrast. Done.** Settings → Displays → Reading. Fixed sizes grow through
+**A2. Text size and high contrast. Done.** Settings → Text & contrast. Fixed sizes grow through
 `utils/TextSize.qml`.
 
 **A3. Reordering. Done.** Alt+Up and Alt+Down, in `nexus/common/ListEditor.qml`.

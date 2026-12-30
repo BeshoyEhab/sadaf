@@ -67,7 +67,7 @@ ConnectedRect {
                 text: root.subtext
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.small
-                elide: Text.ElideRight
+                wrapMode: Text.WordWrap
             }
 
             // A plain Item, not a MouseArea: a wheel handler here would swallow

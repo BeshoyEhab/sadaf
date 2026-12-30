@@ -39,7 +39,7 @@ class DashboardConfig : public ConfigObject {
     CONFIG_GLOBAL_PROPERTY(QString, hoverEdge, u"top"_s)
     CONFIG_GLOBAL_PROPERTY(int, hoverWidth, 850)
     CONFIG_GLOBAL_PROPERTY(int, hoverHeight, 10)
-    CONFIG_GLOBAL_PROPERTY(bool, showHoverIndicator, true)
+    CONFIG_GLOBAL_PROPERTY(bool, showHoverIndicator, false)
     CONFIG_SUBOBJECT(DashboardPerformance, performance)
     CONFIG_PROPERTY(QVariantList, cards,
         {

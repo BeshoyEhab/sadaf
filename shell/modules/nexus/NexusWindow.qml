@@ -9,7 +9,7 @@ import qs.modules.nexus
 FloatingWindow {
     id: win
 
-    property string place // See NexusState.openPlace
+    property string place // See NexusState.locate
     property var row: null // See NexusState.gotoRow
 
     color: Colours.tPalette.m3surface

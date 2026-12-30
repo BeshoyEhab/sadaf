@@ -51,7 +51,7 @@ ConnectedRect {
                 text: root.subtext
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.small
-                elide: Text.ElideRight
+                wrapMode: Text.WordWrap
             }
         }
 
@@ -59,7 +59,7 @@ ConnectedRect {
             id: splitButton
 
             type: SplitButton.Tonal
-            expandTabStop: false // Both halves open the list here
+            single: true
             stateLayer.onClicked: splitButton.expanded = !splitButton.expanded
             menu.onItemSelected: item => root.selected(item)
         }

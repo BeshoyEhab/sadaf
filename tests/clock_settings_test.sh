@@ -8,7 +8,6 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PAGE="$REPO_DIR/shell/modules/nexus/pages/wallandstyle/ClockSettings.qml"
 
 keys=(
-    enabled
     clockStyle
     scale
     animatePosition
@@ -45,6 +44,7 @@ keys=(
 )
 
 fail=0
+grep -q "desktopClock\.enabled = " "$REPO_DIR/shell/modules/nexus/pages/DesktopExtras.qml" || { echo "FAIL: no switch for the clock"; fail=1; }
 for key in "${keys[@]}"; do
     if ! grep -q "desktopClock\.$key" "$PAGE"; then
         echo "FAIL: ClockSettings.qml does not bind desktopClock.$key"

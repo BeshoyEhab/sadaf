@@ -156,7 +156,7 @@ GridLayout {
         visible: root.noRows && !mediaCard.visible
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
-        text: qsTr("All cards are hidden. Choose some in Settings → Panels → Dashboard.")
+        text: qsTr("All cards are hidden. Choose some in Settings → Dashboard.")
         color: Colours.palette.m3onSurfaceVariant
     }
 

@@ -10,8 +10,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: qsTr("Utilities")
-    isSubPage: true
+    title: qsTr("Side panels")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -19,7 +18,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // General
         SectionHeader {
             first: true
             text: qsTr("General")
@@ -27,16 +25,22 @@ PageBase {
 
         ToggleRow {
             first: true
+            text: qsTr("Use the sidebar")
+            subtext: qsTr("Your notifications, at the side of the screen")
+            checked: Config.sidebar.enabled
+            onToggled: GlobalConfig.sidebar.enabled = checked
+        }
+
+        ToggleRow {
             last: true
             text: qsTr("Use the utilities panel")
-            subtext: qsTr("Show the utilities panel")
+            subtext: qsTr("Quick toggles, focus timer and screen recorder")
             checked: Config.utilities.enabled
             onToggled: GlobalConfig.utilities.enabled = checked
         }
 
-        // Cards
         SectionHeader {
-            text: qsTr("Cards")
+            text: qsTr("Cards in the utilities panel")
         }
 
         StyledText {
@@ -54,7 +58,6 @@ PageBase {
             source: UtilityCards
         }
 
-        // Quick toggles
         SectionHeader {
             text: qsTr("Quick toggles")
         }
@@ -62,6 +65,31 @@ PageBase {
         OrderEditor {
             Layout.fillWidth: true
             source: QuickToggles
+        }
+
+        SectionHeader {
+            text: qsTr("Fullscreen")
+        }
+
+        ToggleRow {
+            first: true
+            last: true
+            text: qsTr("Show over fullscreen")
+            subtext: qsTr("Keep panels and overview usable above fullscreen windows")
+            checked: Config.general.showOverFullscreen
+            onToggled: GlobalConfig.general.showOverFullscreen = checked
+        }
+
+        MoreOptions {
+            HoverArea {
+                title: qsTr("Opening the sidebar with the mouse")
+                nState: root.nState
+                panel: "sidebar"
+                defaultEdge: "topRight"
+                defaultWidth: 60
+                defaultHeight: 60
+                maxHeight: 500
+            }
         }
     }
 }

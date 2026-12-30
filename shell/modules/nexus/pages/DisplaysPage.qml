@@ -25,25 +25,6 @@ PageBase {
     ]
     readonly property list<string> nightModes: ["off", "sun", "hours", "always"]
 
-    readonly property list<MenuItem> textItems: [
-        MenuItem {
-            text: qsTr("Small")
-        },
-        MenuItem {
-            text: qsTr("Normal")
-        },
-        MenuItem {
-            text: qsTr("Large")
-        },
-        MenuItem {
-            text: qsTr("Larger")
-        },
-        MenuItem {
-            text: qsTr("Largest")
-        }
-    ]
-    readonly property list<real> textSizes: [0.9, 1, 1.15, 1.3, 1.5]
-
     title: qsTr("Displays")
 
     ColumnLayout {
@@ -70,22 +51,14 @@ PageBase {
             text: qsTr("Reading")
         }
 
-        SelectRow {
+        LinkRow {
             first: true
-            label: qsTr("Text size")
-            subtext: qsTr("In the bar, the panels and Settings, not in apps")
-            menuItems: root.textItems
-            active: root.textItems[root.textSizes.findIndex(s => Math.abs(s - GlobalConfig.appearance.font.scale) < 0.01)] ?? null
-            fallbackText: Strings.percent(GlobalConfig.appearance.font.scale)
-            onSelected: item => GlobalConfig.appearance.font.scale = root.textSizes[root.textItems.indexOf(item)]
-        }
-
-        ToggleRow {
             last: true
-            text: qsTr("High contrast")
-            subtext: qsTr("Stronger text and borders, without transparency")
-            checked: GlobalConfig.appearance.highContrast
-            onToggled: GlobalConfig.appearance.highContrast = checked
+            nState: root.nState
+            icon: "text_fields"
+            text: qsTr("Text & contrast")
+            subtext: qsTr("Text size and high contrast")
+            place: "reading"
         }
 
         SectionHeader {

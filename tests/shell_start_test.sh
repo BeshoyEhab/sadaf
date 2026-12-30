@@ -115,8 +115,14 @@ add(root + "/modules/nexus/NexusState.qml", """
             if (sub > 0)
                 openSubPage(sub);
         }
+        function find(id: string, label: string): void { gotoRow({ page: locate(id).page, subs: [], label }); }
+        function link(place: string): void { visitPlace(place); }
+        function at(): string { return PageRegistry.pages[currentPageIdx].id + subPageIdxStack.join(); }
     }
 """)
+fold = root + "/modules/nexus/common/MoreOptions.qml"
+text = open(fold, encoding="utf-8").read()
+open(fold, "w", encoding="utf-8").write(text.replace("        open = true;", "        open = true;\n        console.info('UNFOLDED');"))
 add(root + "/modules/launcher/Content.qml", """
     IpcHandler {
         target: "testSearch"
@@ -315,6 +321,13 @@ while read -r page sub name; do
     [[ "$name" == BtDeviceInfo ]] && continue
     ipc testPages go "$page" "$sub" >/dev/null; sleep 0.35; picture "settings $name"; check "settings: $name"
 done < <(awk '/StackPage \{/ {p++; s = 0} p && /^ +[A-Z][A-Za-z]+ \{\}$/ && !/PlaceholderComp/ {print p - 1, s++, $1}' "$SHELL_DIR/modules/nexus/PageCompRegistry.qml")
+
+# A result of the search that is folded away, and a link to a sub-page
+ipc testPages find launcher "Vim keys" >/dev/null; sleep 1.5; picture "settings search result"
+grep -q UNFOLDED "$T/log" || { echo "  FAIL a search result stays hidden under More options"; FAIL=1; }
+ipc testPages link barClock >/dev/null; sleep 1; at="$(ipc testPages at)"
+[[ "$at" == taskbar4 ]] || { echo "  FAIL a link between pages leads to $at"; FAIL=1; }
+check "settings: search result and link"
 
 # The shell dies while the screen is locked and dimmed. The screen stays locked,
 # so the next shell has to ask for the password and bring the brightness back.

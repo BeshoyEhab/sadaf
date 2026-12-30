@@ -5,23 +5,94 @@ import QtQuick
 QtObject {
     id: root
 
+    readonly property var categories: ({
+            look: qsTr("Look"),
+            desktop: qsTr("Desktop"),
+            devices: qsTr("Devices"),
+            system: qsTr("System")
+        })
+
     // Same order as PageCompRegistry; tests/settings_search_rows.py compares the names
     readonly property list<var> pages: [
         {
             id: "style",
-            label: qsTr("Wallpaper & style"),
+            label: qsTr("Wallpaper & colours"),
             icon: "palette",
-            description: qsTr("Pictures, colours, clock and visualiser"),
-            category: "appearance",
-            keywords: "theme font transparency light dark mode video music rotation slideshow scheme"
+            description: qsTr("Pictures, videos, light or dark"),
+            category: "look",
+            keywords: "theme transparency mode video rotation slideshow scheme style"
         },
         {
-            id: "displays",
-            label: qsTr("Displays"),
-            icon: "monitor",
-            description: qsTr("Screens, night light, brightness"),
-            category: "devices",
-            keywords: "monitor screen resolution duplicate extend projector second"
+            id: "clock",
+            label: qsTr("Clock & visualiser"),
+            icon: "schedule",
+            description: qsTr("On the wallpaper"),
+            category: "look",
+            keywords: "desktop music bars analog digital cookie quote font"
+        },
+        {
+            id: "reading",
+            label: qsTr("Text & contrast"),
+            icon: "text_fields",
+            description: qsTr("Easier to read"),
+            category: "look",
+            keywords: "text size font large accessibility"
+        },
+        {
+            id: "taskbar",
+            label: qsTr("Taskbar"),
+            icon: "dock_to_bottom",
+            description: qsTr("Position, parts, arrange widgets"),
+            category: "desktop",
+            keywords: "bar panels tray clock status icons widgets"
+        },
+        {
+            id: "workspaces",
+            label: qsTr("Workspaces & overview"),
+            icon: "workspaces",
+            description: qsTr("Indicators and Super+Tab"),
+            category: "desktop",
+            keywords: "bar panels numbers labels"
+        },
+        {
+            id: "launcher",
+            label: qsTr("Launcher"),
+            icon: "search",
+            description: qsTr("Results, files, typing mistakes"),
+            category: "desktop",
+            keywords: "apps panels start menu"
+        },
+        {
+            id: "dashboard",
+            label: qsTr("Dashboard"),
+            icon: "dashboard",
+            description: qsTr("Tabs, cards and their order"),
+            category: "desktop",
+            keywords: "panels performance media weather calendar"
+        },
+        {
+            id: "side",
+            label: qsTr("Side panels"),
+            icon: "dock_to_right",
+            description: qsTr("Sidebar, quick toggles, utilities"),
+            category: "desktop",
+            keywords: "panels hover recorder fullscreen"
+        },
+        {
+            id: "notifications",
+            label: qsTr("Notifications"),
+            icon: "notifications",
+            description: qsTr("Popups, do not disturb"),
+            category: "desktop",
+            keywords: "toast message silence mute"
+        },
+        {
+            id: "focustimer",
+            label: qsTr("Focus timer"),
+            icon: "timer",
+            description: qsTr("Work and break lengths"),
+            category: "desktop",
+            keywords: "pomodoro"
         },
         {
             id: "network",
@@ -49,52 +120,44 @@ QtObject {
             keywords: "audio speaker microphone mic input output lyrics"
         },
         {
-            id: "panels",
-            label: qsTr("Panels"),
-            icon: "dock_to_bottom",
-            description: qsTr("Taskbar, dashboard, launcher, sidebar"),
-            category: "shell",
-            keywords: "bar workspaces clock tray utilities hover shortcuts widgets"
-        },
-        {
-            id: "notifications",
-            label: qsTr("Notifications"),
-            icon: "notifications",
-            description: qsTr("Messages, popups, focus timer"),
-            category: "shell",
-            keywords: "toast do not disturb silence pomodoro break"
-        },
-        {
-            id: "apps",
-            label: qsTr("Apps"),
-            icon: "apps",
-            description: qsTr("Default apps, favourites, hidden apps"),
-            category: "shell",
-            keywords: "terminal browser favorites"
+            id: "displays",
+            label: qsTr("Displays"),
+            icon: "monitor",
+            description: qsTr("Screens, night light, brightness"),
+            category: "devices",
+            keywords: "monitor screen resolution duplicate extend projector second"
         },
         {
             id: "power",
             label: qsTr("Power & lock"),
             icon: "lock",
             description: qsTr("Screen lock, sleep, battery, eco mode"),
-            category: "system",
+            category: "devices",
             keywords: "idle suspend timeout password charge limit hibernate saver"
         },
         {
-            id: "region",
-            label: qsTr("Language & region"),
-            icon: "globe",
-            description: qsTr("Weather place, clock format"),
+            id: "apps",
+            label: qsTr("Apps"),
+            icon: "apps",
+            description: qsTr("Default apps, favourites, hidden apps"),
             category: "system",
-            keywords: "locale location city time 12-hour 24-hour"
+            keywords: "terminal browser favorites"
         },
         {
-            id: "updates",
-            label: qsTr("Updates"),
-            icon: "update",
-            description: qsTr("What is new, undo"),
+            id: "keyboard",
+            label: qsTr("Keyboard shortcuts"),
+            icon: "keyboard",
+            description: qsTr("See all of them"),
             category: "system",
-            keywords: "upgrade version repository check"
+            keywords: "keys keybinds hotkeys"
+        },
+        {
+            id: "region",
+            label: qsTr("Time & region"),
+            icon: "globe",
+            description: qsTr("Clock format, weather place"),
+            category: "system",
+            keywords: "locale location city language 12-hour 24-hour"
         },
         {
             id: "plugins",
@@ -105,20 +168,20 @@ QtObject {
             keywords: "extension install start stop login autostart copyq emote pyprland wayscriber easyeffects tesseract"
         },
         {
-            id: "advanced",
-            label: qsTr("Advanced"),
-            icon: "tune",
-            description: qsTr("Refresh times, graphics card"),
+            id: "updates",
+            label: qsTr("Updates"),
+            icon: "update",
+            description: qsTr("What is new, undo"),
             category: "system",
-            keywords: "gpu poll interval services performance"
+            keywords: "upgrade version repository check"
         },
         {
             id: "about",
-            label: qsTr("About"),
+            label: qsTr("About & advanced"),
             icon: "info",
-            description: qsTr("Version, system, credits"),
+            description: qsTr("Version, credits, refresh times"),
             category: "system",
-            keywords: "information license"
+            keywords: "information license gpu poll interval services performance"
         }
     ]
 }

@@ -6,12 +6,12 @@ import qs.components
 import qs.components.controls
 import qs.services
 import qs.modules.nexus.common
+import qs.modules.surfaces
 
 PageBase {
     id: root
 
     title: qsTr("Taskbar")
-    isSubPage: true
 
     readonly property list<MenuItem> edgeItems: [
         MenuItem { text: qsTr("Left") },
@@ -32,7 +32,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // Behaviour
         SectionHeader {
             first: true
             text: qsTr("Behaviour")
@@ -54,8 +53,8 @@ PageBase {
         }
 
         StepperRow {
-            visible: !Config.bar.persistent
             last: true
+            visible: !Config.bar.persistent
             label: qsTr("Drag distance")
             subtext: qsTr("Pixels to drag from the edge before it shows")
             value: Config.bar.dragThreshold
@@ -65,7 +64,6 @@ PageBase {
             onMoved: v => GlobalConfig.bar.dragThreshold = v
         }
 
-        // Position
         SectionHeader {
             text: qsTr("Position")
         }
@@ -80,74 +78,81 @@ PageBase {
             onSelected: item => GlobalConfig.bar.positioningEdge = root.edgeItems.indexOf(item)
         }
 
-        // Components
         SectionHeader {
             text: qsTr("Parts")
         }
 
         NavRow {
             first: true
-            icon: "workspaces"
-            label: qsTr("Workspaces")
-            status: qsTr("Indicators, window icons")
-            onClicked: root.nState.openSubPage(6)
-        }
-
-        NavRow {
             icon: "web_asset"
             label: qsTr("Active window")
             status: qsTr("Title and preview")
-            onClicked: root.nState.openSubPage(7)
+            onClicked: root.nState.openSubPage(1)
         }
 
         NavRow {
             icon: "widgets"
             label: qsTr("Tray")
             status: qsTr("System tray icons")
-            onClicked: root.nState.openSubPage(8)
+            onClicked: root.nState.openSubPage(2)
         }
 
         NavRow {
             icon: "signal_cellular_alt"
             label: qsTr("Status icons")
             status: qsTr("Which icons to show")
-            onClicked: root.nState.openSubPage(9)
+            onClicked: root.nState.openSubPage(3)
+        }
+
+        NavRow {
+            icon: "schedule"
+            label: qsTr("Clock")
+            status: qsTr("Date, icon, background")
+            onClicked: root.nState.openSubPage(4)
+        }
+
+        LinkRow {
+            nState: root.nState
+            icon: "workspaces"
+            text: qsTr("Workspaces")
+            place: "workspaces"
         }
 
         NavRow {
             last: true
-            icon: "schedule"
-            label: qsTr("Clock")
-            status: qsTr("Date, icon, background")
-            onClicked: root.nState.openSubPage(10)
+            icon: "dashboard_customize"
+            label: qsTr("Arrange widgets")
+            status: qsTr("Drag widgets around the desktop")
+            onClicked: root.nState.visit("arrange", root, () => LayoutEditor.enter() === "ok")
         }
 
-        // Scroll actions
-        SectionHeader {
-            text: qsTr("Scrolling on the taskbar")
-        }
+        MoreOptions {
+            SectionHeader {
+                text: qsTr("Scrolling on the taskbar")
+            }
 
-        ToggleRow {
-            first: true
-            text: qsTr("Workspaces")
-            subtext: qsTr("Scroll over the workspace indicator to switch workspaces")
-            checked: Config.bar.scrollActions.workspaces
-            onToggled: GlobalConfig.bar.scrollActions.workspaces = checked
-        }
+            ToggleRow {
+                first: true
+                text: qsTr("Workspaces")
+                subtext: qsTr("Scroll over the workspace indicator to switch workspaces")
+                checked: Config.bar.scrollActions.workspaces
+                onToggled: GlobalConfig.bar.scrollActions.workspaces = checked
+            }
 
-        ToggleRow {
-            text: qsTr("Volume")
-            subtext: qsTr("Scroll on the top half of the bar to adjust volume")
-            checked: Config.bar.scrollActions.volume
-            onToggled: GlobalConfig.bar.scrollActions.volume = checked
-        }
+            ToggleRow {
+                text: qsTr("Volume")
+                subtext: qsTr("Scroll on the top half of the bar to adjust volume")
+                checked: Config.bar.scrollActions.volume
+                onToggled: GlobalConfig.bar.scrollActions.volume = checked
+            }
 
-        ToggleRow {
-            last: true
-            text: qsTr("Brightness")
-            subtext: qsTr("Scroll on the bottom half of the bar to adjust brightness")
-            checked: Config.bar.scrollActions.brightness
-            onToggled: GlobalConfig.bar.scrollActions.brightness = checked
+            ToggleRow {
+                last: true
+                text: qsTr("Brightness")
+                subtext: qsTr("Scroll on the bottom half of the bar to adjust brightness")
+                checked: Config.bar.scrollActions.brightness
+                onToggled: GlobalConfig.bar.scrollActions.brightness = checked
+            }
         }
     }
 }

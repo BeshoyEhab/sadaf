@@ -17,6 +17,7 @@ Row {
     property int type: SplitButton.Filled
     property bool disabled
     property bool menuOnTop
+    property bool single // One button that opens the list
     property alias expandTabStop: expandStateLayer.tabStop
     property string fallbackIcon
     property string fallbackText
@@ -40,9 +41,11 @@ Row {
     spacing: Math.floor(Tokens.spacing.extraSmall)
 
     StyledRect {
+        id: mainBtn
+
         radius: implicitHeight / 2 * Math.min(1, Tokens.rounding.scale)
-        topRightRadius: Tokens.rounding.medium / 2
-        bottomRightRadius: Tokens.rounding.medium / 2
+        topRightRadius: root.single ? radius : Tokens.rounding.medium / 2
+        bottomRightRadius: root.single ? radius : Tokens.rounding.medium / 2
         color: root.disabled ? root.disabledColour : root.colour
 
         implicitWidth: Math.max(root.minLeftWidth, textRow.implicitWidth + root.horizontalPadding * 2)
@@ -91,11 +94,25 @@ Row {
                     }
                 }
             }
+
+            MaterialIcon {
+                Layout.alignment: Qt.AlignVCenter
+                visible: root.single
+                text: "expand_more"
+                color: label.color
+                rotation: root.expanded ? 180 : 0
+
+                Behavior on rotation {
+                    Anim {}
+                }
+            }
         }
     }
 
     StyledRect {
         id: expandBtn
+
+        visible: !root.single
 
         property real rad: root.expanded ? implicitHeight / 2 * Math.min(1, Tokens.rounding.scale) : Tokens.rounding.medium / 2
 
@@ -144,7 +161,7 @@ Row {
     Menu {
         id: menu
 
-        attachTo: expandBtn
+        attachTo: root.single ? mainBtn : expandBtn
         attachSideY: root.menuOnTop ? Menu.Top : Menu.Bottom
         thisSideY: root.menuOnTop ? Menu.Bottom : Menu.Top
         marginY: Tokens.spacing.small * (root.menuOnTop ? -1 : 1)

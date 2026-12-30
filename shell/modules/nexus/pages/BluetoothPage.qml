@@ -27,6 +27,7 @@ PageBase {
 
         ToggleRow {
             first: true
+            last: true
             text: qsTr("Bluetooth")
             font: Tokens.font.body.medium
             horizontalPadding: Tokens.padding.largeIncreased
@@ -44,6 +45,7 @@ PageBase {
         ItemList {
             id: savedList
 
+            first: true
             showList: root.btEnabled
             placeholderIcon: root.btEnabled ? "devices_other" : "bluetooth_disabled"
             placeholderText: root.btEnabled ? qsTr("No saved devices") : qsTr("Bluetooth disabled")

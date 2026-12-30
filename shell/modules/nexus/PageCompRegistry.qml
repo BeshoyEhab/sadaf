@@ -22,7 +22,7 @@ QtObject {
 
     readonly property list<Component> pageComps: [
         // Same order as PageRegistry. Within a page the place is the number for openSubPage().
-        // Appearance
+        // Look
         Component {
             StackPage {
                 Component {
@@ -38,25 +38,95 @@ QtObject {
                     ColourSelect {}
                 }
                 Component {
+                    VideoSettings {}
+                }
+            }
+        },
+        Component {
+            StackPage {
+                Component {
+                    DesktopExtras {}
+                }
+                Component {
                     ClockSettings {}
                 }
                 Component {
                     VisualiserPage {}
                 }
+            }
+        },
+        Component {
+            StackPage {
                 Component {
-                    VideoSettings {}
+                    ReadingPage {}
+                }
+            }
+        },
+
+        // Desktop
+        Component {
+            StackPage {
+                Component {
+                    TaskbarPanel {}
+                }
+                Component {
+                    BarActiveWindow {}
+                }
+                Component {
+                    BarTray {}
+                }
+                Component {
+                    BarStatusIcons {}
+                }
+                Component {
+                    BarClock {}
+                }
+            }
+        },
+        Component {
+            StackPage {
+                Component {
+                    WorkspacesPanel {}
+                }
+            }
+        },
+        Component {
+            StackPage {
+                Component {
+                    LauncherPanel {}
+                }
+            }
+        },
+        Component {
+            StackPage {
+                Component {
+                    DashboardPanel {}
+                }
+            }
+        },
+        Component {
+            StackPage {
+                Component {
+                    SidePanels {}
+                }
+            }
+        },
+        Component {
+            StackPage {
+                Component {
+                    NotificationsPage {}
+                }
+            }
+        },
+        Component {
+            StackPage {
+                Component {
+                    FocusTimerPage {}
                 }
             }
         },
 
         // Devices
-        Component {
-            StackPage {
-                Component {
-                    DisplaysPage {}
-                }
-            }
-        },
         Component {
             StackPage {
                 Component {
@@ -105,55 +175,25 @@ QtObject {
                 }
             }
         },
+        Component {
+            StackPage {
+                Component {
+                    DisplaysPage {}
+                }
+            }
+        },
+        Component {
+            StackPage {
+                Component {
+                    IdleLockPage {}
+                }
+                Component {
+                    BatteryPage {}
+                }
+            }
+        },
 
-        // Shell
-        Component {
-            StackPage {
-                Component {
-                    PanelsPage {}
-                }
-                Component {
-                    DashboardPanel {}
-                }
-                Component {
-                    TaskbarPanel {}
-                }
-                Component {
-                    LauncherPanel {}
-                }
-                Component {
-                    SidebarPanel {}
-                }
-                Component {
-                    UtilitiesPanel {}
-                }
-                Component {
-                    BarWorkspaces {}
-                }
-                Component {
-                    BarActiveWindow {}
-                }
-                Component {
-                    BarTray {}
-                }
-                Component {
-                    BarStatusIcons {}
-                }
-                Component {
-                    BarClock {}
-                }
-            }
-        },
-        Component {
-            StackPage {
-                Component {
-                    NotificationsPage {}
-                }
-                Component {
-                    FocusTimerPage {}
-                }
-            }
-        },
+        // System
         Component {
             StackPage {
                 Component {
@@ -167,15 +207,10 @@ QtObject {
                 }
             }
         },
-
-        // System
         Component {
             StackPage {
                 Component {
-                    IdleLockPage {}
-                }
-                Component {
-                    BatteryPage {}
+                    KeyboardPage {}
                 }
             }
         },
@@ -189,13 +224,6 @@ QtObject {
         Component {
             StackPage {
                 Component {
-                    UpdatesPage {}
-                }
-            }
-        },
-        Component {
-            StackPage {
-                Component {
                     PluginsPage {}
                 }
             }
@@ -203,7 +231,7 @@ QtObject {
         Component {
             StackPage {
                 Component {
-                    AdvancedPage {}
+                    UpdatesPage {}
                 }
             }
         },
@@ -211,6 +239,9 @@ QtObject {
             StackPage {
                 Component {
                     AboutPage {}
+                }
+                Component {
+                    AdvancedPage {}
                 }
             }
         }

@@ -14,18 +14,18 @@ started from Caelestia Shell 2.0.3.
 ## [Unreleased]
 
 ### Added
-- **Text size:** five sizes for the bar, the panels and Settings. In Settings → Displays.
+- **Text size:** five sizes for the bar, the panels and Settings. In Settings → Text & contrast.
 - **High contrast:** stronger text and borders on plain black or white, without transparency. Also
-  in Settings → Displays.
+  in Settings → Text & contrast.
 - **Dashboard cards:** choose which ones you see and in which order, put the music on the left or
-  the right, and swap the two rows. In Settings → Panels → Dashboard.
+  the right, and swap the two rows. In Settings → Dashboard.
 - **Arrange widgets:** click a part of the bar for its settings, to remove it or to change the
   size of a spacer. A line explains what you can do, and a Done button leaves.
 - **Settings comes back:** after arranging widgets or screens, or closing the shortcut list,
   Settings opens again where you left it.
 - **Hints:** rest the mouse on any button that only shows an icon to read what it does.
 - **Launcher:** typing also finds open windows and files. Enter jumps to the window or
-  opens the file. Both can be switched off in Settings → Panels → Launcher.
+  opens the file. Both can be switched off in Settings → Launcher.
 - **Notifications in common situations:** a button to copy a verification code, join a meeting,
   open the link, or show a saved file in its folder. Calls and urgent notifications stay until
   you dismiss them, a download shows its progress, and only the current song is kept.
@@ -34,26 +34,31 @@ started from Caelestia Shell 2.0.3.
 - **Settings with the keyboard:** Tab moves between all controls and shows where you are.
   Enter or Space presses, the arrow keys change sliders and numbers, Escape goes back and
   Ctrl+F searches. The display switcher and the shortcut list work the same way.
-- **Weather place:** type your city in Settings → Language & region. Empty finds it automatically.
+- **Weather place:** type your city in Settings → Time & region. Empty finds it automatically.
 - **Settings → Displays:** arrange screens, night light and the brightness step in one place.
-  The list of keyboard shortcuts can be opened from Settings → Panels.
+  The list of keyboard shortcuts can be opened from Settings → Keyboard shortcuts.
 
 ### Changed
 - **Less work when idle:** without sound the visualiser almost stops, and it stops fully on the
   lock screen and behind a fullscreen window. The microphone is only open while it is shown.
 - **Shortcut list:** "Show all" replaces "Unlabeled".
 - **Quick toggles** in the utilities panel have their names below them, and you choose their order
-  in Settings → Panels → Utilities: drag them, or press Alt with the up or down arrow. The list of
+  in Settings → Side panels: drag them, or press Alt with the up or down arrow. The list of
   status icons works with the keyboard too. The cards of that panel can be put in order and
   switched off in the same place.
 - **Popouts of the bar** share one look: name and switch on top, "Open settings" at the bottom,
   which leads to the right page. Sound shows the volume first.
 - **Dashboard:** the rings say what they measure and how much is used, the time since the start
   is no longer cut off, and "No media" is shown once.
-- **Settings are sorted anew.** The "Services" page is gone: night light is under Displays, volume
-  steps, player and lyrics under Sound, battery and eco mode under Power & lock (was Screen lock),
-  and refresh times under Advanced. Notifications have their own page. The desktop clock, music
-  visualiser and video wallpapers moved from the long Wallpaper & style page to pages of their own.
+- **Settings are sorted anew.** The pages stand under four headings: Look, Desktop, Devices and
+  System. Taskbar, Workspaces & overview, Launcher, Dashboard, Side panels, Focus timer, Keyboard
+  shortcuts and Text & contrast are pages of their own, and nothing is more than two clicks away.
+  "Services" and "Panels" are gone. Each page starts with what most people change; the rest is
+  under "More options", where the search finds it too. Related pages link to each other.
+- **Easier rows in Settings:** a choice is one button, long descriptions are shown in full, options
+  that do nothing at the moment are hidden, and notification times are in seconds.
+- The areas at the screen edge that open a panel are no longer marked in colour, unless you turn on
+  "Mark the area" in Settings.
 - **Plainer words in Settings:** for example "Drag distance" instead of "Drag threshold", idle
   times all in minutes, and "Top right" instead of "TopRight". Showing the taskbar is one choice:
   always, on hover or on drag. Your settings keep their values.

@@ -12,7 +12,6 @@ PageBase {
     id: root
 
     title: qsTr("Dashboard")
-    isSubPage: true
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -20,7 +19,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // General
         SectionHeader {
             first: true
             text: qsTr("General")
@@ -34,20 +32,13 @@ PageBase {
         }
 
         ToggleRow {
+            last: true
             text: qsTr("Open on hover")
             subtext: qsTr("Open when the mouse reaches the screen edge")
             checked: Config.dashboard.showOnHover
             onToggled: GlobalConfig.dashboard.showOnHover = checked
         }
 
-        ToggleRow {
-            last: true
-            text: qsTr("Seconds on the clock")
-            checked: Config.dashboard.showClockSeconds
-            onToggled: GlobalConfig.dashboard.showClockSeconds = checked
-        }
-
-        // Tabs
         SectionHeader {
             text: qsTr("Tabs")
         }
@@ -78,7 +69,6 @@ PageBase {
             onToggled: GlobalConfig.dashboard.showWeather = checked
         }
 
-        // Cards
         SectionHeader {
             text: qsTr("Cards in the wide row")
         }
@@ -152,55 +142,76 @@ PageBase {
             active: menuItems[Math.max(0, ["top", "bottom"].indexOf(GlobalConfig.dashboard.wideRow))]
         }
 
-        // Performance widgets
-        SectionHeader {
-            text: qsTr("On the Performance tab")
-        }
+        MoreOptions {
+            SectionHeader {
+                text: qsTr("Clock")
+            }
 
-        ToggleRow {
-            first: true
-            text: qsTr("Battery")
-            checked: Config.dashboard.performance.showBattery
-            onToggled: GlobalConfig.dashboard.performance.showBattery = checked
-        }
+            ToggleRow {
+                first: true
+                text: qsTr("Seconds on the clock")
+                checked: Config.dashboard.showClockSeconds
+                onToggled: GlobalConfig.dashboard.showClockSeconds = checked
+            }
 
-        ToggleRow {
-            text: qsTr("Graphics card")
-            checked: Config.dashboard.performance.showGpu
-            onToggled: GlobalConfig.dashboard.performance.showGpu = checked
-        }
+            LinkRow {
+                last: true
+                nState: root.nState
+                icon: "schedule"
+                text: qsTr("24 or 12 hours")
+                subtext: qsTr("The same for every clock")
+                place: "region"
+            }
 
-        ToggleRow {
-            text: qsTr("Processor")
-            checked: Config.dashboard.performance.showCpu
-            onToggled: GlobalConfig.dashboard.performance.showCpu = checked
-        }
+            SectionHeader {
+                text: qsTr("On the Performance tab")
+            }
 
-        ToggleRow {
-            text: qsTr("Memory")
-            checked: Config.dashboard.performance.showMemory
-            onToggled: GlobalConfig.dashboard.performance.showMemory = checked
-        }
+            ToggleRow {
+                first: true
+                text: qsTr("Battery")
+                checked: Config.dashboard.performance.showBattery
+                onToggled: GlobalConfig.dashboard.performance.showBattery = checked
+            }
 
-        ToggleRow {
-            text: qsTr("Storage")
-            checked: Config.dashboard.performance.showStorage
-            onToggled: GlobalConfig.dashboard.performance.showStorage = checked
-        }
+            ToggleRow {
+                text: qsTr("Graphics card")
+                checked: Config.dashboard.performance.showGpu
+                onToggled: GlobalConfig.dashboard.performance.showGpu = checked
+            }
 
-        ToggleRow {
-            last: true
-            text: qsTr("Network")
-            checked: Config.dashboard.performance.showNetwork
-            onToggled: GlobalConfig.dashboard.performance.showNetwork = checked
-        }
+            ToggleRow {
+                text: qsTr("Processor")
+                checked: Config.dashboard.performance.showCpu
+                onToggled: GlobalConfig.dashboard.performance.showCpu = checked
+            }
 
-        HoverArea {
-            nState: root.nState
-            panel: "dashboard"
-            defaultEdge: "top"
-            defaultWidth: 850
-            defaultHeight: 20
+            ToggleRow {
+                text: qsTr("Memory")
+                checked: Config.dashboard.performance.showMemory
+                onToggled: GlobalConfig.dashboard.performance.showMemory = checked
+            }
+
+            ToggleRow {
+                text: qsTr("Storage")
+                checked: Config.dashboard.performance.showStorage
+                onToggled: GlobalConfig.dashboard.performance.showStorage = checked
+            }
+
+            ToggleRow {
+                last: true
+                text: qsTr("Network")
+                checked: Config.dashboard.performance.showNetwork
+                onToggled: GlobalConfig.dashboard.performance.showNetwork = checked
+            }
+
+            HoverArea {
+                nState: root.nState
+                panel: "dashboard"
+                defaultEdge: "top"
+                defaultWidth: 850
+                defaultHeight: 20
+            }
         }
     }
 }

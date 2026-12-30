@@ -5,7 +5,7 @@ import qs.modules.nexus
 // The settings inside the bar's popout, loaded by bar/popouts/Wrapper.qml
 Nexus {
     required property ShellScreen screen
-    property string place // See NexusState.openPlace
+    property string place // See NexusState.locate
     property bool animating
 
     nState.screen: screen

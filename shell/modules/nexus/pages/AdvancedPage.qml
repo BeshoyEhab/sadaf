@@ -38,6 +38,7 @@ PageBase {
     }
 
     title: qsTr("Advanced")
+    isSubPage: true
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter

@@ -12,7 +12,6 @@ PageBase {
     id: root
 
     title: qsTr("Launcher")
-    isSubPage: true
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -20,7 +19,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // General
         SectionHeader {
             first: true
             text: qsTr("General")
@@ -34,32 +32,11 @@ PageBase {
         }
 
         ToggleRow {
+            last: true
             text: qsTr("Open on hover")
             subtext: qsTr("Open when the mouse reaches the screen edge")
             checked: Config.launcher.showOnHover
             onToggled: GlobalConfig.launcher.showOnHover = checked
-        }
-
-        TextFieldRow {
-            id: prefixRow
-
-            last: true
-            label: qsTr("Action prefix")
-            subtext: qsTr("Type it first to see actions instead of apps")
-            errorText: qsTr("Use a symbol, not a letter or number")
-            value: GlobalConfig.launcher.actionPrefix === ">" ? "" : GlobalConfig.launcher.actionPrefix // TODO: replace with empty only when not loaded once loaded state is exposed
-            placeholderText: ">"
-            maximumLength: 1
-            smallField: true
-            validate: /^[^a-zA-Z0-9\s]$/
-            onEditingFinished: value => {
-                if (!field.valid)
-                    return;
-                /// TODO: replace with GlobalConfig.launcher.resetOption("actionPrefix") on empty commit when reset is fixed
-                GlobalConfig.launcher.actionPrefix = value || ">";
-                if (GlobalConfig.launcher.actionPrefix === ">")
-                    clear();
-            }
         }
 
         SectionHeader {
@@ -89,87 +66,121 @@ PageBase {
         }
 
         ToggleRow {
+            last: true
             text: qsTr("Most used apps first")
             checked: GlobalConfig.launcher.sortByFrequency
             onToggled: GlobalConfig.launcher.sortByFrequency = checked
         }
 
-        ToggleRow {
-            text: qsTr("Vim keys")
-            subtext: qsTr("Move through the results with Ctrl and H, J, K or L")
-            checked: GlobalConfig.launcher.vimKeybinds
-            onToggled: GlobalConfig.launcher.vimKeybinds = checked
-        }
+        MoreOptions {
+            SectionHeader {
+                text: qsTr("Keys and actions")
+            }
 
-        ToggleRow {
-            text: qsTr("Allow shutting down")
-            subtext: qsTr("Show the actions that shut down, restart or log out")
-            checked: GlobalConfig.launcher.enableDangerousActions
-            onToggled: GlobalConfig.launcher.enableDangerousActions = checked
-        }
+            TextFieldRow {
+                first: true
+                id: prefixRow
 
-        StepperRow {
-            label: qsTr("Results shown")
-            value: Config.launcher.maxShown
-            from: 1
-            to: 20
-            stepSize: 1
-            onMoved: v => GlobalConfig.launcher.maxShown = v
-        }
+                label: qsTr("Action prefix")
+                subtext: qsTr("Type it first to see actions instead of apps")
+                errorText: qsTr("Use a symbol, not a letter or number")
+                value: GlobalConfig.launcher.actionPrefix === ">" ? "" : GlobalConfig.launcher.actionPrefix // TODO: replace with empty only when not loaded once loaded state is exposed
+                placeholderText: ">"
+                maximumLength: 1
+                smallField: true
+                validate: /^[^a-zA-Z0-9\s]$/
+                onEditingFinished: value => {
+                    if (!field.valid)
+                        return;
+                    /// TODO: replace with GlobalConfig.launcher.resetOption("actionPrefix") on empty commit when reset is fixed
+                    GlobalConfig.launcher.actionPrefix = value || ">";
+                    if (GlobalConfig.launcher.actionPrefix === ">")
+                        clear();
+                }
+            }
 
-        StepperRow {
-            last: true
-            label: qsTr("Wallpapers shown")
-            value: Config.launcher.maxWallpapers
-            from: 1
-            to: 30
-            stepSize: 1
-            onMoved: v => GlobalConfig.launcher.maxWallpapers = v
-        }
+            ToggleRow {
+                text: qsTr("Allow shutting down")
+                subtext: qsTr("Show the actions that shut down, restart or log out")
+                checked: GlobalConfig.launcher.enableDangerousActions
+                onToggled: GlobalConfig.launcher.enableDangerousActions = checked
+            }
 
-        // Fuzzy search
-        SectionHeader {
-            text: qsTr("Forgive typing mistakes in")
-        }
+            ToggleRow {
+                last: true
+                text: qsTr("Vim keys")
+                subtext: qsTr("Move through the results with Ctrl and H, J, K or L")
+                checked: GlobalConfig.launcher.vimKeybinds
+                onToggled: GlobalConfig.launcher.vimKeybinds = checked
+            }
 
-        ToggleRow {
-            first: true
-            text: qsTr("Apps")
-            checked: GlobalConfig.launcher.useFuzzy.apps
-            onToggled: GlobalConfig.launcher.useFuzzy.apps = checked
-        }
+            SectionHeader {
+                text: qsTr("How many")
+            }
 
-        ToggleRow {
-            text: qsTr("Actions")
-            checked: GlobalConfig.launcher.useFuzzy.actions
-            onToggled: GlobalConfig.launcher.useFuzzy.actions = checked
-        }
+            StepperRow {
+                first: true
+                label: qsTr("Results shown")
+                value: Config.launcher.maxShown
+                from: 1
+                to: 20
+                stepSize: 1
+                onMoved: v => GlobalConfig.launcher.maxShown = v
+            }
 
-        ToggleRow {
-            text: qsTr("Colour schemes")
-            checked: GlobalConfig.launcher.useFuzzy.schemes
-            onToggled: GlobalConfig.launcher.useFuzzy.schemes = checked
-        }
+            StepperRow {
+                last: true
+                label: qsTr("Wallpapers shown")
+                value: Config.launcher.maxWallpapers
+                from: 1
+                to: 30
+                stepSize: 1
+                onMoved: v => GlobalConfig.launcher.maxWallpapers = v
+            }
 
-        ToggleRow {
-            text: qsTr("Colour styles")
-            checked: GlobalConfig.launcher.useFuzzy.variants
-            onToggled: GlobalConfig.launcher.useFuzzy.variants = checked
-        }
+            SectionHeader {
+                text: qsTr("Forgive typing mistakes in")
+            }
 
-        ToggleRow {
-            last: true
-            text: qsTr("Wallpapers")
-            checked: GlobalConfig.launcher.useFuzzy.wallpapers
-            onToggled: GlobalConfig.launcher.useFuzzy.wallpapers = checked
-        }
+            ToggleRow {
+                first: true
+                text: qsTr("Apps")
+                checked: GlobalConfig.launcher.useFuzzy.apps
+                onToggled: GlobalConfig.launcher.useFuzzy.apps = checked
+            }
 
-        HoverArea {
-            nState: root.nState
-            panel: "launcher"
-            defaultEdge: "bottom"
-            defaultWidth: 600
-            defaultHeight: 20
+            ToggleRow {
+                text: qsTr("Actions")
+                checked: GlobalConfig.launcher.useFuzzy.actions
+                onToggled: GlobalConfig.launcher.useFuzzy.actions = checked
+            }
+
+            ToggleRow {
+                text: qsTr("Colour schemes")
+                checked: GlobalConfig.launcher.useFuzzy.schemes
+                onToggled: GlobalConfig.launcher.useFuzzy.schemes = checked
+            }
+
+            ToggleRow {
+                text: qsTr("Colour styles")
+                checked: GlobalConfig.launcher.useFuzzy.variants
+                onToggled: GlobalConfig.launcher.useFuzzy.variants = checked
+            }
+
+            ToggleRow {
+                last: true
+                text: qsTr("Wallpapers")
+                checked: GlobalConfig.launcher.useFuzzy.wallpapers
+                onToggled: GlobalConfig.launcher.useFuzzy.wallpapers = checked
+            }
+
+            HoverArea {
+                nState: root.nState
+                panel: "launcher"
+                defaultEdge: "bottom"
+                defaultWidth: 600
+                defaultHeight: 20
+            }
         }
     }
 }

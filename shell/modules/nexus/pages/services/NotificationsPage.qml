@@ -47,7 +47,6 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // Notifications
         SectionHeader {
             first: true
             text: qsTr("Notifications")
@@ -55,50 +54,33 @@ PageBase {
 
         SelectRow {
             first: true
-            label: qsTr("Show in fullscreen")
-            subtext: qsTr("Whether notifications appear over fullscreen apps")
+            label: qsTr("Show over fullscreen apps")
+            subtext: qsTr("For example during a video or a game")
             menuItems: root.notifFullscreenItems
             active: root.notifFullscreenItems[Math.max(0, root.notifFullscreenValues.indexOf(GlobalConfig.notifs.fullscreen))]
             onSelected: item => GlobalConfig.notifs.fullscreen = root.notifFullscreenValues[root.notifFullscreenItems.indexOf(item)]
         }
 
         ToggleRow {
-            text: qsTr("Expire automatically")
-            subtext: qsTr("Dismiss notifications after their timeout")
+            last: !GlobalConfig.notifs.expire
+            text: qsTr("Hide by themselves")
+            subtext: qsTr("Otherwise they stay until you close them")
             checked: GlobalConfig.notifs.expire
             onToggled: GlobalConfig.notifs.expire = checked
         }
 
-        ToggleRow {
-            text: qsTr("Open expanded")
-            subtext: qsTr("Show notifications expanded by default")
-            checked: GlobalConfig.notifs.openExpanded
-            onToggled: GlobalConfig.notifs.openExpanded = checked
-        }
-
-        StepperRow {
-            label: qsTr("Default timeout")
-            // TRANSLATORS: ms is the millisecond unit, leave it untranslated
-            subtext: qsTr("Time before a notification dismisses (ms)")
-            value: GlobalConfig.notifs.defaultExpireTimeout
-            from: 1000
-            to: 60000
-            stepSize: 500
-            onMoved: v => GlobalConfig.notifs.defaultExpireTimeout = Math.round(v)
-        }
-
         StepperRow {
             last: true
-            label: qsTr("Group preview count")
-            subtext: qsTr("Notifications shown per group before collapsing")
-            value: GlobalConfig.notifs.groupPreviewNum
+            visible: GlobalConfig.notifs.expire
+            label: qsTr("Hide after")
+            subtext: qsTr("Seconds, unless the app asks for another time")
+            value: GlobalConfig.notifs.defaultExpireTimeout / 1000
             from: 1
-            to: 10
-            stepSize: 1
-            onMoved: v => GlobalConfig.notifs.groupPreviewNum = Math.round(v)
+            to: 60
+            stepSize: 0.5
+            onMoved: v => GlobalConfig.notifs.defaultExpireTimeout = Math.round(v * 1000)
         }
 
-        // Sound
         SectionHeader {
             text: qsTr("Mute with do not disturb")
         }
@@ -128,110 +110,133 @@ PageBase {
             }
         }
 
-        // Toasts
-        SectionHeader {
-            text: qsTr("Toasts")
-        }
-
-        SelectRow {
-            first: true
-            label: qsTr("Show in fullscreen")
-            subtext: qsTr("Whether toasts appear over fullscreen apps")
-            menuItems: root.toastFullscreenItems
-            active: root.toastFullscreenItems[Math.max(0, root.toastFullscreenValues.indexOf(GlobalConfig.utilities.toasts.fullscreen))]
-            onSelected: item => GlobalConfig.utilities.toasts.fullscreen = root.toastFullscreenValues[root.toastFullscreenItems.indexOf(item)]
-        }
-
-        StepperRow {
-            last: true
-            label: qsTr("Visible toasts")
-            subtext: qsTr("Maximum number of toasts shown at once")
-            value: GlobalConfig.utilities.maxToasts
-            from: 1
-            to: 10
-            stepSize: 1
-            onMoved: v => GlobalConfig.utilities.maxToasts = Math.round(v)
-        }
-
-        // Toast events
-        SectionHeader {
-            text: qsTr("Toast events")
-        }
-
-        ToggleRow {
-            first: true
-            text: qsTr("Charging changes")
-            checked: GlobalConfig.utilities.toasts.chargingChanged
-            onToggled: GlobalConfig.utilities.toasts.chargingChanged = checked
-        }
-
-        ToggleRow {
-            text: qsTr("Game mode changes")
-            checked: GlobalConfig.utilities.toasts.gameModeChanged
-            onToggled: GlobalConfig.utilities.toasts.gameModeChanged = checked
-        }
-
-        ToggleRow {
-            text: qsTr("Do not disturb changes")
-            checked: GlobalConfig.utilities.toasts.dndChanged
-            onToggled: GlobalConfig.utilities.toasts.dndChanged = checked
-        }
-
-        ToggleRow {
-            text: qsTr("Audio output changes")
-            checked: GlobalConfig.utilities.toasts.audioOutputChanged
-            onToggled: GlobalConfig.utilities.toasts.audioOutputChanged = checked
-        }
-
-        ToggleRow {
-            text: qsTr("Audio input changes")
-            checked: GlobalConfig.utilities.toasts.audioInputChanged
-            onToggled: GlobalConfig.utilities.toasts.audioInputChanged = checked
-        }
-
-        ToggleRow {
-            text: qsTr("Caps lock changes")
-            checked: GlobalConfig.utilities.toasts.capsLockChanged
-            onToggled: GlobalConfig.utilities.toasts.capsLockChanged = checked
-        }
-
-        ToggleRow {
-            text: qsTr("Num lock changes")
-            checked: GlobalConfig.utilities.toasts.numLockChanged
-            onToggled: GlobalConfig.utilities.toasts.numLockChanged = checked
-        }
-
-        ToggleRow {
-            text: qsTr("Keyboard layout changes")
-            checked: GlobalConfig.utilities.toasts.kbLayoutChanged
-            onToggled: GlobalConfig.utilities.toasts.kbLayoutChanged = checked
-        }
-
-        ToggleRow {
-            text: qsTr("VPN changes")
-            checked: GlobalConfig.utilities.toasts.vpnChanged
-            onToggled: GlobalConfig.utilities.toasts.vpnChanged = checked
-        }
-
-        ToggleRow {
-            last: true
-            text: qsTr("Now playing")
-            checked: GlobalConfig.utilities.toasts.nowPlaying
-            onToggled: GlobalConfig.utilities.toasts.nowPlaying = checked
-        }
-
         SectionHeader {
             text: qsTr("Focus")
         }
 
-        NavRow {
+        LinkRow {
             first: true
             last: true
+            nState: root.nState
             icon: "timer"
-            label: qsTr("Focus timer")
-            status: qsTr("Work and break lengths, and silence while working")
-            onClicked: root.nState.openSubPage(1)
+            text: qsTr("Focus timer")
+            subtext: qsTr("Can silence notifications while you work")
+            place: "focustimer"
         }
 
+        MoreOptions {
+            SectionHeader {
+                text: qsTr("Look")
+            }
+
+            ToggleRow {
+                first: true
+                text: qsTr("Open in full")
+                subtext: qsTr("Show the whole text and the buttons at once")
+                checked: GlobalConfig.notifs.openExpanded
+                onToggled: GlobalConfig.notifs.openExpanded = checked
+            }
+
+            StepperRow {
+                last: true
+                label: qsTr("Shown per app")
+                subtext: qsTr("In the sidebar, before the rest is folded away")
+                value: GlobalConfig.notifs.groupPreviewNum
+                from: 1
+                to: 10
+                stepSize: 1
+                onMoved: v => GlobalConfig.notifs.groupPreviewNum = Math.round(v)
+            }
+
+            SectionHeader {
+                text: qsTr("Short messages from the shell")
+            }
+
+            SelectRow {
+                first: true
+                label: qsTr("Show over fullscreen apps")
+                subtext: qsTr("Such as “Caps Lock is on”")
+                menuItems: root.toastFullscreenItems
+                active: root.toastFullscreenItems[Math.max(0, root.toastFullscreenValues.indexOf(GlobalConfig.utilities.toasts.fullscreen))]
+                onSelected: item => GlobalConfig.utilities.toasts.fullscreen = root.toastFullscreenValues[root.toastFullscreenItems.indexOf(item)]
+            }
+
+            StepperRow {
+                last: true
+                label: qsTr("At the same time")
+                subtext: qsTr("The most messages shown at once")
+                value: GlobalConfig.utilities.maxToasts
+                from: 1
+                to: 10
+                stepSize: 1
+                onMoved: v => GlobalConfig.utilities.maxToasts = Math.round(v)
+            }
+
+            SectionHeader {
+                text: qsTr("Tell me about")
+            }
+
+            ToggleRow {
+                first: true
+                text: qsTr("Charging")
+                checked: GlobalConfig.utilities.toasts.chargingChanged
+                onToggled: GlobalConfig.utilities.toasts.chargingChanged = checked
+            }
+
+            ToggleRow {
+                text: qsTr("Game mode")
+                checked: GlobalConfig.utilities.toasts.gameModeChanged
+                onToggled: GlobalConfig.utilities.toasts.gameModeChanged = checked
+            }
+
+            ToggleRow {
+                text: qsTr("Do not disturb")
+                checked: GlobalConfig.utilities.toasts.dndChanged
+                onToggled: GlobalConfig.utilities.toasts.dndChanged = checked
+            }
+
+            ToggleRow {
+                text: qsTr("Speakers or headphones changed")
+                checked: GlobalConfig.utilities.toasts.audioOutputChanged
+                onToggled: GlobalConfig.utilities.toasts.audioOutputChanged = checked
+            }
+
+            ToggleRow {
+                text: qsTr("Microphone changed")
+                checked: GlobalConfig.utilities.toasts.audioInputChanged
+                onToggled: GlobalConfig.utilities.toasts.audioInputChanged = checked
+            }
+
+            ToggleRow {
+                text: qsTr("Caps Lock")
+                checked: GlobalConfig.utilities.toasts.capsLockChanged
+                onToggled: GlobalConfig.utilities.toasts.capsLockChanged = checked
+            }
+
+            ToggleRow {
+                text: qsTr("Num Lock")
+                checked: GlobalConfig.utilities.toasts.numLockChanged
+                onToggled: GlobalConfig.utilities.toasts.numLockChanged = checked
+            }
+
+            ToggleRow {
+                text: qsTr("Keyboard layout")
+                checked: GlobalConfig.utilities.toasts.kbLayoutChanged
+                onToggled: GlobalConfig.utilities.toasts.kbLayoutChanged = checked
+            }
+
+            ToggleRow {
+                text: qsTr("VPN")
+                checked: GlobalConfig.utilities.toasts.vpnChanged
+                onToggled: GlobalConfig.utilities.toasts.vpnChanged = checked
+            }
+
+            ToggleRow {
+                last: true
+                text: qsTr("New song")
+                checked: GlobalConfig.utilities.toasts.nowPlaying
+                onToggled: GlobalConfig.utilities.toasts.nowPlaying = checked
+            }
+        }
     }
 }

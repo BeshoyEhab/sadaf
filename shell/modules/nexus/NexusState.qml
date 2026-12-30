@@ -43,21 +43,35 @@ QtObject {
         SearchIndex.popSub();
     }
 
-    // For the rest of the shell: a page's id, or one of the sub-pages named here
-    function openPlace(place: string): void {
+    // A page's id, or one of the sub-pages named here
+    function locate(place: string): var {
         const [id, sub] = ({
                 battery: ["power", 1],
-                focustimer: ["notifications", 1],
-                launcher: ["panels", 3],
-                barWorkspaces: ["panels", 6],
-                barWindow: ["panels", 7],
-                barTray: ["panels", 8],
-                barIcons: ["panels", 9],
-                barClock: ["panels", 10]
+                advanced: ["about", 1],
+                barWindow: ["taskbar", 1],
+                barTray: ["taskbar", 2],
+                barIcons: ["taskbar", 3],
+                barClock: ["taskbar", 4]
             })[place] ?? [place, 0];
-        currentPageIdx = Math.max(0, PageRegistry.pages.findIndex(p => p.id === id));
-        if (sub > 0)
+        return {
+            page: Math.max(0, PageRegistry.pages.findIndex(p => p.id === id)),
+            subs: sub > 0 ? [sub] : []
+        };
+    }
+
+    // For the rest of the shell, when it opens Settings
+    function openPlace(place: string): void {
+        const to = locate(place);
+        currentPageIdx = to.page;
+        for (const sub of to.subs)
             openSubPage(sub);
+    }
+
+    // From one page to another
+    function visitPlace(place: string): void {
+        gotoRow(Object.assign(locate(place), {
+            label: ""
+        }));
     }
 
     // Opens another window in place of Settings, which returns to this spot when that

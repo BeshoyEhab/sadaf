@@ -13,7 +13,7 @@ class SidebarConfig : public ConfigObject {
     CONFIG_GLOBAL_PROPERTY(QString, hoverEdge, u"topRight"_s)
     CONFIG_GLOBAL_PROPERTY(int, hoverWidth, 10)
     CONFIG_GLOBAL_PROPERTY(int, hoverHeight, 75)
-    CONFIG_GLOBAL_PROPERTY(bool, showHoverIndicator, true)
+    CONFIG_GLOBAL_PROPERTY(bool, showHoverIndicator, false)
     CONFIG_GLOBAL_PROPERTY(int, positioningEdge, 1)
 
 public:

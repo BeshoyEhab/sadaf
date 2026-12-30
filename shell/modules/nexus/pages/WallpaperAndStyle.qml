@@ -13,16 +13,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    readonly property string clockStyleLabel: {
-        const style = Config.background.desktopClock.clockStyle;
-        if (style === "cookie")
-            return qsTr("Cookie (Android)");
-        if (style === "analog")
-            return qsTr("Analog");
-        return qsTr("Digital");
-    }
-
-    title: qsTr("Wallpaper & style")
+    title: qsTr("Wallpaper & colours")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -241,6 +232,7 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
 
+            last: !GlobalConfig.background.wallpaperRotation
             text: qsTr("Change wallpaper automatically")
             subtext: GlobalConfig.background.wallpaperRotation ? qsTr("Every %1 hours").arg(GlobalConfig.background.wallpaperRotationInterval) : qsTr("Off")
             checked: GlobalConfig.background.wallpaperRotation
@@ -257,7 +249,7 @@ PageBase {
             from: 1
             to: 24
             stepSize: 1
-            enabled: GlobalConfig.background.wallpaperRotation
+            visible: GlobalConfig.background.wallpaperRotation
             onMoved: v => GlobalConfig.background.wallpaperRotationInterval = v
         }
 
@@ -267,30 +259,11 @@ PageBase {
 
         NavRow {
             first: true
+            last: true
             icon: "movie"
             label: qsTr("Video wallpapers")
             status: qsTr("Player, and when to stop")
-            onClicked: root.nState.openSubPage(6)
-        }
-
-        NavRow {
-            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
-
-            icon: "schedule"
-            label: qsTr("Desktop clock")
-            status: Config.background.desktopClock.enabled ? root.clockStyleLabel : qsTr("Off")
             onClicked: root.nState.openSubPage(4)
         }
-
-        NavRow {
-            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
-
-            last: true
-            icon: "graphic_eq"
-            label: qsTr("Music visualiser")
-            status: Config.background.visualiser.enabled ? qsTr("On") : qsTr("Off")
-            onClicked: root.nState.openSubPage(5)
-        }
-
     }
 }

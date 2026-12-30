@@ -102,6 +102,8 @@ Item {
         const wantSubs = target.subs ?? [];
         const label = target.label ?? "";
         const occ = target.occurrence ?? 0;
+        if (!label)
+            return null; // Only the page was asked for
         const same = [];
         const all = SearchIndex.entries ?? [];
         for (let i = 0; i < all.length; i++) {
@@ -137,6 +139,9 @@ Item {
         const item = place ? null : root.findRowItem(target);
         if (!place && (!item || !item.mapToItem))
             return false;
+        // Folded away under "More options"
+        for (let p = item?.parent; p; p = p.parent)
+            (p as MoreOptions)?.reveal();
         // currentItem is the StackPage (StackView); the visible PageBase
         // with the flickable is its currentItem.
         const stack = root.currentItem;

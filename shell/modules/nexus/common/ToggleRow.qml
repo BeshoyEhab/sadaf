@@ -88,7 +88,7 @@ StyledSwitch {
                 text: root.subtext
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.label.small
-                elide: Text.ElideRight
+                wrapMode: Text.WordWrap
             }
         }
     }

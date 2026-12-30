@@ -20,7 +20,7 @@ PageBase {
     property string quickshellVersion
     property string cliVersion
 
-    title: qsTr("About")
+    title: qsTr("About & advanced")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -91,6 +91,19 @@ PageBase {
                     font: Tokens.font.body.medium
                 }
             }
+        }
+
+        SectionHeader {
+            text: qsTr("Rarely needed")
+        }
+
+        NavRow {
+            first: true
+            last: true
+            icon: "tune"
+            label: qsTr("Advanced")
+            status: qsTr("Refresh times, graphics card")
+            onClicked: root.nState.openSubPage(1)
         }
 
         // System

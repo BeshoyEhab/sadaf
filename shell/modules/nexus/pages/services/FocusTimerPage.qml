@@ -8,7 +8,6 @@ PageBase {
     id: root
 
     title: qsTr("Focus timer")
-    isSubPage: true
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter

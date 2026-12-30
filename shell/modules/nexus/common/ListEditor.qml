@@ -474,6 +474,7 @@ ListView {
                 }
 
                 IconButton {
+                    Layout.leftMargin: Tokens.spacing.large // Away from the switch
                     visible: root.removable
                     type: IconButton.Text
                     isRound: true

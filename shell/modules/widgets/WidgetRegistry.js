@@ -19,7 +19,7 @@ var REGIONS = {
 var WIDGETS = [
     {
         id: "logo",
-        settings: "launcher", // See NexusState.openPlace
+        settings: "launcher", // See NexusState.locate
         name: "Logo",
         description: "Launcher button",
         icon: "apps",
@@ -35,7 +35,7 @@ var WIDGETS = [
     },
     {
         id: "workspaces",
-        settings: "barWorkspaces", // See NexusState.openPlace
+        settings: "workspaces", // See NexusState.locate
         name: "Workspaces",
         description: "Workspace switcher",
         icon: "workspaces",
@@ -51,7 +51,7 @@ var WIDGETS = [
     },
     {
         id: "activeWindow",
-        settings: "barWindow", // See NexusState.openPlace
+        settings: "barWindow", // See NexusState.locate
         name: "Active window",
         description: "Title of the focused window",
         icon: "web_asset",
@@ -67,7 +67,7 @@ var WIDGETS = [
     },
     {
         id: "tray",
-        settings: "barTray", // See NexusState.openPlace
+        settings: "barTray", // See NexusState.locate
         name: "System tray",
         description: "Tray icons and their menus",
         icon: "notifications",
@@ -83,7 +83,7 @@ var WIDGETS = [
     },
     {
         id: "clock",
-        settings: "barClock", // See NexusState.openPlace
+        settings: "barClock", // See NexusState.locate
         name: "Clock",
         description: "Time and date",
         icon: "schedule",
@@ -99,7 +99,7 @@ var WIDGETS = [
     },
     {
         id: "statusIcons",
-        settings: "barIcons", // See NexusState.openPlace
+        settings: "barIcons", // See NexusState.locate
         name: "Status icons",
         description: "Battery, network, audio and other indicators",
         icon: "battery_android_full",
