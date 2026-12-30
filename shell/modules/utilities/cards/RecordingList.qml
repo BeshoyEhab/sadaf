@@ -63,8 +63,8 @@ StyledListView {
                 const matches = time.match(/^recording_(\d{4})(\d{2})(\d{2})_(\d{2})-(\d{2})-(\d{2})/);
                 if (!matches)
                     return time;
-                const date = new Date(...matches.slice(1));
-                date.setMonth(date.getMonth() - 1); // Woe (months start from 0)
+                const [year, month, day, hour, minute, second] = matches.slice(1).map(Number);
+                const date = new Date(year, month - 1, day, hour, minute, second);
                 return qsTr("Recording at %1").arg(Qt.formatDateTime(date, Qt.locale()));
             }
             color: Colours.palette.m3onSurfaceVariant

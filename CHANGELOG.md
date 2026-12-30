@@ -97,6 +97,9 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- Recordings made on the last days of a month show the right date.
+- "Feels like" on the lock screen shows how warm it feels, not the plain temperature.
+- The picture in an empty notification list has the right size on scaled displays.
 - With the taskbar on the right, the volume popup and the session menu can be opened with the
   mouse again, and backgrounds stand exactly behind their panels.
 - A hover area that was moved in the settings now moves its panel too.

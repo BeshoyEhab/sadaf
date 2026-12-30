@@ -6,7 +6,8 @@ Tick a box when the change is merged, and add new ideas to both files.
 The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-06.md).
 
 ## 1. First: has a date, is broken, or you asked for it
-- [ ] **U1** Next upstream sync plan, **due by 2027-01-11**
+- [ ] **U5** `caelestia-cli` 2.0 breaks wallpapers, colour schemes and recording; **new installations get it already**
+- [ ] **U1** Next upstream sync plan, **due by 2027-01-13**
 - [ ] **B3** Taskbar at the top or bottom shows only one widget
 - [ ] **C3** License file at the top of the repo
 - [ ] **D11** Panels and cards that go anywhere and share hover areas ([plan](docs/superpowers/plans/2026-12-30-movable-panels.md), steps 1 and 2 done, look at them before step 3; includes C8)
@@ -78,6 +79,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Settings → Keyboard shortcuts
 
 ## Done recently
+- [x] **U1** Upstream fixes up to 2026-12-30
 - [x] **B1** Open and pinned apps in the bar
 - [x] **D2** Moving the taskbar to another edge without a restart
 - [x] **P7** Screen edges reserved without drawn windows: about 50 MB less

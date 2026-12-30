@@ -95,6 +95,9 @@ Item {
                 spacing: Tokens.spacing.extraLarge
 
                 Image {
+                    Layout.preferredWidth: clipRect.width * 0.8
+                    Layout.preferredHeight: Layout.preferredWidth * implicitHeight / Math.max(1, implicitWidth)
+
                     asynchronous: true
                     source: Paths.absolutePath(Config.paths.noNotifsPic)
                     fillMode: Image.PreserveAspectFit

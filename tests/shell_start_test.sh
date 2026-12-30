@@ -283,7 +283,12 @@ add(root + "/services/Notifs.qml", """
                 for (const y of [360, 50, 670])
                     if (!PanelPlaces.names.some(n => i.near(n, x, y) || i.onPanel(n, x, y, 30)))
                         return `${x} ${y}`;
-            return "640 361";
+            // A large panel leaves little room
+            for (let x = 1270; x > 80; x -= 10)
+                for (let y = 10; y < 720; y += 50)
+                    if (!PanelPlaces.names.some(n => i.near(n, x, y) || i.onPanel(n, x, y, 30)))
+                        return `${x} ${y}`;
+            return "none";
         }
         // Whether it stands open on the screen, against its edge
         function stands(panel: string): string {
@@ -437,12 +442,15 @@ for panel in dashboard launcher sidebar utilities session osd; do
         at="$(ipc testBar place "$panel" "$where")"
         # The popup leaves the hover area to a big panel at the same place
         [[ "$panel" == osd && "$(ipc testBar shared osd)" == true ]] && continue
-        ipc testBar away >&7; sleep 0.25
+        spot="$(ipc testBar away)"; [[ "$spot" == none ]] && spot="640 361"
+        echo "$spot" >&7; sleep 0.25
         echo "$at" >&7
         for _ in {1..90}; do sleep 0.1; wrong="$(ipc testBar stands "$panel")"; [[ -z "$wrong" ]] && break; done
         [[ -n "${PLACES_PICTURES:-}" ]] && { sleep 0.6; grim "$PLACES_PICTURES/$panel-$where.png"; }
         [[ -z "$wrong" ]] || { echo "  FAIL $panel at $where $wrong"; FAIL=1; }
-        ipc testBar away >&7
+        spot="$(ipc testBar away)"
+        [[ "$spot" == none ]] && { ipc testBar close >/dev/null; continue; } # It fills the screen
+        echo "$spot" >&7
         for _ in {1..12}; do # Those two stay until a click elsewhere
             sleep 0.15; now="$(ipc testBar open)"; [[ "$now" == nothing || "$panel" =~ sidebar|launcher ]] && break
         done

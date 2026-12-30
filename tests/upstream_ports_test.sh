@@ -196,6 +196,27 @@ grep -qF 'transparent = true, submap_universal = true' "$SHELL_DIR/services/Hypr
     && pass "caps/num lock refresh binds cannot be shadowed" \
     || fail "caps/num lock refresh binds can be shadowed (upstream e2548b68)"
 
+# ── 1025953e: a recording from the 31st is not shown as the next month ──────
+body="$(sed -n '/const time = recording.baseName/,/const date = /p' "$SHELL_DIR/modules/utilities/cards/RecordingList.qml")"
+day="$(node -e "const f = recording => { $body
+    return date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + date.getDate() + ' ' + date.getHours(); };
+    console.log(f({ baseName: 'recording_20260331_09-05-00' }), f({ baseName: 'recording_20261231_23-59-59' }));" 2>&1)"
+[[ "$day" == "2026-3-31 9 2026-12-31 23" ]] \
+    && pass "recordings at the end of a month show their date" \
+    || fail "a recording from the 31st shows a wrong date (upstream 1025953e): $day"
+
+# ── e6457dec: the lock screen's "Feels like" is not the plain temperature ───
+grep -qF 'arg(Weather.feelsLike)' "$SHELL_DIR/modules/lock/weather/BriefInfo.qml" \
+    && pass "the lock screen shows what the weather feels like" \
+    || fail "\"Feels like\" shows the plain temperature (upstream e6457dec)"
+
+# ── 1134d70a: the picture of an empty list ignores the display scale ────────
+for dock in lock sidebar; do
+    grep -qF 'Layout.preferredWidth: clipRect.width * 0.8' "$SHELL_DIR/modules/$dock/NotifDock.qml" \
+        && pass "$dock: the empty picture has its own size" \
+        || fail "$dock: the empty picture is too large on scaled displays (upstream 1134d70a)"
+done
+
 echo ""
 echo "upstream_ports_test: $PASS passed, $FAIL failed"
 [[ $FAIL -eq 0 ]]
