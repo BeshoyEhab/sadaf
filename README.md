@@ -76,7 +76,7 @@ You can skip files from updates via `.updateignore`. The script reads from:
 Arch Linux or an Arch-based distribution with an AUR helper (`yay` or `paru`).
 
 The installer (`deploy_core` in `install.sh`) covers everything the dots call:
-- **Shell**: `hyprland`, `quickshell-git` (AUR), `python-pillow`, `python-materialyoucolor` (AUR), `qt6-base`, `qt6-declarative`, `qt6-wayland`, `qt6-svg`, `qt6-shadertools`, `qt6-multimedia`
+- **Shell**: `hyprland`, `quickshell-git` (AUR), `python-pillow`, `python-numpy`, `qt6-base`, `qt6-declarative`, `qt6-wayland`, `qt6-svg`, `qt6-shadertools`, `qt6-multimedia`
 - **Wayland/screencopy**: `wayland`, `wayland-protocols`, `libdrm`, `mesa`, `vulkan-headers`
 - **Audio**: `libcava` (AUR), `aubio`, `libpulse`, `pipewire`, `pipewire-pulse`, `wireplumber`, `fftw`
   (`deploy_core` also runs `systemctl --user enable --now pipewire pipewire-pulse wireplumber` — packages alone don't start the server)

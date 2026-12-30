@@ -46,7 +46,7 @@ U1 has a date: 2027-01-13.
 | **P2** | Video thumbnails without starting a player | Medium | M |
 | **U4** | Smaller upstream features | Medium | S to M each |
 | **F7** | Translations | Medium | L |
-| **U2** | C++ colour scheme and notification modules | Medium | L |
+| **U2** | Upstream's notification module | Medium | M |
 | **F17** | Phone link | Medium | L |
 | **C5** | One meaning per component name, one list of settings pages | Low | M |
 | **C1** | Split the two biggest files | Low | L |
@@ -132,9 +132,8 @@ on every edge, fullscreen, a screen switched off and on.
 2026-12-30, so **the next is due by 2027-01-13**. `shell/upstream` is still based
 on `d88fc0a1` and cannot move until U2 is planned.
 
-**U2. C++ colour scheme and notification modules.** `d7da41fd`, `a16c9a39`, `2db5a09b`, `23152036`:
-colours computed inside the shell instead of by the `caelestia` command, with all
-the dynamic scheme types.
+**U2. Upstream's notification module.** Colours (`d7da41fd`, `a16c9a39`, `2db5a09b`, `23152036`) are done in
+our own way: the `sadaf` command is C++ and has all the dynamic scheme types.
 Notifications: `db5a1e57`, `5c96659b`, `bad3e455`, `7490f463`:
 popups per monitor and custom actions. Unlocks the smaller fixes `8c92a8cf`
 (clicking a notification), `6dfba122` (long text) and `6243d2dd` (image changes).

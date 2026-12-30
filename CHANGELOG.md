@@ -48,6 +48,9 @@ started from Caelestia Shell 2.0.3.
   The list of keyboard shortcuts can be opened from Settings → Keyboard shortcuts.
 
 ### Changed
+- **Colours change faster:** the `sadaf` command is now written in C++ and built with the plugin. A new wallpaper or
+  light mode reaches your programs about four times as fast, and `python-materialyoucolor` is no longer needed. The
+  options, files and colours stay the same.
 - **Less memory:** about 50 MB less, because the space at the screen edges no longer needs hidden
   windows.
 - **Less work when idle:** without sound the visualiser almost stops, and it stops fully on the
@@ -97,6 +100,8 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- The desktop clock can find a free place by itself on new installations; a package was missing.
+- "Hard" colours from the wallpaper have the right preview in the launcher.
 - Changing the colours keeps your own settings in cava, fuzzel, htop and GTK's `gtk.css`.
 - Two quick colour changes no longer leave some programs with the first colours, and GTK 3 programs are light in
   light mode.

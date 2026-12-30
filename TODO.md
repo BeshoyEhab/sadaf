@@ -47,7 +47,7 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
   - [ ] Better file picker
   - [ ] Video profile pictures
 - [ ] **F7** Translations
-- [ ] **U2** Plan the C++ colour scheme and notification modules
+- [ ] **U2** Plan upstream's notification module; colours are in C++ already
 - [ ] **F17** Phone link
 
 ## 4. Upkeep, when working nearby
@@ -78,6 +78,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Settings → Keyboard shortcuts
 
 ## Done recently
+- [x] The `sadaf` command in C++, about four times as fast ([plan](docs/superpowers/plans/2026-12-30-sadaf-cpp.md))
 - [x] **U5** Our own `sadaf` command instead of `caelestia-cli`
 - [x] **U1** Upstream fixes up to 2026-12-30
 - [x] **B1** Open and pinned apps in the bar

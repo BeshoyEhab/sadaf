@@ -12,10 +12,11 @@ stub() { printf '#!/usr/bin/env bash\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"
 healthy() { # a desktop with nothing wrong
     rm -rf "${T:?}"/*; BIN="$T/bin"; R="$T/repo"; H="$T/home"; C="$H/.config"
     mkdir -p "$BIN" "$R/.git" "$R/shell/plugin/src" "$R/build" "$C/hypr/hyprland" "$C/quickshell/caelestia" "$C/caelestia" \
-        "$T/qml/Quickshell/Wayland/_Screencopy" "$T/plugins/Caelestia/lib" "$T/plugins/Caelestia/Internal"
+        "$T/qml/Quickshell/Wayland/_Screencopy" "$T/plugins/Caelestia/lib" "$T/plugins/Caelestia/Internal" "$T/plugins/Caelestia/bin"
+    printf '#!/bin/sh\n' > "$T/plugins/Caelestia/bin/sadaf"; chmod +x "$T/plugins/Caelestia/bin/sadaf"
     cp "$SCRIPTS_DIR/install.sh" "$R/"; touch "$R/build/.plugin_build_stamp" "$T/plugins/Caelestia/lib/libx.so"
     echo '{}' > "$C/caelestia/shell.json"; echo a > "$C/hypr/a.lua"; printf 'a.lua\t-\tx\n' > "$C/hypr/.deploy-manifest"
-    stub git ''; stub ldd ''; stub python3 ''; stub systemctl ''; stub pacman ''; stub pkexec 'exit 1'; stub sudo "touch '$T/asked'; exit 1"
+    stub git ''; stub ldd ''; stub systemctl ''; stub pacman ''; stub pkexec 'exit 1'; stub sudo "touch '$T/asked'; exit 1"
     stub qtpaths6 "echo '$T/qml'"
     stub hyprctl 'echo "no errors"'
     stub quickshell 'case "$*" in --version) echo "quickshell 0.3.2";; *log*) echo "  INFO: fine";; esac'
@@ -39,7 +40,7 @@ healthy; touch -d '+1 hour' "$R/shell/plugin/src/new.cpp"; finds "plugin older t
 healthy; touch "$T/plugins/Caelestia/Internal/libx.so"; finds "shadowed plugin library" "hide the new ones"
 healthy; stub pacman 'echo "$*" > "'"$T"'/pac"; echo libcava'; finds "missing package" "Missing: libcava"
 grep -q 'hyprland .*quickshell-git.*jemalloc' "$T/pac" && ok "asks about the installer's own package list" || bad "asks about the installer's own package list"
-healthy; stub python3 "exit 1"; finds "Python packages do not load" "Python cannot load"
+healthy; rm "$T/plugins/Caelestia/bin/sadaf"; finds "the sadaf command is missing" "sadaf command does not run"
 healthy; rm "$C/hypr/a.lua"; finds "missing installed file" "1 installed files are missing"
 healthy; printf '<<<<<<< HEAD\nx\n>>>>>>> y\n' > "$C/hypr/a.lua"; finds "conflict markers" "conflict markers"
 healthy; ln -s /nonexistent "$C/hypr/dead"; finds "broken link" "Broken link"

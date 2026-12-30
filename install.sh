@@ -1087,11 +1087,11 @@ deploy_core() {
     install_pkg hyprland
     # Shell runtime (MUST be git version per upstream)
     install_pkg quickshell-git true
-    # Our own command, shell/scripts/sadaf (wallpapers, schemes, recording).
-    # Not caelestia-cli: 2.0 has other commands. Both can be installed.
+    # caelestia-cli is not needed: our own command, sadaf, is built with the plugin
     install_pkg python
+    # scripts/least_busy_region.py, which finds a free place for the clock
     install_pkg python-pillow
-    install_pkg python-materialyoucolor true
+    install_pkg python-numpy
     install_pkg libnotify
     install_pkg dart-sass
     install_pkg dconf
@@ -1460,15 +1460,11 @@ deploy_command() { # $1 = the installed command
     rm -f "$new"
 }
 
-command_works() { python3 -c 'import PIL, materialyoucolor' &>/dev/null; }
+command_works() { "$PLUGIN_DIR/Caelestia/bin/sadaf" --version &>/dev/null; }
 
-# Updates install no packages, and these two came with caelestia-cli before.
+# It is built with the plugin, which comes before the configs.
 check_command() {
-    [[ "$DRY_RUN" == true ]] && return 0
-    command_works && return 0
-    local helper; helper=$(aur_helper)
-    warn "Wallpapers and colour schemes need two packages that are missing or too old for your Python:"
-    warn "  ${helper:-yay} -S python-pillow python-materialyoucolor"
+    [[ "$DRY_RUN" == true ]] || command_works || warn "Wallpapers and colour schemes will not work until you run: ./install.sh --build"
 }
 
 # ── Quickshell screencopy check & rebuild ────────────────────────────────────
@@ -1654,12 +1650,12 @@ build_plugin() {
 # Plugin rebuild trigger: sources, headers, shaders and CMake changes all count.
 # $1 = stamp file, $2 = plugin source root (defaults to this repo's).
 plugin_sources_newer_than() {
-    local stamp="$1" root="${2:-$REPO_DIR/shell/plugin/src}"
+    local stamp="$1" root="${2:-$REPO_DIR/shell/plugin}"
     [[ -f "$stamp" ]] || return 0
     # -print -quit: exit after the first newer file so grep -q can't close
     # the pipe early and SIGPIPE find into a false "unchanged" under pipefail.
     find "$root" -type f \
-        \( -name "*.hpp" -o -name "*.cpp" -o -name "*.frag" -o -name "*.vert" -o -name "CMakeLists.txt" \) \
+        \( -name "*.hpp" -o -name "*.cpp" -o -name "*.h" -o -name "*.cc" -o -name "*.frag" -o -name "*.vert" -o -name "CMakeLists.txt" \) \
         -newer "$stamp" -print -quit 2>/dev/null | grep -q .
 }
 
@@ -2113,6 +2109,8 @@ _doctor_plugin() {
         _doc_note "Cannot tell whether the plugin is current: it was not built from this folder." "./install.sh --build"
     elif plugin_sources_newer_than "$stamp"; then
         _doc_problem "The plugin is older than its source." "./install.sh --update"
+    elif ! command_works; then
+        _doc_problem "The sadaf command does not run; wallpapers and colour schemes do not work." "./install.sh --build"
     else
         _doc_ok "Installed and up to date"
     fi
@@ -2121,7 +2119,7 @@ _doctor_plugin() {
 _doctor_packages() {
     echo "Packages"
     command -v pacman &>/dev/null || { _doc_note "Not an Arch system; packages were not checked."; return; }
-    local pkgs missing helper
+    local pkgs missing
     mapfile -t pkgs < <(_core_packages)
     # -T prints what is not satisfied and knows about "provides".
     missing=$(pacman -T "${pkgs[@]}" 2>/dev/null | paste -sd' ' || true)
@@ -2130,10 +2128,6 @@ _doctor_packages() {
     else
         _doc_ok "All ${#pkgs[@]} required packages are installed"
     fi
-    # After a new Python version, AUR packages have to be built again
-    helper=$(aur_helper)
-    [[ -n "$missing" ]] || command_works || _doc_problem "Python cannot load python-pillow or python-materialyoucolor; wallpapers and colour schemes do not work." \
-        "${helper:-yay} -S --rebuild python-materialyoucolor"
 }
 
 _doctor_config() {

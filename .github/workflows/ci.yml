@@ -45,9 +45,7 @@ jobs:
         run: |
           pacman -Syu --noconfirm
           pacman -S --noconfirm --needed base-devel git diffutils perl curl openssl \
-            nodejs lua qt6-declarative python python-pytest python-numpy python-pillow python-pip
-          # Only in the AUR; for tests/command_test.sh
-          pip install --break-system-packages --no-deps materialyoucolor==3.0.4
+            nodejs lua qt6-declarative python python-pytest python-numpy python-pillow
 
       - uses: actions/checkout@v4
 
@@ -116,6 +114,9 @@ jobs:
 
       - name: Plugin libraries load
         run: QML_LINT_REQUIRED=1 bash tests/plugin_load_test.sh
+
+      - name: Test the sadaf command
+        run: COMMAND_TEST_REQUIRED=1 bash tests/command_test.sh
 
       # Quickshell only runs with the Qt it was built for
       - id: qt

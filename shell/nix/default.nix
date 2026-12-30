@@ -5,11 +5,11 @@
   makeWrapper,
   makeFontsConf,
   fish,
-  python3,
   ddcutil,
   brightnessctl,
   app2unit,
   networkmanager,
+  python3,
   lm_sensors,
   swappy,
   wl-clipboard,
@@ -43,8 +43,8 @@
   runtimeDeps =
     [
       fish
-      # scripts/sadaf
-      (python3.withPackages (ps: [ps.pillow ps.materialyoucolor]))
+      # scripts/least_busy_region.py
+      (python3.withPackages (ps: [ps.pillow ps.numpy]))
       ddcutil
       brightnessctl
       app2unit
@@ -160,6 +160,10 @@ in
     '';
 
     postInstall = ''
+      # The command is built with the plugin
+      substituteInPlace $out/share/caelestia-shell/scripts/sadaf \
+        --replace-fail /usr/lib/qt6/qml ${plugin}/${qt6.qtbase.qtQmlPrefix}
+
       makeWrapper ${quickshell}/bin/qs $out/bin/caelestia-shell \
       	--prefix PATH : "${lib.makeBinPath runtimeDeps}" \
       	--set FONTCONFIG_FILE "${fontconfig}" \

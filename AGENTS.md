@@ -225,11 +225,16 @@ Rules that keep it from flickering again:
 
 ## The `sadaf` command
 
-- `shell/cli/sadaf` is `caelestia-cli` 1.1.4 under another name; `shell/scripts/sadaf` starts it (`Paths.cli` in QML).
-  What we changed is listed in `shell/cli/README.md`; keep that list right.
+- C++ in `shell/plugin/src/sadaf`, built and installed with the plugin (`Caelestia/bin/sadaf`), so updates and
+  rollback treat both as one. `shell/scripts/sadaf` starts it (`Paths.cli` in QML) and tells it where the shell
+  is; schemes and templates are read from `shell/cli/data`. More in `shell/cli/README.md`.
+- `material.cpp` holds the colour rules and `third_party/material-color-utilities` Google's library at a fixed
+  commit. Do not update it: newer versions pick other colours. `tests/command_colours.py` compares with
+  `command_colours.json`, made by the earlier Python version; rewrite that list only when colours should change.
 - Never call `caelestia` from the shell or its scripts: the package may be any version, or missing.
-- The arguments the shell uses are tested in `tests/command_test.sh`; add new ones there. In the whole-shell test a
-  stand-in replaces the command.
+- The arguments the shell uses are tested in `tests/command_test.sh`; add new ones there. It needs the plugin
+  built, so on GitHub it runs in the `build` job. In the whole-shell test a stand-in replaces the command.
+- Throw `Failure` for what the user can understand. One program that cannot take the colours must not stop the others.
 - Its settings, state and theme files keep their `caelestia` names, so other programs still find them.
 
 ## Space at the screen edges

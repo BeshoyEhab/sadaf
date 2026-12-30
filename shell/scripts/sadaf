@@ -1,15 +1,12 @@
-#!/usr/bin/env python3
-"""Wallpapers, colour schemes, recording and more. See cli/README.md."""
+#!/bin/sh
+# Wallpapers, colour schemes, recording and more. The program is built with the
+# plugin (plugin/src/sadaf); its colours and templates are in cli/data.
+SADAF_SHELL_DIR=$(readlink -f "$0")
+export SADAF_SHELL_DIR="${SADAF_SHELL_DIR%/scripts/*}"
 
-import os
-import sys
-from pathlib import Path
-
-# Installed files stay as they are: compiled ones go to the cache
-sys.pycache_prefix = os.path.join(os.getenv("XDG_CACHE_HOME") or Path.home() / ".cache", "caelestia/python")
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "cli"))
-
-from sadaf import main  # noqa: E402
-
-if __name__ == "__main__":
-    main()
+IFS=:
+for dir in $QML_IMPORT_PATH $QML2_IMPORT_PATH /usr/lib/qt6/qml; do
+    [ -x "$dir/Caelestia/bin/sadaf" ] && exec "$dir/Caelestia/bin/sadaf" "$@"
+done
+echo "sadaf is not built yet. Run ./install.sh --build in the Sadaf folder." >&2
+exit 127

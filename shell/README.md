@@ -74,7 +74,7 @@ For home-manager, you can also use the Caelestia's home manager module (explaine
 
 Dependencies:
 
--   `python-pillow` and `python-materialyoucolor`
+-   `python-pillow` and `python-numpy`
 -   [`quickshell-git`](https://quickshell.outfoxxed.me) - this has to be the git version, not the latest tagged version
 -   [`ddcutil`](https://github.com/rockowitz/ddcutil)
 -   [`brightnessctl`](https://github.com/Hummer12007/brightnessctl)
