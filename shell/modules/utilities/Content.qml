@@ -28,6 +28,16 @@ Item {
         return height;
     }
 
+    // Whether all cards are there; they arrive one by one
+    function complete(): bool {
+        for (let i = 0; i < repeater.count; i++) {
+            const box = repeater.itemAt(i) as Box;
+            if (box?.status !== Loader.Ready || (box.item as Tools)?.complete() === false)
+                return false;
+        }
+        return repeater.count === boxes.length;
+    }
+
     implicitWidth: layout.implicitWidth
     implicitHeight: layout.implicitHeight
 

@@ -95,15 +95,22 @@ Item {
     FrameAnimation {
         property real lastHeight: -1
         property int still
+        property real waited
 
         running: root.shouldBeActive && content.status === Loader.Ready && !root.laidOut
         onRunningChanged: {
             lastHeight = -1;
             still = 0;
+            waited = 0;
         }
         onTriggered: {
-            still = content.implicitHeight === lastHeight ? still + 1 : 0;
-            root.laidOut = still >= 2;
+            // Only the height resting is not enough: on a busy computer it also rests between two cards,
+            // and before they are given their places
+            const panel = content.item as Content;
+            const placed = panel?.complete() && content.implicitHeight > panel.nonAnimHeight * 0.9;
+            still = placed && content.implicitHeight === lastHeight ? still + 1 : 0;
+            waited += frameTime;
+            root.laidOut = still >= 2 || waited > 1; // Never stay away
             lastHeight = content.implicitHeight;
         }
     }

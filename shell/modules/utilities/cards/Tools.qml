@@ -24,6 +24,14 @@ StyledRect {
         return height;
     }
 
+    // Asked in every frame while the panel waits, so not a binding: an item that comes later is no change
+    function complete(): bool {
+        for (let i = 0; i < repeater.count; i++)
+            if ((repeater.itemAt(i) as Loader)?.status !== Loader.Ready)
+                return false;
+        return repeater.count === cards.length;
+    }
+
     implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
 
     radius: Tokens.rounding.large

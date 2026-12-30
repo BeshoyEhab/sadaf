@@ -854,7 +854,8 @@ notif CloseNotification u "$id" >/dev/null; sleep 0.8
 check "a clicked and a withdrawn notification"
 # The cards stand still while the panel opens, also in an order of one's own
 ipc testUtilities reorder >/dev/null; sleep 0.2
-ipc drawers toggle utilities >/dev/null; sleep 1; heights="$(ipc testUtilities seen)"; picture "utilities reordered"; ipc drawers toggle utilities >/dev/null; sleep 0.4
+slid_in() { [[ -n "$(ipc testUtilities seen)" ]]; }
+ipc drawers toggle utilities >/dev/null; wait_for slid_in; sleep 1; heights="$(ipc testUtilities seen)"; picture "utilities reordered"; ipc drawers toggle utilities >/dev/null; sleep 0.4
 [[ "$heights" =~ ^[0-9]+$ ]] || { echo "  FAIL the utilities panel changes its height while opening: $heights"; FAIL=1; }
 check "opening reordered cards"
 ipc lock lock >/dev/null; sleep 1.5; locked="$(ipc lock isLocked)"; picture "lock"

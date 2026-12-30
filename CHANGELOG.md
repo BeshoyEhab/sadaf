@@ -130,6 +130,7 @@ started from Caelestia Shell 2.0.3.
   look pinned or unpinned, and pictures could vanish from the list.
 - Clipboard: what you pin goes below what is pinned already and stays selected, and the list only moves when you scroll or use the
   arrow keys.
+- On a busy computer the utilities panel no longer opens before its cards are there and then jumps.
 - A touchpad no longer jumps through the volume in the sound popout: small movements are added up.
 - **Popouts of the taskbar** could close as soon as the mouse left the icon, after an update while the shell was running. Now you can
   always move into them.
