@@ -1,6 +1,7 @@
 # What a screen reader is told about the running shell, over the test's own bus.
 #   screen_reader.py names           fails on a visible control without a name
 #   screen_reader.py press <name>    presses the button with that name
+#   screen_reader.py says <text>     fails when no visible text has this in it
 import sys
 
 import gi
@@ -25,7 +26,11 @@ found, unnamed = 0, []
 for item in walk(Atspi.get_desktop(0)):
     try:
         role, name = item.get_role_name(), item.get_name() or ""
-        if role not in CONTROLS or not item.get_state_set().contains(Atspi.StateType.SHOWING):
+        if not item.get_state_set().contains(Atspi.StateType.SHOWING):
+            continue
+        if sys.argv[1] == "says" and sys.argv[2] in name + "\n" + (item.get_description() or ""):
+            sys.exit()
+        if role not in CONTROLS:
             continue
     except gi.repository.GLib.Error:  # Closed in the meantime
         continue
@@ -40,5 +45,7 @@ for item in walk(Atspi.get_desktop(0)):
         unnamed.append(f"{role} near {near}")
 if sys.argv[1] == "press":
     sys.exit(f"no button {sys.argv[2]}")
+if sys.argv[1] == "says":
+    sys.exit(f"nothing says {sys.argv[2]}")
 if not found or unnamed:
     sys.exit(f"{found} controls, without a name: {unnamed}")

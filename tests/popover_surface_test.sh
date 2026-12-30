@@ -36,7 +36,7 @@ want "$POPOVER" 'anchor.adjustment:' "it lets the compositor flip/slide when it 
 want "$POPOVER" 'Content {' "it draws the same popout content as the frame"
 want "$POPOVER" 'popouts: root.broker' "the content is driven by this surface's broker"
 want "$POPOVER" 'broker.hasCurrent' "it only exists while a popover is open"
-want "$POPOVER" 'onClosed: root.broker.close()' "a compositor dismiss closes the broker"
+want "$POPOVER" 'onClosed: if (!root.reopening) root.broker.close()' "a compositor dismiss closes the broker"
 want "$POPOVER" 'applyVisible' "visibility is applied on change, not bound"
 want "$POPOVER" 'ClipRect {' "the popup paints its own background"
 want "$POPOVER" 'Colours.tPalette.m3surface' "the background matches the other surfaces"

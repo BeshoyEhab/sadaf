@@ -21,6 +21,8 @@ eq(ids(ctx.group(["code", "code", ""], [], idOf)), ["code*0"], "doubles and empt
 eq(ids(ctx.group(undefined, undefined, idOf)), [], "missing lists");
 eq(ids(ctx.group([], [win("1", "constructor")], () => "constructor")), ["constructor1"], "names that JavaScript uses itself");
 
+eq(ids(ctx.group([], [win("1", "org.quickshell"), win("2", "Code")], idOf)), ["code1"], "the shell's own windows are not apps");
+
 const three = [win("1", "a", 4), win("2", "a", 1), win("3", "a", 2)];
 eq(ctx.next(three, "9").address, "2", "from another app: the window used last");
 eq(ctx.next(three, "2").address, "3", "app in front: the next window");

@@ -80,7 +80,7 @@ function keyLabel(key, symbols) {
     if (key.startsWith("code:"))
         return `Keycode ${key.slice(5)}`;
     const map = symbols ? KEY_SYMBOLS : KEY_NAMES;
-    return map[key] ?? key;
+    return map[key] ?? map[key[0] + key.slice(1).toLowerCase()] ?? key;
 }
 
 function comboFor(bind, symbols) {
@@ -225,14 +225,14 @@ function parseBinds(json, includeUnlabeled) {
     return binds;
 }
 
-// The keycaps of the first bind for each of these descriptions, [] without one
+// The keycaps of the shortest bind for each of these descriptions, [] without one
 function keysOf(json, descriptions) {
     let binds = [];
     try {
         binds = parseBinds(json);
     } catch (e) {}
     return descriptions.map(d => {
-        const bind = binds.find(b => b.description === d);
+        const bind = binds.filter(b => b.description === d).sort((a, b) => a.keys.length - b.keys.length)[0];
         if (!bind)
             return [];
         // Super on its own is bound as Super + Super_L

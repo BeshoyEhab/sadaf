@@ -883,7 +883,7 @@ QtObject {
             subs: [],
             title: "",
             label: qsTranslate("HoverArea", "Where it opens"),
-            sub: qsTranslate("HoverArea", "A panel that is there already takes the old place")
+            sub: qsTranslate("HoverArea", "Choose here or click on the map")
         },
         {
             page: 5,
@@ -1065,7 +1065,7 @@ QtObject {
             subs: [],
             title: "",
             label: qsTranslate("HoverArea", "Where it opens"),
-            sub: qsTranslate("HoverArea", "A panel that is there already takes the old place")
+            sub: qsTranslate("HoverArea", "Choose here or click on the map")
         },
         {
             page: 6,
@@ -1219,7 +1219,7 @@ QtObject {
             subs: [],
             title: "",
             label: qsTranslate("HoverArea", "Where it opens"),
-            sub: qsTranslate("HoverArea", "A panel that is there already takes the old place")
+            sub: qsTranslate("HoverArea", "Choose here or click on the map")
         },
         {
             page: 7,
@@ -1261,7 +1261,7 @@ QtObject {
             subs: [],
             title: "",
             label: qsTranslate("HoverArea", "Where it opens"),
-            sub: qsTranslate("HoverArea", "A panel that is there already takes the old place")
+            sub: qsTranslate("HoverArea", "Choose here or click on the map")
         },
         {
             page: 7,
@@ -1303,7 +1303,7 @@ QtObject {
             subs: [],
             title: "",
             label: qsTranslate("HoverArea", "Where it opens"),
-            sub: qsTranslate("HoverArea", "A panel that is there already takes the old place")
+            sub: qsTranslate("HoverArea", "Choose here or click on the map")
         },
         {
             page: 7,
@@ -1345,7 +1345,7 @@ QtObject {
             subs: [],
             title: "",
             label: qsTranslate("HoverArea", "Where it opens"),
-            sub: qsTranslate("HoverArea", "A panel that is there already takes the old place")
+            sub: qsTranslate("HoverArea", "Choose here or click on the map")
         },
         {
             page: 7,

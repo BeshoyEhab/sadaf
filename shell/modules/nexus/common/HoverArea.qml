@@ -2,8 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Caelestia.Config
+import qs.components
 import qs.components.controls
 import qs.services
+import qs.utils
 import qs.modules.nexus
 import qs.modules.nexus.common
 
@@ -36,7 +38,15 @@ ColumnLayout {
             "right-end": qsTr("Right, lower part")
         })
 
+    // Chosen here, but not used until "Apply"
+    property string chosen
+    readonly property string place: PanelPlaces.places[panel]
+    readonly property bool waiting: chosen !== "" && chosen !== place
+    readonly property var after: PanelPlaces.after(panel, waiting ? chosen : place)
+    readonly property var others: waiting ? PanelPlaces.names.filter(n => n !== panel && after[n] !== PanelPlaces.places[n]) : []
+
     function reset(): void {
+        chosen = "";
         PanelPlaces.move(panel, PanelPlaces.usual(panel));
         const usual = PanelPlaces.usualArea(panel);
         options.hoverWidth = usual.width;
@@ -54,14 +64,23 @@ ColumnLayout {
         text: root.title
     }
 
+    // Choosing in the menu ends a binding of `active`, so it is set
+    function showChoice(): void {
+        row.active = choices.instances[places.indexOf(after[panel])] ?? null;
+    }
+
+    onAfterChanged: showChoice()
+
     SelectRow {
+        id: row
+
         first: true
-        last: !root.hoverRow && !root.options.showOnHover && !root.draggable
+        Component.onCompleted: root.showChoice()
         label: qsTr("Where it opens")
-        subtext: qsTr("A panel that is there already takes the old place")
+        subtext: qsTr("Choose here or click on the map")
         menuItems: choices.instances
-        active: choices.instances[root.places.indexOf(PanelPlaces.places[root.panel])] ?? null
-        onSelected: item => PanelPlaces.move(root.panel, root.places[choices.instances.indexOf(item)])
+        fallbackText: root.placeNames[root.after[root.panel]] ?? ""
+        onSelected: item => root.chosen = root.places[choices.instances.indexOf(item)]
 
         Variants {
             id: choices
@@ -72,6 +91,73 @@ ColumnLayout {
                 required property string modelData
 
                 text: root.placeNames[modelData]
+            }
+        }
+    }
+
+    ConnectedRect {
+        Layout.fillWidth: true
+        last: !root.hoverRow && !root.options.showOnHover && !root.draggable
+        implicitHeight: preview.implicitHeight + Tokens.padding.large * 2
+
+        ColumnLayout {
+            id: preview
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: Tokens.padding.large
+            spacing: Tokens.spacing.medium
+
+            PlaceMap {
+                id: map
+
+                Layout.alignment: Qt.AlignHCenter
+                Layout.fillWidth: true
+                Layout.maximumWidth: 520
+                panel: root.panel
+                places: root.after
+                moving: root.others
+                onPicked: place => root.chosen = place
+            }
+
+            RowLayout {
+                spacing: Tokens.spacing.small
+
+                StyledText {
+                    Layout.fillWidth: true
+                    // Always two lines high, so that nothing moves away under the mouse
+                    Layout.minimumHeight: TextSize.tall(34)
+                    verticalAlignment: Text.AlignVCenter
+                    wrapMode: Text.WordWrap
+                    color: Colours.palette.m3onSurfaceVariant
+                    font: Tokens.font.label.small
+                    text: {
+                        if (!root.waiting)
+                            return qsTr("This is how it is now.");
+                        const moves = root.others.map(n => qsTr("%1 moves to: %2.").arg(map.names[n]).arg(root.placeNames[root.after[n]]));
+                        return [qsTr("Not changed yet."), ...moves].join(" ");
+                    }
+                }
+
+                TextButton {
+                    type: TextButton.Text
+                    disabled: !root.waiting
+                    text: qsTr("Cancel")
+                    onClicked: root.chosen = ""
+                }
+
+                TextButton {
+                    type: TextButton.Filled
+                    isRound: true
+                    horizontalPadding: Tokens.padding.large
+                    disabled: !root.waiting
+                    text: qsTr("Apply")
+                    onClicked: {
+                        PanelPlaces.move(root.panel, root.chosen);
+                        root.chosen = "";
+                    }
+                }
             }
         }
     }

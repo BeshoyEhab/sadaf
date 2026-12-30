@@ -11,6 +11,10 @@ QtObject {
     property string currentName
     property bool hasCurrent
 
+    // Opened by resting the mouse on something, so leaving closes it. A click opens one that
+    // stays until the next click. Only for popovers in their own window.
+    property bool byHover
+
     property int workspacePreviewId
     property string workspacePreviewName
 
@@ -92,7 +96,7 @@ QtObject {
         // fine: the next commit re-establishes it.
         root.currentCenter = Qt.binding(function () {
             const item = root.anchorItem;
-            if (!item)
+            if (typeof item?.mapToItem !== "function") // Also one that went with its bar
                 return 0;
             const space = root.coordinateItem || item.parent;
             return root.centerOf(item, space);
@@ -127,6 +131,7 @@ QtObject {
         // renderer keys off `currentName`, so the old popover kept painting
         // (with an anchor that may already be gone) after a "closed" state.
         root.currentName = "";
+        root.byHover = false;
     }
 
     function detach(mode: string): void {

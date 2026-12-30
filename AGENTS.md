@@ -80,6 +80,9 @@ The dock is three regions (`start`, `center`, `end`), each a `BarRegion` that ho
 9. **Workspaces are turned** by -90 degrees for a bar at the top or bottom, because `LazyListView` only runs downwards.
    What stands in the circles is turned back (`turned`), so anything new with text or a picture there needs that too.
 
+**A popout's position across the bar must have no animation of its own** (`ClipWrapper`): it follows the size, or the popout
+comes loose while that changes. Only `detachment` moves it away. Tested with the tray menus of `tests/shell_start/fake_tray.py`.
+
 **Popouts** start with `PopoutHeader` and end with `PopoutSettings` when Settings has a page for them.
 
 ### Widget surfaces (modules/surfaces/)
@@ -117,6 +120,10 @@ Any widget can live in any container. A **surface** is a placement; a **widget**
 4. **The frame is never removed or re-enabled by IPC** — `remove("shell")` normalizes instead of deleting; the dock is the fallback surface.
 5. **A widget's own window is not a real window.** Hyprland chooses where those go, and none can lie below tiled ones.
    `LayoutEditor.cornerOf` is the only place that works out its position; a drag gives the action `place`.
+   At the edges the dock's own window waits for the mouse (hidden bar, hover areas). `SurfaceLayout.windowAreas` tells it
+   where widgets are, and a `WidgetHole` per widget in `Regions.qml` lets the mouse through. An open bar or panel comes later in that list and wins.
+   `HostHover` opens details on hover in a widget window. Such a popover (`PopoverBroker.byHover`) does not grab the focus. `PopoverSurface`
+   never opens without a size (a Wayland error that ends the shell) and waits until the size rests, or it is drawn squeezed.
 6. **`Surfaces.qml` lists surfaces by id.** By object, every layout change would close and open them again.
 7. **New popover renderers keep the `ClipRect` count in `tests/qml_cliprect_test.sh` in sync** (currently 16 call sites).
 
@@ -288,6 +295,8 @@ Rules that keep it from flickering again:
 | `drawers/Panels.qml` | `xOf`/`yOf` place a panel, `push` keeps room for others, `strip` is what it covers |
 | `drawers/Interactions.qml` | One set of rules for all panels: `area`, `wants`, `reaches`, `drag` |
 
+- `nexus/common/PlaceMap.qml` shows all panels as they would be (`PanelPlaces.after`, `Places.sketch`); `HoverArea` keeps the
+  choice in `chosen` and only "Apply" calls `move`.
 - The place is stored in `<panel>.hoverEdge`; the usual place keeps its old name (`top`), so a bar on the right still mirrors it. `Panels`, `Regions` and `ContentWindow` never name an edge themselves.
 - The sidebar, messages, toasts and, in its lower corner, the utilities stay one group on the sidebar's side.
 - `along()` must not read an item's `x` or `y`: they would depend on each other when a panel changes from a side to the top.
@@ -492,6 +501,10 @@ PageBase {
     }
 }
 ```
+
+### Bluetooth
+`components/misc/BluetoothAttempt.qml` tells whether connecting or pairing failed, for the popout and the pages. The
+whole-shell test runs `fake_bluez.py` on a system bus of its own, where each failure can be ordered.
 
 ## Build System
 

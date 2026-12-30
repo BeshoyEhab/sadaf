@@ -221,3 +221,40 @@ function contains(rect, x, y) {
 function distance(edge, x, y, W, H) {
     return edge === "left" ? x : edge === "right" ? W - x : edge === "top" ? y : H - y;
 }
+
+// For the map in Settings: every panel open at once, as shares of the space beside the bar.
+// Sizes are typical ones, since a closed panel has none.
+var SKETCH = {
+    sidebar: { w: 0.22, h: 1 }, dashboard: { w: 0.42, h: 0.3 }, launcher: { w: 0.32, h: 0.34 },
+    utilities: { w: 0.22, h: 0.24 }, session: { w: 0.07, h: 0.4 }, osd: { w: 0.07, h: 0.3 }
+};
+
+function sketch(places) {
+    var out = {}, all = names();
+    all.forEach(function (name) {
+        var side = isSide(split(places[name]).edge), size = SKETCH[name], push = 0;
+        before(places, name).forEach(function (other) {
+            push += side ? SKETCH[other].w : SKETCH[other].h;
+        });
+        var at = position(places[name], size.w, size.h, 1, 1, 0, push, { start: 0, end: 0 });
+        out[name] = { x: at.x, y: at.y, width: size.w, height: size.h };
+    });
+    // The utilities take the lower end of the sidebar when they share its side
+    if (touches(places.utilities, "bottom") && touches(places.utilities, split(places.sidebar).edge))
+        out.sidebar.height = 1 - SKETCH.utilities.h;
+    return out;
+}
+
+// Where a place is on that map, and the one nearest to a point
+function spot(place) {
+    var at = split(place), along = at.align === "start" ? 0.12 : at.align === "end" ? 0.88 : 0.5;
+    var across = at.edge === "right" || at.edge === "bottom" ? 1 : 0;
+    return isSide(at.edge) ? { x: across, y: along } : { x: along, y: across };
+}
+
+function nearest(name, x, y) {
+    return placesFor(name).reduce(function (best, place) {
+        var a = spot(best), b = spot(place);
+        return Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? place : best;
+    });
+}

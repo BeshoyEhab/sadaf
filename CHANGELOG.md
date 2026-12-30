@@ -27,10 +27,12 @@ started from Caelestia Shell 2.0.3.
   lands in the taskbar or a panel, so missing it no longer makes a window. One panel shows all widgets, with undo, redo and
   "Back to the usual layout". A click opens a card to move, remove or change a widget; arrow keys, Tab and Delete work too.
 - **A widget anywhere on the screen:** "Put in its own: Window" in its card, then drag it where you want it. It stays there,
-  above or below your windows as you choose, on every workspace. "Back to the taskbar" returns it.
+  above or below your windows as you choose, on every workspace. "Back to the taskbar" returns it. Resting the mouse on an app,
+  a status icon or a tray icon there shows its details, as in the taskbar.
 - **Panels open where you want them:** the dashboard, launcher, sidebar, utilities, volume popup
   and session menu can each be put at another edge or corner of the screen. Their settings pages
-  have "Where it opens" under "More options". Two panels never cover each other.
+  have "Where it opens" under "More options", with a map of the screen: click a place, see where every panel
+  goes, then press Apply. Two panels never cover each other.
 - The sidebar, utilities, volume popup and session menu can also be told whether they open with
   the mouse, and how large their hover area is.
 - **Open and pinned apps in the taskbar:** add "Open apps" with Super+Shift+E. A click opens an app
@@ -114,6 +116,15 @@ started from Caelestia Shell 2.0.3.
   list button. The arrow picks what to record and the round button starts it.
 
 ### Fixed
+- **Menus of tray icons** and other popouts stay at a taskbar at the top, bottom or right. They came loose for a moment, or
+  covered it, when their size changed.
+- **A widget in its own window** gets the mouse also at the screen edge. A hidden taskbar opened over it there.
+- Two tray icons of the same app each open their own menu.
+- The menu of a tray icon in a widget window could end the whole shell.
+- **Open apps** no longer lists the windows of the shell itself, such as Settings.
+- **Bluetooth** says when connecting, pairing or searching failed and lets you try again. It also says when Bluetooth is off,
+  blocked or missing.
+- **The welcome window** is large enough for all it shows.
 - The windows for keyboard shortcuts and displays no longer close when you move to another screen.
 - App icons in the launcher, taskbar, menus and settings no longer turn blank after an update or a changed file reloads
   the shell.

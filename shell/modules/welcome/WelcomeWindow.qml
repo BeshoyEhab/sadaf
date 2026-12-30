@@ -22,7 +22,7 @@ Scope {
             color: "transparent"
             surfaceFormat.opaque: false
             implicitWidth: card.implicitWidth
-            implicitHeight: Math.min(card.implicitHeight, screen.height * 0.9)
+            implicitHeight: Math.min(card.implicitHeight, screen.height * 0.95)
             contentItem.Config.screen: screen.name
             contentItem.Tokens.screen: screen.name
 

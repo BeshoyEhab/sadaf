@@ -18,13 +18,9 @@ Item {
     readonly property Popout currentPopout: content.children.find(c => c.shouldBeActive) ?? null
     readonly property Item current: currentPopout?.item ?? null
 
-    // Index of each tray item in the visible (non-passive, non-hidden) list.
-    // Bar.qml addresses tray popouts by visual index, so names must use this
-    // map rather than the Repeater index (which skips menu-less items).
-    readonly property var trayItemsToIndices: SystemTray.items.values.filter(i => i.status !== Status.Passive && !GlobalConfig.bar.tray.hiddenIcons.includes(i.id)).reduce((acc, item, i) => {
-        acc[item.id] = i;
-        return acc;
-    }, {})
+    // The tray icons that are shown. Popouts are named after the place in this list, not in the
+    // Repeater, which skips those without a menu. By item: two icons can have the same id.
+    readonly property var trayItems: SystemTray.items.values.filter(i => i.status !== Status.Passive && !GlobalConfig.bar.tray.hiddenIcons.includes(i.id))
 
     implicitWidth: currentPopout ? (currentPopout.implicitWidth ?? 0) + Tokens.padding.extraLargeIncreased : 0
     implicitHeight: currentPopout ? (currentPopout.implicitHeight ?? 0) + Tokens.padding.extraLargeIncreased : 0
@@ -195,7 +191,7 @@ Item {
 
                 required property SystemTrayItem modelData
 
-                name: `traymenu${root.trayItemsToIndices[modelData.id]}`
+                name: `traymenu${root.trayItems.indexOf(modelData)}`
                 sourceComponent: trayMenuComp
 
                 Connections {

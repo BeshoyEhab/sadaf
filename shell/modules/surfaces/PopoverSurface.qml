@@ -47,10 +47,44 @@ PopupWindow {
     // given an xdg_popup role, which is what lets the compositor place it past
     // the host's bounds. The grab is also the desired behaviour — clicking
     // outside dismisses the popover.
-    grabFocus: true
+    // Not for one opened by hovering: a grab needs a click, and it would take the mouse away
+    // from the widget.
+    grabFocus: !root.broker.byHover
 
-    implicitWidth: content.item ? content.item.implicitWidth : 0
-    implicitHeight: content.item ? content.item.implicitHeight : 0
+    // The menu of a tray icon has no size until its app has sent it. A window without one ends
+    // the whole shell (Wayland protocol error), so it waits, and never gets smaller than this.
+    readonly property bool sized: ((content.item as Item)?.implicitWidth ?? 0) > 0 && ((content.item as Item)?.implicitHeight ?? 0) > 0
+
+    implicitWidth: Math.max(1, (content.item as Item)?.implicitWidth ?? 0)
+    implicitHeight: Math.max(1, (content.item as Item)?.implicitHeight ?? 0)
+    onImplicitWidthChanged: settle.restart()
+    onImplicitHeightChanged: settle.restart()
+
+    // A popup that changes its size right after opening is drawn squeezed or empty. So it opens
+    // once the size rests (a menu arrives line by line), and anew when it still changes then.
+    property size shownSize
+    property bool reopening
+
+    Timer {
+        id: fresh
+
+        interval: 400
+    }
+
+    Timer {
+        id: settle
+
+        interval: 40
+        onTriggered: {
+            if (root.visible && fresh.running && (root.shownSize.width !== root.implicitWidth || root.shownSize.height !== root.implicitHeight)) {
+                root.reopening = true;
+                root.visible = false;
+                root.reopening = false;
+            }
+            root.applyVisible();
+        }
+    }
+
 
     // Attach to the widget strip: below it for a row, beside it for a column.
     // `Flip` handles the other side when the preferred one runs off screen.
@@ -63,7 +97,12 @@ PopupWindow {
     // backing property directly and would break the binding, so the next open
     // would be a no-op. Apply the state on change instead.
     function applyVisible(): void {
-        root.visible = root.open && content.status === Loader.Ready;
+        const shown = root.visible;
+        root.visible = root.open && content.status === Loader.Ready && root.sized && (root.visible || !settle.running);
+        if (root.visible && !shown) {
+            root.shownSize = Qt.size(root.implicitWidth, root.implicitHeight);
+            fresh.restart();
+        }
     }
 
     onOpenChanged: root.applyVisible()
@@ -71,7 +110,7 @@ PopupWindow {
 
     // The compositor dismissed the popup; keep the broker in sync or the next
     // request for the same popover would look already-open and do nothing.
-    onClosed: root.broker.close()
+    onClosed: if (!root.reopening) root.broker.close()
 
     // Only the bar can turn a popover into the settings; open their window here
     Connections {
@@ -94,6 +133,15 @@ PopupWindow {
         anchors.fill: parent
         radius: Tokens.rounding.extraLarge
         color: Colours.tPalette.m3surface
+
+        HoverHandler {
+            onHoveredChanged: {
+                if (hovered)
+                    root.broker.cancelClose();
+                else if (root.broker.byHover)
+                    root.broker.closeSoon();
+            }
+        }
 
         Loader {
             id: content

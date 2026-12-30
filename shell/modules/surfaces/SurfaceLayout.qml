@@ -65,6 +65,14 @@ Singleton {
         return LayoutSchema.attachedFor(layout, screenName);
     }
 
+    // Where widgets in their own windows are now: { owner, screen, area }, for the bar's mouse area
+    property var windowAreas: []
+
+    function setWindowArea(owner: var, screen: string, area: rect): void {
+        const others = windowAreas.filter(a => a.owner !== owner);
+        windowAreas = area.width > 0 ? [...others, { owner, screen, area }] : others;
+    }
+
     // ── Popover brokers ──────────────────────────────────────────────────────
     // Every hosting surface registers its broker here so IPC can address one by
     // surface id. The dock's frame registers as "shell:<screen name>", so the

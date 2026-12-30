@@ -8,6 +8,7 @@ import Quickshell.Bluetooth
 import Caelestia.Config
 import qs.components
 import qs.components.controls
+import qs.components.misc
 import qs.services
 import qs.utils
 
@@ -23,7 +24,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.rightMargin: Tokens.padding.extraSmall
         title: qsTr("Bluetooth")
-        switchable: true
+        switchable: Bluetooth.defaultAdapter !== null // qmllint disable unresolved-type
         checked: Bluetooth.defaultAdapter?.enabled ?? false // qmllint disable unresolved-type
         onToggled: on => {
             const adapter = Bluetooth.defaultAdapter; // qmllint disable unresolved-type
@@ -33,6 +34,7 @@ ColumnLayout {
     }
 
     Toggle {
+        visible: Bluetooth.defaultAdapter?.enabled ?? false // qmllint disable unresolved-type
         label: qsTr("Search for devices")
         checked: Bluetooth.defaultAdapter?.discovering ?? false // qmllint disable unresolved-type
         toggle.onToggled: {
@@ -47,12 +49,21 @@ ColumnLayout {
         Layout.rightMargin: Tokens.padding.extraSmall
         text: {
             const devices = Bluetooth.devices.values; // qmllint disable unresolved-type
+            const adapter = Bluetooth.defaultAdapter; // qmllint disable unresolved-type
+            if (!adapter)
+                return qsTr("No Bluetooth adapter found");
+            if (adapter.state === BluetoothAdapterState.Blocked) // qmllint disable unresolved-type
+                return qsTr("Blocked by a switch or airplane mode");
+            if (!adapter.enabled)
+                return qsTr("Bluetooth is off");
             let available = qsTr("Devices: %1").arg(devices.length);
             const connected = devices.reduce((total, d) => total + d.connected, 0);
             if (connected > 0)
                 available += qsTr(" (%1 connected)").arg(connected);
             return available;
         }
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
         color: Colours.palette.m3onSurfaceVariant
         font: Tokens.font.body.small
     }
@@ -68,6 +79,12 @@ ColumnLayout {
 
             required property BluetoothDevice modelData
             readonly property bool loading: modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting // qmllint disable unresolved-type
+
+            BluetoothAttempt {
+                id: attempt
+
+                tried: device.modelData
+            }
 
             Layout.fillWidth: true
             Layout.rightMargin: Tokens.padding.extraSmall
@@ -99,7 +116,8 @@ ColumnLayout {
                 Layout.leftMargin: Tokens.spacing.extraSmall
                 Layout.rightMargin: Tokens.spacing.extraSmall
                 Layout.fillWidth: true
-                text: device.modelData.name
+                text: attempt.connectFailed ? qsTr("%1: no answer").arg(device.modelData.name) : device.modelData.name
+                color: attempt.connectFailed ? Colours.palette.m3error : Colours.palette.m3onSurface
                 elide: Text.ElideRight
             }
 

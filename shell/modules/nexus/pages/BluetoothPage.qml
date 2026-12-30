@@ -7,6 +7,7 @@ import Quickshell.Bluetooth
 import Caelestia.Config
 import qs.components
 import qs.components.controls
+import qs.components.misc
 import qs.services
 import qs.utils
 import qs.modules.nexus.common
@@ -16,6 +17,7 @@ PageBase {
 
     readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter // qmllint disable unresolved-type
     readonly property bool btEnabled: adapter?.enabled ?? false
+    readonly property bool blocked: adapter?.state === BluetoothAdapterState.Blocked // qmllint disable unresolved-type
 
     title: qsTr("Bluetooth")
 
@@ -29,6 +31,8 @@ PageBase {
             first: true
             last: true
             text: qsTr("Bluetooth")
+            subtext: !root.adapter ? qsTr("No Bluetooth adapter found. Plug one in, or check that the Bluetooth service is running.") : root.blocked ? qsTr("Blocked by a switch on the computer or by airplane mode") : ""
+            disabled: !root.adapter || root.blocked
             font: Tokens.font.body.medium
             horizontalPadding: Tokens.padding.largeIncreased
             checked: root.btEnabled
@@ -48,7 +52,7 @@ PageBase {
             first: true
             showList: root.btEnabled
             placeholderIcon: root.btEnabled ? "devices_other" : "bluetooth_disabled"
-            placeholderText: root.btEnabled ? qsTr("No saved devices") : qsTr("Bluetooth disabled")
+            placeholderText: root.btEnabled ? qsTr("No saved devices") : root.adapter ? qsTr("Bluetooth is off") : qsTr("No Bluetooth here")
 
             model: ScriptModel {
                 values: Bluetooth.devices.values.filter(d => d.paired || (d.connected && !d.pairing)).sort((a, b) => (b.connected - a.connected) || a.name.localeCompare(b.name) || a.address.localeCompare(b.address)) // qmllint disable unresolved-type
@@ -61,6 +65,12 @@ PageBase {
                 readonly property bool connected: modelData && modelData.state === BluetoothDeviceState.Connected // qmllint disable unresolved-type
                 readonly property bool loading: modelData && (modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting) // qmllint disable unresolved-type
                 property real textOpacity: loading ? 0.5 : 1
+
+                BluetoothAttempt {
+                    id: attempt
+
+                    tried: device.modelData
+                }
 
                 anchors.left: savedList.list.contentItem.left
                 anchors.right: savedList.list.contentItem.right
@@ -137,13 +147,16 @@ PageBase {
                                     return qsTr("Connecting…");
                                 if (m.state === BluetoothDeviceState.Disconnecting)
                                     return qsTr("Disconnecting…");
+                                if (attempt.connectFailed)
+                                    return qsTr("Could not connect. Switch it on, bring it near and click to try again.");
                                 if (!device.connected)
                                     return qsTr("Saved");
                                 return m.batteryAvailable ? qsTr("Connected • %1").arg(Strings.percent(m.battery)) : qsTr("Connected");
                             }
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: attempt.connectFailed ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant
                             font: Tokens.font.label.small
-                            elide: Text.ElideRight
+                            wrapMode: attempt.connectFailed ? Text.WordWrap : Text.NoWrap
+                            elide: attempt.connectFailed ? Text.ElideNone : Text.ElideRight
                             animate: true
                         }
                     }

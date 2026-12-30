@@ -121,12 +121,14 @@ assert(
 // The welcome window shows the user's own keys for a few actions.
 const few = JSON.stringify([
   { modmask: 64, key: "SUPER_L", description: "Shell: Toggle launcher" },
+  { modmask: 12, key: "T", description: "App: Terminal" },
   { modmask: 64, key: "Return", description: "App: Terminal" },
-  { modmask: 64, key: "T", description: "App: Terminal" }
+  { modmask: 64, key: "TAB", description: "Workspace: Toggle overview" }
 ]);
+assert(ctx.keysOf(few, ["Workspace: Toggle overview"])[0][1] === "Tab", "TAB is written like the key");
 const fewKeys = ctx.keysOf(few, ["Shell: Toggle launcher", "App: Terminal", "Shell: Not bound"]);
 assert(fewKeys[0].length === 1 && fewKeys[0][0] === "⊞", "Super on its own is one key");
-assert(fewKeys[1].length === 2 && fewKeys[1][0] === "⊞", "the first of several binds is shown");
+assert(fewKeys[1].length === 2 && fewKeys[1][0] === "⊞", "the shortest of several binds is shown");
 assert(fewKeys[2].length === 0, "an action without a bind has no keys");
 assert(ctx.keysOf("not json", ["App: Terminal"])[0].length === 0, "an unreadable answer gives no keys");
 

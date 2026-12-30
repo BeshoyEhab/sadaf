@@ -7,6 +7,7 @@ import Quickshell.Bluetooth
 import Caelestia.Config
 import qs.components
 import qs.components.controls
+import qs.components.misc
 import qs.services
 import qs.utils
 import qs.modules.nexus.common
@@ -17,9 +18,24 @@ PageBase {
     readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter // qmllint disable unresolved-type
     property BluetoothDevice pairingDevice
 
+    readonly property bool searching: adapter?.discovering ?? false
+    property bool searchFailed
+
     function setScan(on: bool): void {
-        if (adapter?.enabled)
-            adapter.discovering = on;
+        searchFailed = false;
+        if (!adapter?.enabled)
+            return;
+        if (on)
+            answer.restart();
+        else
+            answer.stop();
+        adapter.discovering = on;
+    }
+
+    // A search that cannot start gives no other sign
+    readonly property Timer answer: Timer {
+        interval: 3000
+        onTriggered: root.searchFailed = !root.searching
     }
 
     title: qsTr("Pair new device")
@@ -78,9 +94,9 @@ PageBase {
             Layout.fillWidth: true
             showList: true
             extraHeight: scanIndicator.implicitHeight
-            last: true
-            placeholderIcon: "bluetooth_searching"
-            placeholderText: qsTr("Searching for devices…")
+            last: root.searching || root.answer.running
+            placeholderIcon: root.searchFailed ? "error" : root.searching || root.answer.running ? "bluetooth_searching" : "devices_other"
+            placeholderText: root.searchFailed ? qsTr("The search did not start") : root.searching || root.answer.running ? qsTr("Searching for devices…") : qsTr("Nothing found")
             list.anchors.top: scanIndicator.bottom
 
             model: ScriptModel {
@@ -93,6 +109,12 @@ PageBase {
                 required property BluetoothDevice modelData
                 required property int index
                 property real textOpacity: modelData?.pairing ? 0.5 : 1
+
+                BluetoothAttempt {
+                    id: attempt
+
+                    tried: newDevice.modelData
+                }
 
                 anchors.left: deviceList.list.contentItem.left
                 anchors.right: deviceList.list.contentItem.right
@@ -147,10 +169,11 @@ PageBase {
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: newDevice.modelData?.pairing ? qsTr("Pairing...") : (newDevice.modelData?.address ?? "")
-                            color: Colours.palette.m3onSurfaceVariant
+                            text: newDevice.modelData?.pairing ? qsTr("Pairing…") : attempt.pairFailed ? qsTr("Could not pair. Set it to pairing mode again and click to try once more.") : (newDevice.modelData?.address ?? "")
+                            color: attempt.pairFailed ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant
                             font: Tokens.font.label.small
-                            elide: Text.ElideRight
+                            wrapMode: attempt.pairFailed ? Text.WordWrap : Text.NoWrap
+                            elide: attempt.pairFailed ? Text.ElideNone : Text.ElideRight
                             animate: true
                         }
                     }
@@ -182,6 +205,7 @@ PageBase {
                 anchors.margins: 1
                 implicitHeight: Tokens.rounding.extraSmall
                 indeterminate: true
+                opacity: root.searching ? 1 : 0
 
                 Behavior on implicitHeight {
                     Anim {
@@ -189,6 +213,25 @@ PageBase {
                     }
                 }
             }
+        }
+
+        RowButton {
+            visible: !root.searching && !root.answer.running
+            last: true
+            icon: "refresh"
+            text: qsTr("Search again")
+            subtext: root.searchFailed ? qsTr("If it fails again, switch Bluetooth off and on.") : ""
+            onClicked: root.setScan(true)
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            Layout.topMargin: Tokens.spacing.medium
+            Layout.leftMargin: Tokens.padding.small
+            text: qsTr("Not in the list? Set the device to pairing mode; often that means holding its Bluetooth or power button for a few seconds.")
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.body.small
+            wrapMode: Text.WordWrap
         }
     }
 }

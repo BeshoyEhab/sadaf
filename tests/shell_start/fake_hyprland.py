@@ -46,7 +46,7 @@ ANSWERS = {
     "binds": [{"modmask": 64, "key": key, "description": does, "dispatcher": "exec", "arg": "",
                "submap": "", "keycode": 0, "mouse": False, "release": False, "repeat": False, "locked": False}
               for key, does in (("Return", "App: Terminal"), ("SUPER_L", "Shell: Toggle launcher"),
-                                ("I", "Shell: Toggle nexus/settings"), ("Slash", "Shell: Toggle cheat sheet"))],
+                                ("I", "Shell: Toggle nexus/settings"), ("TAB", "Workspace: Toggle overview"), ("Slash", "Shell: Toggle cheat sheet"))],
     "devices": {"mice": [], "tablets": [], "touch": [], "switches": [], "keyboards": [
         {"address": "0x2", "name": "test", "main": True, "layout": "us", "variant": "", "rules": "", "model": "",
          "options": "", "active_keymap": "English (US)", "capsLock": False, "numLock": False}]},

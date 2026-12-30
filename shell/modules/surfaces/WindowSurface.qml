@@ -70,6 +70,9 @@ StyledWindow {
     implicitWidth: inner.implicitWidth + contentItem.Tokens.padding.large * 2
     implicitHeight: inner.implicitHeight + contentItem.Tokens.padding.large * 2
 
+    readonly property rect area: visible ? Qt.rect(corner.x, corner.y, implicitWidth, implicitHeight) : Qt.rect(0, 0, 0, 0)
+
+    onAreaChanged: SurfaceLayout.setWindowArea(win, win.screen?.name ?? "", area)
     onCornerChanged: LayoutEditor.settleTargets()
 
     // Until the frame of this screen is there. Never registered in `Visibilities`.
@@ -91,6 +94,7 @@ StyledWindow {
     }
 
     Component.onDestruction: {
+        SurfaceLayout.setWindowArea(win, "", Qt.rect(0, 0, 0, 0));
         if (win.surface) {
             SurfaceLayout.unregisterBroker(win.surface.id, broker);
             LayoutEditor.unregisterSurface("window:" + win.surface.id, win);
@@ -103,6 +107,11 @@ StyledWindow {
         anchors.fill: parent
         radius: contentItem.Tokens.rounding.extraLarge
         color: Colours.tPalette.m3surface
+
+        HostHover {
+            widgets: inner
+            broker: broker
+        }
 
         WidgetRowHost {
             id: inner

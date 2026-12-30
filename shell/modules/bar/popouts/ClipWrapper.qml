@@ -18,7 +18,10 @@ Item {
     property real offsetScale: away || content.hasCurrent ? 0 : 1
 
     // Not at the bar: detached, or on its way back
-    readonly property bool away: edge === "left" ? x > 0 : edge === "right" ? x < parent.width : edge === "top" ? y > 0 : y < parent.height
+    readonly property bool away: detachment > 0
+    // 0 at the bar, 1 in the middle of the screen. Only this moves away from the bar: with an
+    // animation of its own, the position would lag behind the size and leave a gap.
+    property real detachment: content.isDetached ? 1 : 0
 
     // While a popover closes, its anchor (an item inside the bar) can be
     // unloaded before the close animation ends. Mapping a destroyed item yields
@@ -39,15 +42,27 @@ Item {
         return Math.max(0, Math.min(root.center - borderThickness - size / 2, room - Math.ceil(size)));
     }
 
+    // `at` the bar, or on the way to the middle
+    function across(at: real, size: real, room: real): real {
+        return at + ((room - size) / 2 - at) * detachment;
+    }
+
     x: {
-        if (content.isDetached)
-            return (parent.width - content.nonAnimWidth) / 2;
-        return horizontal ? beside(content.nonAnimWidth, parent.width) : edge === "right" ? parent.width - width : 0;
+        if (!horizontal)
+            return across(edge === "right" ? parent.width - width : 0, content.nonAnimWidth, parent.width);
+        return content.isDetached ? (parent.width - content.nonAnimWidth) / 2 : beside(content.nonAnimWidth, parent.width);
     }
     y: {
-        if (content.isDetached)
-            return (parent.height - content.nonAnimHeight) / 2;
-        return !horizontal ? beside(content.nonAnimHeight, parent.height) : edge === "bottom" ? parent.height - height : 0;
+        if (horizontal)
+            return across(edge === "bottom" ? parent.height - height : 0, content.nonAnimHeight, parent.height);
+        return content.isDetached ? (parent.height - content.nonAnimHeight) / 2 : beside(content.nonAnimHeight, parent.height);
+    }
+
+    Behavior on detachment {
+        Anim {
+            duration: content.animLength
+            easing: content.animCurve
+        }
     }
 
     Behavior on offsetScale {
@@ -56,7 +71,7 @@ Item {
 
     // Along the bar it moves only while it is seen
     Behavior on x {
-        enabled: !root.horizontal || root.offsetScale < 1
+        enabled: root.horizontal && root.offsetScale < 1
 
         Anim {
             duration: content.animLength
@@ -65,7 +80,7 @@ Item {
     }
 
     Behavior on y {
-        enabled: root.horizontal || root.offsetScale < 1
+        enabled: !root.horizontal && root.offsetScale < 1
 
         Anim {
             duration: content.animLength

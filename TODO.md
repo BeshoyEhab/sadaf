@@ -7,11 +7,13 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 
 ## 1. First: has a date, is broken, or you asked for it
 - [ ] **U1** Next upstream sync plan, **due by 2027-01-13**
+- [ ] **P8** Find out why the running shell uses 17% of a processor core; measure again without a call
+- [ ] **R7** Try the list "Try by hand" below, then release 2.3.0
+- [ ] **D12** Widget windows, in small steps: details on hover also in panels at the edges; size; look
 - [ ] **D11** Panels and cards that go anywhere and share hover areas ([plan](docs/superpowers/plans/2026-12-30-movable-panels.md), steps 1 and 2 done, look at them before step 3; includes C8)
 
 ## 2. Next: noticed every day, or quick
 - [ ] **D3** Screenshots in the README
-- [ ] **D1** Bluetooth: retry when scanning fails; loading and empty states elsewhere
 - [ ] **B2** Right-click menu on every part of the bar
 - [ ] **E1** Settings: put a single setting back to its default
 - [ ] **T1** Dark or light: quick toggle and by time of day
@@ -54,6 +56,12 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 
 ## Try by hand
 Built, but never confirmed on a real desktop:
+- [ ] Tray menus with the taskbar at the bottom; the map in "Where it opens"
+- [ ] Widget window: click and hover at the screen edge; one below the windows; tray icons in it
+- [ ] Welcome window: large enough, floats in the middle
+- [ ] A real call with screen sharing: the icon in the bar shows it
+- [ ] Save, load and undo in Settings → Backup & sharing
+- [x] After `Ctrl+Super+R` on the lock screen the password field comes back
 - [ ] **A4** The page of a connected Bluetooth device
 - [ ] Taskbar: move it to another edge; space for windows on every edge, also fullscreen and after a screen was off
 - [ ] Open apps in the taskbar: add, pin, go through windows, middle click
@@ -73,6 +81,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Settings → Displays → Arrange screens, and Settings → Keyboard shortcuts
 
 ## Done recently
+- [x] **D1** Bluetooth: messages and trying again when something fails
 - [x] **H1** Welcome on the first start
 - [x] **F5** Save, restore and share settings and looks
 - [x] **I1** Show when an app uses the microphone, camera or screen

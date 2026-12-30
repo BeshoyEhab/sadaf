@@ -14,7 +14,7 @@ Item {
     id: root
 
     required property PopoverBroker popovers
-    required property Item space // What the popout measures its place in
+    required property Item space // What the popout measures its place in, null in a widget window
     property bool vertical: true
     readonly property int iconSize: Tokens.font.body.small.pointSize * 2
     readonly property int hidden: OpenApps.list.length - OpenApps.shown

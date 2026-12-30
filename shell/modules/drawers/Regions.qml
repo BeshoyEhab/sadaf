@@ -17,6 +17,7 @@ Region {
     readonly property bool barIsRight: GlobalConfig.bar.positioningEdge === 1
     readonly property bool barIsTop: GlobalConfig.bar.positioningEdge === 2
     readonly property bool barIsBottom: GlobalConfig.bar.positioningEdge === 3
+    readonly property bool barOpen: (barIsLeft || barIsRight ? bar.width : bar.height) > borderThickness + 1
     readonly property real borderThickness: win.contentItem.Config.border.thickness
     readonly property real clampedThickness: win.contentItem.Config.border.clampedThickness
 
@@ -25,35 +26,6 @@ Region {
     width: win.width - (barIsLeft || barIsRight ? bar.clampedWidth : 0) - clampedThickness * 2 - win.dragMaskPadding * 2
     height: win.height - (barIsTop || barIsBottom ? bar.clampedHeight : 0) - clampedThickness * 2 - win.dragMaskPadding * 2
     intersection: Intersection.Xor
-
-    Strip {
-        name: "dashboard"
-    }
-    Strip {
-        name: "launcher"
-    }
-    Strip {
-        name: "session"
-    }
-    Strip {
-        name: "sidebar"
-    }
-    Strip {
-        name: "osd"
-    }
-    Strip {
-        name: "utilities"
-    }
-
-    R {
-        panel: root.panels.notifications
-    }
-
-    R {
-        panel: root.panels.popoutsWrapper
-        width: panel.width * (root.barIsLeft || root.barIsRight ? 1 - root.panels.popoutsWrapper.offsetScale : 1)
-        height: panel.height * (root.barIsLeft || root.barIsRight ? 1 : 1 - root.panels.popoutsWrapper.offsetScale)
-    }
 
     // Hover areas take the mouse also over windows
     Hover {
@@ -82,6 +54,76 @@ Region {
         width: root.barIsLeft || root.barIsRight ? bar.clampedWidth : win.width
         height: root.barIsLeft || root.barIsRight ? win.height : bar.clampedHeight
         intersection: Intersection.Subtract
+    }
+
+    // Widgets in their own windows, but not over a bar or panel that is open
+    WidgetHole {
+        index: 0
+        screenName: root.win.screen?.name ?? ""
+    }
+    WidgetHole {
+        index: 1
+        screenName: root.win.screen?.name ?? ""
+    }
+    WidgetHole {
+        index: 2
+        screenName: root.win.screen?.name ?? ""
+    }
+    WidgetHole {
+        index: 3
+        screenName: root.win.screen?.name ?? ""
+    }
+    WidgetHole {
+        index: 4
+        screenName: root.win.screen?.name ?? ""
+    }
+    WidgetHole {
+        index: 5
+        screenName: root.win.screen?.name ?? ""
+    }
+    WidgetHole {
+        index: 6
+        screenName: root.win.screen?.name ?? ""
+    }
+    WidgetHole {
+        index: 7
+        screenName: root.win.screen?.name ?? ""
+    }
+    R {
+        panel: root.bar
+        x: root.barIsRight ? root.win.width - width : 0
+        y: root.barIsBottom ? root.win.height - height : 0
+        width: root.barOpen ? panel.width : 0
+        height: root.barOpen ? panel.height : 0
+    }
+
+    Strip {
+        name: "dashboard"
+    }
+    Strip {
+        name: "launcher"
+    }
+    Strip {
+        name: "session"
+    }
+    Strip {
+        name: "sidebar"
+    }
+    Strip {
+        name: "osd"
+    }
+    Strip {
+        name: "utilities"
+    }
+
+    R {
+        panel: root.panels.notifications
+    }
+
+    R {
+        panel: root.panels.popoutsWrapper
+        width: panel.width * (root.barIsLeft || root.barIsRight ? 1 - root.panels.popoutsWrapper.offsetScale : 1)
+        height: panel.height * (root.barIsLeft || root.barIsRight ? 1 : 1 - root.panels.popoutsWrapper.offsetScale)
     }
 
     component R: Region {

@@ -77,3 +77,17 @@ for (const n of c.names()) {
   const get = o => cpp.match(new RegExp(`hover${o}, (?:u")?(\\w+)`))[1];
   eq([get("Edge"), +get("Width"), +get("Height")], [c.PANELS[n].old, c.PANELS[n].width, c.PANELS[n].height], `${n}: the same defaults as in the config`);
 }
+
+// The map in Settings
+for (const bar of ["left", "right"])
+  for (const n of c.names())
+    for (const place of c.placesFor(n)) {
+      const all = { ...usual(bar), ...c.move(usual(bar), n, place) }, map = c.sketch(all);
+      const out = c.names().filter(m => map[m].x < -1e-9 || map[m].y < -1e-9 || map[m].x + map[m].width > 1 + 1e-9 || map[m].y + map[m].height > 1 + 1e-9);
+      if (out.length) throw new Error(`FAIL: ${out} leaves the map with ${n} at ${place}`);
+      const at = c.spot(place);
+      if (c.nearest(n, at.x, at.y) !== place) throw new Error(`FAIL: a click on ${place} gives ${c.nearest(n, at.x, at.y)}`);
+    }
+console.log("  ok every panel at every place stays on the map, and a click finds the place");
+eq([c.nearest("dashboard", 0.5, 0.2), c.nearest("sidebar", 0.5, 0.01), c.nearest("launcher", 0.95, 0.6)], ["top-center", "left-start", "right-center"], "a click beside a place");
+eq(+c.sketch(p).sidebar.height.toFixed(2), 0.76, "the sidebar ends at the utilities");

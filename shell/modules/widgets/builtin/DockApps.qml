@@ -8,5 +8,5 @@ AppIcons {
 
     vertical: orientation === "vertical"
     popovers: host.popovers
-    space: host
+    space: host instanceof Item ? host : null // A widget window is not one
 }

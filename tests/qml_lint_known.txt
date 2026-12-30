@@ -42,8 +42,6 @@ modules/surfaces/PanelSurface.qml	Quick.anchor-combinations	Cannot specify left,
 modules/surfaces/PopoverSurface.qml	incompatible-type	Cannot assign binding of type int to Edges::Flags
 modules/surfaces/PopoverSurface.qml	incompatible-type	Cannot assign binding of type int to Edges::Flags
 modules/surfaces/PopoverSurface.qml	incompatible-type	Cannot assign binding of type int to PopupAdjustment::Flags
-modules/surfaces/PopoverSurface.qml	missing-property	Member "implicitHeight" not found on type "QObject"
-modules/surfaces/PopoverSurface.qml	missing-property	Member "implicitWidth" not found on type "QObject"
 modules/surfaces/WindowSurface.qml	unqualified	"margins" is not defined (missing import?)
 modules/surfaces/WindowSurface.qml	unresolved-type	Type margins is used but it is not resolved
 modules/workspaceoverview/OverviewGrid.qml	missing-property	Member "screen" not found on type "QObject"

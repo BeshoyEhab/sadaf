@@ -21,10 +21,11 @@ FocusScope {
     // The five that lead to everything else, by their description in keybinds.lua
     readonly property var wanted: ["Shell: Toggle launcher", "App: Terminal", "Shell: Toggle nexus/settings", "Workspace: Toggle overview", "Shell: Toggle cheat sheet"]
     readonly property var names: [qsTr("Open an app, a file or the calculator"), qsTr("Terminal"), qsTr("Settings"), qsTr("All workspaces and windows"), qsTr("All keyboard shortcuts")]
-    // The user's own keys for them; without any, the row stays away
-    property var keys: []
+    // The user's own keys for them; without any, the row goes away. Until they are read all rows
+    // are there, because the window takes its size then and cannot grow later.
+    property var keys: null
 
-    implicitWidth: TextSize.wide(620)
+    implicitWidth: TextSize.wide(760)
     implicitHeight: column.implicitHeight + footer.implicitHeight + Tokens.spacing.large + Tokens.padding.extraLarge * 2
     focus: true
 
@@ -92,7 +93,7 @@ FocusScope {
 
             StyledText {
                 Layout.topMargin: Tokens.spacing.medium
-                visible: root.keys.some(k => k.length > 0)
+                visible: !root.keys || root.keys.some(k => k.length > 0)
                 text: qsTr("Good to know")
                 color: Colours.palette.m3primary
                 font: Tokens.font.title.small
@@ -105,10 +106,11 @@ FocusScope {
                     id: shortcut
 
                     required property int index
-                    readonly property var caps: root.keys[index] ?? []
+                    readonly property var caps: root.keys?.[index] ?? []
 
                     Layout.fillWidth: true
-                    visible: caps.length > 0
+                    Layout.minimumHeight: TextSize.tall(32)
+                    visible: !root.keys || caps.length > 0
                     spacing: Tokens.spacing.extraSmall
 
                     StyledText {

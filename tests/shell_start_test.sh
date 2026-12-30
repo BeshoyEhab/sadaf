@@ -40,7 +40,7 @@ unset DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE SWAYSOCK DBUS_SESSION_
 SCREENS="${SHELL_START_SCREENS:-1}"
 export HOME="$T/home" XDG_RUNTIME_DIR="$T/run" XDG_CONFIG_HOME="$T/home/.config" XDG_STATE_HOME="$T/home/.local/state" \
     XDG_CACHE_HOME="$T/home/.cache" XDG_DATA_HOME="$T/home/.local/share" XDG_CURRENT_DESKTOP=Hyprland LC_ALL=C.UTF-8 \
-    TEST_LOCKED="$T/locked" TEST_SCREEN="$(seq -s, -f HEADLESS-%g "$SCREENS")" DBUS_SYSTEM_BUS_ADDRESS="unix:path=$T/run/no-system-bus"
+    TEST_LOCKED="$T/locked" TEST_SCREEN="$(seq -s, -f HEADLESS-%g "$SCREENS")" DBUS_SYSTEM_BUS_ADDRESS="unix:path=$T/run/system-bus"
 for c in systemctl loginctl nmcli bluetoothctl sudo pkexec ddcutil gsettings dconf pkill killall app2unit \
     xdg-open wpctl pactl powerprofilesctl hyprsunset hyprpicker checkupdates yay paru reboot poweroff asdbctl rfkill mpvpaper swappy wl-copy notify-send; do
     printf '#!/bin/sh\nexit 0\n' > "$T/bin/$c"
@@ -75,6 +75,13 @@ cat > "$T/bus.conf" <<X
 X
 dbus-daemon --config-file="$T/bus.conf" --nofork >"$T/bus.log" 2>&1 & PIDS+=($!)
 export DBUS_SESSION_BUS_ADDRESS="unix:path=$T/run/bus"
+# A system bus of our own, with nothing but Bluetooth on it
+if python3 -c 'import gi' 2>/dev/null; then
+    sed "s|$T/run/bus|$T/run/system-bus|" "$T/bus.conf" > "$T/system.conf"
+    dbus-daemon --config-file="$T/system.conf" --nofork >"$T/system.log" 2>&1 & PIDS+=($!)
+    wait_for test -S "$T/run/system-bus"
+    python3 "$DIR/tests/shell_start/fake_bluez.py" >"$T/bluez.log" 2>&1 & PIDS+=($!)
+fi
 # What a screen reader is told, where its parts are installed
 READER=
 if [[ -x /usr/lib/at-spi-bus-launcher && -x /usr/lib/at-spi2-registryd ]] && python3 -c 'import gi; gi.require_version("Atspi", "2.0")' 2>/dev/null; then
@@ -98,6 +105,7 @@ reader() { # A busy shell answers late, above all after the long list of apps
 cp "$(command -v sway)" "$T/bin/sway"
 {
     printf 'xwayland disable\noutput * mode 1280x720\n'
+    echo 'for_window [title="^Welcome$"] floating enable' # As rules.lua does, so that its own size counts
     # In the order that fake_hyprland.py tells
     for ((i = 0; i < SCREENS; i++)); do echo "output HEADLESS-$((i + 1)) position $((1280 * i)) 0"; done
 } > "$T/sway.conf"
@@ -160,6 +168,13 @@ open(desktop, "w", encoding="utf-8").write(text.replace("        FileView {\n   
 
         FileView {
             id: clockPosFile"""))
+card = root + "/modules/welcome/WelcomeCard.qml"
+text = open(card, encoding="utf-8").read()
+open(card, "w", encoding="utf-8").write(text.replace("    StyledFlickable {\n", "    StyledFlickable {\n        onHiddenChanged: Welcome.hidden = hidden\n        readonly property real hidden: Math.max(0, Math.round(contentHeight - height))\n"))
+add(root + "/services/Welcome.qml", "    property real hidden: -1\n")
+window = root + "/modules/welcome/WelcomeWindow.qml"
+text = open(window, encoding="utf-8").read()
+open(window, "w", encoding="utf-8").write(text.replace("    IpcHandler {\n", "    IpcHandler {\n        function hidden(): real { return Welcome.hidden; }\n"))
 add(root + "/services/InUse.qml", """
     IpcHandler {
         target: "testInUse"
@@ -185,6 +200,38 @@ add(root + "/services/UtilityCards.qml", """
             root.testHeights = [];
         }
         function seen(): string { return root.testHeights.join(" "); }
+    }
+""")
+add(root + "/services/PanelPlaces.qml", """
+    signal testPick(place: string)
+    IpcHandler {
+        target: "testMap"
+        function pick(place: string): void { root.testPick(place); }
+    }
+""")
+add(root + "/modules/nexus/common/PlaceMap.qml", """
+    Connections {
+        target: PanelPlaces
+        function onTestPick(place: string): void { root.picked(place); }
+    }
+""")
+add(root + "/modules/surfaces/SurfaceLayout.qml", """
+    IpcHandler {
+        target: "testWindows"
+        function moveWindows(x: real, y: real): void {
+            GlobalConfig.layout.surfaces = SurfaceLayout.layout.surfaces.map(s => s.kind === "window" ? Object.assign({}, s, { place: { x, y } }) : s);
+        }
+        function at(x: real, y: real): string {
+            const w = root.windowAreas.find(({ area: a }) => x > a.x && y > a.y && x < a.x + a.width && y < a.y + a.height);
+            return w ? root.itemsFor(w.owner.surface, "")[0].type : "nothing";
+        }
+    }
+""")
+add(root + "/modules/bar/popouts/ClipWrapper.qml", """
+    property real testGap
+    FrameAnimation {
+        running: root.visible && !root.content.isDetached
+        onTriggered: root.testGap = Math.max(root.testGap, Math.abs(root.edge === "left" ? root.x : root.edge === "top" ? root.y : root.edge === "right" ? root.parent.width - root.x - root.width : root.parent.height - root.y - root.height))
     }
 """)
 add(root + "/modules/utilities/Wrapper.qml", """
@@ -294,6 +341,14 @@ add(root + "/services/Notifs.qml", """
             const panels = shellWindow().interactionWrapper.panels, p = panels.popoutsWrapper;
             return [panels.popouts.currentName || "none", panels.x + p.x + p.width / 2, panels.y + p.y + p.height / 2, p.width, p.height].map(v => v > 0 ? Math.round(v) : v).join(" ");
         }
+        function placeOf(panel: string): string { return PanelPlaces.places[panel]; }
+        function hovered(): bool { return shellWindow().interactionWrapper.bar.isHovered; }
+        // The furthest the popout was from the bar, or under it, since the last call
+        function gap(): real {
+            const p = shellWindow().interactionWrapper.panels.popoutsWrapper, worst = p.testGap;
+            p.testGap = 0;
+            return Math.round(worst);
+        }
         function restore(): void {
             for (const n of PanelPlaces.names)
                 GlobalConfig[n].hoverEdge = "";
@@ -396,6 +451,7 @@ sleep 3; picture "desktop"; check "the shell starts"
 WELCOME="$XDG_STATE_HOME/caelestia/welcome"
 welcome() { [[ "$(ipc welcome state) $(cat "$WELCOME")" == "$1" ]] || { echo "  FAIL welcome, $2: $(ipc welcome state), $(cat "$WELCOME")"; FAIL=1; }; }
 welcome "open no" "first start"; picture "welcome"
+HIDDEN="$(ipc welcome hidden)"; [[ "${SHELL_START_TEXT:-1}" != 1 || "$HIDDEN" == 0 ]] || { echo "  FAIL welcome: $HIDDEN pixels do not fit in the window"; FAIL=1; }
 if [[ -n "$READER" ]]; then
     PRESSED="$(reader press "Top")" # Saved a moment later, more on a busy computer
     wait_for grep -q '"positioningEdge": 2' "$XDG_CONFIG_HOME/caelestia/shell.json" || { echo "  FAIL welcome: the taskbar does not move ($PRESSED)"; FAIL=1; }
@@ -530,6 +586,63 @@ for edge in 1 2 3 0; do
     [[ "$(ipc testBar popout)" == none* ]] || { echo "  FAIL bar on edge $edge: the popout stays open"; FAIL=1; }
     check "bar on edge $edge"
 done
+
+# The menus of tray icons, at every edge: always right at the bar, also while they open and change
+if python3 -c 'import gi' 2>/dev/null; then
+    python3 "$DIR/tests/shell_start/fake_tray.py" >"$T/tray.log" 2>&1 & tray=$!; PIDS+=("$tray")
+    for edge in 0 1 2 3; do
+        ipc testBar edge "$edge" >/dev/null; sleep 1.2; ipc testBar gap >/dev/null
+        ipc layout edit on >/dev/null; sleep 0.6
+        read -r x y w h <<<"$(ipc layout targets | python3 -c 'import json, sys; print(*[round(i[k]) for t in json.load(sys.stdin) for i in t["items"] if i["type"] == "tray" for k in "xywh"][:4])')"
+        ipc layout edit off >/dev/null; sleep 0.4
+        for part in 1 3 1; do
+            if ((edge < 2)); then echo "$((x + w / 2)) $((y + h * part / 4))" >&7; else echo "$((x + w * part / 4)) $((y + h / 2))" >&7; fi
+            sleep 0.9; picture "tray menu $part on edge $edge"
+            [[ "$(ipc testBar popout)" == traymenu* ]] || { echo "  FAIL tray, edge $edge: no menu at part $part: $(ipc testBar popout)"; FAIL=1; }
+        done
+        echo "600 360" >&7; sleep 0.9
+        gap="$(ipc testBar gap)"; ((gap < 3)) || { echo "  FAIL tray, edge $edge: the menu was $gap away from the bar"; FAIL=1; }
+        read -r name _ _ pw ph <<<"$(ipc testBar popout)"
+        [[ "$name" == none && ("${pw%.*}" -le 0 || "${ph%.*}" -le 0) ]] || { echo "  FAIL tray, edge $edge: the menu stays, $name $pw x $ph"; FAIL=1; }
+    done
+    ipc testBar edge 0 >/dev/null; sleep 1; check "tray menus"
+else
+    tray=""
+fi
+
+# A widget in its own window at the edge where the taskbar hides: it gets the click, and the taskbar still opens beside it
+ipc layout window clock >/dev/null; ipc testBar set bar positioningEdge 3 >/dev/null; ipc testBar set bar persistent false >/dev/null; sleep 1
+ipc testWindows moveWindows 0.5 1 >/dev/null
+sleep 1
+[[ "$(ipc testWindows at 640 700)" == clock ]] || { echo "  FAIL own window: it is not at the bottom edge"; FAIL=1; }
+echo "640 500" >&7; sleep 0.5; echo "640 718" >&7; sleep 0.8; picture "widget at the edge"
+[[ "$(ipc testBar hovered)" == false ]] || { echo "  FAIL own window: the taskbar opens over the widget"; FAIL=1; }
+echo "640 500" >&7; sleep 0.5; echo "200 718" >&7; sleep 0.8; picture "taskbar beside the widget"
+[[ "$(ipc testBar hovered)" == true ]] || { echo "  FAIL own window: the taskbar does not open beside the widget"; FAIL=1; }
+echo "640 400" >&7; sleep 0.5; ipc testBar set bar persistent true >/dev/null; ipc testBar edge 0 >/dev/null; ipc layout reset >/dev/null; sleep 1
+check "a widget at the edge of the taskbar"
+
+# Resting the mouse on something in a widget window opens its details, leaving closes them
+hyprctl test open 2 >/dev/null
+for widget in apps statusIcons ${tray:+tray}; do
+    ipc layout window "$widget" >/dev/null; sleep 1
+    window="$(ipc layout list | python3 -c 'import json, sys; print([s["id"] for s in json.load(sys.stdin)["surfaces"] if s["kind"] == "window"][-1])')"
+    state() { ipc layout popoverStateOn "$window"; }
+    echo "632 360" >&7; sleep 1; picture "details of $widget"
+    [[ "$(state)" == open:* ]] || { echo "  FAIL widget window, $widget: hovering opens nothing ($(state))"; FAIL=1; }
+    echo "640 420" >&7; sleep 0.5
+    [[ "$(state)" == open:* ]] || { echo "  FAIL widget window, $widget: closes when the mouse goes into it"; FAIL=1; }
+    if [[ "$widget" == apps ]]; then
+        hyprctl test open 1 >/dev/null; sleep 0.6; picture "details of $widget, one more"
+        [[ "$(state)" == open:* ]] || { echo "  FAIL widget window, $widget: closes when it grows"; FAIL=1; }
+    fi
+    echo "200 200" >&7; sleep 0.6
+    [[ "$(state)" == closed* ]] || { echo "  FAIL widget window, $widget: stays when the mouse leaves"; FAIL=1; }
+    ipc layout reset >/dev/null; sleep 0.6
+done
+[[ -z "$tray" ]] || kill "$tray"
+hyprctl test close 1 >/dev/null; hyprctl test close 2 >/dev/null; sleep 0.3
+check "details in a widget window"
 
 # Open and pinned apps: only there when someone adds them
 printf '[Desktop Entry]\nType=Application\nName=Terminal\nExec=true\nIcon=utilities-terminal\nStartupWMClass=kitty\n' > "$XDG_DATA_HOME/applications/kitty.desktop"
@@ -695,11 +808,43 @@ fi
 ipc nexus open >/dev/null; sleep 1.5; check "settings window"
 # "page sub name" for every settings page, in the order of the registry
 while read -r page sub name; do
-    # It closes itself without a device, and there is no Bluetooth here
+    # It closes itself without a device, which none is chosen as here
     [[ "$name" == BtDeviceInfo ]] && continue
     ipc testPages go "$page" "$sub" >/dev/null; sleep 0.35; picture "settings $name"; check "settings: $name"
     said="$(reader names)" || { echo "  FAIL screen reader, $name: $said"; FAIL=1; }
 done < <(awk '/StackPage \{/ {p++; s = 0} p && /^ +[A-Z][A-Za-z]+ \{\}$/ && !/PlaceholderComp/ {print p - 1, s++, $1}' "$SHELL_DIR/modules/nexus/PageCompRegistry.qml")
+
+# Bluetooth that works and that does not (fake_bluez.py)
+if [[ -n "$READER" ]]; then
+    PAIR="$(awk '/StackPage \{/ {p++} /BluetoothPairing/ {print p - 1}' "$SHELL_DIR/modules/nexus/PageCompRegistry.qml")"
+    bt() { busctl call org.bluez / org.sadaf.Test Do s "$1" >/dev/null; }
+    says() { reader says "$2" >/dev/null || { echo "  FAIL bluetooth, $1: does not say \"$2\""; FAIL=1; }; }
+    press() { reader press "$2" >/dev/null || { echo "  FAIL bluetooth, $1: no button \"$2\""; FAIL=1; }; }
+    ipc testPages go "$PAIR" 0 >/dev/null; sleep 0.5
+    bt "connect fail"; press "connecting" "Test headphones"; says "no connection" "Could not connect"; picture "bluetooth no connection"
+    bt "connect ok"; press "trying again" "Test headphones"; says "trying again" "Connected"
+    ipc testPages go "$PAIR" 2 >/dev/null; says "searching" "Test speaker"; picture "bluetooth found"
+    bt "pair fail"; press "pairing" "Test speaker"; says "no pairing" "Could not pair"; picture "bluetooth no pairing"
+    bt "search stops"; bt "scan fail"; press "searching again" "Search again"; says "no search" "Search again"; says "no search" "switch Bluetooth off and on"
+    picture "bluetooth no search"
+    bt "scan ok"; bt "pair ok"; press "searching again" "Search again"; press "pairing again" "Test speaker"; says "paired" "Saved devices"
+    bt "adapter gone"; says "no adapter" "No Bluetooth adapter found"; picture "bluetooth no adapter"; bt "adapter back"
+    check "bluetooth: failures and trying again"
+fi
+
+# The place of a panel changes only with "Apply"
+if [[ -n "$READER" ]]; then
+    ipc testPages find launcher "Where it opens" >/dev/null; sleep 1.2; picture "panel map"
+    ipc testPages find launcher "Drag distance" >/dev/null; sleep 1
+    was="$(ipc testBar placeOf launcher)"
+    ipc testMap pick top-center >/dev/null; sleep 0.6; picture "panel map before Apply"
+    [[ "$(ipc testBar placeOf launcher)" == "$was" ]] || { echo "  FAIL panel map: moved before Apply"; FAIL=1; }
+    reader says "Dashboard moves to: Bottom." >/dev/null || { echo "  FAIL panel map: does not say that the dashboard moves"; FAIL=1; }
+    reader press "Cancel" >/dev/null; reader says "This is how it is now." >/dev/null || { echo "  FAIL panel map: Cancel"; FAIL=1; }
+    ipc testMap pick top-center >/dev/null; sleep 0.6; reader press "Apply" >/dev/null; sleep 0.5; picture "panel map after Apply"
+    [[ "$(ipc testBar placeOf launcher) $(ipc testBar placeOf dashboard)" == "top-center bottom-center" ]] || { echo "  FAIL panel map: Apply gives $(ipc testBar placeOf launcher)"; FAIL=1; }
+    ipc testBar restore >/dev/null; check "the map of the panels"
+fi
 
 # A result of the search that is folded away, and a link to a sub-page
 ipc testPages find launcher "Vim keys" >/dev/null; sleep 1.5; picture "settings search result"

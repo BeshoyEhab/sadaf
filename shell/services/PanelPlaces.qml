@@ -45,6 +45,23 @@ Singleton {
         return places[name] !== usual(name);
     }
 
+    // All places as they would be after a move
+    function after(name: string, place: string): var {
+        return Object.assign({}, places, Places.move(places, name, place));
+    }
+
+    function sketch(all: var): var {
+        return Places.sketch(all);
+    }
+
+    function spot(place: string): var {
+        return Places.spot(place);
+    }
+
+    function nearest(name: string, x: real, y: real): string {
+        return Places.nearest(name, x, y);
+    }
+
     // The panel that is there takes the old place
     function move(name: string, place: string): void {
         const changes = Places.move(places, name, place);

@@ -3,6 +3,8 @@
 // Which apps the bar shows: pinned ones in their own order, then the other open ones.
 // Pure, tested in tests/app_groups_test.js.
 
+var OWN = "org.quickshell"; // Settings, Displays, the welcome window, ...
+
 // windows: [{ address, title, cls, recent }], recent is 0 for the one used last
 // idOf: finds an app's id for a window class, "" when there is none
 function group(pinned, windows, idOf) {
@@ -17,8 +19,8 @@ function group(pinned, windows, idOf) {
         add(pinned[i], true);
     for (var j = 0; j < (windows || []).length; j++) {
         var w = windows[j];
-        if (!w || !w.cls)
-            continue; // Not told yet
+        if (!w || !w.cls || w.cls === OWN)
+            continue; // Not told yet, or a window of the shell itself
         var id = idOf(w.cls) || "class:" + w.cls;
         add(id, false);
         byId[id].cls = byId[id].cls || w.cls;

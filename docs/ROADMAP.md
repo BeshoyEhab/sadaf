@@ -15,9 +15,11 @@ U1 has a date: 2027-01-13.
 | ID | What | Value | Size |
 |---|---|---|---|
 | **U1** | Keep up with upstream every 14 days | High | S each time |
+| **P8** | The running shell works too much when nothing plays | High | S to M |
+| **R7** | Hand checks, then release 2.3.0 | High | S |
+| **D12** | Better widget windows, in small steps | High | S each |
 | **D11** | Panels and cards that go anywhere, with shared hover areas | High | L |
 | **D3** | Screenshots in the README | High for visitors | S |
-| **D1** | Settings pages: retry buttons, loading and empty states | Medium | S |
 | **B2** | Right-click menu on every part of the bar | Medium | M |
 | **E1** | Settings: put a single setting back to its default | Medium | M |
 | **T1** | Dark or light: quick toggle and by time of day | Medium | S |
@@ -51,6 +53,9 @@ U1 has a date: 2027-01-13.
 | **A4** | Look at the page of a connected Bluetooth device | Low | S |
 
 ## Updates and releases
+
+**R7. Release 2.3.0.** More than 55 commits since 2.2.0, and many were only tried on the test screen. First the hand checks in
+`TODO.md`, then `./release.sh`.
 
 **R5. Uninstall.** The manifests already list every installed file, so an
 uninstaller can remove exactly those, keep files you edited, and put back backups.
@@ -120,6 +125,11 @@ measure at least three times.
 itself, with one transparent pixel each. Own memory went from 285 to 236 MB (medians of 6 runs), and
 the left edge is now kept free too when the bar is elsewhere. Still to look at on Hyprland: the bar
 on every edge, fullscreen, a screen switched off and on.
+
+**P8. Work while nothing plays.** Measured on the real desktop on 2026-12-30: 17% of a core over 19 seconds with all players
+paused, and 356 MB of own memory after 25 minutes; copies on the test screen need about 5% and 236 MB. The visualiser
+moves with any sound, and a Discord call may have been running then, so this may be its normal work. Measure again in silence, with it off, with the microphone off, and with
+each part of the desktop off. Belongs with P4.
 
 ## Following upstream
 
@@ -246,12 +256,16 @@ means remembering the old value.
 
 ## Design
 
-**D1. Retry, loading and empty states.** Network has a retry; Bluetooth has no
-retry when scanning fails.
+**D1. Retry, loading and empty states. Done.** Bluetooth tells what failed and offers to try again
+(`BluetoothAttempt.qml`); the other pages had this already.
 
 **D11. Movable panels.** Any card in any panel, any panel at any place along the edge, several behind
 one hover area. Includes F3 and C8. Planned in six steps, the first two are done (panels move, with settings for all, F3):
 `docs/superpowers/plans/2026-12-30-movable-panels.md`.
+
+**D12. Widget windows.** Done: moving, above or below, clicks at the edges, details on hover. Missing: the same hover
+(`HostHover.qml`) in `PanelSurface` and `FrameSlot`, a size, a look (background, transparency), and a way to change one without
+"Arrange widgets".
 
 **D2. Settings.** The layout is done, see `docs/superpowers/specs/2026-12-30-settings-layout-design.md`.
 The taskbar's edge changes without a restart: `Drawers.qml` makes the window again.
