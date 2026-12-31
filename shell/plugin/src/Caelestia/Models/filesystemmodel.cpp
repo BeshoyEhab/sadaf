@@ -78,8 +78,14 @@ FileSystemModel::FileSystemModel(QObject* parent)
     , m_watchChanges(true)
     , m_showHidden(false)
     , m_filter(NoFilter) {
-    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, &FileSystemModel::watchDirIfRecursive);
-    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, &FileSystemModel::updateEntriesForDir);
+    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this](const QString& dir) {
+        if (!m_watcher.directories().contains(m_path)) { // It came, or it was deleted
+            update();
+            return;
+        }
+        watchDirIfRecursive(dir);
+        updateEntriesForDir(dir);
+    });
 }
 
 int FileSystemModel::rowCount(const QModelIndex& parent) const {
@@ -255,8 +261,13 @@ void FileSystemModel::updateWatcher() {
         return;
     }
 
-    m_watcher.addPath(m_path);
-    watchDirIfRecursive(m_path);
+    // A folder that is not there yet: wait for it in the closest one that is
+    auto dir = m_path;
+    while (!QFileInfo::exists(dir) && QFileInfo(dir).absolutePath() != dir)
+        dir = QFileInfo(dir).absolutePath();
+    m_watcher.addPath(dir);
+    if (dir == m_path)
+        watchDirIfRecursive(m_path);
 }
 
 void FileSystemModel::updateEntries() {

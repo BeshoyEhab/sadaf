@@ -150,6 +150,11 @@ StyledWindow {
         radius: contentItem.Tokens.rounding.extraLarge
         color: Colours.tPalette.m3surface
 
+        HostHover {
+            widgets: panel.horizontal ? rowHost : columnHost
+            broker: broker
+        }
+
         WidgetRowHost {
             id: rowHost
 

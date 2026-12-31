@@ -11,6 +11,11 @@ ColumnLayout {
 
     property bool showOptions
 
+    onVisibleChanged: {
+        if (!visible)
+            showOptions = false;
+    }
+
     spacing: Tokens.spacing.medium
 
     RowLayout {

@@ -8,8 +8,9 @@ Item {
 
     required property DrawerVisibilities visibilities
 
-    implicitWidth: icon.implicitHeight + Tokens.padding.small
-    implicitHeight: icon.implicitHeight
+    // As large as what is drawn, so that the gaps of the bar look even
+    implicitWidth: Math.round(icon.implicitHeight * 0.85)
+    implicitHeight: implicitWidth
 
     StateLayer {
         accessibleName: qsTr("Session menu")
@@ -26,8 +27,6 @@ Item {
         id: icon
 
         anchors.centerIn: parent
-        anchors.horizontalCenterOffset: -1
-
         text: "power_settings_new"
         color: Colours.palette.m3error
         fontStyle: Tokens.font.icon.builders.small.weight(Font.Bold).build()

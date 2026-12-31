@@ -469,7 +469,8 @@ For example, to disable the bar on DP-1:
                 "hourMarks": false,
                 "dateInClock": true,
                 "useSineCookie": false,
-                "constantlyRotate": false
+                "constantlyRotate": false,
+                "smoothHands": false
             }
         },
         "visualiser": {

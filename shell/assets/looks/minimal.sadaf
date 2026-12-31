@@ -1,0 +1,111 @@
+{
+ "format": "sadaf",
+ "version": 1,
+ "kind": "look",
+ "made": "2026-12-31",
+ "look": {
+  "settings": {
+   "appearance": {
+    "padding": {
+     "scale": 0.8
+    },
+    "spacing": {
+     "scale": 0.8
+    },
+    "rounding": {
+     "scale": 0.6
+    }
+   },
+   "bar": {
+    "positioningEdge": 2,
+    "workspaces": {
+     "shown": 5,
+     "showWindows": false,
+     "showAppIcon": false
+    },
+    "clock": {
+     "showIcon": false
+    },
+    "tray": {
+     "compact": true
+    }
+   },
+   "border": {
+    "thickness": 1,
+    "rounding": 8
+   },
+   "background": {
+    "desktopClock": {
+     "enabled": false
+    },
+    "visualiser": {
+     "enabled": false
+    }
+   },
+   "layout": {
+    "surfaces": [
+     {
+      "id": "shell",
+      "kind": "frame",
+      "mount": "attached",
+      "enabled": true,
+      "screen": "*",
+      "level": "above",
+      "slot": "",
+      "orientation": "",
+      "items": [],
+      "place": {
+       "x": 0.5,
+       "y": 0.5
+      },
+      "regions": {
+       "start": [
+        {
+         "type": "workspaces",
+         "instance": "workspaces",
+         "enabled": true,
+         "options": {},
+         "children": []
+        }
+       ],
+       "center": [
+        {
+         "type": "clock",
+         "instance": "clock",
+         "enabled": true,
+         "options": {},
+         "children": []
+        }
+       ],
+       "end": [
+        {
+         "type": "tray",
+         "instance": "tray",
+         "enabled": true,
+         "options": {},
+         "children": []
+        },
+        {
+         "type": "statusIcons",
+         "instance": "statusIcons",
+         "enabled": true,
+         "options": {},
+         "children": []
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "launcher": {
+    "hoverEdge": "top-center"
+   },
+   "dashboard": {
+    "hoverEdge": "top-start"
+   },
+   "session": {
+    "hoverEdge": "right-center"
+   }
+  }
+ }
+}

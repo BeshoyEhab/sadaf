@@ -1,0 +1,117 @@
+{
+ "format": "sadaf",
+ "version": 1,
+ "kind": "look",
+ "made": "2026-12-31",
+ "look": {
+  "settings": {
+   "appearance": {
+    "rounding": {
+     "scale": 0.5
+    }
+   },
+   "bar": {
+    "positioningEdge": 3,
+    "clock": {
+     "showDate": true,
+     "showIcon": false
+    },
+    "apps": {
+     "maxShown": 14
+    }
+   },
+   "border": {
+    "thickness": 1,
+    "rounding": 8
+   },
+   "background": {
+    "desktopClock": {
+     "enabled": false
+    },
+    "visualiser": {
+     "enabled": false
+    }
+   },
+   "layout": {
+    "surfaces": [
+     {
+      "id": "shell",
+      "kind": "frame",
+      "mount": "attached",
+      "enabled": true,
+      "screen": "*",
+      "level": "above",
+      "slot": "",
+      "orientation": "",
+      "items": [],
+      "place": {
+       "x": 0.5,
+       "y": 0.5
+      },
+      "regions": {
+       "start": [],
+       "center": [
+        {
+         "type": "logo",
+         "instance": "logo",
+         "enabled": true,
+         "options": {},
+         "children": []
+        },
+        {
+         "type": "apps",
+         "instance": "apps",
+         "enabled": true,
+         "options": {},
+         "children": []
+        }
+       ],
+       "end": [
+        {
+         "type": "tray",
+         "instance": "tray",
+         "enabled": true,
+         "options": {},
+         "children": []
+        },
+        {
+         "type": "statusIcons",
+         "instance": "statusIcons",
+         "enabled": true,
+         "options": {},
+         "children": []
+        },
+        {
+         "type": "clock",
+         "instance": "clock",
+         "enabled": true,
+         "options": {},
+         "children": []
+        },
+        {
+         "type": "power",
+         "instance": "power",
+         "enabled": true,
+         "options": {},
+         "children": []
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "launcher": {
+    "hoverEdge": "bottom-center"
+   },
+   "dashboard": {
+    "hoverEdge": "bottom-start"
+   },
+   "osd": {
+    "hoverEdge": "bottom-center"
+   },
+   "session": {
+    "hoverEdge": "bottom-end"
+   }
+  }
+ }
+}

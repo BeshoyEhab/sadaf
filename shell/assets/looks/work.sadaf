@@ -1,0 +1,121 @@
+{
+ "format": "sadaf",
+ "version": 1,
+ "kind": "look",
+ "made": "2026-12-31",
+ "look": {
+  "settings": {
+   "appearance": {
+    "padding": {
+     "scale": 0.9
+    },
+    "spacing": {
+     "scale": 0.9
+    },
+    "rounding": {
+     "scale": 0.8
+    }
+   },
+   "bar": {
+    "workspaces": {
+     "shown": 4,
+     "showWindows": false
+    },
+    "apps": {
+     "maxShown": 10
+    },
+    "clock": {
+     "showIcon": false
+    }
+   },
+   "border": {
+    "thickness": 4,
+    "rounding": 16
+   },
+   "background": {
+    "desktopClock": {
+     "enabled": false
+    },
+    "visualiser": {
+     "enabled": false
+    }
+   },
+   "layout": {
+    "surfaces": [
+     {
+      "id": "shell",
+      "kind": "frame",
+      "mount": "attached",
+      "enabled": true,
+      "screen": "*",
+      "level": "above",
+      "slot": "",
+      "orientation": "",
+      "items": [],
+      "place": {
+       "x": 0.5,
+       "y": 0.5
+      },
+      "regions": {
+       "start": [
+        {
+         "type": "logo",
+         "instance": "logo",
+         "enabled": true,
+         "options": {},
+         "children": []
+        },
+        {
+         "type": "workspaces",
+         "instance": "workspaces",
+         "enabled": true,
+         "options": {},
+         "children": []
+        }
+       ],
+       "center": [
+        {
+         "type": "apps",
+         "instance": "apps",
+         "enabled": true,
+         "options": {},
+         "children": []
+        }
+       ],
+       "end": [
+        {
+         "type": "tray",
+         "instance": "tray",
+         "enabled": true,
+         "options": {},
+         "children": []
+        },
+        {
+         "type": "clock",
+         "instance": "clock",
+         "enabled": true,
+         "options": {},
+         "children": []
+        },
+        {
+         "type": "statusIcons",
+         "instance": "statusIcons",
+         "enabled": true,
+         "options": {},
+         "children": []
+        },
+        {
+         "type": "power",
+         "instance": "power",
+         "enabled": true,
+         "options": {},
+         "children": []
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ }
+}

@@ -105,6 +105,22 @@ PageBase {
         }
 
         SectionHeader {
+            text: qsTr("Shut down after a countdown")
+        }
+
+        StepperRow {
+            first: true
+            last: true
+            label: qsTr("Countdown")
+            subtext: qsTr("Seconds. The button in the session menu turns red and counts. Press it to shut down now, Escape to cancel.")
+            value: GlobalConfig.session.shutdownDelay
+            from: 3
+            to: 300
+            stepSize: 1
+            onMoved: v => GlobalConfig.session.shutdownDelay = v
+        }
+
+        SectionHeader {
             text: qsTr("Power")
         }
 

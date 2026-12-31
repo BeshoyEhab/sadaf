@@ -120,6 +120,31 @@ function settle(places) {
     return sorted;
 }
 
+// From how the settings name the places ({ name: hoverEdge }) to where the panels are
+function fromStored(stored, barEdge) {
+    var all = {};
+    names().forEach(function (name) {
+        all[name] = resolve(name, stored[name], barEdge);
+    });
+    return settle(all);
+}
+
+// The settings after a move, as a copy
+function store(stored, barEdge, name, place) {
+    var out = Object.assign({}, stored), changes = move(fromStored(stored, barEdge), name, place);
+    for (var n in changes)
+        out[n] = changes[n] === resolve(n, "", barEdge) ? PANELS[n].old : changes[n];
+    return out;
+}
+
+function usualStored() {
+    var out = {};
+    names().forEach(function (name) {
+        out[name] = PANELS[name].old;
+    });
+    return out;
+}
+
 // Panels at the same edge that `name` makes room for when they are open
 function before(places, name) {
     var edge = split(places[name]).edge, all = names();
@@ -256,5 +281,12 @@ function nearest(name, x, y) {
     return placesFor(name).reduce(function (best, place) {
         var a = spot(best), b = spot(place);
         return Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? place : best;
+    });
+}
+
+// The edge nearest to a point, for the taskbar on that map
+function nearestEdge(x, y) {
+    return EDGES.reduce(function (best, edge) {
+        return distance(edge, x, y, 1, 1) < distance(best, x, y, 1, 1) ? edge : best;
     });
 }

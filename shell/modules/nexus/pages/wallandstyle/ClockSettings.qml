@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Caelestia
 import Caelestia.Config
 import qs.components
 import qs.components.controls
@@ -19,6 +20,8 @@ PageBase {
     readonly property list<string> dialValues: ["none", "dots", "full", "numbers"]
     readonly property list<string> hourHandValues: ["classic", "fill", "hollow", "hide"]
     readonly property list<string> minuteHandValues: ["classic", "thin", "medium", "bold", "hide"]
+    // Only some fonts can be made wider or rounder
+    readonly property var fontAxes: CUtils.fontAxes(GlobalConfig.background.desktopClock.digital.font.family || Config.appearance.font.clock)
     readonly property list<string> secondHandValues: ["classic", "line", "dot", "hide"]
     readonly property list<string> dateStyleValues: ["bubble", "border", "rect", "hide"]
 
@@ -174,6 +177,14 @@ PageBase {
             text: qsTr("Show seconds")
             checked: GlobalConfig.background.desktopClock.digital.showSeconds
             onToggled: GlobalConfig.background.desktopClock.digital.showSeconds = checked
+        }
+
+        ToggleRow {
+            visible: root.isCookie
+            text: qsTr("Smooth hands")
+            subtext: qsTr("They glide without a tick. Uses a little more power.")
+            checked: GlobalConfig.background.desktopClock.cookie.smoothHands
+            onToggled: GlobalConfig.background.desktopClock.cookie.smoothHands = checked
         }
 
         LinkRow {
@@ -350,7 +361,7 @@ PageBase {
             TextFieldRow {
                 visible: root.isDigital
                 label: qsTr("Font family")
-                subtext: qsTr("Leave blank to use the theme font")
+                subtext: qsTr("The name of an installed font. Leave blank to use the theme font. Some fonts, such as Google Sans Flex, can also be made wider or rounder.")
                 placeholderText: qsTr("Theme default")
                 value: GlobalConfig.background.desktopClock.digital.font.family
                 onEditingFinished: text => GlobalConfig.background.desktopClock.digital.font.family = text
@@ -366,6 +377,7 @@ PageBase {
 
             SliderRow {
                 visible: root.isDigital
+                last: !root.fontAxes.some(a => a === "wdth" || a === "ROND")
                 label: qsTr("Text size")
                 valueLabel: `×${GlobalConfig.background.desktopClock.digital.font.size.toFixed(1)}`
                 value: (GlobalConfig.background.desktopClock.digital.font.size - 0.5) / 1.5
@@ -373,19 +385,18 @@ PageBase {
             }
 
             SliderRow {
-                visible: root.isDigital
+                visible: root.isDigital && root.fontAxes.includes("wdth")
+                last: !root.fontAxes.includes("ROND")
                 label: qsTr("Font width")
-                subtext: qsTr("Variable font width axis")
                 valueLabel: `${GlobalConfig.background.desktopClock.digital.font.width}`
                 value: (GlobalConfig.background.desktopClock.digital.font.width - 25) / 100
                 onMoved: v => GlobalConfig.background.desktopClock.digital.font.width = Math.round(25 + v * 100)
             }
 
             SliderRow {
-                visible: root.isDigital
+                visible: root.isDigital && root.fontAxes.includes("ROND")
                 last: true
                 label: qsTr("Font roundness")
-                subtext: qsTr("Variable font roundness axis")
                 valueLabel: `${GlobalConfig.background.desktopClock.digital.font.roundness}%`
                 value: GlobalConfig.background.desktopClock.digital.font.roundness / 100
                 onMoved: v => GlobalConfig.background.desktopClock.digital.font.roundness = Math.round(v * 100)

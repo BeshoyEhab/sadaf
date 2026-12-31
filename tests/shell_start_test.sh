@@ -66,7 +66,9 @@ if [[ -n "${SHELL_START_LIGHT:-}" ]]; then
     mkdir -p "$XDG_STATE_HOME/caelestia"; cp "$DIR/tests/shell_start/light.json" "$XDG_STATE_HOME/caelestia/scheme.json"
 fi
 # Short animations: less to draw, less to wait for
-echo '{"appearance": {"anim": {"durations": {"scale": 0.1}}, "highContrast": '"${SHELL_START_CONTRAST:-false}"', "font": {"scale": '"${SHELL_START_TEXT:-1}"'}}}' > "$XDG_CONFIG_HOME/caelestia/shell.json"
+# Whatever a test presses, this is all that shutting down does here
+printf '#!/bin/sh\necho "$(date +%%s)" >> "%s/off"\n' "$T" > "$T/bin/shut-down"; chmod +x "$T/bin/shut-down"
+echo '{"session": {"commands": {"shutdown": ["'"$T"'/bin/shut-down"]}, "shutdownDelay": 3}, "appearance": {"anim": {"durations": {"scale": 0.1}}, "highContrast": '"${SHELL_START_CONTRAST:-false}"', "font": {"scale": '"${SHELL_START_TEXT:-1}"'}}}' > "$XDG_CONFIG_HOME/caelestia/shell.json"
 printf '[Desktop Entry]\nType=Application\nName=Testing App\nExec=true\n' > "$XDG_DATA_HOME/applications/testing.desktop"
 
 cat > "$T/bus.conf" <<X
@@ -134,6 +136,7 @@ hint = root + "/components/controls/Tooltip.qml"
 text = open(hint, encoding="utf-8").read()
 open(hint, "w", encoding="utf-8").write(text.replace("        open();", "        open();\n        console.info('HINT', root.text);"))
 add(root + "/modules/nexus/NexusState.qml", """
+    property var testCards
     property IpcHandler testPages: IpcHandler {
         target: "testPages"
         function go(page: int, sub: int): void {
@@ -145,6 +148,7 @@ add(root + "/modules/nexus/NexusState.qml", """
                 openSubPage(sub);
         }
         function find(id: string, label: string): void { gotoRow({ page: locate(id).page, subs: [], label }); }
+        function reveal(title: string): bool { return testCards(title); }
         function link(place: string): void { visitPlace(place); }
         function at(): string { return PageRegistry.pages[currentPageIdx].id + subPageIdxStack.join(); }
     }
@@ -153,6 +157,7 @@ add(root + "/services/SavedSettings.qml", """
     IpcHandler {
         target: "testSaved"
         function save(): void { root.save(true); }
+        function keep(name: string): void { root.keepLook(name); }
         function open(path: string): void { root.open(path); }
         function load(everything: bool): void { root.load(everything); }
         function undo(): void { root.undo(); }
@@ -202,17 +207,31 @@ add(root + "/services/UtilityCards.qml", """
         function seen(): string { return root.testHeights.join(" "); }
     }
 """)
-add(root + "/services/PanelPlaces.qml", """
-    signal testPick(place: string)
-    IpcHandler {
-        target: "testMap"
-        function pick(place: string): void { root.testPick(place); }
+add(root + "/modules/nexus/pages/wallandstyle/LooksPage.qml", """
+    Component.onCompleted: nState.testCards = title => showCard(root, title)
+    function showCard(item: var, title: string): bool {
+        if (item.title === title && item !== root && item.visible) {
+            let view = item;
+            while (view && view.contentY === undefined)
+                view = view.parent;
+            view.contentY = Math.max(0, Math.min(view.contentHeight - view.height, item.mapToItem(view.contentItem, 0, 0).y - 20));
+            return true;
+        }
+        return [...item.children].some(c => showCard(c, title));
     }
 """)
 add(root + "/modules/nexus/common/PlaceMap.qml", """
-    Connections {
-        target: PanelPlaces
-        function onTestPick(place: string): void { root.picked(place); }
+    IpcHandler {
+        target: "testMap"
+        // The middle of something on the map, and where a place is, in the window
+        function middle(name: string): string {
+            const a = root.areaOf(name), p = root.mapToItem(null, a.x + a.width / 2, a.y + a.height / 2);
+            return Math.round(p.x) + " " + Math.round(p.y);
+        }
+        function spot(x: real, y: real): string {
+            const p = root.mapToItem(null, x * root.width, y * root.height);
+            return Math.round(p.x) + " " + Math.round(p.y);
+        }
     }
 """)
 add(root + "/modules/surfaces/SurfaceLayout.qml", """
@@ -341,6 +360,7 @@ add(root + "/services/Notifs.qml", """
             const panels = shellWindow().interactionWrapper.panels, p = panels.popoutsWrapper;
             return [panels.popouts.currentName || "none", panels.x + p.x + p.width / 2, panels.y + p.y + p.height / 2, p.width, p.height].map(v => v > 0 ? Math.round(v) : v).join(" ");
         }
+        function barEdge(): string { return PanelPlaces.barEdge; }
         function placeOf(panel: string): string { return PanelPlaces.places[panel]; }
         function hovered(): bool { return shellWindow().interactionWrapper.bar.isHovered; }
         // The furthest the popout was from the bar, or under it, since the last call
@@ -450,6 +470,14 @@ sleep 3; picture "desktop"; check "the shell starts"
 # The first start: a welcome that stays away once it was closed
 WELCOME="$XDG_STATE_HOME/caelestia/welcome"
 welcome() { [[ "$(ipc welcome state) $(cat "$WELCOME")" == "$1" ]] || { echo "  FAIL welcome, $2: $(ipc welcome state), $(cat "$WELCOME")"; FAIL=1; }; }
+if [[ "${SHELL_START_PART:-}" == looks ]]; then
+    exec 7> >(exec python3 "$DIR/tests/shell_start/mouse.py" $((1280 * SCREENS)) 720 2>&1); PIDS+=($!)
+    ipc welcome close >/dev/null; sleep 0.5
+    # shellcheck source=tests/shell_start/looks.sh
+    . "$DIR/tests/shell_start/looks.sh"
+    [[ -n "${SHELL_START_KEEP:-}" ]] && cp "$T/log" "$SHELL_START_KEEP/"
+    exit "$FAIL"
+fi
 welcome "open no" "first start"; picture "welcome"
 HIDDEN="$(ipc welcome hidden)"; [[ "${SHELL_START_TEXT:-1}" != 1 || "$HIDDEN" == 0 ]] || { echo "  FAIL welcome: $HIDDEN pixels do not fit in the window"; FAIL=1; }
 if [[ -n "$READER" ]]; then
@@ -913,18 +941,34 @@ if [[ -n "$READER" ]]; then
     check "bluetooth: failures and trying again"
 fi
 
-# The place of a panel changes only with "Apply"
+# The taskbar and the panels are dragged on one map, and nothing changes before "Apply"
 if [[ -n "$READER" ]]; then
-    ipc testPages find launcher "Where it opens" >/dev/null; sleep 1.2; picture "panel map"
-    ipc testPages find launcher "Drag distance" >/dev/null; sleep 1
-    was="$(ipc testBar placeOf launcher)"
-    ipc testMap pick top-center >/dev/null; sleep 0.6; picture "panel map before Apply"
-    [[ "$(ipc testBar placeOf launcher)" == "$was" ]] || { echo "  FAIL panel map: moved before Apply"; FAIL=1; }
-    reader says "Dashboard moves to: Bottom." >/dev/null || { echo "  FAIL panel map: does not say that the dashboard moves"; FAIL=1; }
-    reader press "Cancel" >/dev/null; reader says "This is how it is now." >/dev/null || { echo "  FAIL panel map: Cancel"; FAIL=1; }
-    ipc testMap pick top-center >/dev/null; sleep 0.6; reader press "Apply" >/dev/null; sleep 0.5; picture "panel map after Apply"
-    [[ "$(ipc testBar placeOf launcher) $(ipc testBar placeOf dashboard)" == "top-center bottom-center" ]] || { echo "  FAIL panel map: Apply gives $(ipc testBar placeOf launcher)"; FAIL=1; }
-    ipc testBar restore >/dev/null; check "the map of the panels"
+    now() { echo "$(ipc testBar placeOf launcher) $(ipc testBar placeOf dashboard) $(ipc testBar barEdge)"; }
+    map_drag() { # <what> <x> <y>, the place as shares of the map
+        local wx wy ax ay bx by i
+        read -r wx wy <<<"$(swaymsg -s "$(echo "$T"/run/sway-ipc.*)" -t get_tree -r | python3 -c '
+import json, sys
+def walk(n):
+    yield n
+    for c in n["nodes"] + n["floating_nodes"]: yield from walk(c)
+print(*[n["rect"][a] + n["window_rect"][a] for n in walk(json.load(sys.stdin)) if (n["name"] or "").startswith("Settings") for a in "xy"][:2])')"
+        read -r ax ay <<<"$(ipc testMap middle "$1")"; read -r bx by <<<"$(ipc testMap spot "$2" "$3")"
+        ((ax += wx, ay += wy, bx += wx, by += wy))
+        echo "$ax $ay" >&7; sleep 0.15; echo press >&7; sleep 0.05
+        for ((i = 1; i <= 10; i++)); do echo "$((ax + (bx - ax) * i / 10)) $((ay + (by - ay) * i / 10))" >&7; sleep 0.03; done
+        sleep 0.5; picture "screen layout, holding $1"; echo release >&7; sleep 0.6
+    }
+    ipc testPages link places >/dev/null; sleep 1.5; picture "screen layout"
+    was="$(now)"
+    map_drag launcher 0.5 0.02
+    reader says "Dashboard: Bottom." >/dev/null || { echo "  FAIL screen layout: does not say that the dashboard moves"; FAIL=1; }
+    reader press "Cancel" >/dev/null; reader says "This is how it is now." >/dev/null || { echo "  FAIL screen layout: Cancel"; FAIL=1; }
+    map_drag launcher 0.5 0.02; map_drag bar 0.5 0.98; picture "screen layout before Apply"
+    reader says "Taskbar: Bottom." >/dev/null || { echo "  FAIL screen layout: does not say that the taskbar moves"; FAIL=1; }
+    [[ "$(now)" == "$was" ]] || { echo "  FAIL screen layout: changed before Apply, $was to $(now)"; FAIL=1; }
+    reader press "Apply" >/dev/null; sleep 1.5; picture "screen layout after Apply"
+    [[ "$(now)" == "top-center bottom-center bottom" ]] || { echo "  FAIL screen layout: Apply gives $(now)"; FAIL=1; }
+    ipc testBar restore >/dev/null; ipc testBar edge 0 >/dev/null; echo "600 360" >&7; sleep 1; check "the map of the panels"
 fi
 
 # A result of the search that is folded away, and a link to a sub-page

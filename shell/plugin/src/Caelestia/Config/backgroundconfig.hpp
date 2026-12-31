@@ -94,6 +94,7 @@ class DesktopClockCookie : public ConfigObject {
     CONFIG_PROPERTY(bool, dateInClock, true)
     CONFIG_PROPERTY(bool, useSineCookie, false)
     CONFIG_PROPERTY(bool, constantlyRotate, false)
+    CONFIG_PROPERTY(bool, smoothHands, false)
 
 public:
     explicit DesktopClockCookie(QObject* parent = nullptr)

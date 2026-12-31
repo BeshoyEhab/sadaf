@@ -82,6 +82,23 @@ mk_repo() { # $1 = dir; creates a tiny fake repo tree
     echo "keep" > "$1/mods/b/g.txt"
 }
 
+t_new_computer_gets_an_aur_helper() {
+    local tmp out; tmp=$(mktemp -d); mkdir "$tmp/bin"
+    out=$(
+        source_scripts
+        # A computer without yay and paru: makepkg brings yay
+        aur_helper() { [[ -e "$tmp/yay" ]] && echo helper; return 0; }
+        helper() { echo "helper $*" >> "$tmp/log"; }
+        _run_logged() { echo "run $1" >> "$tmp/log"; shift; case "$*" in *yay-bin.git*) touch "$tmp/yay" ;; helper*) "$@" ;; esac; }
+        NO_INSTALL=false DRY_RUN=false
+        install_pkg one; install_pkg two true
+        install_queued_pkgs; echo "failed: ${FAILED_PKGS[*]}"
+    )
+    grep -q "^run yay$" "$tmp/log" && grep -q "^helper -S --noconfirm --needed two$" "$tmp/log" && grep -q "^failed: $" <<<"$out" \
+        && ok "a new computer gets an AUR helper" || bad "a new computer gets an AUR helper ($(cat "$tmp/log"); $out)"
+    rm -rf "$tmp"
+}
+
 t_deploy_new_and_update() {
     local tmp src dst; tmp=$(mktemp -d); src=$tmp/repo; dst=$tmp/home
     mk_repo "$src"
@@ -842,7 +859,7 @@ t_deploy_summary_counts() {
 
 main() {
     t_syntax; t_help; t_check_shape; t_check_exit; t_check_survives_stalled_network; t_stub_parity; t_bare_defaults_update
-    t_deploy_new_and_update; t_conflict_keep_and_replace; t_dry_run_touches_nothing; t_excludes_respected
+    t_new_computer_gets_an_aur_helper; t_deploy_new_and_update; t_conflict_keep_and_replace; t_dry_run_touches_nothing; t_excludes_respected
     t_prune_removes_deleted_source; t_prune_keeps_user_modified; t_no_prune_flag; t_unlisted_never_pruned
     t_prune_keeps_file_edited_before_redeploy
     t_headless_install_configs_only; t_update_skips_uninstalled; t_update_after_install

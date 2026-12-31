@@ -26,7 +26,7 @@ own by installing, choosing a look or uninstalling, or if the desktop of those w
 1. Clipboard: opens at the mouse, pastes into Brave, kitty and Discord, keeps its size after a restart; SUPER+Q closes it.
 2. Sound popout with real apps, once with EasyEffects running. Do not disturb with "Mute notification sounds".
 3. Focus timer options in the card and the popout.
-4. Panel map with Apply; tray menus with the taskbar at the bottom; widget window at the screen edge.
+4. Settings → Screen layout, with Apply; tray menus with the taskbar at the bottom; widget window at the screen edge.
 5. Backup: save, change something, load, undo.
 6. A call with screen sharing: the icon in the bar.
 - What fails is fixed with a test that failed before. What is only ugly goes on the list, not into the release.
@@ -86,7 +86,8 @@ Before we tell anyone about it.
   damaged list must never lead outside the target folders.
 - **Done when** a fresh home is the same before the install and after the uninstall.
 
-**H2. Looks to choose from on the first start.**
+**H2. Looks to choose from on the first start.** Done 2026-12-31, on request: seven looks and their page in Settings (steps 1 and 2).
+Open: the welcome window (3), your own beside them (4), a dock and a floating taskbar for closer copies of others.
 1. Three looks as files of "Backup & sharing" in `shell/assets/looks/`, only with settings that `settingsOfLook()` allows:
    *Sadaf* (as it is today), *Minimal* (thin bar, few icons, no visualiser), *Familiar* (taskbar with open apps at the bottom, as in Windows).
    "Laptop" is left out: battery and eco mode already adapt by themselves.

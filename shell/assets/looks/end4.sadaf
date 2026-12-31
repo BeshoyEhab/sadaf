@@ -1,0 +1,120 @@
+{
+ "format": "sadaf",
+ "version": 1,
+ "kind": "look",
+ "made": "2026-12-31",
+ "look": {
+  "settings": {
+   "bar": {
+    "positioningEdge": 2,
+    "workspaces": {
+     "shown": 10,
+     "showWindows": false,
+     "occupiedBg": true
+    },
+    "clock": {
+     "showDate": true,
+     "showIcon": false
+    },
+    "activeWindow": {
+     "compact": true
+    }
+   },
+   "border": {
+    "thickness": 1,
+    "rounding": 23
+   },
+   "background": {
+    "desktopClock": {
+     "enabled": true,
+     "clockStyle": "cookie"
+    }
+   },
+   "layout": {
+    "surfaces": [
+     {
+      "id": "shell",
+      "kind": "frame",
+      "mount": "attached",
+      "enabled": true,
+      "screen": "*",
+      "level": "above",
+      "slot": "",
+      "orientation": "",
+      "items": [],
+      "place": {
+       "x": 0.5,
+       "y": 0.5
+      },
+      "regions": {
+       "start": [
+        {
+         "type": "logo",
+         "instance": "logo",
+         "enabled": true,
+         "options": {},
+         "children": []
+        },
+        {
+         "type": "activeWindow",
+         "instance": "activeWindow",
+         "enabled": true,
+         "options": {},
+         "children": []
+        }
+       ],
+       "center": [
+        {
+         "type": "workspaces",
+         "instance": "workspaces",
+         "enabled": true,
+         "options": {},
+         "children": []
+        },
+        {
+         "type": "clock",
+         "instance": "clock",
+         "enabled": true,
+         "options": {},
+         "children": []
+        }
+       ],
+       "end": [
+        {
+         "type": "tray",
+         "instance": "tray",
+         "enabled": true,
+         "options": {},
+         "children": []
+        },
+        {
+         "type": "statusIcons",
+         "instance": "statusIcons",
+         "enabled": true,
+         "options": {},
+         "children": []
+        },
+        {
+         "type": "power",
+         "instance": "power",
+         "enabled": true,
+         "options": {},
+         "children": []
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "launcher": {
+    "hoverEdge": "top-center"
+   },
+   "dashboard": {
+    "hoverEdge": "top-start"
+   },
+   "osd": {
+    "hoverEdge": "top-center"
+   }
+  }
+ }
+}

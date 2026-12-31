@@ -160,6 +160,9 @@ jobs:
       - name: Start it in light mode on two screens, with large text and high contrast
         run: SHELL_START_REQUIRED=1 SHELL_START_LIGHT=1 SHELL_START_SCREENS=2 SHELL_START_TEXT=1.5 SHELL_START_CONTRAST=true bash tests/shell_start_test.sh
 
+      - name: Every look, and one's own
+        run: SHELL_START_REQUIRED=1 bash tests/shell_looks_test.sh
+
   # Work is pushed to dev. When every job above passed, master moves forward to
   # exactly the commit that was tested. A new job must be added to "needs";
   # tests/auto_merge_test.sh checks that.

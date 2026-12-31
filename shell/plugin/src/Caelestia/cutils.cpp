@@ -4,6 +4,9 @@
 #include <QtQuick/qquickitemgrabresult.h>
 #include <QtQuick/qquickwindow.h>
 #include <qdir.h>
+#include <qfont.h>
+#include <qfontinfo.h>
+#include <qfontvariableaxis.h>
 #include <qfileinfo.h>
 #include <qfuturewatcher.h>
 #include <qloggingcategory.h>
@@ -178,6 +181,14 @@ QString CUtils::toLocalFile(const QUrl& url) {
     }
 
     return url.toLocalFile();
+}
+
+QStringList CUtils::fontAxes(const QString& family) {
+    QStringList tags;
+    const auto axes = QFontInfo(QFont(family)).variableAxes();
+    for (const auto& axis : axes)
+        tags << QString::fromLatin1(axis.tag().toString());
+    return tags;
 }
 
 qreal CUtils::clamp(qreal value, qreal min, qreal max) {

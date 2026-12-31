@@ -1,0 +1,45 @@
+name: New computer
+
+# The real installer on a bare Arch system: every package, the AUR, the plugin and the configs.
+# Takes long and needs the AUR, so it is not one of the jobs that dev waits for.
+on:
+  push:
+    branches: [dev]
+    paths: [install.sh, .github/workflows/new-computer.yml]
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container:
+      image: archlinux:latest
+    steps:
+      - name: What every computer with Arch has
+        run: |
+          pacman-key --init
+          pacman-key --populate archlinux
+          pacman -Syu --noconfirm --needed sudo git
+          useradd -m someone
+          echo "someone ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/someone
+
+      - uses: actions/checkout@v4
+
+      - name: Install
+        run: |
+          chown -R someone: "$GITHUB_WORKSPACE"
+          runuser -u someone -- env HOME=/home/someone bash ./install.sh --install --non-interactive --verbose
+
+      - name: Everything is there
+        run: |
+          runuser -u someone -- env HOME=/home/someone bash ./install.sh --doctor || true
+          test -x /usr/lib/qt6/qml/Caelestia/bin/sadaf
+          test -f /home/someone/.config/quickshell/caelestia/shell.qml
+          test -f /home/someone/.config/hypr/hyprland.lua
+          pacman -Q hyprland quickshell-git libcava
+          quickshell --version

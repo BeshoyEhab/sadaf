@@ -17,7 +17,7 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 
 ### 3. Easy to try, easy to leave (2.4.0)
 - [ ] **R5** `./install.sh --uninstall`
-- [ ] **H2** Looks to choose from on the first start: Sadaf, Minimal, Familiar
+- [ ] **H2** Looks: ask in the welcome window (seven ready-made ones and your own are in Settings)
 
 ### 4. One style everywhere (2.5.0)
 - [ ] **V3** Emoji picker of our own instead of Emote, in the window of the clipboard: recent ones, groups, skin tone, Shift+click for several
@@ -76,13 +76,17 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 
 ## Try by hand
 Built, but never confirmed on a real desktop:
-- [ ] Clipboard: opens at the mouse, pastes into Brave, kitty and Discord, keeps its size
-- [ ] Sound popout with real apps and EasyEffects; "Mute notification sounds" with do not disturb
-- [ ] Focus timer options in the card and the popout
-- [ ] Tray menus with the taskbar at the bottom; the map in "Where it opens"
+- [x] Clipboard: opens at the mouse, pastes into Brave, kitty and Discord, keeps its size
+- [x] Sound popout with real apps; "Mute notification sounds" with do not disturb
+- [ ] Sound popout while EasyEffects runs
+- [x] Focus timer options in the card and the popout
+- [ ] Settings → Looks: try each, keep your own under a name, choose it again, Undo
+- [ ] Shutdown countdown: Escape, a click elsewhere and the lid; best with a long time set
+- [ ] Desktop clock with "Smooth hands"
+- [ ] Settings → Screen layout: drag panels and the taskbar, Apply; tray menus with the taskbar at the bottom
 - [ ] Widget window: click and hover at the screen edge; one below the windows; tray icons in it
 - [ ] Welcome window: large enough, floats in the middle
-- [ ] A real call with screen sharing: the icon in the bar shows it
+- [x] A real call with screen sharing: the icon in the bar shows it
 - [ ] Save, load and undo in Settings → Backup & sharing
 - [x] After `Ctrl+Super+R` on the lock screen the password field comes back
 - [ ] **A4** The page of a connected Bluetooth device
@@ -91,6 +95,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Launcher calculator: `2+3*4`, `100/3`, `2^8`
 - [ ] Launcher search: "D" and "Di" put Discord above Ferdium; typos still match
 - [ ] Discord screen sharing
+- [ ] **S8** Overview: a window that grew while its workspace was hidden is still drawn at its old size until you go there
 - [ ] Right-click a workspace in the bar: the overview opens; hover shows thumbnails
 - [ ] Bar hide animation speed feels right
 - [ ] Dolphin stays dark after logging in again

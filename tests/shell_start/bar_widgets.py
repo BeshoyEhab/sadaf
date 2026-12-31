@@ -1,6 +1,7 @@
 """Reads "layout targets" and checks that every widget of the bar can be seen.
 
-usage: bar_widgets.py <edge: 0 left, 1 right, 2 top, 3 bottom> <screen width> <height>
+usage: bar_widgets.py <edge: 0 left, 1 right, 2 top, 3 bottom> <screen width> <height> [<widget>...]
+The widgets are those that must be there, usually the ones of the default bar.
 Prints what is wrong, or the middle of the last status icon.
 """
 import json
@@ -11,7 +12,7 @@ along, size = ("y", "h") if edge < 2 else ("x", "w")
 regions = [t for t in json.load(sys.stdin) if t["kind"] == "frame"]
 items = [i for t in regions for i in t["items"]]
 wrong = []
-wanted = {"logo", "workspaces", "activeWindow", "clock", "statusIcons", "power"}
+wanted = set(sys.argv[4:]) or {"logo", "workspaces", "activeWindow", "clock", "statusIcons", "power"}
 if missing := wanted - {i["type"] for i in items}:
     wrong.append(f"missing: {', '.join(sorted(missing))}")
 for i in items:
@@ -21,6 +22,26 @@ for i in items:
     from_edge = (middle[0], width - middle[0], middle[1], height - middle[1])[edge]
     if not 10 < from_edge < 50 or i[along] < 0 or i[along] + i[size] > (height if edge < 2 else width):
         wrong.append(f"{i['type']} is not in the bar: {i['x']}, {i['y']}, {i['w']} x {i['h']}")
+# What people see at once: uneven gaps, and a middle that is not in the middle
+for t in regions:
+    seen = sorted((i for i in t["items"] if min(i["w"], i["h"]) > 0), key=lambda i: i[along])
+    gaps = [b[along] - a[along] - a[size] for a, b in zip(seen, seen[1:])]
+    if gaps and max(gaps) - min(gaps) > 1:
+        wrong.append(f"uneven gaps between {', '.join(i['type'] for i in seen)}: {gaps}")
+    for i in seen:
+        across = i["x"] + i["w"] / 2 if edge < 2 else i["y"] + i["h"] / 2
+        bar = t["x"] + t["w"] / 2 if edge < 2 else t["y"] + t["h"] / 2
+        if abs(across - bar) > 1:
+            wrong.append(f"{i['type']} is {across - bar} beside the middle of the bar")
+    if t["region"] == "center" and seen:
+        middle = (seen[0][along] + seen[-1][along] + seen[-1][size]) / 2
+        screen = (height if edge < 2 else width) / 2
+        room = [i for r in regions if r["region"] != "center" for i in r["items"] if i[size] > 0]
+        before = max([i[along] + i[size] for i in room if i[along] < middle], default=0)
+        after = min([i[along] for i in room if i[along] > middle], default=screen * 2)
+        half = middle - seen[0][along]
+        if abs(middle - screen) > 1 and before + 14 < screen - half and screen + half < after - 14:
+            wrong.append(f"the middle of the bar is at {middle}, not {screen}")
 items.sort(key=lambda i: i[along])
 for a, b in zip(items, items[1:]):
     if a[along] + a[size] > b[along] + 1:

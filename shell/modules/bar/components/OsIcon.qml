@@ -8,8 +8,11 @@ import qs.utils
 Item {
     id: root
 
-    implicitWidth: Math.round(Tokens.font.body.large.pointSize * 1.2)
-    implicitHeight: Math.round(Tokens.font.body.large.pointSize * 1.2)
+    // An even number, or it stands half a pixel beside the middle of the bar
+    readonly property int size: Math.round(Tokens.font.body.large.pointSize * 0.6) * 2
+
+    implicitWidth: size
+    implicitHeight: size
 
     MouseArea {
         anchors.fill: parent
@@ -40,7 +43,7 @@ Item {
 
         ColouredIcon {
             source: SysInfo.osLogo
-            implicitSize: Math.round(Tokens.font.body.large.pointSize * 1.2)
+            implicitSize: root.size
             colour: Colours.palette.m3tertiary
         }
     }

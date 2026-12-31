@@ -18,6 +18,22 @@ Grid {
 
     required property DrawerVisibilities visibilities
     property Item armed // The button waiting for a second press
+    readonly property bool counting: ShutdownTimer.shownOn === visibilities
+
+    property bool ready
+
+    function showCountdown(): void {
+        if (!counting || !ready)
+            return;
+        shutdown.forceActiveFocus();
+        ShutdownTimer.begin();
+    }
+
+    onCountingChanged: showCountdown()
+    Component.onCompleted: {
+        ready = true;
+        showCountdown();
+    }
 
     Timer {
         id: disarm
@@ -44,11 +60,14 @@ Grid {
         KeyNavigation.down: shutdown
         KeyNavigation.right: shutdown
 
-        Component.onCompleted: forceActiveFocus()
+        Component.onCompleted: {
+            if (!root.counting)
+                forceActiveFocus();
+        }
 
         Connections {
             function onLauncherChanged(): void {
-                if (!root.visibilities.launcher)
+                if (!root.visibilities.launcher && !root.counting)
                     logout.forceActiveFocus();
             }
 
@@ -62,6 +81,7 @@ Grid {
         icon: Config.session.icons.shutdown
         command: Config.session.commands.shutdown
         label: qsTr("Shut down")
+        counting: root.counting
 
         KeyNavigation.up: logout
         KeyNavigation.left: logout
@@ -116,7 +136,8 @@ Grid {
         required property list<string> command
         required property string label
         property bool confirm: true
-        readonly property bool isArmed: root.armed === button
+        property bool counting // Down to doing it by itself
+        readonly property bool isArmed: counting || root.armed === button
 
         function run(): void {
             if (confirm && !isArmed) {
@@ -126,10 +147,13 @@ Grid {
                 return;
             }
             root.armed = null;
-            Quickshell.execDetached(button.command);
+            if (counting)
+                ShutdownTimer.now();
+            else
+                Quickshell.execDetached(button.command);
         }
 
-        tooltip: isArmed ? qsTr("Press again: %1").arg(label) : label
+        tooltip: counting ? qsTr("Press to shut down now, Escape to cancel") : isArmed ? qsTr("Press again: %1").arg(label) : label
 
         implicitWidth: Tokens.sizes.session.button
         implicitHeight: Tokens.sizes.session.button
@@ -141,8 +165,11 @@ Grid {
         iconOffset: -caption.implicitHeight / 2
         onClicked: run()
         onActiveFocusChanged: {
-            if (activeFocus && !isArmed)
+            if (activeFocus && !isArmed) {
                 root.armed = null;
+                if (root.counting && root.ready && button !== shutdown) // Something else was chosen
+                    ShutdownTimer.cancel();
+            }
         }
 
         StyledText {
@@ -155,7 +182,7 @@ Grid {
             horizontalAlignment: Text.AlignHCenter
             fontSizeMode: Text.HorizontalFit
             minimumPointSize: 6
-            text: button.isArmed ? qsTr("Confirm") : button.label
+            text: button.counting ? qsTr("In %1 s").arg(ShutdownTimer.left) : button.isArmed ? qsTr("Confirm") : button.label
             color: button.onColour
             font: Tokens.font.label.small
         }

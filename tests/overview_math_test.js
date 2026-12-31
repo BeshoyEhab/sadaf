@@ -45,6 +45,13 @@ const cats = ctx.orderedMatches(windows, "cat");
 assert(cats.join(",") === "0xd,0xa", "filtered matches keep reading order");
 assert(ctx.orderedMatches(windows, "zzz").length === 0, "no match yields an empty list");
 
+const tiled = ctx.layerOf({ floating: false, focusHistoryID: 0 });
+const lastUsed = ctx.layerOf({ floating: true, focusHistoryID: 1 });
+const older = ctx.layerOf({ floating: true, focusHistoryID: 7 });
+assert(tiled < older && older < lastUsed, "floating windows lie above tiled ones, the last used on top");
+assert(lastUsed < ctx.layerOf({ floating: true, fullscreen: 2, focusHistoryID: 9 }), "a fullscreen window covers the others");
+assert(ctx.layerOf(undefined) === tiled, "a window without data lies with the tiled ones");
+
 assert(ctx.pageOffsetFor(1, 10) === 0, "workspace 1 is on page 1");
 assert(ctx.pageOffsetFor(10, 10) === 0, "workspace 10 is still page 1");
 assert(ctx.pageOffsetFor(11, 10) === 10, "workspace 11 starts page 2");

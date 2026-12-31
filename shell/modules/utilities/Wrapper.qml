@@ -115,6 +115,18 @@ Item {
         }
     }
 
+    // Built before it is asked for and kept. Built with the sidebar, it gets only the time that the list of
+    // notifications leaves, and comes in late.
+    Timer {
+        id: prepare
+
+        property bool done
+
+        interval: 3000 // After the start of the shell
+        running: Config.utilities.enabled || root.attached
+        onTriggered: done = true
+    }
+
     Loader {
         id: content
 
@@ -124,7 +136,7 @@ Item {
         anchors.topMargin: root.padTop
 
         asynchronous: true
-        active: root.shouldBeActive || root.visible
+        active: root.shouldBeActive || root.visible || prepare.done
         onStatusChanged: {
             if (status !== Loader.Ready)
                 root.laidOut = false;

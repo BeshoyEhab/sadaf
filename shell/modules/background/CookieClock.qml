@@ -37,6 +37,16 @@ Item {
     readonly property real contentWidth: Math.max(root.faceSize, root.dateWidth)
     readonly property real contentHeight: root.faceSize + (root.dateInClock ? 0 : (date.dateHeight > 0 ? date.dateHeight + root.dateSpacing : 0))
 
+    readonly property bool smooth: Config.background.desktopClock.cookie.smoothHands
+    readonly property real second: smooth ? time.second : Time.seconds
+
+    SweepTime {
+        id: time
+
+        size: root.faceSize
+        active: root.smooth && root.visible
+    }
+
     implicitWidth: contentWidth
     implicitHeight: contentHeight
 
@@ -108,9 +118,10 @@ Item {
         CookieHands {
             anchors.fill: parent
             size: root.faceSize
-            hour: Time.hours % 12
-            minute: Time.minutes
-            second: Time.seconds
+            smooth: root.smooth
+            hour: root.smooth ? time.hours : Time.hours % 12
+            minute: root.smooth ? time.minute : Time.minutes
+            second: root.second
             hourStyle: Config.background.desktopClock.cookie.hourHandStyle
             minuteStyle: Config.background.desktopClock.cookie.minuteHandStyle
             secondStyle: Config.background.desktopClock.cookie.secondHandStyle
@@ -131,6 +142,7 @@ Item {
         size: root.faceSize
         style: Config.background.desktopClock.cookie.dateStyle
         inClock: root.dateInClock
+        second: root.second
         dayBubbleColor: root.dayBadgeColor
         onDayBubbleColor: root.onDayBadgeColor
         monthBubbleColor: root.monthBadgeColor

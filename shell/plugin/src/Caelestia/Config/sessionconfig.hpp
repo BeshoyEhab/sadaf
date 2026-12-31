@@ -49,6 +49,7 @@ class SessionConfig : public ConfigObject {
     CONFIG_GLOBAL_PROPERTY(bool, showHoverIndicator, false)
     CONFIG_PROPERTY(int, dragThreshold, 30)
     CONFIG_PROPERTY(bool, vimKeybinds, false)
+    CONFIG_GLOBAL_PROPERTY(int, shutdownDelay, 5) // Seconds that ShutdownTimer counts
     CONFIG_SUBOBJECT(SessionIcons, icons)
     CONFIG_SUBOBJECT(SessionCommands, commands)
 

@@ -29,9 +29,17 @@ Item {
     implicitHeight: nonAnimHeight
     clip: true
 
-    // Keeps Recorder polling (refCount guard) while this row is alive
-    Ref {
-        service: Recorder
+    // Keeps Recorder polling (refCount guard) while this row is to be seen; the panel is kept when it closes
+    Loader {
+        active: root.visible
+        sourceComponent: Ref {
+            service: Recorder
+        }
+    }
+
+    onVisibleChanged: {
+        if (!visible)
+            modeMenu.expanded = false;
     }
 
     RowLayout {
@@ -58,7 +66,7 @@ Item {
                 fontStyle: Tokens.font.icon.large
 
                 SequentialAnimation on opacity {
-                    running: Recorder.running && !Recorder.paused
+                    running: Recorder.running && !Recorder.paused && root.visible
                     alwaysRunToEnd: true
                     loops: Animation.Infinite
 

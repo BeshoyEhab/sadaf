@@ -4,38 +4,54 @@ import QtQuick
 import Caelestia.Config
 import qs.components
 import qs.services
+import qs.utils
 
-// A small picture of the screen with the bar and every panel at its place. A click picks
-// the nearest place for `panel`.
+// A small picture of the screen with the taskbar and every panel. Each can be dragged; the others
+// make room at once. It only tells what was dropped where, the page keeps the plan.
 Item {
     id: root
 
-    required property string panel
-    required property var places
-    property list<string> moving // Others that change too
-    readonly property var names: ({
-            sidebar: qsTr("Sidebar"),
-            dashboard: qsTr("Dashboard"),
-            launcher: qsTr("Launcher"),
-            utilities: qsTr("Utilities"),
-            session: qsTr("Session menu"),
-            osd: qsTr("Volume popup")
-        })
-    readonly property var icons: ({
-            sidebar: "notifications",
-            dashboard: "dashboard",
-            launcher: "apps",
-            utilities: "handyman",
-            session: "power_settings_new",
-            osd: "volume_up"
-        })
-    readonly property var areas: PanelPlaces.sketch(places)
-    readonly property var choices: PanelPlaces.placesFor(panel)
-    readonly property int barSize: 14
+    required property var plan // See PanelPlaces.plan
+    required property list<string> changed // What is not where it is on the real screen, "bar" for the taskbar
 
-    signal picked(place: string)
+    property string held // A panel, "bar" or nothing
+    property string target // Where it would land
+    property point pointer
+    property point grab // From its corner to the mouse
 
-    implicitWidth: 480
+    readonly property var shown: held === "" || target === "" ? plan : held === "bar" ? PanelPlaces.withBar(plan, target) : PanelPlaces.withMove(plan, held, target)
+    readonly property string barEdge: shown.barEdge
+    readonly property var areas: PanelPlaces.sketch(PanelPlaces.planned(shown))
+    readonly property list<string> choices: held === "" || held === "bar" ? [] : PanelPlaces.placesFor(held)
+    readonly property int barSize: TextSize.tall(22)
+
+    signal dropped(name: string, target: string)
+
+    function barAt(edge: string): rect {
+        const side = edge === "left" || edge === "right";
+        const w = side ? barSize - 4 : width - 8, h = side ? height - 8 : barSize - 4;
+        return Qt.rect(edge === "right" ? width - w - 4 : 4, edge === "bottom" ? height - h - 4 : 4, w, h);
+    }
+
+    function has(area: rect, x: real, y: real): bool {
+        return x >= area.x && y >= area.y && x <= area.x + area.width && y <= area.y + area.height;
+    }
+
+    // In the coordinates of the map
+    function areaOf(name: string): rect {
+        if (name === "bar")
+            return barAt(barEdge);
+        const a = areas[name];
+        return Qt.rect(space.x + a.x * space.width + 1, space.y + a.y * space.height + 1, a.width * space.width - 2, a.height * space.height - 2);
+    }
+
+    // The smallest one there, so that nothing is hidden behind a large one
+    function nameAt(x: real, y: real): string {
+        const size = n => areaOf(n).width * areaOf(n).height;
+        return ["bar", ...PanelPlaces.names].filter(n => has(areaOf(n), x, y)).sort((a, b) => size(a) - size(b))[0] ?? "";
+    }
+
+    implicitWidth: 640
     implicitHeight: width * 9 / 16
 
     StyledRect {
@@ -46,22 +62,11 @@ Item {
         border.color: Colours.palette.m3outline
     }
 
-    StyledRect {
-        readonly property bool side: PanelPlaces.barEdge === "left" || PanelPlaces.barEdge === "right"
-
-        x: PanelPlaces.barEdge === "right" ? parent.width - width - 4 : 4
-        y: PanelPlaces.barEdge === "bottom" ? parent.height - height - 4 : 4
-        width: side ? root.barSize - 4 : parent.width - 8
-        height: side ? parent.height - 8 : root.barSize - 4
-        radius: Tokens.rounding.full
-        color: Colours.palette.m3outlineVariant
-    }
-
     Item {
         id: space
 
         function gap(edge: string): real {
-            return PanelPlaces.barEdge === edge ? root.barSize + 4 : 6;
+            return root.barEdge === edge ? root.barSize + 4 : 6;
         }
 
         anchors.fill: parent
@@ -69,83 +74,157 @@ Item {
         anchors.rightMargin: gap("right")
         anchors.topMargin: gap("top")
         anchors.bottomMargin: gap("bottom")
+    }
 
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: event => root.picked(PanelPlaces.nearest(root.panel, event.x / width, event.y / height))
+    // Where the held one can go
+    Repeater {
+        model: root.choices.length
+
+        StyledRect {
+            required property int index
+            readonly property string place: root.choices[index] ?? "top-center"
+            readonly property var at: PanelPlaces.spot(place)
+
+            x: space.x + at.x * space.width - width * (at.x === 1 ? 1.4 : at.x === 0 ? -0.4 : 0.5)
+            y: space.y + at.y * space.height - height * (at.y === 1 ? 1.4 : at.y === 0 ? -0.4 : 0.5)
+            z: 4
+            width: 10
+            height: 10
+            radius: Tokens.rounding.full
+            color: root.target === place ? Colours.palette.m3primary : Colours.palette.m3surface
+            border.width: 2
+            border.color: Colours.palette.m3primary
         }
+    }
 
-        Repeater {
-            model: PanelPlaces.names.length
+    // Where it lands
+    StyledRect {
+        readonly property rect area: root.held === "" ? Qt.rect(0, 0, 0, 0) : root.areaOf(root.held)
 
-            StyledRect {
-                id: shape
+        visible: root.held !== ""
+        x: area.x
+        y: area.y
+        width: area.width
+        height: area.height
+        z: 2
+        radius: Tokens.rounding.small
+        color: "transparent"
+        border.width: 2
+        border.color: Colours.palette.m3primary
+    }
 
-                required property int index
-                readonly property string name: PanelPlaces.names[index]
-                readonly property rect area: root.areas[name]
-                readonly property bool own: name === root.panel
-                readonly property bool moves: root.moving.includes(name)
-                readonly property color ink: own ? Colours.palette.m3onPrimaryContainer : moves ? Colours.palette.m3onTertiaryContainer : Colours.palette.m3onSurfaceVariant
+    Repeater {
+        model: PanelPlaces.names.length + 1
 
-                x: area.x * space.width + 1
-                y: area.y * space.height + 1
-                width: area.width * space.width - 2
-                height: area.height * space.height - 2
-                z: own ? 2 : moves ? 1 : 0
-                radius: Tokens.rounding.small
-                color: own ? Colours.palette.m3primaryContainer : moves ? Colours.palette.m3tertiaryContainer : Colours.palette.m3surfaceContainerHigh
-                border.width: own || moves ? 2 : 1
-                border.color: own ? Colours.palette.m3primary : moves ? Colours.palette.m3tertiary : Colours.palette.m3outlineVariant
+        StyledRect {
+            id: shape
 
-                Behavior on x {
-                    Anim {}
+            required property int index
+            readonly property string name: ["bar", ...PanelPlaces.names][index]
+            readonly property bool isBar: name === "bar"
+            readonly property bool held: root.held === name
+            readonly property bool different: root.changed.includes(name)
+            readonly property rect area: root.areaOf(name)
+            readonly property string title: isBar ? qsTr("Taskbar") : PanelPlaces.titles[name]
+            readonly property color ink: held ? Colours.palette.m3onPrimaryContainer : different ? Colours.palette.m3onTertiaryContainer : Colours.palette.m3onSurfaceVariant
+
+            // The taskbar turns on the way, so it hangs by its middle
+            x: held ? root.pointer.x - (isBar ? width / 2 : root.grab.x) : area.x
+            y: held ? root.pointer.y - (isBar ? height / 2 : root.grab.y) : area.y
+            width: area.width
+            height: area.height
+            z: held ? 5 : isBar ? 0 : 1
+            opacity: held ? 0.85 : 1
+            radius: Tokens.rounding.small
+            color: held ? Colours.palette.m3primaryContainer : different ? Colours.palette.m3tertiaryContainer : Colours.palette.m3surfaceContainerHigh
+            border.width: held || different || hover.over === name ? 2 : 1
+            border.color: held || hover.over === name ? Colours.palette.m3primary : different ? Colours.palette.m3tertiary : Colours.palette.m3outlineVariant
+
+            Behavior on x {
+                enabled: !shape.held
+
+                Anim {}
+            }
+
+            Behavior on y {
+                enabled: !shape.held
+
+                Anim {}
+            }
+
+            Column {
+                anchors.centerIn: parent
+                visible: !shape.isBar
+
+                MaterialIcon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: PanelPlaces.icons[shape.name] ?? ""
+                    color: shape.ink
                 }
 
-                Behavior on y {
-                    Anim {}
-                }
-
-                Column {
-                    anchors.centerIn: parent
-
-                    MaterialIcon {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: root.icons[shape.name]
-                        color: shape.ink
-                    }
-
-                    StyledText {
-                        visible: implicitWidth < shape.width - 8
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: root.names[shape.name]
-                        color: shape.ink
-                        font: Tokens.font.label.small
-                    }
+                StyledText {
+                    visible: implicitWidth < shape.width - 8
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: shape.title
+                    color: shape.ink
+                    font: Tokens.font.label.small
                 }
             }
-        }
 
-        // The places it can take
-        Repeater {
-            model: root.choices.length
-
-            StyledRect {
-                required property int index
-                readonly property string place: root.choices[index]
-                readonly property var at: PanelPlaces.spot(place)
-
-                x: at.x * space.width - width * (at.x === 1 ? 1.4 : at.x === 0 ? -0.4 : 0.5)
-                y: at.y * space.height - height * (at.y === 1 ? 1.4 : at.y === 0 ? -0.4 : 0.5)
-                z: 3
-                width: 10
-                height: 10
-                radius: Tokens.rounding.full
-                color: root.places[root.panel] === place ? Colours.palette.m3primary : Colours.palette.m3surface
-                border.width: 2
-                border.color: Colours.palette.m3primary
+            StyledText {
+                visible: shape.isBar
+                anchors.centerIn: parent
+                rotation: shape.width < shape.height ? -90 : 0
+                text: shape.title
+                color: shape.ink
+                font: Tokens.font.label.small
             }
         }
+    }
+
+    MouseArea {
+        id: hover
+
+        property point start
+        property string pressedOn
+        readonly property string over: root.held === "" && containsMouse ? root.nameAt(mouseX, mouseY) : ""
+
+        function letGo(): void {
+            pressedOn = "";
+            root.held = "";
+            root.target = "";
+        }
+
+        anchors.fill: parent
+        z: 10
+        hoverEnabled: true
+        preventStealing: true
+        cursorShape: root.held !== "" ? Qt.ClosedHandCursor : over !== "" ? Qt.OpenHandCursor : Qt.ArrowCursor
+        onPressed: event => {
+            pressedOn = root.nameAt(event.x, event.y);
+            start = Qt.point(event.x, event.y);
+        }
+        onPositionChanged: event => {
+            if (pressedOn === "")
+                return;
+            if (root.held === "") {
+                if (Math.hypot(event.x - start.x, event.y - start.y) < 6)
+                    return;
+                const area = root.areaOf(pressedOn);
+                root.grab = Qt.point(start.x - area.x, start.y - area.y);
+                root.pointer = start;
+                root.held = pressedOn;
+            }
+            root.pointer = Qt.point(event.x, event.y);
+            const x = Math.max(0, Math.min(1, event.x / width)), y = Math.max(0, Math.min(1, event.y / height));
+            root.target = root.held === "bar" ? PanelPlaces.nearestEdge(x, y) : PanelPlaces.nearest(root.held, x, y);
+        }
+        onReleased: {
+            const name = root.held, target = root.target;
+            letGo();
+            if (name !== "" && target !== "")
+                root.dropped(name, target);
+        }
+        onCanceled: letGo()
     }
 }

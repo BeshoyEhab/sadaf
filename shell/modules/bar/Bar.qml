@@ -189,7 +189,17 @@ Item {
         BarRegion {
             id: centerHost
 
-            anchors.centerIn: parent
+            // In the middle of the screen, not of the space that the other two leave. It gives way
+            // only where one of them would touch it.
+            function middleOf(screen: real, start: real, room: real, size: real): real {
+                const gap = Tokens.spacing.medium;
+                if (size + gap * 2 > room)
+                    return (room - size) / 2;
+                return Math.round(Math.max(gap, Math.min(room - size - gap, (screen - size) / 2 - start)));
+            }
+
+            x: root.isVertical ? 0 : middleOf(root.width, parent.x, parent.width, width)
+            y: root.isVertical ? middleOf(root.height, parent.y, parent.height, height) : 0
             width: root.isVertical ? root.width : implicitWidth
             height: root.isVertical ? implicitHeight : root.height
 

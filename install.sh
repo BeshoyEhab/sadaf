@@ -256,6 +256,7 @@ install_queued_pkgs() {
         if ! _run_logged "${#PKG_QUEUE[@]} repo packages" sudo pacman -S --noconfirm --needed "${PKG_QUEUE[@]}"; then
             # pacman is all-or-nothing: find out which ones are the problem.
             warn "Batch install failed; trying the packages one by one."
+            warn "If many fail, the system is not up to date: run 'sudo pacman -Syu', then this again."
             for pkg in "${PKG_QUEUE[@]}"; do
                 _run_logged "$pkg" sudo pacman -S --noconfirm --needed "$pkg" || FAILED_PKGS+=("$pkg")
             done
@@ -263,6 +264,10 @@ install_queued_pkgs() {
     fi
     if [[ "${#AUR_QUEUE[@]}" -gt 0 ]]; then
         helper=$(aur_helper)
+        if [[ -z "$helper" ]]; then
+            install_aur_helper || true
+            helper=$(aur_helper)
+        fi
         if [[ -z "$helper" ]]; then
             warn "No AUR helper (yay/paru) found. Install manually: ${AUR_QUEUE[*]}"
             FAILED_PKGS+=("${AUR_QUEUE[@]}")
@@ -273,6 +278,16 @@ install_queued_pkgs() {
         fi
     fi
     PKG_QUEUE=(); AUR_QUEUE=()
+}
+
+# A new computer has none, and without one there is no Quickshell
+install_aur_helper() {
+    local dir rc=0
+    log "Installing yay, which fetches packages from the AUR..."
+    dir="$(mktemp -d "${TMPDIR:-/tmp}/caelestia-yay-XXXXXX")"
+    _run_logged "yay" sh -c 'git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$1" && cd "$1" && makepkg -si --noconfirm' sh "$dir/yay-bin" || rc=1
+    rm -rf "$dir"
+    return "$rc"
 }
 
 aur_helper() {
@@ -1083,6 +1098,7 @@ show_summary() {
 
 deploy_core() {
     log "Installing core packages..."
+    install_pkg base-devel # Compilers, for the plugin and packages from the AUR
     # Window manager
     install_pkg hyprland
     # Shell runtime (MUST be git version per upstream)
@@ -1366,7 +1382,7 @@ deploy_shell_extras() {
     install_pkg kitty
     install_pkg foot
     install_pkg fuzzel
-    install_pkg wlogout
+    install_pkg wlogout true
     install_queued_pkgs
 
     log "Deploying shell extras configs..."
@@ -1875,6 +1891,8 @@ ensure_sudo() {
     [[ "$DRY_RUN" != true ]] && has_tty || return 0
     log "Checking sudo access... (you may be prompted)"
     command sudo -v || err "sudo required."
+    # Building packages takes longer than sudo remembers the password, and a question would be hidden by the progress line
+    (while sleep 50 && kill -0 "$$" 2>/dev/null; do command sudo -n -v || exit 0; done) </dev/null >/dev/null 2>&1 &
 }
 
 # Everything after the core packages, for the sections that are switched on.
@@ -1971,10 +1989,14 @@ cmd_update() {
         hyprctl reload &>/dev/null || true
     fi
     report_update_summary
-    if [[ "$(stat -c %y "$stamp" 2>/dev/null || true)" != "$stamp_before" ]]; then
-        log "The plugin was rebuilt: restart the shell to load it (./restart.sh)."
-    fi
     log "Update complete! (undo: ./install.sh --rollback)"
+    # Last, because it is easy to miss: the running shell shows new options that the old plugin does not know
+    if [[ "$(stat -c %y "$stamp" 2>/dev/null || true)" != "$stamp_before" ]]; then
+        warn "One more step: press Ctrl+Super+R to restart the shell. Until then, new options do nothing."
+        if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl &>/dev/null; then
+            hyprctl notify 0 15000 0 "  Sadaf is updated. Press Ctrl+Super+R to restart the shell." &>/dev/null || true
+        fi
+    fi
 }
 
 cmd_install_interactive() {

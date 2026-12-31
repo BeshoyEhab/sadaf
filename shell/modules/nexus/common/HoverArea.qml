@@ -1,11 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Caelestia.Config
-import qs.components
 import qs.components.controls
 import qs.services
-import qs.utils
 import qs.modules.nexus
 import qs.modules.nexus.common
 
@@ -22,31 +19,7 @@ ColumnLayout {
     readonly property var options: GlobalConfig[panel]
     readonly property bool draggable: options.dragThreshold !== undefined
 
-    readonly property list<string> places: PanelPlaces.placesFor(panel)
-    readonly property var placeNames: ({
-            "top-start": qsTr("Top left"),
-            "top-center": qsTr("Top"),
-            "top-end": qsTr("Top right"),
-            "bottom-start": qsTr("Bottom left"),
-            "bottom-center": qsTr("Bottom"),
-            "bottom-end": qsTr("Bottom right"),
-            "left-start": qsTr("Left, upper part"),
-            "left-center": qsTr("Left"),
-            "left-end": qsTr("Left, lower part"),
-            "right-start": qsTr("Right, upper part"),
-            "right-center": qsTr("Right"),
-            "right-end": qsTr("Right, lower part")
-        })
-
-    // Chosen here, but not used until "Apply"
-    property string chosen
-    readonly property string place: PanelPlaces.places[panel]
-    readonly property bool waiting: chosen !== "" && chosen !== place
-    readonly property var after: PanelPlaces.after(panel, waiting ? chosen : place)
-    readonly property var others: waiting ? PanelPlaces.names.filter(n => n !== panel && after[n] !== PanelPlaces.places[n]) : []
-
     function reset(): void {
-        chosen = "";
         PanelPlaces.move(panel, PanelPlaces.usual(panel));
         const usual = PanelPlaces.usualArea(panel);
         options.hoverWidth = usual.width;
@@ -64,102 +37,14 @@ ColumnLayout {
         text: root.title
     }
 
-    // Choosing in the menu ends a binding of `active`, so it is set
-    function showChoice(): void {
-        row.active = choices.instances[places.indexOf(after[panel])] ?? null;
-    }
-
-    onAfterChanged: showChoice()
-
-    SelectRow {
-        id: row
-
+    LinkRow {
         first: true
-        Component.onCompleted: root.showChoice()
-        label: qsTr("Where it opens")
-        subtext: qsTr("Choose here or click on the map")
-        menuItems: choices.instances
-        fallbackText: root.placeNames[root.after[root.panel]] ?? ""
-        onSelected: item => root.chosen = root.places[choices.instances.indexOf(item)]
-
-        Variants {
-            id: choices
-
-            model: root.places
-
-            MenuItem {
-                required property string modelData
-
-                text: root.placeNames[modelData]
-            }
-        }
-    }
-
-    ConnectedRect {
-        Layout.fillWidth: true
         last: !root.hoverRow && !root.options.showOnHover && !root.draggable
-        implicitHeight: preview.implicitHeight + Tokens.padding.large * 2
-
-        ColumnLayout {
-            id: preview
-
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: Tokens.padding.large
-            spacing: Tokens.spacing.medium
-
-            PlaceMap {
-                id: map
-
-                Layout.alignment: Qt.AlignHCenter
-                Layout.fillWidth: true
-                Layout.maximumWidth: 520
-                panel: root.panel
-                places: root.after
-                moving: root.others
-                onPicked: place => root.chosen = place
-            }
-
-            RowLayout {
-                spacing: Tokens.spacing.small
-
-                StyledText {
-                    Layout.fillWidth: true
-                    // Always two lines high, so that nothing moves away under the mouse
-                    Layout.minimumHeight: TextSize.tall(34)
-                    verticalAlignment: Text.AlignVCenter
-                    wrapMode: Text.WordWrap
-                    color: Colours.palette.m3onSurfaceVariant
-                    font: Tokens.font.label.small
-                    text: {
-                        if (!root.waiting)
-                            return qsTr("This is how it is now.");
-                        const moves = root.others.map(n => qsTr("%1 moves to: %2.").arg(map.names[n]).arg(root.placeNames[root.after[n]]));
-                        return [qsTr("Not changed yet."), ...moves].join(" ");
-                    }
-                }
-
-                TextButton {
-                    type: TextButton.Text
-                    disabled: !root.waiting
-                    text: qsTr("Cancel")
-                    onClicked: root.chosen = ""
-                }
-
-                TextButton {
-                    type: TextButton.Filled
-                    isRound: true
-                    horizontalPadding: Tokens.padding.large
-                    disabled: !root.waiting
-                    text: qsTr("Apply")
-                    onClicked: {
-                        PanelPlaces.move(root.panel, root.chosen);
-                        root.chosen = "";
-                    }
-                }
-            }
-        }
+        nState: root.nState
+        icon: "dashboard_customize"
+        text: qsTr("Where it opens: %1").arg(PanelPlaces.labels[PanelPlaces.places[root.panel]])
+        subtext: qsTr("Arrange all panels on one map")
+        place: "places"
     }
 
     ToggleRow {

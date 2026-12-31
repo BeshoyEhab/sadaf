@@ -1,0 +1,52 @@
+{
+ "format": "sadaf",
+ "version": 1,
+ "kind": "look",
+ "made": "2026-12-31",
+ "look": {
+  "settings": {
+   "appearance": {
+    "rounding": {
+     "scale": 1.4
+    },
+    "transparency": {
+     "enabled": true,
+     "base": 0.7,
+     "layers": 0.35
+    }
+   },
+   "bar": {
+    "workspaces": {
+     "activeTrail": true,
+     "occupiedBg": true
+    },
+    "clock": {
+     "background": true
+    },
+    "tray": {
+     "background": true
+    }
+   },
+   "border": {
+    "thickness": 14,
+    "rounding": 45,
+    "smoothing": 32
+   },
+   "background": {
+    "desktopClock": {
+     "enabled": true,
+     "clockStyle": "cookie",
+     "scale": 1.3,
+     "cookie": {
+      "constantlyRotate": true,
+      "smoothHands": true
+     }
+    },
+    "visualiser": {
+     "enabled": true,
+     "blur": true
+    }
+   }
+  }
+ }
+}

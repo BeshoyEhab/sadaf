@@ -12,6 +12,7 @@ Scope {
     id: root
 
     property bool launcherInterrupted
+    readonly property bool shuttingDown: ShutdownTimer.counting // Also makes it answer to `ipc call shutdown`
     readonly property bool hasFullscreen: Hypr.hasFullscreen(Hypr.focusedWorkspace)
     // Panels stay usable over fullscreen only when opted in
     readonly property bool blockFullscreen: root.hasFullscreen && !Config.general.showOverFullscreen
@@ -120,6 +121,14 @@ Scope {
             const visibilities = Visibilities.getForActive();
             visibilities.session = !visibilities.session;
         }
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "shutdownTimer"
+        description: "Shut down after a countdown, or cancel it"
+        onPressed: ShutdownTimer.toggle()
     }
 
     // qmllint disable unresolved-type

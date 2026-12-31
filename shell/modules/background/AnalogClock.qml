@@ -1,11 +1,8 @@
 import QtQuick
 import Caelestia.Config
 import qs.components
-import qs.services
 
-// Classical analog face: M3-tinted, driven by the Time service. Minute and
-// hour hands re-evaluate every second (via the Time.seconds read) so motion
-// stays correct without waiting for the minute boundary.
+// Classical analog face, M3-tinted. Its hands always glide.
 Item {
     id: root
 
@@ -15,32 +12,15 @@ Item {
     required property color handColor
     required property color secondColor
 
-    // Smooth sweep: re-evaluate 10x per second on wall time (minute wrap
-    // is invisible — 359.9deg and 0deg are the same position).
-    property int msTick: 0
+    readonly property real secondAngle: time.second * 6
+    readonly property real minuteAngle: time.minute * 6
+    readonly property real hourAngle: time.hour * 30
 
-    Timer {
-        interval: 100
-        running: root.visible
-        repeat: true
-        onTriggered: root.msTick++
-    }
+    SweepTime {
+        id: time
 
-    // Second ticks depend on msTick so all hands stay live. Angles use wall
-    // time (not Time.date, which is minute-aligned and would freeze hands).
-    readonly property real secondAngle: {
-        root.msTick;
-        return ((new Date().getSeconds() % 60) + new Date().getMilliseconds() / 1000) * 6;
-    }
-    readonly property real minuteAngle: {
-        root.msTick;
-        const d = new Date();
-        return d.getMinutes() * 6 + (d.getSeconds() + d.getMilliseconds() / 1000) * 0.1;
-    }
-    readonly property real hourAngle: {
-        root.msTick;
-        const d = new Date();
-        return (d.getHours() % 12) * 30 + d.getMinutes() * 0.5 + d.getSeconds() * (0.5 / 60);
+        size: root.width
+        active: root.visible
     }
 
     Rectangle {

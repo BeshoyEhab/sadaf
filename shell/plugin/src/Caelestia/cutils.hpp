@@ -28,6 +28,9 @@ public:
     Q_INVOKABLE static bool deleteFile(const QUrl& path);
     Q_INVOKABLE static QString toLocalFile(const QUrl& url);
 
+    // What a variable font can change, such as "wdth"
+    Q_INVOKABLE static QStringList fontAxes(const QString& family);
+
     Q_INVOKABLE static qreal clamp(qreal value, qreal min, qreal max);
 
     [[nodiscard]] QString version() const;

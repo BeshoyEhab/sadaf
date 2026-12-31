@@ -8,9 +8,10 @@ Item {
     id: root
 
     required property real size
+    required property bool smooth // The hands glide, so nothing here animates them
     required property int hour
-    required property int minute
-    required property int second
+    required property real minute
+    required property real second
     required property string hourStyle
     required property string minuteStyle
     required property string secondStyle
@@ -37,6 +38,8 @@ Item {
         rotation: -90 + 30 * (root.hour + root.minute / 60)
 
         Behavior on rotation {
+            enabled: !root.smooth
+
             RotationAnimation {
                 direction: RotationAnimation.Clockwise
                 duration: 300
@@ -64,6 +67,8 @@ Item {
         rotation: -90 + 6 * root.minute
 
         Behavior on rotation {
+            enabled: !root.smooth
+
             RotationAnimation {
                 direction: RotationAnimation.Clockwise
                 duration: 300
@@ -89,7 +94,7 @@ Item {
         rotation: -90 + 6 * root.second
 
         Behavior on rotation {
-            enabled: root.constantRotate
+            enabled: root.constantRotate && !root.smooth
 
             RotationAnimation {
                 direction: RotationAnimation.Clockwise

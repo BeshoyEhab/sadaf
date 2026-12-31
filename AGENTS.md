@@ -60,7 +60,7 @@ The dock is three regions (`start`, `center`, `end`), each a `BarRegion` that ho
 
 **Current entry regions (the frame's regions, identical to the old `Config.bar.entries` order):**
 - `start` (`startHost`): `logo`, `workspaces`
-- `center` (`centerHost`, vertically centred in the clipping `centerWrapper`): `activeWindow`
+- `center` (`centerHost`, in the middle of the screen, inside the clipping `centerWrapper`): `activeWindow`
 - `end` (`endHost`): `tray`, `clock`, `statusIcons`, `power`
 
 **Adding a widget:** a `WidgetRegistry.js` entry (including the capability fields `role`, `ownsPopover`, `wantsFocus`, `minSize`), a `WidgetCatalog.componentFor` case, and a component declaring `item`/`host`/`orientation`.
@@ -82,6 +82,10 @@ The dock is three regions (`start`, `center`, `end`), each a `BarRegion` that ho
 
 **A popout's position across the bar must have no animation of its own** (`ClipWrapper`): it follows the size, or the popout
 comes loose while that changes. Only `detachment` moves it away. Tested with the tray menus of `tests/shell_start/fake_tray.py`.
+
+**Even gaps:** a bar widget is exactly as long as what is seen of it, without empty space at its ends; the spacing of the region is the
+only gap. One with nothing to show has length 0 and takes no gap (`WidgetFrame.gap`). The center region stands in the middle of the
+screen (`middleOf`), not of the free space. `tests/shell_start/bar_widgets.py` checks this at every edge and in every look.
 
 **Popouts** start with `PopoutHeader` and end with `PopoutSettings` when Settings has a page for them.
 
@@ -278,7 +282,19 @@ Rules that keep it from flickering again:
 - Only `load --everything` brings files, and only to the places `placeOf()` knows. It can bring commands, so the page says it is
   for one's own backups.
 - Whatever `load` writes must be in `rememberFor()` first, or `undo` misses it.
+- Ready-made looks are such files in `assets/looks`, offered by `pages/wallandstyle/LooksPage.qml` with pictures drawn from the file
+  (`services/Looks.js`). They leave out what has its default, so the running shell must put that back: `ConfigObject::restoreDefaults`
+  after every read. A new one needs its name in `Looks.NAMES` and in the page; `tests/looks_test.js` checks the rest.
+- One's own looks are files in `~/.config/caelestia/looks`. `settings load --keep <folder>` first saves the look of now there, unless
+  the same one is there or among the ready-made ones. The page always uses it.
+- `RootConfig` never saves what it has just read, and a file that changed wins over a change that waits to be saved.
 - The clock saves which corner it was moved from (`from`), so that a restored place and move are not taken for a change of place.
+
+## Shutdown countdown
+
+- `services/ShutdownTimer.qml`, shortcut `caelestia:shutdownTimer`, IPC target `shutdown`. It counts only while the session menu shows
+  its red button: closing the menu, choosing another button, locking or sleeping ends it. Never let it count unseen.
+- The tests replace the command (`$T/off`). Never call `toggle` in a running real session.
 
 ## Space at the screen edges
 
@@ -293,12 +309,13 @@ Rules that keep it from flickering again:
 | File | Purpose |
 |---|---|
 | `services/DrawerPlaces.js` | Pure rules: the twelve places, old names, swapping, hover areas, positions, clicks |
-| `services/PanelPlaces.qml` | Where every panel is now; `move(name, place)` is the only writer |
+| `services/PanelPlaces.qml` | Where every panel is now; `use(plan)` is the only writer |
 | `drawers/Panels.qml` | `xOf`/`yOf` place a panel, `push` keeps room for others, `strip` is what it covers |
 | `drawers/Interactions.qml` | One set of rules for all panels: `area`, `wants`, `reaches`, `drag` |
 
-- `nexus/common/PlaceMap.qml` shows all panels as they would be (`PanelPlaces.after`, `Places.sketch`); `HoverArea` keeps the
-  choice in `chosen` and only "Apply" calls `move`.
+- Settings → Screen layout (`pages/panels/PlacesPanel.qml`) arranges the taskbar and all panels on one map, `PlaceMap.qml`. It
+  changes a plan (`PanelPlaces.plan`, `withMove`, `withBar`); only "Apply" calls `PanelPlaces.use`, the only writer.
+  The pages of the panels link there and keep only the hover area (`HoverArea`).
 - The place is stored in `<panel>.hoverEdge`; the usual place keeps its old name (`top`), so a bar on the right still mirrors it. `Panels`, `Regions` and `ContentWindow` never name an edge themselves.
 - The sidebar, messages, toasts and, in its lower corner, the utilities stay one group on the sidebar's side.
 - `along()` must not read an item's `x` or `y`: they would depend on each other when a panel changes from a side to the top.
@@ -394,6 +411,10 @@ Special workspaces have no numeric `id` since Hyprland 0.57: they all look like 
 - `groupOffset` is mutable state (wheel / pager) rather than a binding on `activeWsId`; `onActiveWsIdChanged` re-pages only while no query is active and no drag is in progress. Pager label clamps to `maxWorkspaceId`; the whole pager hides when there is a single page.
 - The footer shows the hovered (else selected) window's title and workspace (`grid.detail`), or the key hint. Do not add per-preview title strips: the previews are small tiles and the label collides with the close badge and app icon.
 - Selected previews get a 3px `m3primary` ring at `z: 6`. Selection is by window address; `syncMatchState()` re-applies matched/selected flags after every preview rebuild.
+
+**Live pictures of windows** go through `components/LiveWindow.qml`, never a plain `ScreencopyView`: Hyprland refuses a picture while a
+window changes its size, and Quickshell then ends the view for good. Hyprland sends no event for a new size either, so
+`OverviewGrid` asks every 300 ms while it is open. `OverviewMath.layerOf` stacks previews (tiled, floating, fullscreen).
 
 **Drag-and-drop (OverviewGrid.qml):**
 - Cross-workspace: `hl.dsp.window.move({ window = "address:0x...", workspace = N, follow = false })` (`movetowsilent` non-Lua). `DropArea.onExited` must NOT reset `dragTargetWorkspace`.
@@ -559,7 +580,15 @@ whole-shell test runs `fake_bluez.py` on a system bus of its own, where each fai
 - It needs `quickshell-git`'s type files. CI builds the commit in `QUICKSHELL_REV` once and caches them; the packaged 0.3.2 describes too few types.
 - A type name can mean the `qs.services` singleton: in `modules/bar/popouts/Content.qml`, `as Network` was always null. Use `LocalPopouts.Network`.
 
+### New computer
+
+`.github/workflows/new-computer.yml` runs the real installer on a bare Arch system when `install.sh` changes on `dev`, and every
+Monday. It is not part of the merge job, because it needs the AUR and takes long: look at its result before a release.
+
 ### Whole-shell test
+
+One run has a time limit of 7 minutes. The looks, the shutdown countdown and panels at the edges are a part of their own,
+`tests/shell_looks_test.sh` (`tests/shell_start/looks.sh`).
 
 `tests/shell_start_test.sh` starts the real shell on an invisible screen (headless Sway,
 software drawing) and fails on any QML error, naming the panel or page. It runs in CI and is

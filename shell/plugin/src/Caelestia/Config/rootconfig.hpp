@@ -21,7 +21,6 @@ public:
     // Returns nullopt if retrying, empty string on success, error message on failure.
     [[nodiscard]] std::optional<QString> reloadFromFile();
 
-    [[nodiscard]] bool recentlySaved() const;
 
     Q_INVOKABLE void save();
     Q_INVOKABLE void reload();
@@ -48,12 +47,10 @@ private:
     QString m_screen;
     QString m_watchedDir;
     QString m_lastSignature;
-    bool m_recentlySaved = false;
     bool m_loading = false;
 
     QFileSystemWatcher* m_watcher = nullptr;
     QTimer* m_saveTimer = nullptr;
-    QTimer* m_cooldownTimer = nullptr;
     QTimer* m_retryTimer = nullptr;
     QTimer* m_reloadDebounce = nullptr;
     int m_parseRetries = 0;

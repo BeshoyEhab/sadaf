@@ -176,6 +176,15 @@ OUT="$("$DIR/shell/scripts/sadaf" settings load --everything "$T/evil.sadaf" 2>&
 run settings undo; check "undo of what a screen had" "$(json "$C/monitors/DP-1/shell.json" 'd')" "{'border': {'rounding': 3}}"
 check "undo" "$(json "$C/shell.json" 'd')$(json "$STATE/scheme.json" 'd["mode"]')" "$(json "$T/mine.json" 'd')$(json "$T/all.sadaf" 'd["look"]["scheme"]["mode"]')"
 
+# Trying looks: one's own arrangement is kept once, a ready-made one or one that is there never
+K="$C/looks"; kept() { ls "$K" 2>/dev/null | wc -l; }; looks="$DIR/shell/assets/looks"
+run settings load --keep "$K" "$looks/windows.sadaf"; first="$(ls "$K")"
+check "one's own look is kept before another" "$(kept) $(json "$K/$first" 'd["kind"], d["look"]["settings"]["border"], "files" in d')" "1 ('look', {'rounding': 12}, False)"
+run settings load --keep "$K" "$looks/minimal.sadaf"; check "a ready-made one is not" "$(kept)" 1
+run settings load --keep "$K" "$K/$first"; run settings load --keep "$K" "$looks/focus.sadaf"; check "and one's own not twice" "$(kept)" 1
+check "the kept one brings it back" "$("$DIR/shell/scripts/sadaf" settings load "$K/$first" >/dev/null 2>&1; json "$C/shell.json" 'd["border"], d["general"]["apps"]["terminal"]')" "({'rounding': 12}, ['foot'])"
+cp "$T/mine.json" "$C/shell.json"
+
 echo '{}' > "$C/shell.json"; echo 'changed' > "$H/keybinds.lua"; rm "$H/scripts/mine.sh"; echo stays > "$H/new.lua"
 run settings load --everything "$T/all.sadaf"
 check "a backup brings everything back" "$(cmp "$C/shell.json" "$T/mine.json" && cat "$H/keybinds.lua" "$H/scripts/mine.sh" "$H/new.lua")" $'hl.bind("SUPER + Y")\necho hi\nstays'

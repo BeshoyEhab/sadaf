@@ -101,6 +101,13 @@ public:
     void resyncFromGlobal();
     void clearLoadedKeys();
 
+    // What a file leaves out has its default. Remembered once before the first file is read, and
+    // used after each one, because the file before it may have had more in it.
+    void rememberDefaults();
+    void restoreDefaults();
+    // Tells about changes now instead of in the next turn of the event loop
+    void flushChanges();
+
     [[nodiscard]] bool isPropertyLoaded(const QString& name) const;
     [[nodiscard]] QString propertyPath(const QString& name) const;
 
@@ -147,6 +154,7 @@ private:
     ConfigObject* m_global = nullptr;
     QSet<QString> m_loadedKeys;
     QSet<QString> m_globalOnlyKeys;
+    QMap<QString, QVariant> m_defaults;
     QMap<QString, QVariant> m_pendingChanges;
     QTimer* m_batchTimer = nullptr;
     bool m_syncing = false;

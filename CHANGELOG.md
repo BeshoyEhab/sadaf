@@ -13,211 +13,143 @@ started from Caelestia Shell 2.0.3.
 
 ## [Unreleased]
 
+The project has a new name, **Sadaf** (صدف), Arabic for seashell and mother-of-pearl. Folders and commands keep their old name,
+so nothing needs to be set up again.
+
+If Super+V still opens CopyQ, your own `~/.config/hypr/custom/keybinds.lua` says so. Remove its line for `SUPER + V` to get the new
+clipboard.
+
 ### Added
-- **Clipboard history** on SUPER+V, in the look of the shell: opens at the mouse, one click pastes, with pictures, search and
-  pinned entries. F7 shows all of an entry and F2 changes it, both in its place; Ctrl+N writes a new one. The window
-  keeps the size you give it. It leaves out what password managers mark as secret. In Settings → Apps. If you chose another program for
-  SUPER+V in your own keys, that one stays.
-- Do not disturb can also mute the sounds of all apps that send notifications, but not calls, music or videos. In Settings →
-  Notifications.
-- The focus timer has its lengths and options right in its card and popout.
-- Scrolling over a volume or brightness slider can be switched off, in Settings → Taskbar → More options, with the other
-  switches for scrolling.
-- The sound popout shows every app that plays sound, with its own volume, a level bar and mute (click its picture). Apps that use the microphone are listed too.
-- **Taskbar at the top or bottom:** all parts stand side by side, with the clock and window title in one line. Popouts,
-  scrolling and "Arrange widgets" work there too. In Settings → Taskbar.
-- **Who is listening or watching:** an icon in the bar while an app uses the microphone, the camera or the screen. Hover it to
-  see which app. Can be switched off in Settings → Taskbar → Status icons.
-- **Welcome window** on the first start: the shortcuts to begin with, where the taskbar should be, wallpaper and Wi-Fi. Later it is
-  in Settings → About & advanced.
-- **Backup & sharing** (in Settings): save all settings and your own Hyprland files in one file and bring them back, here or on
-  another computer. Or save only the look and give it to others: it has no commands, folders, app names or texts of yours.
-  A look from someone else cannot run anything, and the last load can be undone. In a terminal: `sadaf settings --help`.
-- **"Arrange widgets" made new:** the widget itself follows the mouse and the others move aside, without stutter. It only
-  lands in the taskbar or a panel, so missing it no longer makes a window. One panel shows all widgets, with undo, redo and
-  "Back to the usual layout". A click opens a card to move, remove or change a widget; arrow keys, Tab and Delete work too.
-- **A widget anywhere on the screen:** "Put in its own: Window" in its card, then drag it where you want it. It stays there,
-  above or below your windows as you choose, on every workspace. "Back to the taskbar" returns it. Resting the mouse on an app,
-  a status icon or a tray icon there shows its details, as in the taskbar.
-- **Panels open where you want them:** the dashboard, launcher, sidebar, utilities, volume popup
-  and session menu can each be put at another edge or corner of the screen. Their settings pages
-  have "Where it opens" under "More options", with a map of the screen: click a place, see where every panel
-  goes, then press Apply. Two panels never cover each other.
-- The sidebar, utilities, volume popup and session menu can also be told whether they open with
-  the mouse, and how large their hover area is.
-- **Open and pinned apps in the taskbar:** add "Open apps" with Super+Shift+E. A click opens an app
-  or goes through its windows, a middle click opens one more, and resting the mouse on it shows
-  its windows and the pin. More in Settings → Taskbar.
-- **Screen readers** can now read the panels and settings, and press their buttons.
-- **Text size:** five sizes for the bar, the panels and Settings. In Settings → Text & contrast.
-- **High contrast:** stronger text and borders on plain black or white, without transparency. Also
-  in Settings → Text & contrast.
-- **Dashboard cards:** choose which ones you see and in which order, put the music on the left or
-  the right, and swap the two rows. In Settings → Dashboard.
-- **Arrange widgets:** click a part of the bar for its settings, to remove it or to change the
-  size of a spacer. A line explains what you can do, and a Done button leaves.
-- **Settings comes back:** after arranging widgets or screens, or closing the shortcut list,
-  Settings opens again where you left it.
-- **Hints:** rest the mouse on any button that only shows an icon to read what it does.
-- **Launcher:** typing also finds open windows and files. Enter jumps to the window or
-  opens the file. Both can be switched off in Settings → Launcher.
-- **Notifications in common situations:** a button to copy a verification code, join a meeting,
-  open the link, or show a saved file in its folder. Calls and urgent notifications stay until
-  you dismiss them, a download shows its progress, and only the current song is kept.
-- **Do not disturb can mute apps:** choose them in Settings → Notifications. A chosen app is
-  silent while do not disturb is on, except during a call.
-- **Settings with the keyboard:** Tab moves between all controls and shows where you are.
-  Enter or Space presses, the arrow keys change sliders and numbers, Escape goes back and
-  Ctrl+F searches. The display switcher and the shortcut list work the same way.
+- **Looks:** Caelestia, end-4, Minimal, Windows, Work, Fancy and Focus set the taskbar, widgets, panels, clock and shapes with
+  one click. Keep your own beside them, as many as you like: give how it is now a name, and choose it again any time. Before
+  another look is applied, yours is kept by itself. In Settings → Looks. H2
+- **Shutdown with a countdown:** the button in the session menu turns red and counts. Press it to shut down now; Escape, or closing
+  the menu in any way, cancels. For a key of your own: `hl.dsp.global("caelestia:shutdownTimer")`. The time is in Settings →
+  Power & lock.
+- **Desktop clock:** "Smooth hands" let the hands of the cookie clock glide without a tick.
+- **Clipboard history** (Super+V): opens at the mouse, and one click pastes. It has pictures, search and pinned entries. F7
+  shows all of an entry, F2 changes it and Ctrl+N writes a new one. What password managers mark as secret is left out.
+- **"Arrange widgets" made new** (Super+Shift+E): the widget follows the mouse and the others move aside. One panel shows all
+  widgets, with undo, redo and "Back to the usual layout". Click a widget to move, remove or change it. The keyboard works too.
+- **A widget anywhere on the screen:** choose "Put in its own: Window" in its card, then drag it where you want it, above or
+  below your windows.
+- **Taskbar at the top or bottom,** with everything side by side. In Settings → Taskbar.
+- **Open and pinned apps in the taskbar:** add "Open apps" with Super+Shift+E. A click opens an app or goes through its windows,
+  a middle click opens one more, and resting the mouse on it shows its windows.
+- **Panels open where you want them:** the dashboard, launcher, sidebar, utilities, volume popup and session menu can each have
+  another edge or corner. Settings → Screen layout shows them and the taskbar on one map: drag everything to where you want it,
+  then press Apply once. Whether a panel opens with the mouse is in its own settings, under "More options".
+- **Volume of every app** in the sound popout, with a level bar and mute. Apps that use the microphone are listed too.
+- **Who is listening or watching:** an icon in the bar while an app uses the microphone, the camera or the screen.
+- **Backup & sharing** (in Settings): save all settings and your own Hyprland files in one file, or only the look to give to
+  others. A look has nothing private in it and cannot run anything, and the last load can be undone.
+- **Welcome window** on the first start: the first shortcuts, where the taskbar should be, wallpaper and Wi-Fi. Also in
+  Settings → About & advanced.
+- **Text & contrast** (in Settings): five text sizes, and a high contrast without transparency.
+- **Keyboard and screen readers:** Tab reaches everything in Settings, the display switcher and the shortcut list, and Ctrl+F
+  searches in Settings. Screen readers can read the panels and press their buttons.
+- **Launcher:** typing also finds open windows and files. Both can be switched off in Settings → Launcher.
+- **Notifications that help:** a button to copy a code, join a meeting, open the link or show a saved file. Calls and urgent
+  ones stay until you dismiss them, and a download shows its progress.
+- **Do not disturb can mute apps:** the ones you choose, or all that send notifications, but not calls, music or videos. In
+  Settings → Notifications.
+- **Dashboard cards:** choose which ones you see and in which order. In Settings → Dashboard.
+- **Focus timer:** its lengths and options are right in its card and popout.
+- **Settings → Displays:** screens, night light and the brightness step in one place.
 - **Weather place:** type your city in Settings → Time & region. Empty finds it automatically.
-- **Settings → Displays:** arrange screens, night light and the brightness step in one place.
-  The list of keyboard shortcuts can be opened from Settings → Keyboard shortcuts.
+- **Scrolling over sliders** can be switched off, in Settings → Taskbar → More options.
+- **Hints:** rest the mouse on a button that only shows an icon to read what it does.
 
 ### Changed
-- **Colours change faster:** the `sadaf` command is now written in C++ and built with the plugin. A new wallpaper or
-  light mode reaches your programs about four times as fast, and `python-materialyoucolor` is no longer needed. The
-  options, files and colours stay the same.
-- **Less memory:** about 50 MB less, because the space at the screen edges no longer needs hidden
-  windows.
-- **Less work when idle:** without sound the visualiser almost stops, and it stops fully on the
-  lock screen and behind a fullscreen window. The microphone is only open while it is shown.
-- **Shortcut list:** "Show all" replaces "Unlabeled".
-- **Quick toggles** in the utilities panel have their names below them, and you choose their order
-  in Settings → Side panels: drag them, or press Alt with the up or down arrow. The list of
-  status icons works with the keyboard too. The cards of that panel can be put in order and
-  switched off in the same place.
-- **Popouts of the bar** share one look: name and switch on top, "Open settings" at the bottom,
-  which leads to the right page. Sound shows the volume first.
-- **Dashboard:** the rings say what they measure and how much is used, the time since the start
-  is no longer cut off, and "No media" is shown once.
-- **Settings are sorted anew.** The pages stand under four headings: Look, Desktop, Devices and
-  System. Taskbar, Workspaces & overview, Launcher, Dashboard, Side panels, Focus timer, Keyboard
-  shortcuts and Text & contrast are pages of their own, and nothing is more than two clicks away.
-  "Services" and "Panels" are gone. Each page starts with what most people change; the rest is
-  under "More options", where the search finds it too. Related pages link to each other.
-- **Easier rows in Settings:** a choice is one button, long descriptions are shown in full, options
-  that do nothing at the moment are hidden, and notification times are in seconds.
-- The areas at the screen edge that open a panel are no longer marked in colour, unless you turn on
-  "Mark the area" in Settings.
-- **Plainer words in Settings:** for example "Drag distance" instead of "Drag threshold", idle
-  times all in minutes, and "Top right" instead of "TopRight". Showing the taskbar is one choice:
-  always, on hover or on drag. Your settings keep their values.
-- **New name: Sadaf** (صدف), Arabic for seashell and mother-of-pearl. Folders and commands
-  keep their old name, so nothing needs to be set up again.
-- **Logo:** Sadaf has its own, a seashell of inlay around a pearl, on the About page. The bar and
-  dashboard show your system's logo, and a system without one gets a plain computer. `"caelestia"` as `general.logo` still shows the old one. About also names the
-  projects this one is built on.
-- **Session menu:** the buttons have names, and log out, shut down and reboot ask for a second
-  press.
-- **Easier to read:** descriptions and hints use a stronger grey.
-- **Text boxes in Settings** have a visible box, and forms show the name above it and hints or
-  errors below it.
-- **Notifications:** the title, two lines of text and the buttons are visible without
-  expanding. A line shows the time left and stops while the mouse is on the card. Clicking a
-  card opens it when the app supports that.
-- **Sidebar:** notifications are under Today and Earlier, each app can be cleared on its own,
-  and Do not disturb is at the top. A group keeps its place when you remove one of its
-  notifications.
-- **Lighter notifications:** saved ones are loaded per app when you look at them and released
-  afterwards. The newest 500 are kept, and pictures no notification uses are deleted.
-- **Slightly faster start:** the settings are read when you open them, not at every start.
-- **Utilities panel:** about half as tall. The quick toggles are on top, Keep Awake is one of
-  them, and the focus timer and screen recorder share a card. The recordings open from the
-  list button. The arrow picks what to record and the round button starts it.
+- **Settings are sorted anew** under four headings: Look, Desktop, Devices and System. Nothing is more than two clicks away.
+  "Services" and "Panels" are gone. Each page starts with what most people change, the rest is under "More options", and the
+  search finds everything. Words are plainer, and options that do nothing at the moment are hidden. Your settings keep
+  their values.
+- **Notifications:** title, two lines of text and buttons are visible without expanding. The time left stops while the mouse is
+  on the card, and a click opens it when the app supports that.
+- **Sidebar:** notifications are under Today and Earlier, and each app can be cleared on its own. The newest 500 are kept.
+- **Utilities panel:** about half as tall. Quick toggles have names and are on top. You choose the order of toggles and cards in
+  Settings → Side panels.
+- **Popouts of the bar** share one look, with "Open settings" at the bottom, which leads to the right page.
+- **Session menu:** the buttons have names, and log out, shut down and reboot ask for a second press.
+- **Dashboard:** the rings say what they measure and how much is used.
+- **Lighter:** about 50 MB less memory, a slightly faster start, and less work without sound, on the lock screen and behind a
+  fullscreen window. The microphone is only open while it is shown.
+- **Colours change about four times as fast.** The `sadaf` command does it now, and `caelestia-cli` and
+  `python-materialyoucolor` are no longer needed. Your `cli.json`, templates and colours stay as they are.
+- **Easier to read:** descriptions use a stronger grey, and text boxes in Settings have a visible box, a name and clear errors.
+- **Logo:** Sadaf has its own, on the About page. The bar and dashboard show your system's logo. `"caelestia"` as
+  `general.logo` still shows the old one.
+- The areas at the screen edge that open a panel are no longer marked in colour, unless you turn on "Mark the area".
 
 ### Fixed
-- **Clipboard:** pasting into a terminal could start what is bound to Ctrl+Shift+Escape, such as btop. Pinning made other entries
-  look pinned or unpinned, and pictures could vanish from the list.
-- Clipboard: what you pin goes below what is pinned already and stays selected, and the list only moves when you scroll or use the
-  arrow keys.
-- On a busy computer the utilities panel no longer opens before its cards are there and then jumps.
-- A touchpad no longer jumps through the volume in the sound popout: small movements are added up.
-- **Popouts of the taskbar** could close as soon as the mouse left the icon, after an update while the shell was running. Now you can
-  always move into them.
-- On a full taskbar the window title no longer covers the first tray icon with an invisible part.
-- **"Open settings" in a popout** opens the normal Settings window, so SUPER+Q closes it and it can be moved.
-- The visualiser rests while the speakers play only what nobody can hear, such as the pauses of a call.
-- **Menus of tray icons** and other popouts stay at a taskbar at the top, bottom or right. They came loose for a moment, or
-  covered it, when their size changed.
-- **A widget in its own window** gets the mouse also at the screen edge. A hidden taskbar opened over it there.
-- Two tray icons of the same app each open their own menu.
-- The menu of a tray icon in a widget window could end the whole shell.
-- **Open apps** no longer lists the windows of the shell itself, such as Settings.
-- **Bluetooth** says when connecting, pairing or searching failed and lets you try again. It also says when Bluetooth is off,
-  blocked or missing.
-- **The welcome window** is large enough for all it shows.
-- The windows for keyboard shortcuts and displays no longer close when you move to another screen.
-- App icons in the launcher, taskbar, menus and settings no longer turn blank after an update or a changed file reloads
-  the shell.
-- Settings → Apps → All apps no longer freezes the shell when many apps are installed.
-- "Arrange widgets": a widget moved towards the end no longer lands one place too far.
-- The power button and other widgets in their own window or panel did nothing when clicked.
-- A widget in its own window was stuck in the middle of the screen.
-- With the taskbar on the right, the background of popouts no longer reaches too far into the screen.
-- Widgets in a row outside the taskbar, for example in a window, show their sideways form.
-- The desktop clock can find a free place by itself on new installations; a package was missing.
-- "Hard" colours from the wallpaper have the right preview in the launcher.
-- Changing the colours keeps your own settings in cava, fuzzel, htop and GTK's `gtk.css`.
-- Two quick colour changes no longer leave some programs with the first colours, and GTK 3 programs are light in
-  light mode.
-- New installations work again with wallpapers, colour schemes and recording. Version 2.0 of `caelestia-cli` had
-  broken them, so Sadaf now has its own command, `sadaf`, and no longer needs that package. Your settings in
-  `cli.json`, your templates and your colours stay as they are.
-- The colour previews in Settings stay right after a random wallpaper.
-- Recordings made on the last days of a month show the right date.
-- "Feels like" on the lock screen shows how warm it feels, not the plain temperature.
-- The picture in an empty notification list has the right size on scaled displays.
-- With the taskbar on the right, the volume popup and the session menu can be opened with the
-  mouse again, and backgrounds stand exactly behind their panels.
-- A hover area that was moved in the settings now moves its panel too.
-- The hover areas of panels that do not open with the mouse no longer swallow clicks.
+- **Overview (Super+Tab):** a preview no longer stays empty after its window changed its size. Previews follow the size while the
+  overview is open, and floating windows lie above the others instead of behind them.
+- **Utilities panel:** it comes in together with the notifications, not after them.
+- **After an update** that needs a restart of the shell, the last line and a message on the screen say so. Without the restart,
+  new options could be switched on but did nothing.
+- **Installing on a new computer:** the installer brings `yay` and the build tools when they are missing. Before, it only listed
+  the packages from the AUR, Quickshell among them. It also asks for your password only at the start.
+- **Taskbar:** the gaps between all widgets are the same at every edge, an empty tray takes no space, and the middle widgets stand in
+  the middle of the screen instead of the middle of the free space.
+- Widgets in a panel at a screen edge show their details when the mouse rests on them.
+- The desktop clock uses the font chosen for it. Width and roundness are offered only for fonts that have them.
+
+**Starting and installing**
+- New installations work again with wallpapers, colour schemes and recording. Version 2.0 of `caelestia-cli` had broken them.
+- The default wallpaper stayed empty on computers without webp support, and the desktop clock could not find a free place by itself.
+- Settings → Updates could not find the downloaded copy of the project.
+- App icons no longer turn blank after an update or a changed file reloads the shell.
+
+**Lock screen**
+- After a crash the password field comes back, and so does the brightness of a dimmed screen. `Ctrl+Super+R` restarts the shell
+  there as well. It stays locked.
+- "Enter your password" is no longer cut off on small screens, and correcting a character leaves no gap in the dots.
+
+**Taskbar, popouts and panels**
+- Popouts could close as soon as the mouse left the icon, after an update while the shell was running.
+- Popouts and tray menus stay at the taskbar when their size changes, and two tray icons of the same app each open their own menu.
+- With the taskbar on the right, the volume popup and session menu open with the mouse again, backgrounds stand exactly behind
+  their panels, and windows no longer slide under the border on the left.
 - Moving the taskbar to another edge works at once, without restarting the shell.
-- With the bar on the right, top or bottom, windows no longer slide under the border on the left.
-- The cards of the utilities panel no longer slide around while it opens, which was easy to see
-  after changing their order.
-- **Lock screen after a crash:** the password field comes back. Before, the screen stayed locked
-  with no way to unlock it. A screen that was dimmed gets its brightness back too.
-- **Weather behind a VPN:** when the first service does not tell where you are, a second one is
-  asked. Without an answer, for example before the network is up at login, the shell tries again
-  by itself instead of showing no weather.
-- **Switching a screen off** no longer causes errors in the shell.
-- **Stuck lock screen:** `Ctrl+Super+R` restarts the shell there as well. It stays locked.
-- **Arranging widgets with two screens:** the controls appear only on the screen you arrange. On
-  the other one they used the wrong positions.
-- **Workspace overview:** it always fits the screen; on small ones it covered the bar.
-- **Lock screen:** "Enter your password" is no longer cut off on small screens, and the
-  notification count and times are easier to read.
-- **Password dots:** correcting a character no longer leaves a gap for a moment, on the lock
-  screen and in the Wi-Fi password box.
-- **Bluetooth:** a device that does not tell its battery level no longer shows a battery warning.
-- "Arrange widgets" did nothing when a window was maximised.
-- The arrange mode offered parts that were already in the bar and added them twice.
-- **Settings → Updates** could not find the downloaded copy of the project.
-- **Clicked notifications** stay in the sidebar's history. They were deleted.
-- **Links in notifications:** the card flickered when the mouse was on a link under a long title.
-  The address is shown in a hint now.
-- **Launcher:** typing an app name quickly no longer freezes it. Results appear sooner, and
-  Enter right after typing opens the top result for the whole text, not for part of it.
-- **Open settings** did nothing in popouts of widgets outside the bar. It opens the window now.
-- **Screen recorder:** the time stood still when the clock showed no seconds.
-- **Displays window:** the button of the main screen was cut off at the bottom.
-- **Arrange mode:** names of widgets and places were cut off, and on a scaled or turned screen
-  the list of widgets and the bin were in the wrong place.
+- Hover areas move together with their panel, and those that are off no longer swallow clicks.
+- On a full taskbar the window title no longer covers the first tray icon with an invisible part.
+- The cards of the utilities panel no longer slide around or jump while it opens.
+
+**Widgets**
+- A widget in its own window was stuck in the middle of the screen, and the power button and others did nothing there. A tray menu
+  there could end the whole shell.
+- "Arrange widgets" did nothing with a maximised window, added parts twice, and used wrong places with two screens or a scaled or
+  turned one.
+
+**Notifications**
+- Clicked notifications stay in the history, and "Clear all" really clears all of them.
+- Links work without expanding, the card no longer flickers on them, and hovering shows the real address. Only web and mail
+  links open.
+- Urgent notifications are highlighted in the sidebar, and the last popup is no longer cut off at the bottom.
+
+**Colours**
+- Changing the colours keeps your own settings in cava, fuzzel, htop and GTK's `gtk.css`.
+- Two quick changes no longer leave some programs with the first colours, and GTK 3 programs are light in light mode.
+- The colour previews in Settings and the launcher are right, also after a random wallpaper.
+
+**Everything else**
+- What you change in `shell.json` by hand is used at once, also right after a change in Settings, and an option you take out goes
+  back to its default. Before, it kept its value until the next start, and Settings could overwrite the file.
+- **Launcher:** typing quickly no longer freezes it, and Enter right after typing opens the top result for the whole text.
+- **Settings:** the search finds every page and says when nothing matches. "All apps" no longer freezes the shell when there are
+  many.
+- **Bluetooth** says when connecting, pairing or searching failed, and when it is off, blocked or missing. A device that does not
+  tell its battery level no longer shows a warning.
+- **Weather** works behind a VPN and tries again when the network comes up late. A place that cannot be found is not asked for
+  without end. "Feels like" on the lock screen shows how warm it feels.
+- **Screens:** switching one off causes no errors, and the display switcher and shortcut list stay open when you move to another
+  screen. The workspace overview always fits the screen.
+- **Screen recorder:** the time runs also when the clock shows no seconds, and recordings from the last days of a month show the
+  right date.
 - **Battery popout:** the time left was wrong when it was more than a day.
-- **Weather:** a place that cannot be found no longer makes the shell ask for it without end.
-- **Search in Settings** finds every setting and page, not only those on the open page, and
-  says when nothing matches.
-- **Links in notifications** work without expanding, and hovering shows the real address. Only
-  web and mail links open; the sidebar used to open any kind.
-- **Clear all** in the sidebar left older notifications that came back after a restart.
-- Urgent notifications were not highlighted in the sidebar.
-- The bottom edge of the last notification popup was cut off.
-- Arabic and Hebrew text is aligned to the right.
-- **Default wallpaper:** it stayed empty on computers without webp support. The installer now
-  adds it.
-- **Visualiser:** with "React to microphone" on, the noise of a silent room moved the bars
-  all day and kept the processor busy. A quiet room now counts as silence.
-- The display switcher, shortcut sheet and weather tab can now be translated.
+- **Visualiser:** a quiet room, or sound nobody can hear, no longer keeps the processor busy.
+- Arabic and Hebrew text is aligned to the right, and more texts can be translated.
 
 ## [2.2.0] - 2026-12-28
 

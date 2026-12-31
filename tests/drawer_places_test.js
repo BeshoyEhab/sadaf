@@ -35,6 +35,16 @@ for (const a of c.names()) for (const to of c.placesFor(a)) for (const b of c.na
 }
 console.log("  ok every pair of moves leaves each place to one panel");
 
+// Arranging everything on one map before it is used
+const unset = Object.fromEntries(c.names().map(n => [n, c.PANELS[n].old]));
+eq(c.fromStored(unset, "left"), usual("left"), "nothing chosen: the usual places");
+const one = c.store(unset, "left", "dashboard", "bottom-center"), two = c.store(one, "left", "launcher", "left-center");
+eq([c.fromStored(two, "left").dashboard, c.fromStored(two, "left").launcher], ["bottom-center", "left-center"], "several moves one after another");
+eq(unset.dashboard, "top", "the settings themselves are not touched");
+eq(c.store(two, "left", "dashboard", "top-center").dashboard, "top", "back at its usual place it has no place of its own");
+eq([c.fromStored(two, "right").sidebar, c.fromStored(two, "right").launcher], ["left-start", "left-center"], "moving the taskbar to the right: only what nobody moved changes sides");
+eq([c.nearestEdge(0.1, 0.5), c.nearestEdge(0.5, 0.05), c.nearestEdge(0.95, 0.4), c.nearestEdge(0.45, 0.9)], ["left", "top", "right", "bottom"], "where the taskbar lands");
+
 eq([c.before(p, "osd"), c.before(p, "session"), c.before(p, "utilities"), c.before(p, "sidebar")], [["sidebar", "session"], ["sidebar"], [], []], "who stands beside whom");
 eq(c.before({ ...p, session: "top-start", osd: "top-center" }, "osd"), ["dashboard", "session"], "also at the top");
 eq(c.before({ ...p, dashboard: "right-end", launcher: "right-center" }, "launcher"), ["sidebar"], "the big ones only make room for the sidebar");

@@ -16,6 +16,8 @@ Item {
     required property PopoverBroker popovers
     required property Item space // What the popout measures its place in, null in a widget window
     property bool vertical: true
+    // Around an icon. It ends where the icons end, so that the bar's gaps look even
+    readonly property int cellPadding: Tokens.padding.extraSmall
     readonly property int iconSize: Tokens.font.body.small.pointSize * 2
     readonly property int hidden: OpenApps.list.length - OpenApps.shown
 
@@ -40,8 +42,8 @@ Item {
     }
 
     visible: OpenApps.shown > 0
-    implicitWidth: visible ? grid.implicitWidth : 0
-    implicitHeight: visible ? grid.implicitHeight : 0
+    implicitWidth: visible ? grid.implicitWidth - (vertical ? 0 : cellPadding * 2) : 0
+    implicitHeight: visible ? grid.implicitHeight - (vertical ? cellPadding * 2 : 0) : 0
 
     Grid {
         id: grid
@@ -63,11 +65,12 @@ Item {
                 readonly property int size: root?.iconSize ?? 0
                 readonly property bool vertical: root?.vertical ?? true
                 readonly property var app: OpenApps.list[index] ?? null
+                readonly property int length: size + (root?.cellPadding ?? 0) * 2
                 readonly property int windows: app?.windows.length ?? 0
                 readonly property bool active: OpenApps.isActive(app)
 
-                implicitWidth: icon.vertical ? Tokens.sizes.bar.innerWidth : icon.size + Tokens.padding.small * 2
-                implicitHeight: icon.vertical ? icon.size + Tokens.padding.small * 2 : Tokens.sizes.bar.innerWidth
+                implicitWidth: icon.vertical ? Tokens.sizes.bar.innerWidth : icon.length
+                implicitHeight: icon.vertical ? icon.length : Tokens.sizes.bar.innerWidth
 
                 StateLayer {
                     accessibleName: icon.windows > 0 ? qsTr("%1, open").arg(OpenApps.nameOf(icon.app)) : OpenApps.nameOf(icon.app)

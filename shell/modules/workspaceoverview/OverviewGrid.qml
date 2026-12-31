@@ -89,10 +89,33 @@ Item {
                 sizeX: ipc.size?.[0] ?? 100,
                 sizeY: ipc.size?.[1] ?? 100,
                 posX: ipc.at?.[0] ?? 0,
-                posY: ipc.at?.[1] ?? 0
+                posY: ipc.at?.[1] ?? 0,
+                stacking: OMath.layerOf(ipc)
             });
         }
         windowDataList = newList;
+    }
+
+    // Hyprland does not tell when a window changes its size, so ask while this is open
+    function sizes(): string {
+        return JSON.stringify((Hypr.toplevels?.values ?? []).map(h => [h.address, h.lastIpcObject?.at, h.lastIpcObject?.size, OMath.layerOf(h.lastIpcObject)]));
+    }
+
+    property string knownSizes
+
+    Timer {
+        interval: 300
+        repeat: true
+        triggeredOnStart: true
+        running: root.overviewOpen && root.dragSourceWorkspace === -1
+        onTriggered: {
+            Hyprland.refreshToplevels();
+            const now = root.sizes();
+            if (now !== root.knownSizes) {
+                root.knownSizes = now;
+                root.refreshWindows();
+            }
+        }
     }
 
     onOverviewOpenChanged: {
@@ -377,6 +400,7 @@ Item {
                 item.width = scaledW;
                 item.height = scaledH;
                 item.wsId = d.wsId;
+                item.stacking = d.stacking;
                 item.title = d.title;
                 item.winClass = d.winClass;
                 item.visible = true;
@@ -393,7 +417,8 @@ Item {
                     "winClass": d.winClass,
                     "toplevel": d.toplevel,
                     "addr": d.address,
-                    "wsId": d.wsId
+                    "wsId": d.wsId,
+                    "stacking": d.stacking
                 });
             }
         }
@@ -426,7 +451,9 @@ Item {
             property real expectedY: 0
             property bool wasDragged: false
 
-            z: Drag.active ? 9999 : 1
+            property real stacking: 1
+
+            z: Drag.active ? 9999 : stacking
             Drag.hotSpot.x: width / 2
             Drag.hotSpot.y: height / 2
             scale: pressed ? 1.05 : 1
@@ -454,10 +481,10 @@ Item {
                     wasDragged = true;
             }
 
-            ScreencopyView {
+            LiveWindow {
                 id: screencopy
                 anchors.fill: parent
-                captureSource: root.overviewOpen ? (prevItem.toplevel?.wayland ?? null) : null
+                source: root.overviewOpen ? (prevItem.toplevel?.wayland ?? null) : null
                 // Freeze captures while dragging: less GPU churn exactly when
                 // the compositor animates the move, and a stable drag image.
                 live: root.dragSourceWorkspace === -1

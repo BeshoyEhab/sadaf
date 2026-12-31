@@ -63,12 +63,12 @@ Item {
             }
         }
 
-        ScreencopyView {
+        LiveWindow {
             id: view
 
             anchors.centerIn: parent
 
-            captureSource: root.client?.wayland ?? null // qmllint disable unresolved-type
+            source: root.client?.wayland ?? null // qmllint disable unresolved-type
             live: true
 
             constraintSize.width: root.client ? parent.height * Math.min(root.screen.width / root.screen.height, root.client?.lastIpcObject.size[0] / root.client?.lastIpcObject.size[1]) : parent.height

@@ -15,7 +15,7 @@ StyledRect {
     readonly property alias items: items
     readonly property alias expandIcon: expandIcon
 
-    readonly property int padding: Config.bar.tray.background ? Tokens.padding.medium : Tokens.padding.extraSmall
+    readonly property int padding: Config.bar.tray.background ? Tokens.padding.medium : 0
     readonly property int spacing: Config.bar.tray.background ? Tokens.spacing.small : 0
 
     property bool expanded
@@ -29,6 +29,8 @@ StyledRect {
     }
 
     property real length: {
+        if (items.count === 0)
+            return 0;
         const all = vertical ? layout.implicitHeight : layout.implicitWidth;
         const arrow = vertical ? expandIcon.implicitHeight : expandIcon.implicitWidth;
         if (!Config.bar.tray.compact)
@@ -53,7 +55,7 @@ StyledRect {
         flow: root.vertical ? Grid.TopToBottom : Grid.LeftToRight
         rows: root.vertical ? -1 : 1
         columns: root.vertical ? 1 : -1
-        spacing: Tokens.spacing.small
+        spacing: Config.bar.tray.background ? Tokens.spacing.small : Tokens.spacing.medium
 
         opacity: root.expanded || !Config.bar.tray.compact ? 1 : 0
 

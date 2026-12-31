@@ -26,6 +26,13 @@ QtObject {
         Component {
             StackPage {
                 Component {
+                    LooksPage {}
+                }
+            }
+        },
+        Component {
+            StackPage {
+                Component {
                     WallpaperAndStyle {}
                 }
                 Component {
@@ -83,6 +90,13 @@ QtObject {
                 }
                 Component {
                     BarApps {}
+                }
+            }
+        },
+        Component {
+            StackPage {
+                Component {
+                    PlacesPanel {}
                 }
             }
         },

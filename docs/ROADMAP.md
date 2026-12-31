@@ -20,7 +20,7 @@ U1 has a date: 2027-01-13. R7 to F7 are planned in detail in
 | **D3** | README anew, with pictures and a video | High for visitors | M |
 | **R8** | GitHub page: description, topics, releases | High for visitors | S |
 | **R5** | Uninstall command | High for visitors | M |
-| **H2** | Looks to choose from on the first start | High for visitors | M |
+| **H2** | Looks to choose from on the first start (they are in Settings already, with your own) | High for visitors | M |
 | **V3** | Emoji picker of our own | High | M |
 | **F18** | Our own window for choosing what to share | High | M |
 | **D14** | One role each for popouts, panels and Settings | High | M |
@@ -78,6 +78,12 @@ Not covered: real Wi-Fi, Bluetooth, sound and battery, and what Hyprland itself 
 
 **S5. Warnings on closing a page.** Going back from a settings page logs about 30 "Binding
 loop" lines. It did so before the settings were sorted anew. Nothing looks wrong on screen.
+
+**S8. Overview: old drawing of a hidden window.** Hyprland marks every window on a hidden workspace as suspended
+(`updateSuspendedStates`), and kitty then does not draw. When its neighbour leaves, it gets the new size but draws it only once
+the workspace is shown. Tried in Hyprland 0.57.2 without success: `render_unfocused` by `set_prop`, and a group switched on and off.
+Showing the workspace for a moment would work, but flickers and changes the active workspace. The clean fix is in Hyprland: do not
+suspend a window that is being captured.
 
 **S6. A screen switched while locked. Not ours.** Sway tells the lock window of a screen that is
 switched off to be 0x0. Quickshell agrees, still sends a frame of the old size, and Sway ends the

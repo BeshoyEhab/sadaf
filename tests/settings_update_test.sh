@@ -60,7 +60,7 @@ Q
 set -euo pipefail
 echo "[*] Deploying $1"; sleep 1.2; echo '// changed' >> "$A/app/Other.qml"
 for i in 1 2 3 4; do sleep 0.5; echo "[*] step $i"; done
-echo x >> "$A/finished"; echo "[*] The plugin was rebuilt: restart the shell to load it (./restart.sh)."
+echo x >> "$A/finished"; echo "[!] One more step: press Ctrl+Super+R to restart the shell. Until then, new options do nothing."
 I
     app bad <<'I'
 #!/usr/bin/env bash

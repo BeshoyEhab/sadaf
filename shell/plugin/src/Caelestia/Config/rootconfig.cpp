@@ -21,10 +21,6 @@ QString watchRoot() {
 RootConfig::RootConfig(QObject* parent)
     : ConfigObject(parent) {}
 
-bool RootConfig::recentlySaved() const {
-    return m_recentlySaved;
-}
-
 QStringList RootConfig::collectUnknownKeys(const ConfigObject* obj, const QJsonObject& json) {
     QStringList unknown;
     const auto* meta = obj->metaObject();
@@ -60,7 +56,6 @@ void RootConfig::setupFileBackend(const QString& path, const QString& screen) {
 
     m_watcher = new QFileSystemWatcher(this);
     m_saveTimer = new QTimer(this);
-    m_cooldownTimer = new QTimer(this);
     m_retryTimer = new QTimer(this);
 
     m_retryTimer->setSingleShot(true);
@@ -91,12 +86,6 @@ void RootConfig::setupFileBackend(const QString& path, const QString& screen) {
         emit saved(m_screen);
     });
 
-    m_cooldownTimer->setSingleShot(true);
-    m_cooldownTimer->setInterval(2000);
-    connect(m_cooldownTimer, &QTimer::timeout, this, [this] {
-        m_recentlySaved = false;
-    });
-
     m_reloadDebounce = new QTimer(this);
     m_reloadDebounce->setSingleShot(true);
     m_reloadDebounce->setInterval(50);
@@ -111,6 +100,7 @@ void RootConfig::setupFileBackend(const QString& path, const QString& screen) {
     qCDebug(lcConfig) << "Setting up file backend for" << metaObject()->className() << "at" << path;
 
     updateWatch();
+    rememberDefaults();
 
     // Load immediately so values are available during construction.
     // Defer signal emissions to next event loop tick so QML has time to connect.
@@ -171,10 +161,8 @@ void RootConfig::onWatcherEvent() {
     // Re-evaluate what to watch — directories may have been created or deleted
     updateWatch();
 
-    if (m_recentlySaved)
-        return;
-
-    // Only reload when the file actually changed (directory is watched so events fire for unrelated files)
+    // Only reload when the file actually changed (directory is watched so events fire for unrelated files).
+    // Our own saves have this signature already.
     if (fileSignature() == m_lastSignature)
         return;
 
@@ -193,8 +181,6 @@ void RootConfig::saveToFile() {
     if (!m_saveTimer)
         return;
     m_saveTimer->start();
-    m_recentlySaved = true;
-    m_cooldownTimer->start();
 }
 
 std::optional<QString> RootConfig::reloadFromFile() {
@@ -204,6 +190,15 @@ std::optional<QString> RootConfig::reloadFromFile() {
 
     if (!file.exists()) {
         qCDebug(lcConfig) << "File does not exist:" << m_filePath;
+        // A screen without a file of its own is like the others again
+        if (isOverlay()) {
+            m_loading = true;
+            clearLoadedKeys();
+            resyncFromGlobal();
+            flushChanges();
+            m_saveTimer->stop();
+            m_loading = false;
+        }
         return std::nullopt;
     }
 
@@ -240,6 +235,16 @@ std::optional<QString> RootConfig::reloadFromFile() {
 
     auto jsonObj = doc.object();
     loadFromJson(jsonObj);
+    if (isOverlay())
+        resyncFromGlobal();
+    else
+        restoreDefaults();
+
+    // The file has these values, so they are not saved again; and a change that waited to be saved
+    // must not overwrite a file that is newer
+    flushChanges();
+    if (m_saveTimer)
+        m_saveTimer->stop();
 
     m_loading = false;
 

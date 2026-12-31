@@ -73,7 +73,7 @@ You can skip files from updates via `.updateignore`. The script reads from:
 ## 🚀 Getting Started
 
 ### Prerequisites
-Arch Linux or an Arch-based distribution with an AUR helper (`yay` or `paru`).
+Arch Linux or an Arch-based distribution. The installer adds `yay` when there is no AUR helper (`yay` or `paru`).
 
 The installer (`deploy_core` in `install.sh`) covers everything the dots call:
 - **Shell**: `hyprland`, `quickshell-git` (AUR), `python-pillow`, `python-numpy`, `qt6-base`, `qt6-declarative`, `qt6-wayland`, `qt6-svg`, `qt6-shadertools`, `qt6-multimedia`

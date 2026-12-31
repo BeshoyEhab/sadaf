@@ -156,15 +156,40 @@ void rememberFor(const QStringList& names) {
     chmod(QFile::encodeName(undoFile()).constData(), 0600);
 }
 
+QJsonObject onlyLookNow() {
+    return { { u"format"_s, u"sadaf"_s }, { u"version"_s, formatVersion }, { u"kind"_s, u"look"_s },
+        { u"made"_s, QDate::currentDate().toString(Qt::ISODate) },
+        { u"look"_s, QJsonObject{ { u"settings"_s, lookOf(currentSettings()) }, { u"scheme"_s, schemeNow() } } } };
+}
+
+// Trying looks one after another must not lose the arrangement someone made
+void keepLook(const QString& folder) {
+    const auto now = lookOf(currentSettings());
+    for (const auto& place : { folder, shellDir(u"assets/looks"_s) }) {
+        const QDir dir(place);
+        const auto names = dir.entryList({ u"*.sadaf"_s }, QDir::Files);
+        for (const auto& name : names) {
+            const auto text = readFile(dir.filePath(name));
+            const auto saved = QJsonDocument::fromJson(text.value_or(QString()).toUtf8()).object();
+            if (saved[u"look"].isObject() && lookOf(saved[u"look"][u"settings"].toObject()) == now)
+                return;
+        }
+    }
+    const auto start = u"%1/%2"_s.arg(folder, QDateTime::currentDateTime().toString(u"yyyy-MM-dd HH.mm"_s));
+    auto path = start + u".sadaf"_s;
+    for (int n = 2; QFileInfo::exists(path); n++)
+        path = u"%1 (%2).sadaf"_s.arg(start).arg(n);
+    writeFile(path, QJsonDocument(onlyLookNow()).toJson());
+}
+
 } // namespace
 
 void settingsSave(const Arguments& arguments) {
     const bool onlyLook = arguments.has(u"look"_s);
     const auto kind = onlyLook ? u"look"_s : u"backup"_s;
     const auto path = arguments.rest.isEmpty() ? freeName(kind) : QFileInfo(arguments.rest.first()).absoluteFilePath();
-    QJsonObject saved{ { u"format"_s, u"sadaf"_s }, { u"version"_s, formatVersion }, { u"kind"_s, kind },
-        { u"made"_s, QDate::currentDate().toString(Qt::ISODate) },
-        { u"look"_s, QJsonObject{ { u"settings"_s, lookOf(currentSettings()) }, { u"scheme"_s, schemeNow() } } } };
+    auto saved = onlyLookNow();
+    saved.insert(u"kind"_s, kind);
 
     if (!onlyLook) {
         QJsonObject files;
@@ -207,6 +232,8 @@ void settingsShow(const Arguments& arguments) {
 
 void settingsLoad(const Arguments& arguments) {
     const auto saved = readSaved(arguments.rest.first());
+    if (arguments.has(u"keep"_s))
+        keepLook(QFileInfo(arguments[u"keep"_s]).absoluteFilePath());
     QMap<QString, QByteArray> files;
     if (arguments.has(u"everything"_s)) {
         const auto given = saved[u"files"].toObject();

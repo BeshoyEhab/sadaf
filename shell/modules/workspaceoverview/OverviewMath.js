@@ -33,6 +33,16 @@ function orderedMatches(windows, query) {
         .map(w => w.address);
 }
 
+// How high a window lies, as Hyprland draws them: tiled ones, floating ones with the last used on
+// top, and one that fills the screen above them.
+function layerOf(window) {
+    if ((Number(window?.fullscreen) || 0) !== 0)
+        return 3;
+    if (!window?.floating)
+        return 1;
+    return 2 + 1 / (2 + Math.max(0, Number(window.focusHistoryID) || 0));
+}
+
 // First page offset that shows the given workspace.
 function pageOffsetFor(wsId, pageSize) {
     const size = Math.max(1, Number(pageSize) || 1);

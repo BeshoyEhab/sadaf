@@ -70,11 +70,19 @@ PageBase {
 
         SelectRow {
             first: true
-            last: true
             label: qsTr("Screen edge")
             menuItems: root.edgeItems
             active: root.edgeItems[GlobalConfig.bar.positioningEdge] ?? root.edgeItems[0]
             onSelected: item => GlobalConfig.bar.positioningEdge = root.edgeItems.indexOf(item)
+        }
+
+        LinkRow {
+            last: true
+            nState: root.nState
+            icon: "dashboard_customize"
+            text: qsTr("Screen layout")
+            subtext: qsTr("Arrange the taskbar and all panels on one map")
+            place: "places"
         }
 
         SectionHeader {

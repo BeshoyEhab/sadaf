@@ -1,0 +1,29 @@
+{
+ "format": "sadaf",
+ "version": 1,
+ "kind": "look",
+ "made": "2026-12-31",
+ "look": {
+  "settings": {
+   "bar": {
+    "persistent": false,
+    "showOnHover": true,
+    "workspaces": {
+     "showWindows": false
+    }
+   },
+   "border": {
+    "thickness": 1,
+    "rounding": 0
+   },
+   "background": {
+    "desktopClock": {
+     "enabled": false
+    },
+    "visualiser": {
+     "enabled": false
+    }
+   }
+  }
+ }
+}

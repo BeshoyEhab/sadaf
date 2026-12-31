@@ -139,6 +139,44 @@ void ConfigObject::clearLoadedKeys() {
     }
 }
 
+void ConfigObject::rememberDefaults() {
+    const auto* meta = metaObject();
+    for (int i = basePropertyOffset(); i < meta->propertyCount(); ++i) {
+        const auto prop = meta->property(i);
+        const auto value = prop.read(this);
+        if (auto* subObj = value.value<ConfigObject*>())
+            subObj->rememberDefaults();
+        else if (prop.isWritable())
+            m_defaults.insert(QString::fromUtf8(prop.name()), value);
+    }
+}
+
+void ConfigObject::restoreDefaults() {
+    const auto* meta = metaObject();
+    for (int i = basePropertyOffset(); i < meta->propertyCount(); ++i) {
+        const auto prop = meta->property(i);
+        const auto key = QString::fromUtf8(prop.name());
+        if (auto* subObj = prop.read(this).value<ConfigObject*>()) {
+            subObj->restoreDefaults();
+        } else if (m_defaults.contains(key) && !m_loadedKeys.contains(key)) {
+            prop.write(this, m_defaults.value(key));
+            m_loadedKeys.remove(key); // The setter added it
+        }
+    }
+}
+
+void ConfigObject::flushChanges() {
+    if (m_batchTimer)
+        m_batchTimer->stop();
+    emitBatchedChanges();
+
+    const auto* meta = metaObject();
+    for (int i = basePropertyOffset(); i < meta->propertyCount(); ++i) {
+        if (auto* subObj = meta->property(i).read(this).value<ConfigObject*>())
+            subObj->flushChanges();
+    }
+}
+
 void ConfigObject::syncFromGlobal(ConfigObject* global) {
     QScopedValueRollback<bool> syncing(m_syncing, true);
     m_global = global;

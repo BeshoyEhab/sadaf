@@ -36,6 +36,18 @@ Singleton {
             run("load", everything ? ["--everything", opened.path] : [opened.path]);
     }
 
+    // The looks someone keeps, one file each
+    readonly property string looksDir: `${Paths.config}/looks`
+
+    // A look from a file. The arrangement of now is kept among the own looks when it is not one of them
+    function use(path: string): void {
+        run("load", ["--keep", looksDir, path]);
+    }
+
+    function keepLook(name: string): void {
+        run("save", ["--look", `${looksDir}/${name}.sadaf`]);
+    }
+
     function undo(): void {
         run("undo", []);
     }

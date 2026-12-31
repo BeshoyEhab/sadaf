@@ -22,6 +22,7 @@ Item {
     property bool fullscreen: false
 
     readonly property var hostContext: root
+    readonly property PopoverBroker popovers: broker
     readonly property string slot: surface?.slot || ""
     readonly property string edge: (slot.split("-")[0] || "top")
     readonly property string align: (slot.split("-")[1] || "start")
@@ -54,13 +55,17 @@ Item {
     }
 
     Component.onCompleted: {
-        if (root.surface)
+        if (root.surface) {
+            SurfaceLayout.registerBroker(root.surface.id, broker);
             LayoutEditor.registerSurface("attached:" + root.surface.id, root.screen?.name ?? "", () => root.target(), root);
+        }
     }
 
     Component.onDestruction: {
-        if (root.surface)
+        if (root.surface) {
+            SurfaceLayout.unregisterBroker(root.surface.id, broker);
             LayoutEditor.unregisterSurface("attached:" + root.surface.id, root);
+        }
     }
 
     visible: surface ? surface.enabled !== false : false
@@ -92,6 +97,23 @@ Item {
         if (align === "end")
             return parent.height - height;
         return 0;
+    }
+
+    PopoverBroker {
+        id: broker
+
+        onDetachRequested: mode => console.log("[surfaces] detach from a panel ignored:", mode)
+    }
+
+    HostHover {
+        widgets: root.horizontal ? row : column
+        broker: broker
+    }
+
+    PopoverSurface {
+        broker: broker
+        anchorItem: root.horizontal ? row : column
+        horizontal: root.horizontal
     }
 
     WidgetRowHost {

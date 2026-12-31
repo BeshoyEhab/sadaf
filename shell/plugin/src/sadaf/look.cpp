@@ -163,7 +163,8 @@ const QList<Setting>& settingsOfLook() {
             { u"enabled"_s, u"invertColors"_s, u"animatePosition"_s, u"background.enabled"_s, u"background.blur"_s,
                 u"shadow.enabled"_s, u"digital.showDate"_s, u"digital.showSeconds"_s, u"digital.animateChange"_s,
                 u"digital.adaptiveAlignment"_s, u"cookie.timeIndicators"_s, u"cookie.hourMarks"_s,
-                u"cookie.dateInClock"_s, u"cookie.useSineCookie"_s, u"cookie.constantlyRotate"_s },
+                u"cookie.dateInClock"_s, u"cookie.useSineCookie"_s, u"cookie.constantlyRotate"_s,
+                u"cookie.smoothHands"_s },
             flag);
         add(clock,
             { u"position"_s, u"clockStyle"_s, u"digital.orientation"_s, u"digital.font.family"_s,

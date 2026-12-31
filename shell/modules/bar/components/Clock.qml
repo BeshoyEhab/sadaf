@@ -11,8 +11,12 @@ StyledRect {
 
     property bool vertical: true
     readonly property color colour: Colours.palette.m3tertiary
-    readonly property int padding: Config.bar.clock.background ? Tokens.padding.medium : Tokens.padding.extraSmall
+    readonly property int padding: Config.bar.clock.background ? Tokens.padding.medium : 0
     readonly property var font: Tokens.font.body.builders.small.scale(1.1)
+
+    // The empty part of a line above and below its digits: without a background the clock ends
+    // where they end, so that the gaps of the bar look even
+    readonly property real bearing: Config.bar.clock.background ? 0 : Math.max(0, (hourMetrics.height - hourMetrics.tightBoundingRect.height) / 2)
 
     function fontFor(text: string, metricWidth: int): font {
         // We don't count seconds for the max width because it changes too often
@@ -21,7 +25,7 @@ StyledRect {
     }
 
     implicitWidth: vertical ? Tokens.sizes.bar.innerWidth : row.implicitWidth + root.padding * 2
-    implicitHeight: vertical ? layout.implicitHeight + root.padding * 2 : Tokens.sizes.bar.innerWidth
+    implicitHeight: vertical ? layout.implicitHeight + (root.padding - root.bearing) * 2 : Tokens.sizes.bar.innerWidth
 
     color: Qt.alpha(Colours.tPalette.m3surfaceContainer, Config.bar.clock.background ? Colours.tPalette.m3surfaceContainer.a : 0)
     radius: Tokens.rounding.full
@@ -42,6 +46,8 @@ StyledRect {
 
         visible: root.vertical
         anchors.centerIn: parent
+        // The closer lines of the date move it up a little
+        anchors.verticalCenterOffset: Config.bar.clock.showDate && !Config.bar.clock.showIcon ? 2 : 0
         spacing: Tokens.spacing.extraSmall
 
         Loader {
@@ -62,6 +68,7 @@ StyledRect {
 
             horizontalAlignment: StyledText.AlignHCenter
             text: Time.format("ddd\nd")
+            lineHeight: 0.85
             font: Tokens.font.body.small
             color: root.colour
         }

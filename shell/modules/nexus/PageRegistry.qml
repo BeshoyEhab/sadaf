@@ -15,6 +15,14 @@ QtObject {
     // Same order as PageCompRegistry; tests/settings_search_rows.py compares the names
     readonly property list<var> pages: [
         {
+            id: "looks",
+            label: qsTr("Looks"),
+            icon: "style",
+            description: qsTr("Ready-made ones and your own"),
+            category: "look",
+            keywords: "layout preset theme style caelestia end4 illogical impulse fancy focus work"
+        },
+        {
             id: "style",
             label: qsTr("Wallpaper & colours"),
             icon: "palette",
@@ -45,6 +53,14 @@ QtObject {
             description: qsTr("Position, parts, arrange widgets"),
             category: "desktop",
             keywords: "bar panels tray clock status icons widgets"
+        },
+        {
+            id: "places",
+            label: qsTr("Screen layout"),
+            icon: "dashboard_customize",
+            description: qsTr("Taskbar and panels on one map"),
+            category: "desktop",
+            keywords: "where it opens place position edge corner arrange map move panels bar"
         },
         {
             id: "workspaces",

@@ -19,7 +19,7 @@ StyledText {
 
     readonly property real effectivePointSize: Math.max(1, Math.round(root.pointSize * root.scale
         * (root.fontSettings ? root.fontSettings.size : 1)))
-    readonly property string clockFamily: Tokens.font.clock.build().family
+    readonly property string clockFamily: root.fontSettings?.family || Tokens.font.clock.build().family
 
     text: root.dateFormat.length > 0
         ? (root.uppercaseDate ? Time.format(root.dateFormat).toUpperCase() : Time.format(root.dateFormat))

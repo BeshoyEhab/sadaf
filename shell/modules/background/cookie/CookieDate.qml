@@ -14,6 +14,7 @@ Item {
     required property real size
     required property string style
     required property bool inClock
+    required property real second
     required property color dayBubbleColor
     required property color onDayBubbleColor
     required property color monthBubbleColor
@@ -109,7 +110,7 @@ Item {
         rotation: {
             if (Config.background.desktopClock.cookie.secondHandStyle === "hide")
                 return 0;
-            return 360 / 60 * Time.seconds + 180 - 6 * borderDate.dateText.length;
+            return 360 / 60 * root.second + 180 - 6 * borderDate.dateText.length;
         }
 
         Repeater {
