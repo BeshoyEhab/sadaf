@@ -29,9 +29,11 @@ if [[ -x /usr/bin/wtype ]]; then
     sleep 1; picture "emojis, collected"; wait $!; picked "🐶❤️" "two collected"
     # The recent ones come first, the dog before the heart
     keys -k Right -s 200 -k Return; wait $!; picked "❤️" "an arrow and Enter"
-    keys "xyzzy" -s 1200 -k Escape -s 1500 -k Escape -s 800; picture "emojis, nothing found"; sleep 1.5
+    keys "xyzzy" -s 1200 -k Escape -s 3000 -k Escape -s 4000; picture "emojis, nothing found"; sleep 2.3
     [[ "$(ipc clipboard state)" == open=true* ]] || { echo "  FAIL emojis: Escape closes instead of clearing the search"; FAIL=1; }
-    sleep 1.1; [[ "$(ipc clipboard state)" == open=false* ]] || { echo "  FAIL emojis: Escape does not close"; FAIL=1; }
+    # A busy computer types late; the keyboard is there until after this, because the window also closes without it
+    for _ in {1..40}; do [[ "$(ipc clipboard state)" == open=false* ]] && break; sleep 0.05; done
+    [[ "$(ipc clipboard state)" == open=false* ]] || { echo "  FAIL emojis: Escape does not close"; FAIL=1; }
     wait $!; ipc clipboard close >/dev/null
 fi
 check "emojis"

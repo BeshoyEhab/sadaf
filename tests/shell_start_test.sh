@@ -209,13 +209,18 @@ add(root + "/services/UtilityCards.qml", """
 """)
 add(root + "/modules/nexus/pages/wallandstyle/LooksPage.qml", """
     Component.onCompleted: nState.testCards = title => showCard(root, title)
+    property string lastPlace
     function showCard(item: var, title: string): bool {
         if (item.title === title && item !== root && item.visible) {
             let view = item;
             while (view && view.contentY === undefined)
                 view = view.parent;
-            view.contentY = Math.max(0, Math.min(view.contentHeight - view.height, item.mapToItem(view.contentItem, 0, 0).y - 20));
-            return true;
+            const y = item.mapToItem(view.contentItem, 0, 0).y;
+            view.contentY = Math.max(0, Math.min(view.contentHeight - view.height, y - 20));
+            // A new page has no size at first, and scrolling then leads past the card
+            const place = `${title} ${y} ${view.height} ${view.contentHeight}`, rests = place === lastPlace;
+            lastPlace = place;
+            return rests;
         }
         return [...item.children].some(c => showCard(c, title));
     }

@@ -62,7 +62,13 @@ StyledRect {
                 Layout.preferredHeight: implicitHeight
                 clip: isFocus
                 sourceComponent: isFocus ? focusComp : recorderComp
-                onLoaded: Qt.callLater(() => settled = true)
+
+                // A timer ends with its card, which can go again at once; a delayed call does not
+                Timer {
+                    interval: 0
+                    running: tool.status === Loader.Ready
+                    onTriggered: tool.settled = true
+                }
 
                 // The progress bar of the timer comes and goes
                 Behavior on Layout.preferredHeight {

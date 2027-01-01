@@ -51,13 +51,14 @@ if [[ -n "$READER" ]]; then
     }
     usual="$(bar_parts)"
     # "find" and "link" make the page again a moment later; what was chosen on the old one would be lost
+    # "reveal" says true once the card rests in its place
     choose() { for _ in {1..50}; do [[ "$(ipc testPages reveal "$1")" == true ]] && break; sleep 0.1; done; sleep 0.5; reader press "$1" >/dev/null || { echo "  FAIL looks: $1 cannot be pressed"; FAIL=1; }; sleep 0.2; }
     apply() { reader press "Apply" >/dev/null || { echo "  FAIL looks: there is no Apply to press"; FAIL=1; }; }
     ipc testPages link looks >/dev/null; sleep 1.5; picture "ready-made looks"
     choose "Windows"; sleep 0.3; picture "ready-made looks, one chosen"; look left "$usual" "before Apply"
     apply; look bottom "logo apps tray statusIcons clock power" "Windows"; picture "look windows"
     choose "Caelestia"; apply; look left "$usual" "the usual one after another"; picture "look caelestia"
-    ipc testPages reveal Caelestia >/dev/null; ipc testPages find looks "" >/dev/null; sleep 0.4; reader press "Undo" >/dev/null; look bottom "logo apps tray statusIcons clock power" "Undo"
+    ipc testPages reveal Caelestia >/dev/null; ipc testPages find looks "" >/dev/null; sleep 0.4; reader press "Undo" >/dev/null || { echo "  FAIL looks: there is no Undo to press"; FAIL=1; }; look bottom "logo apps tray statusIcons clock power" "Undo"
     sleep 1; look bottom "logo apps tray statusIcons clock power" "a second after Undo"
     kept() { find "$XDG_CONFIG_HOME/caelestia/looks" -name '*.sadaf' 2>/dev/null | wc -l; }
     before="$(kept)"
