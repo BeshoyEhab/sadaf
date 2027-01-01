@@ -53,8 +53,8 @@ hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO
 -- Clipboard
 hl.bind("SUPER + V", hl.dsp.global("caelestia:clipboard"), { description = "Utilities: Clipboard history" })
 
--- Emoji (emote)
-hl.bind("SUPER + Period", hl.dsp.exec_cmd("emote --class=emote"), { description = "Utilities: Emoji picker" })
+-- Emojis, the other tab of the same window
+hl.bind("SUPER + Period", hl.dsp.global("caelestia:emojis"), { description = "Utilities: Emoji picker" })
 
 -- Screenshot
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("qs -c $qsConfig ipc call picker openFreezeClip || hyprshot --freeze --clipboard-only --mode region --silent"),

@@ -84,7 +84,7 @@ The installer (`deploy_core` in `install.sh`) covers everything the dots call:
 - **Portals**: `xdg-desktop-portal`, `xdg-desktop-portal-hyprland` (file chooser, screenshare)
 - **Keyboard**: `xkeyboard-config` (layout database for the Nexus keyboard page)
 - **Capture**: `grim`, `slurp`, `hyprpicker`, `hyprshot`, `tesseract`, `gpu-screen-recorder`, `swappy`
-- **Clipboard/utils**: `wl-clipboard`, `cliphist`, `copyq`, `emote` (AUR), `jq`, `xdg-user-dirs`, `playerctl`, `bc`, `libxml2` (xmllint), `wtype`, `curl`, `app2unit-git` (AUR)
+- **Clipboard/utils**: `wl-clipboard`, `cliphist`, `copyq`, `noto-fonts-emoji`, `jq`, `xdg-user-dirs`, `playerctl`, `bc`, `libxml2` (xmllint), `wtype`, `curl`, `app2unit-git` (AUR)
 - **Hardware/system**: `ddcutil`, `brightnessctl`, `lm_sensors`, `networkmanager`, `libqalculate`
 - **Build tools**: `cmake`, `ninja`, `pkgconf`, `git`, `spirv-tools`, `cli11`, `jemalloc`
 

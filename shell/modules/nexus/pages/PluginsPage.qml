@@ -51,13 +51,6 @@ PageBase {
     // Tools that only open when their shortcut is pressed
     readonly property list<var> onDemand: [
         {
-            id: "emote",
-            name: "Emote",
-            description: qsTr("Emoji picker"),
-            icon: "mood",
-            aur: true
-        },
-        {
             id: "tesseract",
             name: "Tesseract OCR",
             description: qsTr("Optical character recognition from screenshots"),

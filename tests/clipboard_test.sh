@@ -10,7 +10,7 @@ cat > "$T/bin/wl-paste" <<'E'
 [ "$1" = --list-types ] && exec cat "$T/types"
 cat "$T/clip"
 E
-printf '#!/bin/sh\necho "$2" > "$T/copied.type"; cat > "$T/copied"\n' > "$T/bin/wl-copy"
+printf '#!/bin/sh\necho "$1" > "$T/copied.how"; echo "$2" > "$T/copied.type"; cat > "$T/copied"\n' > "$T/bin/wl-copy"
 cat > "$T/bin/hyprctl" <<'E'
 #!/bin/sh
 [ "$1" = activewindow ] && exec cat "$T/window"
@@ -70,6 +70,11 @@ OLD=old clip paste 0xb "$(id n4)"; ok "also where Hyprland has no Lua" "$(cat "$
 rm "$T/keys"; clip paste 0xa "$(id n2)"
 ok "never into another window" "$? $(cat "$T/copied") $(ls "$T/keys" 2>/dev/null)" "3 n2 "
 clip paste "" "$(id n2)"; ok "without a window it is only copied" "$? $(ls "$T/keys" 2>/dev/null)" "0 "
+before="$(texts)"; window 0xb "$TERMINAL"; clip paste-text 0xb "👋🏿❤️"
+ok "pasting emojis" "$(cat "$T/copied") $(cat "$T/keys")" '👋🏿❤️ hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "code:55", window = "address:0xb" })'
+ok "they are marked so that the history does not keep them" "$(cat "$T/copied.how") $(texts)" "--sensitive $before"
+rm "$T/keys"; clip paste-text 0xa "👋"; ok "nor do they go into another window" "$? $(ls "$T/keys" 2>/dev/null)" "3 "
+clip paste-text 0xb ""; ok "no text, nothing happens" "$? $(cat "$T/copied")" "1 👋"
 clip clear
 copied "$(printf 'line one\n\n  line two')" "text/plain\n"; copied "newest" "text/plain\n"
 ok "all of a text, with its lines" "$(clip text "$(id 'line one')")" "$(printf 'line one\n\n  line two')"

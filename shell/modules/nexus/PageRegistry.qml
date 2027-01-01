@@ -181,7 +181,7 @@ QtObject {
             icon: "extension",
             description: qsTr("Extra tools"),
             category: "system",
-            keywords: "extension install start stop login autostart copyq emote pyprland wayscriber easyeffects tesseract"
+            keywords: "extension install start stop login autostart copyq pyprland wayscriber easyeffects tesseract"
         },
         {
             id: "backup",

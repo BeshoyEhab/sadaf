@@ -9,6 +9,7 @@
 #   new                     a new entry from standard input, which also becomes the clipboard
 #   copy <id>               makes it the clipboard again
 #   paste <window> <id>     copies and pastes it, once that window has the focus again
+#   paste-text <window> <text>   the same for a text that the history shall not keep (emojis)
 #   delete|pin|unpin <id>   |   clear (keeps the pinned)   |   tidy (removes shown pictures)
 set -uo pipefail
 umask 077
@@ -69,6 +70,27 @@ copy() {
 press() {
     [[ "$(hyprctl dispatch "hl.dsp.send_shortcut({ mods = \"$1\", key = \"code:55\", window = \"address:$2\" })")" == ok ]] ||
         hyprctl dispatch sendshortcut "$1, code:55, address:$2" >/dev/null # Hyprland without Lua
+}
+
+# Pastes into that window, and never into another than the one it was opened from
+paste_into() {
+    [[ -n "$1" ]] || exit 0
+    local now program
+    for _ in {1..40}; do
+        now=$(hyprctl activewindow -j 2>/dev/null)
+        [[ "$(jq -r '.address // empty' <<< "$now")" == "$1" ]] && break
+        now=""
+        sleep 0.025
+    done
+    [[ -n "$now" ]] || exit 3
+    # In a terminal Ctrl+V means something else. Its name, because its class can be anything.
+    program=$(cat "/proc/$(jq -r '.pid' <<< "$now")/comm" 2>/dev/null)
+    sleep 0.05
+    case "$kind:$program" in
+        text:kitty | text:foot* | text:alacritty | text:ghostty | text:wezterm* | text:konsole | text:gnome-terminal* | text:kgx | text:ptyxis* | text:xfce4-terminal)
+            press "CTRL SHIFT" "$1" ;;
+        *) press CTRL "$1" ;;
+    esac
 }
 
 case "${1:-}" in
@@ -135,25 +157,14 @@ case "${1:-}" in
         copy "$(newest)"
         ;;
     copy) copy "$2" ;;
-    paste)
-        copy "$3" || exit 1
-        [[ -n "$2" ]] || exit 0
-        # Never into another window than the one it was opened from
-        for _ in {1..40}; do
-            now=$(hyprctl activewindow -j 2>/dev/null)
-            [[ "$(jq -r '.address // empty' <<< "$now")" == "$2" ]] && break
-            now=""
-            sleep 0.025
-        done
-        [[ -n "$now" ]] || exit 3
-        # In a terminal Ctrl+V means something else. Its name, because its class can be anything.
-        program=$(cat "/proc/$(jq -r '.pid' <<< "$now")/comm" 2>/dev/null)
-        sleep 0.05
-        case "$kind:$program" in
-            text:kitty | text:foot* | text:alacritty | text:ghostty | text:wezterm* | text:konsole | text:gnome-terminal* | text:kgx | text:ptyxis* | text:xfce4-terminal)
-                press "CTRL SHIFT" "$2" ;;
-            *) press CTRL "$2" ;;
-        esac
+    paste) copy "$3" && paste_into "$2" ;;
+    paste-text)
+        [[ -n "${3:-}" ]] || exit 1
+        # Marked like a secret, which keeps it out of every clipboard history
+        printf '%s' "$3" | wl-copy --sensitive --type text/plain >/dev/null 2>&1 ||
+            printf '%s' "$3" | wl-copy --type text/plain >/dev/null 2>&1 # Before wl-clipboard 2.3
+        kind=text
+        paste_into "$2"
         ;;
     delete) forget "$2" ;;
     pin)
@@ -169,7 +180,7 @@ case "${1:-}" in
     clear) history wipe ;;
     tidy) rm -rf -- "$shown" ;;
     *)
-        echo "usage: clipboard.sh keep|list|picture|text|edit|new|copy|paste|delete|pin|unpin|clear|tidy" >&2
+        echo "usage: clipboard.sh keep|list|picture|text|edit|new|copy|paste|paste-text|delete|pin|unpin|clear|tidy" >&2
         exit 2
         ;;
 esac

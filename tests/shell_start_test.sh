@@ -473,6 +473,8 @@ welcome() { [[ "$(ipc welcome state) $(cat "$WELCOME")" == "$1" ]] || { echo "  
 if [[ "${SHELL_START_PART:-}" == looks ]]; then
     exec 7> >(exec python3 "$DIR/tests/shell_start/mouse.py" $((1280 * SCREENS)) 720 2>&1); PIDS+=($!)
     ipc welcome close >/dev/null; sleep 0.5
+    # shellcheck source=tests/shell_start/emojis.sh
+    . "$DIR/tests/shell_start/emojis.sh"
     # shellcheck source=tests/shell_start/looks.sh
     . "$DIR/tests/shell_start/looks.sh"
     [[ -n "${SHELL_START_KEEP:-}" ]] && cp "$T/log" "$SHELL_START_KEEP/"

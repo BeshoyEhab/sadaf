@@ -21,8 +21,6 @@ hl.on("hyprland.start", function()
   -- Kill leftover notification daemons from previous sessions
   hl.exec_cmd("sleep 5 && pkill deadd-notific")
 
-  -- Emote (emoji picker daemon)
-  --hl.exec_cmd("emote")
 
   -- Per-window keyboard layout
   hl.exec_cmd("/usr/bin/hyprland-per-window-layout &")

@@ -349,6 +349,15 @@ Rules that keep it from flickering again:
 - `Clipboard.look` keeps the size and whether entries open up (`clipboard-window.json`). While an entry is changed, the window
   stays open when another one is used.
 
+### Emojis (SUPER+Period), the other tab
+
+- `services/Emojis.qml` with the rules in `EmojiRows.js`; `EmojisTab.qml` and `EmojiLine.qml` show them, the history is `ClipsTab.qml`.
+  `assets/emojis.tsv` is made by `scripts/make_emojis.py`, never by hand.
+- One `ListView` of titles and rows, because a grid cannot have titles. Opening takes about 100 ms; keep `StateLayer` and tooltips out of its cells.
+- Emojis are drawn with the font family `emoji`. Without it, joined ones fall apart into their pieces.
+- `clipboard.sh paste-text` marks them like a secret, so that no history keeps them. Recent ones are kept without a skin tone.
+- The tests type with one `wtype` per round, started before the window: a new keyboard takes the focus for a moment and the window closes.
+
 ## App volumes
 
 - `AppStreams.js` says which streams are apps (as "Applications" in pavucontrol) and what to call them. Use `Audio.playing` and

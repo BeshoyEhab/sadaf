@@ -72,14 +72,6 @@ hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("pavucontrol"), { description = "Ap
 -- Float toggle (was SUPER+ALT+Space in defaults, add SUPER+SHIFT+F alias)
 hl.bind("SUPER + SHIFT + F", hl.dsp.window.float({ action = "toggle" }), { description = "Window: Float/Tile" })
 
--- Clipboard: CopyQ toggle (overrides quickshell clipboard)
-hl.unbind("SUPER + V")
-hl.bind("SUPER + V", hl.dsp.exec_cmd("copyq toggle"), { description = "Utilities: Clipboard history" })
-
--- Emoji: emote app (overrides quickshell emoji)
-hl.unbind("SUPER + Period")
-hl.bind("SUPER + Period", hl.dsp.exec_cmd("emote --class=emote"), { description = "Utilities: Emoji picker" })
-
 -- Workspace cycling with Tab
 hl.unbind("SUPER + Tab")
 -- SUPER+Tab now used for workspace overview

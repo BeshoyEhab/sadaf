@@ -15,7 +15,7 @@ fake pacman '[[ "$1" == -Qoq ]] && echo "$OWNER"'
 fake copyq 'case "$1" in exit) echo "asked to exit" >> "$T/log"; rm -f "$T/run/copyq" ;; *) touch "$T/run/copyq" ;; esac'
 fake hyprland-per-window-layout 'touch "$T/run/hyprland-per-wi"'
 fake easyeffects 'echo "Unknown option service-mode" >&2; exit 1'
-fake emote ''
+fake tesseract ''
 export T OWNER="" HOME="$T/home"; unset XDG_CONFIG_HOME PLUGIN_TERMINAL
 p() { env PATH="$T/bin" bash "$DIR/shell/scripts/plugins.sh" "$@"; }
 st() { p status | grep "^$1|"; }
@@ -23,7 +23,7 @@ check() { if [[ "$2" == "$3" ]]; then echo "  PASS $1"; PASS=$((PASS+1)); else e
 
 check "installed, not running"  "$(st copyq)" "copyq|stopped|off"
 check "not installed"           "$(st wayscriber)" "wayscriber|missing|off"
-check "opened by a shortcut"    "$(st emote)" "emote|ready|off"
+check "opened by a shortcut"    "$(st tesseract)" "tesseract|ready|off"
 p start copyq; check "start"    "$? $(st copyq)" "0 copyq|running|off"
 p stop copyq;  check "stop: asks the tool first" "$? $(st copyq) $(paste -sd, "$T/log")" "0 copyq|stopped|off asked to exit"
 p start hyprland-per-window-layout; p stop hyprland-per-window-layout

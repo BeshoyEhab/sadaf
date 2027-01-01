@@ -8,7 +8,8 @@ import qs.services
 import qs.utils
 import "ClipRows.js" as ClipRows
 
-// The clipboard history. scripts/clipboard.sh stores and pastes, modules/clipboard shows it.
+// The clipboard history, and its window, where the emojis are the other tab (Emojis.qml).
+// scripts/clipboard.sh stores and pastes, modules/clipboard shows it.
 Singleton {
     id: root
 
@@ -19,6 +20,7 @@ Singleton {
         })
 
     property bool opened
+    property string tab: "clips" // or "emojis"
     property string target // The window to paste into
     property string query
     property var all: []
@@ -31,10 +33,13 @@ Singleton {
     property var look: ({})
     readonly property bool preview: look.preview === true
 
-    function open(): void {
+    function open(which: string): void {
+        tab = which;
         const address = Hypr.activeToplevel?.address ?? "";
         target = address ? `0x${address}` : "";
         query = "";
+        if (which === "emojis")
+            Emojis.start();
         reload();
         opened = true;
     }
@@ -46,11 +51,35 @@ Singleton {
         change(["tidy"]);
     }
 
-    function toggle(): void {
-        if (opened)
+    // The key of the other tab goes there
+    function toggle(which: string): void {
+        if (!opened)
+            open(which);
+        else if (tab === which)
             close();
         else
-            open();
+            show(which);
+    }
+
+    function show(which: string): void {
+        if (which === "emojis")
+            Emojis.start();
+        tab = which;
+    }
+
+    // Each tab opens in its own size
+    function sizeOf(which: string): var {
+        return (which === "emojis" ? look.emojis : look) ?? {};
+    }
+
+    function keepSize(width: real, height: real): void {
+        const size = {
+            width,
+            height
+        };
+        remember(tab === "emojis" ? {
+            emojis: size
+        } : size);
     }
 
     function reload(): void {
@@ -64,6 +93,12 @@ Singleton {
     function use(id: string, paste: bool): void {
         close();
         Quickshell.execDetached([script, ...(paste ? ["paste", target] : ["copy"]), id]);
+    }
+
+    // Not kept in the history
+    function pasteText(text: string): void {
+        close();
+        Quickshell.execDetached([script, "paste-text", target, text]);
     }
 
     function change(args: var): void {
@@ -180,7 +215,11 @@ Singleton {
 
     IpcHandler {
         function open(): void {
-            root.open();
+            root.open("clips");
+        }
+
+        function emojis(): void {
+            root.open("emojis");
         }
 
         function close(): void {
@@ -188,11 +227,11 @@ Singleton {
         }
 
         function toggle(): void {
-            root.toggle();
+            root.toggle("clips");
         }
 
         function state(): string {
-            return `open=${root.opened} rows=${root.rows.length} watching=${watcher.running} size=${root.look.width ?? 0}x${root.look.height ?? 0}`;
+            return `open=${root.opened} tab=${root.tab} rows=${root.rows.length} watching=${watcher.running} size=${root.look.width ?? 0}x${root.look.height ?? 0}`;
         }
 
         target: "clipboard"

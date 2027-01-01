@@ -20,7 +20,6 @@ The previous list is in [`docs/archive/TODO-2026-06.md`](docs/archive/TODO-2026-
 - [ ] **H2** Looks: ask in the welcome window (seven ready-made ones and your own are in Settings)
 
 ### 4. One style everywhere (2.5.0)
-- [ ] **V3** Emoji picker of our own instead of Emote, in the window of the clipboard: recent ones, groups, skin tone, Shift+click for several
 - [ ] **F18** Our own window for choosing what to share (screen, window or area), with pictures
 
 ### 5. Simple on the first day
@@ -111,6 +110,7 @@ Built, but never confirmed on a real desktop:
 ## Done recently
 - [x] **V1** Volume of each app in the sound popout, like pavucontrol: apps only, level bars, mute
 - [x] **V2** Clipboard history of our own instead of CopyQ, opening at the mouse: one click pastes and closes, 200 entries, pictures, pins, search
+- [x] **V3** Emoji picker of our own instead of Emote, the other tab of the clipboard window: recent ones, groups, skin tone, Shift+click for several
 - [x] **V4** Options of the focus timer folded out in its card and popout
 - [x] **V6** Do not disturb mutes the sounds of apps that send notifications, if wanted
 - [x] **P8** Processor use: 0-1% in silence; the visualiser rests when nobody can hear anything

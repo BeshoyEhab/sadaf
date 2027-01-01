@@ -13,14 +13,14 @@
 #
 # On failure the last line of output says why.
 
-IDS=(copyq emote pypr wayscriber hyprland-per-window-layout easyeffects tesseract)
+IDS=(copyq pypr wayscriber hyprland-per-window-layout easyeffects tesseract)
 LIST="${XDG_CONFIG_HOME:-$HOME/.config}/caelestia/plugins-login"
 CUSTOM="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/custom/execs.lua"
 
 die() { echo "$*"; exit 1; }
 
 known() { local i; for i in "${IDS[@]}"; do [[ "$i" == "$1" ]] && return; done; die "Unknown plugin: $1"; }
-on_demand() { [[ "$1" == emote || "$1" == tesseract ]]; }
+on_demand() { [[ "$1" == tesseract ]]; }
 # The kernel keeps 15 characters of a process name. Only this user's processes.
 running() { pgrep -u "$(id -u)" -x "${1:0:15}" >/dev/null 2>&1; }
 

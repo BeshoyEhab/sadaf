@@ -1177,7 +1177,6 @@ deploy_core() {
     install_pkg hyprshot
     install_pkg tesseract
     install_pkg gpu-screen-recorder
-    install_pkg emote true
     # Video wallpaper backend (mpvpaper; QS Video is the fallback)
     install_pkg mpvpaper true
     # Launcher helper (app2unit -- terminal wrapping)
@@ -1185,6 +1184,7 @@ deploy_core() {
     # Fonts
     install_pkg ttf-cascadia-code-nerd
     install_pkg ttf-material-symbols-variable
+    install_pkg noto-fonts-emoji
     # Build tools (for C++ plugin + quickshell rebuilds)
     install_pkg cmake
     install_pkg ninja

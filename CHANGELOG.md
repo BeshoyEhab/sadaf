@@ -16,8 +16,8 @@ started from Caelestia Shell 2.0.3.
 The project has a new name, **Sadaf** (صدف), Arabic for seashell and mother-of-pearl. Folders and commands keep their old name,
 so nothing needs to be set up again.
 
-If Super+V still opens CopyQ, your own `~/.config/hypr/custom/keybinds.lua` says so. Remove its line for `SUPER + V` to get the new
-clipboard.
+If Super+V still opens CopyQ, or Super+. still opens Emote, your own `~/.config/hypr/custom/keybinds.lua` says so. Remove its lines for
+`SUPER + V` and `SUPER + Period` to get the new clipboard and emojis.
 
 ### Added
 - **Looks:** Caelestia, end-4, Minimal, Windows, Work, Fancy and Focus set the taskbar, widgets, panels, clock and shapes with
@@ -27,6 +27,8 @@ clipboard.
   the menu in any way, cancels. For a key of your own: `hl.dsp.global("caelestia:shutdownTimer")`. The time is in Settings →
   Power & lock.
 - **Desktop clock:** "Smooth hands" let the hands of the cookie clock glide without a tick.
+- **Emojis** (Super+.): the second tab of the clipboard window. Search by name or meaning, recent ones first, one skin tone for all.
+  A click pastes, Shift+click collects several. Your recent ones from Emote are taken over; Emote itself is no longer installed.
 - **Clipboard history** (Super+V): opens at the mouse, and one click pastes. It has pictures, search and pinned entries. F7
   shows all of an entry, F2 changes it and Ctrl+N writes a new one. What password managers mark as secret is left out.
 - **"Arrange widgets" made new** (Super+Shift+E): the widget follows the mouse and the others move aside. One panel shows all

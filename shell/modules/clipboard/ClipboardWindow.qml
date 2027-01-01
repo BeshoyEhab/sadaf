@@ -39,15 +39,22 @@ Scope {
                 if (firstSize.width <= 0)
                     firstSize = Qt.size(width, height);
                 else if (width !== firstSize.width || height !== firstSize.height)
-                    Clipboard.remember({
-                        width,
-                        height
-                    });
+                    Clipboard.keepSize(width, height);
+            }
+
+            // The size belongs to the tab it was chosen in
+            Connections {
+                function onTabChanged(): void {
+                    win.firstSize = Qt.size(win.width, win.height);
+                }
+
+                target: Clipboard
             }
 
             Component.onCompleted: {
-                if (Clipboard.look.width >= 300 && Clipboard.look.height >= 260)
-                    startSize = Qt.size(Clipboard.look.width, Clipboard.look.height);
+                const size = Clipboard.sizeOf(Clipboard.tab);
+                if (size.width >= 300 && size.height >= 260)
+                    startSize = Qt.size(size.width, size.height);
                 screen = root.targetScreen;
             }
             Component.onDestruction: keepSize()
@@ -78,6 +85,14 @@ Scope {
         // qmllint enable unresolved-type
         name: "clipboard"
         description: "Toggle clipboard history"
-        onPressed: Clipboard.toggle()
+        onPressed: Clipboard.toggle("clips")
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "emojis"
+        description: "Toggle emoji picker"
+        onPressed: Clipboard.toggle("emojis")
     }
 }

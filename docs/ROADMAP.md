@@ -21,7 +21,7 @@ U1 has a date: 2027-01-13. R7 to F7 are planned in detail in
 | **R8** | GitHub page: description, topics, releases | High for visitors | S |
 | **R5** | Uninstall command | High for visitors | M |
 | **H2** | Looks to choose from on the first start (they are in Settings already, with your own) | High for visitors | M |
-| **V3** | Emoji picker of our own | High | M |
+| ~~**V3**~~ done | Emoji picker of our own | High | M |
 | **F18** | Our own window for choosing what to share | High | M |
 | **D14** | One role each for popouts, panels and Settings | High | M |
 | **D13** | Five things to know; the launcher finds every action | High | M |
