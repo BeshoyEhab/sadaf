@@ -408,7 +408,11 @@ add(root + "/services/Notifs.qml", """
         function stands(panel: string): string {
             const panels = shellWindow().interactionWrapper.panels, f = panels.frame(panel), edge = PanelPlaces.edge(panel);
             if (panels.shown(panel) < 0.98)
-                return `is not open (${panels.shown(panel)})`;
+{
+                // Everything that decides about it, for the failures that only GitHub sees
+                const i = shellWindow().interactionWrapper, v = Visibilities.screens.get("HEADLESS-1"), p = panels.item(panel);
+                return `is not open (${panels.shown(panel)}; asked for: ${v[panel]}, active: ${p.shouldBeActive}, laid out: ${p.laidOut}, by key: ${i.isByKey(panel)}, latest: ${panels.latest}, covered: ${panels.covered}, mouse: ${i.containsMouse} ${Math.round(i.mouseX)},${Math.round(i.mouseY)}, same screen: ${Visibilities.getForActive() === v}, open: ${open()})`;
+            }
             if (f.width < 40 || f.height < 40)
                 return `is only ${f.width}x${f.height}`;
             // Large text can make one larger than this small screen, wherever it is
