@@ -63,6 +63,18 @@ QtObject {
         return out;
     }
 
+    // How many frames with nothing to show a frame makes up for: all those before it, up to the
+    // one before; the last one also for those after it
+    function emptyBeside(frame: Item, step: int): int {
+        const all = frames;
+        let n = 0, i = all.indexOf(frame) + step;
+        if (i - step < 0)
+            return 0;
+        for (; all[i]?.empty; i += step)
+            n++;
+        return step > 0 && i < all.length ? 0 : n;
+    }
+
     function hitTest(x: real, y: real): var {
         // A hit anywhere inside a frame maps back to the frame itself, not
         // to the inner child that contains the point.

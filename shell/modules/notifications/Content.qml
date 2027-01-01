@@ -34,7 +34,9 @@ Item {
     anchors.bottom: parent.bottom
     anchors.right: parent.right
 
-    implicitWidth: TextSize.wide(Tokens.sizes.notifs.width)
+    property real widthFactor: 1
+
+    implicitWidth: Math.round(TextSize.wide(Tokens.sizes.notifs.width) * widthFactor)
     implicitHeight: {
         const count = list.count;
         if (count === 0)

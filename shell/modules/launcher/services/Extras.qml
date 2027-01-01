@@ -19,7 +19,7 @@ Singleton {
     function mix(apps: var, text: string): var {
         if (text.startsWith(GlobalConfig.launcher.specialPrefix))
             return apps;
-        return Found.mix(apps, windows(text), filesFor === text ? files : [], text, Apps.aliasScores(Apps.activeQuery(text)));
+        return Found.mix(apps, windows(text), filesFor === text ? files : [], text, Apps.aliasScores(Apps.activeQuery(text)), Apps.otherTexts(text));
     }
 
     function windows(text: string): var {
@@ -31,7 +31,7 @@ Singleton {
                     appClass: t.lastIpcObject?.class ?? "",
                     workspace: t.workspace?.name ?? ""
                 }));
-        return Found.matchWindows(open, text).map(w => ({
+        return Found.matchWindows(open, text, Apps.otherTexts(text)).map(w => ({
                     kind: "window",
                     id: `window:${w.address}`,
                     address: w.address,

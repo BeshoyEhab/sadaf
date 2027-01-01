@@ -1,6 +1,7 @@
 # Protocol code for edgezone.cpp. The layer shell refers to xdg_popup, so it needs both.
 enable_language(C)
 pkg_check_modules(WaylandClient IMPORTED_TARGET wayland-client REQUIRED)
+pkg_check_modules(XkbCommon IMPORTED_TARGET xkbcommon REQUIRED)
 pkg_get_variable(WAYLAND_PROTOCOLS_DIR wayland-protocols pkgdatadir)
 find_program(WAYLAND_SCANNER wayland-scanner REQUIRED)
 if(NOT WAYLAND_PROTOCOLS_DIR)
@@ -42,10 +43,12 @@ qml_module(caelestia-internal
         sparklineitem.cpp
         visualiserbars.cpp
         edgezone.cpp
+        keyboardlayouts.cpp
     LIBRARIES
         Qt::Gui
         Qt::Quick
         Qt::Network
         Qt::DBus
         caelestia-layer-shell
+        PkgConfig::XkbCommon
 )

@@ -47,6 +47,8 @@ class SessionConfig : public ConfigObject {
     CONFIG_GLOBAL_PROPERTY(int, hoverWidth, 10)
     CONFIG_GLOBAL_PROPERTY(int, hoverHeight, 450)
     CONFIG_GLOBAL_PROPERTY(bool, showHoverIndicator, false)
+    // How large it is, 1 = usual. See PanelSizes.qml
+    CONFIG_GLOBAL_PROPERTY(qreal, scale, 1)
     CONFIG_PROPERTY(int, dragThreshold, 30)
     CONFIG_PROPERTY(bool, vimKeybinds, false)
     CONFIG_GLOBAL_PROPERTY(int, shutdownDelay, 5) // Seconds that ShutdownTimer counts

@@ -14,6 +14,7 @@ Item {
     required property DrawerVisibilities visibilities
     required property var panels
     required property real maxHeight
+    required property real widthFactor
     required property StyledTextField search
     required property int padding
     required property int rounding
@@ -32,7 +33,7 @@ Item {
             name: "apps"
 
             PropertyChanges {
-                root.implicitWidth: TextSize.wide(root.Tokens.sizes.launcher.itemWidth)
+                root.implicitWidth: TextSize.wide(root.Tokens.sizes.launcher.itemWidth) * root.widthFactor
                 root.implicitHeight: Math.min(root.maxHeight, appList.implicitHeight > 0 ? appList.implicitHeight : empty.implicitHeight)
                 appList.active: true
             }
@@ -46,7 +47,7 @@ Item {
             name: "wallpapers"
 
             PropertyChanges {
-                root.implicitWidth: Math.max(TextSize.wide(root.Tokens.sizes.launcher.itemWidth) * 1.2, wallpaperList.implicitWidth)
+                root.implicitWidth: Math.max(TextSize.wide(root.Tokens.sizes.launcher.itemWidth) * root.widthFactor * 1.2, wallpaperList.implicitWidth)
                 root.implicitHeight: root.Tokens.sizes.launcher.wallpaperHeight
                 wallpaperList.active: true
             }

@@ -7,6 +7,7 @@ import qs.components
 import qs.services
 import qs.modules.launcher.services
 import qs.modules.surfaces
+import "Nearest.js" as Nearest
 
 // Pinned and open apps. Click: open, or go through its windows. Middle click: one more
 // window. Right click, or resting on it: its windows and the pin.
@@ -22,8 +23,7 @@ Item {
     readonly property int hidden: OpenApps.list.length - OpenApps.shown
 
     function iconAt(x: real, y: real): Item {
-        const icon = grid.childAt(x - grid.x, y - grid.y);
-        return icon?.app ? icon : null; // qmllint disable missing-property
+        return Nearest.itemAt([...grid.children].filter(c => c.app), x - grid.x, y - grid.y, vertical); // qmllint disable missing-property
     }
 
     function showDetails(icon: Item): void {

@@ -14,6 +14,7 @@ Item {
     readonly property Props props: Props {}
     // True when it opens at the left edge
     property bool dockLeft: false
+    property real widthFactor: 1
     readonly property int sidePad: Tokens.padding.large
 
     readonly property bool shouldBeActive: visibilities.sidebar && Config.sidebar.enabled
@@ -23,11 +24,11 @@ Item {
     property bool continued: true
 
     visible: offsetScale < 1
-    implicitWidth: TextSize.wide(Tokens.sizes.sidebar.width)
+    implicitWidth: Math.round(TextSize.wide(Tokens.sizes.sidebar.width) * widthFactor)
     opacity: 1 - offsetScale
 
     Behavior on offsetScale {
-        Anim {}
+        PanelAnim {}
     }
 
     Loader {
@@ -42,7 +43,7 @@ Item {
         active: root.shouldBeActive || root.visible
 
         sourceComponent: Content {
-            implicitWidth: TextSize.wide(Tokens.sizes.sidebar.width) - root.sidePad - content.anchors.margins
+            implicitWidth: root.implicitWidth - root.sidePad - content.anchors.margins
             props: root.props
             visibilities: root.visibilities
         }

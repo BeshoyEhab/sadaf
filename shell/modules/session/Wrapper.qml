@@ -22,7 +22,7 @@ Item {
     opacity: 1 - offsetScale
 
     Behavior on offsetScale {
-        Anim {}
+        PanelAnim {}
     }
 
     Loader {

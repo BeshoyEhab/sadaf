@@ -90,7 +90,7 @@ grep -q 'arranging ? WlrLayer.Overlay' "$CONTENT" 2>/dev/null \
 grep -q 'mask: arranging ? fullScreenRegion' "$CONTENT" 2>/dev/null \
     && pass "ContentWindow masks the full screen while editing" \
     || fail "full-screen mask override missing"
-grep -q 'hasFullscreen ? emptyRegion : regions' "$CONTENT" 2>/dev/null \
+grep -q 'hasFullscreen || trying ? emptyRegion : regions' "$CONTENT" 2>/dev/null \
     && pass "the normal mask expression is intact" \
     || fail "the normal mask expression was lost"
 grep -q '#08ffffff' "$CONTENT" 2>/dev/null \

@@ -77,7 +77,7 @@ Arch Linux or an Arch-based distribution. The installer adds `yay` when there is
 
 The installer (`deploy_core` in `install.sh`) covers everything the dots call:
 - **Shell**: `hyprland`, `quickshell-git` (AUR), `python-pillow`, `python-numpy`, `qt6-base`, `qt6-declarative`, `qt6-wayland`, `qt6-svg`, `qt6-shadertools`, `qt6-multimedia`
-- **Wayland/screencopy**: `wayland`, `wayland-protocols`, `libdrm`, `mesa`, `vulkan-headers`
+- **Wayland/screencopy**: `wayland`, `wayland-protocols`, `libxkbcommon`, `libdrm`, `mesa`, `vulkan-headers`
 - **Audio**: `libcava` (AUR), `aubio`, `libpulse`, `pipewire`, `pipewire-pulse`, `wireplumber`, `fftw`
   (`deploy_core` also runs `systemctl --user enable --now pipewire pipewire-pulse wireplumber` — packages alone don't start the server)
 - **System**: `networkmanager`, `upower` (battery), `geoclue` (location/weather)

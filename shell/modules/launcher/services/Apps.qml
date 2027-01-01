@@ -5,7 +5,10 @@ import Quickshell.Io
 import QtQuick
 import Caelestia
 import Caelestia.Config
+import Caelestia.Internal
+import qs.services
 import qs.utils
+import "../../../utils/OtherLayout.js" as OtherLayout
 import "PreviewCache.js" as PreviewCache
 
 Searcher {
@@ -272,6 +275,19 @@ Searcher {
 
         function onFavouriteAppsChanged(): void {
             previewTimer.restart();
+        }
+    }
+
+    // Typed in the wrong keyboard layout: "بثقيهعة" finds Ferdium
+    layoutTables: OtherLayout.tables(Array.from(keyboardLayouts.keys, k => Array.from(k)))
+
+    KeyboardLayouts {
+        id: keyboardLayouts
+
+        layouts: Hypr.keyboard?.layout ?? ""
+        variants: {
+            const ipc = Object(Hypr.keyboard?.lastIpcObject ?? {});
+            return ipc.variant ?? "";
         }
     }
 

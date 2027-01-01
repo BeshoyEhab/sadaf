@@ -79,11 +79,8 @@ Not covered: real Wi-Fi, Bluetooth, sound and battery, and what Hyprland itself 
 **S5. Warnings on closing a page.** Going back from a settings page logs about 30 "Binding
 loop" lines. It did so before the settings were sorted anew. Nothing looks wrong on screen.
 
-**S8. Overview: old drawing of a hidden window.** Hyprland marks every window on a hidden workspace as suspended
-(`updateSuspendedStates`), and kitty then does not draw. When its neighbour leaves, it gets the new size but draws it only once
-the workspace is shown. Tried in Hyprland 0.57.2 without success: `render_unfocused` by `set_prop`, and a group switched on and off.
-Showing the workspace for a moment would work, but flickers and changes the active workspace. The clean fix is in Hyprland: do not
-suspend a window that is being captured.
+**S8. Overview: old drawing of a hidden window. Done.** Hyprland marks every window on a hidden workspace as suspended
+(`updateSuspendedStates`), and kitty then does not draw. `HiddenWindows.qml` resizes it by nothing, which ends that.
 
 **S6. A screen switched while locked. Not ours.** Sway tells the lock window of a screen that is
 switched off to be 0x0. Quickshell agrees, still sends a frame of the old size, and Sway ends the

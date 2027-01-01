@@ -17,6 +17,7 @@ Item {
     required property Sidebar.Wrapper sidebar
     required property BarPopouts.Wrapper popouts
     property real horizontalStretch
+    property real widthFactor: 1
     // In the sidebar's lower corner they are one panel
     property bool attached: true
     property matrix4x4 deformMatrix
@@ -48,7 +49,7 @@ Item {
     implicitHeight: content.implicitHeight + heightPadding
     implicitWidth: {
         const a = sidebar.width * (1 - sidebar.offsetScale) * horizontalStretch;
-        const b = TextSize.wide(Tokens.sizes.utilities.width);
+        const b = TextSize.wide(Tokens.sizes.utilities.width) * widthFactor;
         const t = Math.min(sidebarLerp, Math.max(0, utilLerp));
         return a * t + b * (1 - t);
     }
@@ -85,7 +86,7 @@ Item {
     ]
 
     Behavior on offsetScale {
-        Anim {}
+        PanelAnim {}
     }
 
     Behavior on utilLerp {

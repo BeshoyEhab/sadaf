@@ -31,6 +31,7 @@ class BarPopouts : public ConfigObject {
     CONFIG_PROPERTY(bool, tray, true)
     CONFIG_PROPERTY(bool, statusIcons, true)
     CONFIG_PROPERTY(bool, apps, true)
+    CONFIG_GLOBAL_PROPERTY(qreal, scale, 1)
 
 public:
     explicit BarPopouts(QObject* parent = nullptr)

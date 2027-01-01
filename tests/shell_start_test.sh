@@ -21,6 +21,9 @@ if [[ ${#missing[@]} -gt 0 ]]; then
     echo "  SKIP missing: ${missing[*]}"; exit 0
 fi
 
+# The real desktop comes first: several of these at once made it slow
+renice -n 10 $$ >/dev/null 2>&1
+
 # Second round, without network where the system allows it
 if [[ -z "${SHELL_START_INSIDE:-}" ]]; then
     T="$(mktemp -d "${TMPDIR:-/tmp}/shell-start-XXXXXX")"; trap 'rm -rf "$T"' EXIT
@@ -358,12 +361,30 @@ add(root + "/services/Notifs.qml", """
             return ["bar", "dashboard", "launcher", "osd", "session", "sidebar", "utilities"].filter(n => v[n]).join(" ") || "nothing";
         }
         function set(panel: string, option: string, value: string): void {
-            GlobalConfig[panel][option] = value === "true" ? true : value === "false" ? false : /^\\d+$/.test(value) ? +value : value;
+            GlobalConfig[panel][option] = value === "true" ? true : value === "false" ? false : /^\\d+(\\.\\d+)?$/.test(value) ? +value : value;
         }
         // Name, middle and size of the open popout
         function popout(): string {
             const panels = shellWindow().interactionWrapper.panels, p = panels.popoutsWrapper;
             return [panels.popouts.currentName || "none", panels.x + p.x + p.width / 2, panels.y + p.y + p.height / 2, p.width, p.height].map(v => v > 0 ? Math.round(v) : v).join(" ");
+        }
+        // Opens a panel as Settings does while its size is changed
+        function resize(panel: string, knob: string, value: real): void { PanelSizes.set(panel, knob, value); }
+        function usualSize(panel: string): void { PanelSizes.reset(panel); PanelSizes.show(panel); }
+        function resized(): void { PanelSizes.stop(); }
+        function sizeAll(size: string): void { PanelSizes.setAll(size); }
+        function tab(): int { return shellWindow().interactionWrapper.panels.dashboard.dashState.currentTab; }
+        // How long a popout stays once the mouse has left the bar
+        function watch(): void {
+            const i = shellWindow().interactionWrapper;
+            let left = 0;
+            i.hoveredChanged.connect(() => { if (!i.containsMouse) left = Date.now(); });
+            i.popouts.hasCurrentChanged.connect(() => { if (!i.popouts.hasCurrent) console.log("STAYED", Date.now() - left); });
+        }
+        function extent(panel: string): string {
+            PanelSizes.show(panel); // Or a slow computer measures it while it closes
+            const p = shellWindow().interactionWrapper.panels, f = p.item(panel);
+            return [f.width, f.height, p.x + f.x, p.y + f.y, shellWindow().width, shellWindow().height].map(Math.round).join(" ");
         }
         function barEdge(): string { return PanelPlaces.barEdge; }
         function placeOf(panel: string): string { return PanelPlaces.places[panel]; }
@@ -484,6 +505,10 @@ if [[ "${SHELL_START_PART:-}" == looks ]]; then
     ipc welcome close >/dev/null; sleep 0.5
     # shellcheck source=tests/shell_start/emojis.sh
     . "$DIR/tests/shell_start/emojis.sh"
+    # shellcheck source=tests/shell_start/sizes.sh
+    . "$DIR/tests/shell_start/sizes.sh"
+    # shellcheck source=tests/shell_start/popouts.sh
+    . "$DIR/tests/shell_start/popouts.sh"
     # shellcheck source=tests/shell_start/looks.sh
     . "$DIR/tests/shell_start/looks.sh"
     [[ -n "${SHELL_START_KEEP:-}" ]] && cp "$T/log" "$SHELL_START_KEEP/"
@@ -558,7 +583,7 @@ for d in "${drawers[@]}"; do
     said="$(reader names)" || { echo "  FAIL screen reader, $d: $said"; FAIL=1; }
     if [[ "$d" == dashboard ]]; then for t in 0 1 2 3 4; do ipc testTabs go "$t" >/dev/null; sleep 0.4; picture "dashboard $t"; check "dashboard, tab $((t + 1))"; done; fi
     if [[ "$d" == launcher ]]; then
-        for t in testing '>' '>calc 1+1' '>scheme ' '>variant '; do
+        for t in testing 'فثسفهىل' '>' '>calc 1+1' '>scheme ' '>variant '; do
             ipc testSearch type "$t" >/dev/null; sleep 0.7; rows="$(ipc testSearch rows)"
             [[ "$rows" =~ ^[1-9] || "$t" == '>scheme ' ]] || { echo "  FAIL launcher: \"$t\" finds nothing ($rows)"; FAIL=1; }
             picture "launcher $t"

@@ -19,6 +19,8 @@ Item {
     }
 
     readonly property real arcCoverGap: Tokens.spacing.extraSmall
+    // Without the picture at the bottom
+    readonly property real leastHeight: controls.y + controls.height + Tokens.padding.large
 
     anchors.top: parent.top
     anchors.bottom: parent.bottom
@@ -179,6 +181,7 @@ Item {
         anchors.bottomMargin: Tokens.padding.large
         anchors.margins: Tokens.padding.extraLargeIncreased
 
+        visible: height > 40
         playing: (Players.active?.isPlaying ?? false) && !PowerSaver.ecoActive
         speed: Audio.beatTracker.bpm / Config.general.mediaGifSpeedAdjustment // qmllint disable unresolved-type
         source: Paths.absolutePath(Config.paths.mediaGif)

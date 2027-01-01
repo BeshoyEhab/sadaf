@@ -10,21 +10,29 @@ Item {
     id: root
 
     required property DrawerVisibilities visibilities
+    required property bool narrow
+    required property real columnWidth
+    required property real widthFactor
+    required property real heightFactor
 
-    implicitWidth: Tokens.sizes.dashboard.mediaTabWidth
-    implicitHeight: Tokens.sizes.dashboard.mediaTabHeight
+    implicitWidth: narrow ? columnWidth : Tokens.sizes.dashboard.mediaTabWidth * widthFactor
+    implicitHeight: Tokens.sizes.dashboard.mediaTabHeight * (narrow ? (Players.active ? 2.6 : 1.8) : 1) * heightFactor
 
     BackgroundShapes {
         anchors.fill: parent
     }
 
-    RowLayout {
+    GridLayout {
         anchors.fill: parent
         anchors.margins: Tokens.padding.large
-        spacing: Tokens.spacing.extraLarge
+        columns: root.narrow ? 1 : 2
+        rowSpacing: Tokens.spacing.extraLarge
+        columnSpacing: Tokens.spacing.extraLarge
 
         CoverVisualiser {
-            Layout.fillHeight: true
+            Layout.fillHeight: !root.narrow
+            Layout.preferredHeight: root.narrow ? Tokens.sizes.dashboard.mediaTabHeight - Tokens.padding.large * 2 : -1
+            Layout.alignment: Qt.AlignHCenter
             implicitWidth: Tokens.sizes.dashboard.mediaSectionWidth
         }
 
@@ -82,7 +90,7 @@ Item {
                 id: noMedia
 
                 anchors.centerIn: parent
-                anchors.horizontalCenterOffset: -Tokens.padding.extraLarge * 2
+                anchors.horizontalCenterOffset: root.narrow ? 0 : -Tokens.padding.extraLarge * 2
                 asynchronous: true
                 active: opacity > 0
                 opacity: 0
@@ -133,8 +141,10 @@ Item {
                 asynchronous: true
                 active: opacity > 0
 
-                sourceComponent: RowLayout {
-                    spacing: Tokens.spacing.extraLarge
+                sourceComponent: GridLayout {
+                    columns: root.narrow ? 1 : 2
+                    rowSpacing: Tokens.spacing.extraLarge
+                    columnSpacing: Tokens.spacing.extraLarge
 
                     Details {
                         Layout.fillWidth: true
@@ -142,6 +152,7 @@ Item {
 
                     LyricsAndSelector {
                         Layout.fillHeight: true
+                        Layout.fillWidth: root.narrow
                         implicitWidth: Tokens.sizes.dashboard.mediaSectionWidth
                     }
                 }

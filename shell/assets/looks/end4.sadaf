@@ -65,6 +65,13 @@
        ],
        "center": [
         {
+         "type": "resources",
+         "instance": "resources",
+         "enabled": true,
+         "options": {},
+         "children": []
+        },
+        {
          "type": "workspaces",
          "instance": "workspaces",
          "enabled": true,
@@ -80,6 +87,13 @@
         }
        ],
        "end": [
+        {
+         "type": "media",
+         "instance": "media",
+         "enabled": true,
+         "options": {},
+         "children": []
+        },
         {
          "type": "tray",
          "instance": "tray",
@@ -110,7 +124,7 @@
     "hoverEdge": "top-center"
    },
    "dashboard": {
-    "hoverEdge": "top-start"
+    "hoverEdge": "left-start"
    },
    "osd": {
     "hoverEdge": "top-center"

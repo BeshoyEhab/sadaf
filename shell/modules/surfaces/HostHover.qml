@@ -22,8 +22,7 @@ HoverHandler {
             return icon ? { apps: widget, item: icon } : null;
         }
         if (frame.entryId === "statusIcons" && Config.bar.popouts.statusIcons) {
-            const q = widget.items.mapFromItem(parent, x, y);
-            const icon = widget.items.childAt(q.x, q.y);
+            const icon = widget.iconAt(at.x, at.y);
             return icon?.name ? { name: icon.name, item: icon } : null;
         }
         if (frame.entryId === "tray" && Config.bar.popouts.tray) {
@@ -31,11 +30,9 @@ HoverHandler {
                 widget.expanded = true;
                 return null;
             }
-            for (let i = 0; i < widget.items.count; i++) {
-                const icon = widget.items.itemAt(i);
-                if (icon?.contains(icon.mapFromItem(parent, x, y)))
-                    return { name: `traymenu${i}`, item: icon };
-            }
+            const i = widget.indexAt(at.x, at.y);
+            if (i >= 0)
+                return { name: `traymenu${i}`, item: widget.items.itemAt(i) };
         }
         return null;
     }

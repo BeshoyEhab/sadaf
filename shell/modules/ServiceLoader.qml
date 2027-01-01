@@ -16,6 +16,7 @@ Scope {
         Updates; // reports an update that made the shell reload
         Notifs;
         DndMute;
+        HiddenWindows; // has to see every size a window had
         Players;
         Brightness;
         Weather.reload();

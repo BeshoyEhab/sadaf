@@ -96,16 +96,97 @@ CustomMouseArea {
         return inArea(name, x, y) || onPanel(name, x, y);
     }
 
+    // On the bar, where the panel comes out from behind it: the way from the screen edge to the panel
+    function overBar(name: string, x: real, y: real): bool {
+        if (PanelPlaces.edge(name) !== PanelPlaces.barEdge || !inBarClampedArea(x, y))
+            return false;
+        const a = area(name);
+        return barIsVertical ? y >= a.y && y <= a.y + a.height : x >= a.x && x <= a.x + a.width;
+    }
+
+    // Resting on an empty part of the bar, or against the screen edge behind it, counts as the hover
+    // area beside the bar, which alone is easily missed. Not for the volume popup
+    function pushed(x: real, y: real): string {
+        if (PresentationMode.enabled || !bar.shouldBeVisible || pressed || !inBarClampedArea(x, y))
+            return "";
+        if (Places.distance(PanelPlaces.barEdge, x, y, width, height) > 2 && bar.widgetAt(barIsVertical ? y : x))
+            return "";
+        const areas = {};
+        for (const n of PanelPlaces.names)
+            if (n !== "osd" && hoverable(n) && overBar(n, x, y))
+                areas[n] = area(n);
+        return Places.ownerAlong(areas, barIsVertical, x, y);
+    }
+
+    // A panel the mouse has left closes a moment later, so that slipping off it does no harm
+    readonly property int patience: 150
+    readonly property var departed: ({}) // name: when
+
+    function leave(name: string): void {
+        if (!visibilities[name] || departed[name])
+            return;
+        departed[name] = Date.now();
+        if (!leaveTimer.running) {
+            leaveTimer.interval = patience;
+            leaveTimer.start();
+        }
+    }
+
+    function closeLeft(all: bool): void {
+        let wait = 0;
+        for (const name of Object.keys(departed)) {
+            const rest = departed[name] + patience - Date.now();
+            if (rest > 0 && !all) {
+                wait = wait ? Math.min(wait, rest) : rest;
+                continue;
+            }
+            delete departed[name];
+            if (isByKey(name) || (name === "launcher" && visibilities.launcherHasText))
+                continue;
+            visibilities[name] = false;
+            if (name === "osd")
+                panels.osd.hovered = false;
+        }
+        leaveTimer.stop();
+        if (wait) {
+            leaveTimer.interval = wait;
+            leaveTimer.start();
+        }
+    }
+
+    Timer {
+        id: leaveTimer
+
+        onTriggered: root.closeLeft(false)
+    }
+
+    Timer {
+        id: pushTimer
+
+        interval: root.Config.bar.persistent ? 100 : 200 // Time to reach a bar that was hidden
+        onTriggered: {
+            const name = root.containsMouse ? root.pushed(root.mouseX, root.mouseY) : "";
+            if (!name || root.visibilities[name] || root.popouts.hasCurrent || LayoutEditor.active || root.hideForFullscreen)
+                return;
+            root.visibilities[name] = true;
+            root.setByKey(name, false);
+        }
+    }
+
     // The sidebar stands in front of what it pushed aside
     function behindSidebar(name: string, x: real, y: real): bool {
         return Places.before(PanelPlaces.places, name).includes("sidebar") && panels.opened("sidebar") && !(name === "utilities" && panels.utilities.attached) && onPanel("sidebar", x, y);
+    }
+
+    function staysOverBar(name: string, x: real, y: real): bool {
+        return visibilities[name] && !popouts.hasCurrent && overBar(name, x, y);
     }
 
     // Whether the mouse opens this panel or keeps it open
     function reaches(name: string, x: real, y: real): bool {
         if (PresentationMode.enabled || behindSidebar(name, x, y))
             return false;
-        if (wants(name, x, y))
+        if (wants(name, x, y) || staysOverBar(name, x, y))
             return true;
         // The volume popup comes beside the session menu when the mouse is on that
         const beside = name === "osd" && hoverable(name) && panels.opened("session") && panels.push(name) > 0;
@@ -173,6 +254,15 @@ CustomMouseArea {
         }
     }
 
+    Connections {
+        function onHasCurrentChanged(): void {
+            if (!root.popouts.hasCurrent && !root.containsMouse && Config.bar.showOnHover)
+                root.bar.isHovered = false;
+        }
+
+        target: root.popouts
+    }
+
     anchors.fill: parent
     acceptedButtons: hideForFullscreen ? Qt.NoButton : Qt.AllButtons
     hoverEnabled: true
@@ -184,25 +274,25 @@ CustomMouseArea {
         if (!containsMouse) {
             for (const name of passing)
                 if (!isByKey(name) && (name !== "session" || hoverable(name)))
-                    visibilities[name] = false;
+                    leave(name);
+            pushTimer.stop();
             if (!isByKey("osd"))
                 panels.osd.hovered = false;
 
             // Close launcher only if opened via hover (not keybind) and user hasn't typed
             if (!visibilities.launcherShortcutActive && visibilities.launcher && !onPanel("launcher", mouseX, mouseY)) {
-                visibilities.launcher = false;
+                leave("launcher");
             }
 
             if (!popouts.currentName.startsWith("traymenu") || ((popouts.current as StackView)?.depth ?? 0) <= 1) {
                 bar.cancelPendingPopout();
-                // Leaving the whole drawer surface is unambiguous, so close
-                // now. A deferred close could be cancelled by a stale position
-                // event and leave the popover orphaned after the bar hides.
-                popouts.close();
+                // Not at once: a hand that slips onto the desktop comes back. A bar
+                // that hides waits for it, see onHasCurrentChanged below.
+                popouts.closeSoon();
                 bar.closeTray();
             }
 
-            if (Config.bar.showOnHover)
+            if (Config.bar.showOnHover && !popouts.hasCurrent)
                 bar.isHovered = false;
         } else {
             popouts.cancelClose();
@@ -250,6 +340,11 @@ CustomMouseArea {
         hoverPassing("osd", x, y);
         panels.osd.hovered = visibilities.osd && !isByKey("osd");
 
+        if (!pushed(x, y))
+            pushTimer.stop();
+        else if (!pushTimer.running)
+            pushTimer.start();
+
         if (pressed) {
             drag("session", x, y);
             dragSidebar(x, y);
@@ -263,8 +358,10 @@ CustomMouseArea {
                 visibilities.launcher = true;
                 setByKey("launcher", false);
             }
-            if (visibilities.launcher && !isByKey("launcher") && !near("launcher", x, y) && !visibilities.launcherHasText)
-                visibilities.launcher = false;
+            if (near("launcher", x, y) || staysOverBar("launcher", x, y))
+                delete departed.launcher;
+            else if (visibilities.launcher && !isByKey("launcher") && !visibilities.launcherHasText)
+                leave("launcher");
         } else if (pressed) {
             drag("launcher", x, y);
         }
@@ -280,9 +377,7 @@ CustomMouseArea {
         // countdown, and coming back cancels it.
         const traySubMenuOpen = popouts.currentName.startsWith("traymenu") && ((popouts.current as StackView)?.depth ?? 0) > 1;
         if (inBarArea(x, y)) {
-            const pos = barIsVertical ? y : x;
-            popouts.cancelClose();
-            bar.checkPopout(pos);
+            bar.checkPopout(barIsVertical ? y : x);
         } else if (!inPopout(x, y) && !traySubMenuOpen) {
             bar.cancelPendingPopout();
             popouts.closeSoon();
@@ -293,16 +388,25 @@ CustomMouseArea {
         }
 
         // One that the mouse opened closes when the mouse is elsewhere
-        if (!PresentationMode.enabled && !isByKey("sidebar") && visibilities.sidebar && !near("sidebar", x, y) && !(panels.utilities.attached && onPanel("utilities", x, y, Config.border.rounding)))
-            visibilities.sidebar = false;
+        if (near("sidebar", x, y) || staysOverBar("sidebar", x, y) || (panels.utilities.attached && onPanel("utilities", x, y, Config.border.rounding)))
+            delete departed.sidebar;
+        else if (!PresentationMode.enabled && !isByKey("sidebar") && visibilities.sidebar)
+            leave("sidebar");
     }
 
     // A panel that is open while the mouse is on it
     function hoverPassing(name: string, x: real, y: real): void {
         const on = reaches(name, x, y);
-        if (!isByKey(name))
-            visibilities[name] = on;
-        else if (name === "dashboard" ? wants(name, x, y) && !PresentationMode.enabled : on)
+        if (on)
+            delete departed[name];
+        if (!isByKey(name)) {
+            if (!on) {
+                leave(name);
+            } else if (!visibilities[name]) {
+                closeLeft(true); // Going straight to another one: no waiting
+                visibilities[name] = true;
+            }
+        } else if (name === "dashboard" ? wants(name, x, y) && !PresentationMode.enabled : on)
             // From here on it follows the mouse
             setByKey(name, false);
     }

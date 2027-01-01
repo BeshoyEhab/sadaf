@@ -85,7 +85,7 @@ jobs:
           pacman -Syu --noconfirm --needed base-devel git python cmake ninja meson ccache \
             qt6-base qt6-declarative qt6-shadertools qt6-svg qt6-wayland qt6-multimedia \
             libqalculate libpipewire pipewire aubio fftw iniparser vulkan-headers \
-            cli11 cpptrace jemalloc libdrm libxcb mesa pam polkit spirv-tools wayland-protocols \
+            cli11 cpptrace jemalloc libdrm libxcb mesa pam polkit spirv-tools wayland-protocols libxkbcommon \
             qt6-imageformats sway dbus at-spi2-core python-gobject fd cliphist wl-clipboard wtype grim jq ttf-dejavu ttf-material-symbols-variable adwaita-icon-theme
 
       - uses: actions/checkout@v4

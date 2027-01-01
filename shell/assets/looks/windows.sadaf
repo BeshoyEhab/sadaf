@@ -18,6 +18,9 @@
     },
     "apps": {
      "maxShown": 14
+    },
+    "tray": {
+     "compact": true
     }
    },
    "border": {

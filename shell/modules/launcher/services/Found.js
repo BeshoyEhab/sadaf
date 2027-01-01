@@ -12,14 +12,20 @@ function words(text) {
 }
 
 // windows: [{ address, title, appClass, workspace }]
-function matchWindows(windows, text) {
-    const w = words(text);
-    if (w.join("").length < 2)
+// others: the text as typed in another keyboard layout; what fits those comes after
+function matchWindows(windows, text, others) {
+    if (words(text).join("").length < 2)
         return [];
-    return windows.filter(x => {
-        const hay = `${x.title} ${x.appClass}`.toLowerCase();
-        return w.every(word => hay.includes(word));
-    }).slice(0, MAX_WINDOWS);
+    const found = [];
+    for (const t of [text, ...(others || [])]) {
+        const w = words(t);
+        for (const x of windows) {
+            const hay = `${x.title} ${x.appClass}`.toLowerCase();
+            if (!found.includes(x) && w.every(word => hay.includes(word)))
+                found.push(x);
+        }
+    }
+    return found.slice(0, MAX_WINDOWS);
 }
 
 // What to run for these words, or null when it is too short to be useful.
@@ -71,17 +77,17 @@ function iconFor(file) {
 
 // The app search is fuzzy and nearly always returns something. An app belongs on
 // top when its texts have every word, or when it was picked for this text before.
-function belongs(app, text, picked) {
+function belongs(app, texts, picked) {
     if (picked && picked[app.id] > 0)
         return true;
     const hay = [app.name, app.genericName, ...Array.from(app.keywords || [])].join(" ").toLowerCase();
-    return words(text).every(w => hay.includes(w));
+    return texts.some(text => words(text).every(w => hay.includes(w)));
 }
 
 // Real app matches, open windows, files, then the app search's guesses.
-function mix(apps, windows, files, text, picked) {
+function mix(apps, windows, files, text, picked, others) {
     if (!windows.length && !files.length)
         return apps;
-    const sure = apps.filter(a => belongs(a, text, picked)).slice(0, MAX_APPS);
+    const sure = apps.filter(a => belongs(a, [text, ...(others || [])], picked)).slice(0, MAX_APPS);
     return [...sure, ...windows, ...files, ...apps.filter(a => !sure.includes(a))];
 }

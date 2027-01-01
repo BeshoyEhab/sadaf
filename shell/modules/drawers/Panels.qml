@@ -51,9 +51,20 @@ Item {
     anchors.topMargin: barIsTop ? bar.implicitHeight : borderThickness
     anchors.bottomMargin: barIsBottom ? bar.implicitHeight : borderThickness
 
+    // Panels are drawn in front of the bar: one that slides out from behind it would cover its widgets
+    clip: PanelPlaces.names.some(n => PanelPlaces.edge(n) === PanelPlaces.barEdge && shown(n) > 0 && shown(n) < 1)
+
     // The sidebar, the messages and, in its lower corner, the utilities are one group
     readonly property bool sidebarLeft: PanelPlaces.edge("sidebar") === "left"
     readonly property real sidebarShown: sidebar.width * (1 - sidebar.offsetScale)
+
+    // How large each is, see PanelSizes
+    readonly property var sizes: {
+        const all = {};
+        for (const name of PanelPlaces.names)
+            all[name] = PanelSizes.used(name, width, height);
+        return all;
+    }
 
     // What slides out for a panel, and what clips it (the same for most)
     function item(name: string): Item {
@@ -283,6 +294,9 @@ Item {
         Osd.Wrapper {
             id: osd
 
+        Tokens.zoom: root.sizes.osd.scale
+        lengthFactor: root.sizes.osd.height
+
             screen: root.screen
             visibilities: root.visibilities
             sidebarOrSessionVisible: sidebar.visible || session.visible
@@ -294,6 +308,9 @@ Item {
 
     Notifications.Wrapper {
         id: notifications
+
+        Tokens.zoom: root.sizes.sidebar.scale
+        widthFactor: root.sizes.sidebar.width
 
         visibilities: root.visibilities
         sidebarPanel: sidebar
@@ -318,6 +335,8 @@ Item {
         Session.Wrapper {
             id: session
 
+        Tokens.zoom: root.sizes.session.scale
+
             visibilities: root.visibilities
             sidebarVisible: sidebar.visible
 
@@ -328,6 +347,9 @@ Item {
 
     Launcher.Wrapper {
         id: launcher
+
+        Tokens.zoom: root.sizes.launcher.scale
+        widthFactor: root.sizes.launcher.width
 
         screen: root.screen
         visibilities: root.visibilities
@@ -340,7 +362,12 @@ Item {
     Dashboard.Wrapper {
         id: dashboard
 
+        Tokens.zoom: root.sizes.dashboard.scale
+        widthFactor: root.sizes.dashboard.width
+        heightFactor: root.sizes.dashboard.height
+
         visibilities: root.visibilities
+        maxHeight: root.height
 
         x: root.xOf("dashboard")
         y: root.yOf("dashboard")
@@ -348,6 +375,8 @@ Item {
 
     BarPopouts.ClipWrapper {
         id: popoutsWrapper
+
+        Tokens.zoom: PanelSizes.used("popouts", root.width, root.height).scale
 
         screen: root.screen
         borderThickness: root.borderThickness
@@ -357,10 +386,13 @@ Item {
     Utilities.Wrapper {
         id: utilities
 
+        Tokens.zoom: root.sizes.utilities.scale
+        widthFactor: root.sizes.utilities.width
+
         visibilities: root.visibilities
         sidebar: sidebar
         popouts: popoutsWrapper.content
-        attached: PanelPlaces.touches("utilities", "bottom") && PanelPlaces.touches("utilities", PanelPlaces.edge("sidebar"))
+        attached: PanelSizes.joined
 
         x: root.xOf("utilities")
         y: root.yOf("utilities")
@@ -375,6 +407,9 @@ Item {
 
     Sidebar.Wrapper {
         id: sidebar
+
+        Tokens.zoom: root.sizes.sidebar.scale
+        widthFactor: root.sizes.sidebar.width
 
         visibilities: root.visibilities
         dockLeft: root.sidebarLeft

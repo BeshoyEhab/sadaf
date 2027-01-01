@@ -84,8 +84,11 @@ The dock is three regions (`start`, `center`, `end`), each a `BarRegion` that ho
 comes loose while that changes. Only `detachment` moves it away. Tested with the tray menus of `tests/shell_start/fake_tray.py`.
 
 **Even gaps:** a bar widget is exactly as long as what is seen of it, without empty space at its ends; the spacing of the region is the
-only gap. One with nothing to show has length 0 and takes no gap (`WidgetFrame.gap`). The center region stands in the middle of the
-screen (`middleOf`), not of the free space. `tests/shell_start/bar_widgets.py` checks this at every edge and in every look.
+only gap. One with nothing to show has length 0 and takes no gap (`WidgetFrame.before`, `after`). The center region stands in the middle of
+the free space, equally far from both neighbours, not of the screen. `tests/shell_start/bar_widgets.py` checks this at every edge and in every look.
+
+**Hovering an icon** never needs aiming: `Nearest.js` picks the closest one, so gaps open something too. A popout closes `PopoverBroker.patience`
+after the mouse left it, also onto the desktop. `tests/shell_start/popouts.sh` tries every few pixels.
 
 **Popouts** start with `PopoutHeader` and end with `PopoutSettings` when Settings has a page for them.
 
@@ -250,6 +253,13 @@ Rules that keep it from flickering again:
 - Order: preview rows keep their order, the rest follow AppDb. A preview id that no longer exists is skipped by the merge; a newly installed app is appended.
 - The preview order therefore equals the first rows of the previous session; it converges to the live order on the next settle, and nothing moves mid-open.
 
+## Launcher, text in the wrong keyboard layout
+
+- `KeyboardLayouts` (plugin, xkbcommon) says what each key types in every layout of the keyboard; `utils/OtherLayout.js` turns the
+  text, `Searcher.query` scores it. Only `Apps` sets `layoutTables`; `Found.js` uses the same texts for open windows.
+- A result found that way loses `COST` (0.1) from its score. That is the tie rule: closer than 0.1, the typed language wins. Do not
+  write it as a comparison of two results, or the order depends on who is compared first.
+
 ## Lock screen after a crash
 
 - Hyprland stays locked when the shell ends, however it ends. `Lock.qml` asks `hyprctl locked` on
@@ -318,6 +328,19 @@ Rules that keep it from flickering again:
   The pages of the panels link there and keep only the hover area (`HoverArea`).
 - The place is stored in `<panel>.hoverEdge`; the usual place keeps its old name (`top`), so a bar on the right still mirrors it. `Panels`, `Regions` and `ContentWindow` never name an edge themselves.
 - The sidebar, messages, toasts and, in its lower corner, the utilities stay one group on the sidebar's side.
+- With a fixed bar at the same edge, resting on an empty part of it or at the screen edge behind it opens the panel too (`pushed`,
+  100 ms); `staysOverBar` keeps it open on the way. A panel the mouse left closes after `patience` (`leave`, `closeLeft`), never at once.
+- `Panels` clips only while a panel slides out from behind the bar: panels are drawn in front of it.
+- The dashboard is a column at a side with room for it (`Content.narrow`). `DashFlow.js` places the cards of the first tab; the other
+  tabs take `narrow` and `columnWidth`. Show a new card or tab in both forms.
+- Sizes: `<panel>.scale`, `widthScale`, `heightScale`. `PanelSizes.js` has the limits (never larger than the screen), `PanelSizes.set` also shows
+  the panel (`trying`: the mouse and keys stay with Settings). The scale goes to `Tokens.zoom` on the panel's wrapper, and everything below gets
+  larger tokens (`ZoomedTokens`, plugin). So inside a panel use `Tokens`, never `TokenConfig` or fixed pixels, and never `scale:`, which blurs text.
+  The utilities share the sidebar's size while they are one panel (`joined`). Like the text size, sizes are not part of a look.
+- `PanelSizes.setAll` sets the scale of all panels and of the popouts (`bar.popouts.scale`) together.
+- `DrawerVisibilities.toggleDashboard(tab)` opens the dashboard at a tab by its name.
+- A getter of `Tokens` must not emit `sourceChanged` directly (`announceSource`): it runs inside bindings, which Qt then reports as a loop.
+- Panels and the bar slide with `PanelAnim` (0.1 s), not `Anim`.
 - `along()` must not read an item's `x` or `y`: they would depend on each other when a panel changes from a side to the top.
 - Mouse behaviour is recorded in `tests/shell_start/hover_steps.txt`; `PLACES_ALL=1` tries every panel at every place.
 
@@ -424,6 +447,11 @@ Special workspaces have no numeric `id` since Hyprland 0.57: they all look like 
 **Live pictures of windows** go through `components/LiveWindow.qml`, never a plain `ScreencopyView`: Hyprland refuses a picture while a
 window changes its size, and Quickshell then ends the view for good. Hyprland sends no event for a new size either, so
 `OverviewGrid` asks every 300 ms while it is open. `OverviewMath.layerOf` stacks previews (tiled, floating, fullscreen).
+
+**Windows that changed their size out of sight** (`services/HiddenWindows.qml`, rules in `HiddenWindows.js`): Hyprland suspends
+windows on hidden workspaces, so kitty and Chromium keep their old picture. Resizing one by nothing (`window.resize`, 0, relative)
+ends that wherever it is, without any event, until the next change of workspace. GTK and Qt draw anyway. A fullscreen window refuses.
+Showing the workspace on a headless monitor works too, but halts Hyprland for 0.1 s and moves the mouse when it goes.
 
 **Drag-and-drop (OverviewGrid.qml):**
 - Cross-workspace: `hl.dsp.window.move({ window = "address:0x...", workspace = N, follow = false })` (`movetowsilent` non-Lua). `DropArea.onExited` must NOT reset `dragTargetWorkspace`.

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <qpointer.h>
 #include <qqmlintegration.h>
 #include <qqmlparserstatus.h>
 #include <qquickattachedpropertypropagator.h>
@@ -15,6 +16,7 @@ class FontTokens;
 class GlobalConfig;
 class SizeTokens;
 class TokenConfig;
+class ZoomedTokens;
 
 class Tokens : public QQuickAttachedPropertyPropagator, public QQmlParserStatus {
     Q_OBJECT
@@ -28,6 +30,8 @@ class Tokens : public QQuickAttachedPropertyPropagator, public QQmlParserStatus 
     Q_MOC_INCLUDE("tokens.hpp")
 
     Q_PROPERTY(QString screen READ screen WRITE inheritScreen NOTIFY sourceChanged)
+    // How much larger everything below this item is than in the rest of the shell
+    Q_PROPERTY(qreal zoom READ zoom WRITE setZoom NOTIFY zoomChanged)
     Q_PROPERTY(const caelestia::config::AppearanceRounding* rounding READ rounding NOTIFY sourceChanged)
     Q_PROPERTY(const caelestia::config::AppearanceSpacing* spacing READ spacing NOTIFY sourceChanged)
     Q_PROPERTY(const caelestia::config::AppearancePadding* padding READ padding NOTIFY sourceChanged)
@@ -41,6 +45,9 @@ public:
 
     [[nodiscard]] QString screen() const;
     void inheritScreen(const QString& screen);
+
+    [[nodiscard]] qreal zoom() const;
+    void setZoom(qreal zoom);
 
     [[nodiscard]] const AppearanceRounding* rounding() const;
     [[nodiscard]] const AppearanceSpacing* spacing() const;
@@ -57,6 +64,7 @@ public:
 
 signals:
     void sourceChanged();
+    void zoomChanged();
 
 protected:
     void attachedParentChange(
@@ -67,7 +75,13 @@ private:
     void componentComplete() override;
 
     void ensureScreen();
+    void announceSource();
     void propagateScreen();
+    void ensureZoomed();
+    void resolve();
+    void inheritZoomed(ZoomedTokens* zoomed);
+    void useZoomed(ZoomedTokens* zoomed);
+    void bindZoomed();
     void bindAnim();
     void bindFont();
 
@@ -76,6 +90,9 @@ private:
     TokenConfig* m_tokens = nullptr;
     FontTokens* m_font = nullptr;
     AnimTokens* m_anim = nullptr;
+    QPointer<ZoomedTokens> m_zoomed; // Belongs to the one where the zoom was set
+    bool m_ownZoom = false;
+    bool m_announced = false; // A change is told in the next turn of the event loop
 };
 
 } // namespace caelestia::config

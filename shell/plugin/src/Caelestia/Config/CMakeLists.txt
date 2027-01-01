@@ -10,6 +10,7 @@ qml_module(caelestia-config
         fontbuilder.cpp
         tokens.cpp
         tokensattached.cpp
+        zoomedtokens.cpp
         anim.cpp
         monitorconfigmanager.cpp
         screenresolver.hpp

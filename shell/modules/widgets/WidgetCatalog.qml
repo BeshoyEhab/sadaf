@@ -35,6 +35,10 @@ Singleton {
             return powerComp;
         case "apps":
             return appsComp;
+        case "resources":
+            return loadComp;
+        case "media":
+            return playingComp;
         case "spacer":
             return spacerComp;
         case "separator":
@@ -92,6 +96,18 @@ Singleton {
         id: appsComp
 
         DockApps {}
+    }
+
+    Component {
+        id: loadComp
+
+        DockLoad {}
+    }
+
+    Component {
+        id: playingComp
+
+        DockPlaying {}
     }
 
     Component {

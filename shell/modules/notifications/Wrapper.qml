@@ -7,6 +7,7 @@ Item {
 
     required property DrawerVisibilities visibilities
     required property Item sidebarPanel
+    property alias widthFactor: content.widthFactor
     property alias osdPanel: content.osdPanel
     property alias sessionPanel: content.sessionPanel
     property alias utilitiesPanel: content.utilitiesPanel

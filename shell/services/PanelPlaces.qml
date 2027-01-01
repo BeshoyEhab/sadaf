@@ -85,8 +85,12 @@ Singleton {
         return places[name] !== usual(name);
     }
 
-    function sketch(all: var): var {
-        return Places.sketch(all);
+    function sketch(all: var, sizes: var): var {
+        return Places.sketch(all, sizes);
+    }
+
+    function handles(name: string, place: string, area: rect, knobs: var): var {
+        return Places.handles(name, place, area, knobs);
     }
 
     function spot(place: string): var {

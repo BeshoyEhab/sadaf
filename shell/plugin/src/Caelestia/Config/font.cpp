@@ -242,8 +242,16 @@ void FontTokens::bindFont(AppearanceFont* font) {
     emit workspacesChanged();
 }
 
+void FontTokens::setZoom(qreal zoom) {
+    if (qFuzzyCompare(zoom, m_zoom))
+        return;
+    m_zoom = zoom;
+    rebuildScale();
+    rebuildClock();
+}
+
 void FontTokens::rebuildScale() {
-    const qreal s = m_font ? m_font->scale() : 1;
+    const qreal s = (m_font ? m_font->scale() : 1) * m_zoom;
     m_headline->setScale(s);
     m_title->setScale(s);
     m_body->setScale(s);

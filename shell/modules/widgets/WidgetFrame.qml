@@ -72,11 +72,17 @@ Item {
 
     Layout.alignment: root.orientation === "vertical" ? Qt.AlignHCenter : Qt.AlignVCenter
 
-    // A widget with nothing to show, like an empty tray, takes no gap either
-    readonly property real gap: root.created && !root.errorText && !root.Layout.fillWidth && (root.orientation === "vertical" ? root.implicitHeight : root.implicitWidth) <= 0 ? -((root.parent as ColumnLayout)?.spacing ?? (root.parent as RowLayout)?.spacing ?? 0) : 0
+    // A widget with nothing to show, like an empty tray, takes no gap either. Its neighbour moves
+    // closer for it: a layout does not go below 0 for the empty one itself.
+    readonly property bool empty: root.created && !root.errorText && !root.Layout.fillWidth && (root.orientation === "vertical" ? root.implicitHeight : root.implicitWidth) <= 0
+    readonly property real spacing: (root.parent as ColumnLayout)?.spacing ?? (root.parent as RowLayout)?.spacing ?? 0
+    readonly property real before: root.empty ? 0 : -root.spacing * root.keeper.emptyBeside(root, -1)
+    readonly property real after: root.empty ? 0 : -root.spacing * root.keeper.emptyBeside(root, 1)
 
-    Layout.topMargin: root.orientation === "vertical" ? root.gap : 0
-    Layout.leftMargin: root.orientation === "vertical" ? 0 : root.gap
+    Layout.topMargin: root.orientation === "vertical" ? root.before : 0
+    Layout.bottomMargin: root.orientation === "vertical" ? root.after : 0
+    Layout.leftMargin: root.orientation === "vertical" ? 0 : root.before
+    Layout.rightMargin: root.orientation === "vertical" ? 0 : root.after
     Layout.fillWidth: root.item?.options?.fillWidth ?? false
 
     Binding {

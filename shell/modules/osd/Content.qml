@@ -20,9 +20,13 @@ Item {
     required property real sourceVolume
     required property bool sourceMuted
     required property real brightness
+    required property real lengthFactor
 
-    // At the top or bottom the sliders stand next to each other
+    // At the top or bottom the sliders lie next to each other
     readonly property bool upright: PanelPlaces.isSide("osd")
+    readonly property real length: Math.round(Tokens.sizes.osd.sliderHeight * lengthFactor)
+    readonly property real sliderWidth: upright ? Tokens.sizes.osd.sliderWidth : length * 1.2
+    readonly property real sliderHeight: upright ? length : Tokens.sizes.osd.sliderWidth
     readonly property real edgePad: CUtils.clamp(Tokens.padding.large - Config.border.thickness, 0, Tokens.padding.large)
 
     implicitWidth: layout.implicitWidth + Tokens.padding.large + (upright ? edgePad : Tokens.padding.large)
@@ -49,12 +53,13 @@ Item {
                     Audio.decrementVolume();
             }
 
-            implicitWidth: Tokens.sizes.osd.sliderWidth
-            implicitHeight: Tokens.sizes.osd.sliderHeight
+            implicitWidth: root.sliderWidth
+            implicitHeight: root.sliderHeight
 
             FilledSlider {
                 Accessible.name: qsTr("Volume")
                 anchors.fill: parent
+                flat: !root.upright
 
                 icon: Icons.getVolumeIcon(value, root.muted)
                 value: root.volume
@@ -77,12 +82,13 @@ Item {
                         Audio.decrementSourceVolume();
                 }
 
-                implicitWidth: Tokens.sizes.osd.sliderWidth
-                implicitHeight: Tokens.sizes.osd.sliderHeight
+                implicitWidth: root.sliderWidth
+                implicitHeight: root.sliderHeight
 
                 FilledSlider {
                     Accessible.name: qsTr("Microphone")
                     anchors.fill: parent
+                    flat: !root.upright
 
                     icon: Icons.getMicVolumeIcon(value, root.sourceMuted)
                     value: root.sourceVolume
@@ -109,12 +115,13 @@ Item {
                         monitor.setBrightness(monitor.brightness - GlobalConfig.services.brightnessIncrement);
                 }
 
-                implicitWidth: Tokens.sizes.osd.sliderWidth
-                implicitHeight: Tokens.sizes.osd.sliderHeight
+                implicitWidth: root.sliderWidth
+                implicitHeight: root.sliderHeight
 
                 FilledSlider {
                     Accessible.name: qsTr("Brightness")
                     anchors.fill: parent
+                    flat: !root.upright
 
                     icon: `brightness_${(Math.round(value * 6) + 1)}`
                     value: root.brightness
@@ -128,12 +135,19 @@ Item {
         required property bool shouldBeActive
 
         asynchronous: true
-        Layout.preferredHeight: shouldBeActive ? Tokens.sizes.osd.sliderHeight : 0
+        Layout.preferredHeight: shouldBeActive || !root.upright ? root.sliderHeight : 0
+        Layout.preferredWidth: shouldBeActive || root.upright ? root.sliderWidth : 0
         opacity: shouldBeActive ? 1 : 0
         active: opacity > 0
         visible: active
 
         Behavior on Layout.preferredHeight {
+            Anim {
+                type: Anim.Emphasized
+            }
+        }
+
+        Behavior on Layout.preferredWidth {
             Anim {
                 type: Anim.Emphasized
             }

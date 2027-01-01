@@ -19,10 +19,12 @@ QtObject {
     property string workspacePreviewName
 
     // Hover debounce, both directions: moving onto an entry waits this long
-    // before its popout opens, and leaving the bar/popout waits this long
-    // before the open one closes. Small enough to feel immediate, long enough
-    // to survive a shaky hand or a quick pass over another entry.
+    // before its popout opens. Small enough to feel immediate, long enough
+    // to survive a quick pass over another entry.
     property int hoverDelay: 150
+    // Leaving the bar/popout waits this long before the open one closes, like
+    // the panels: a hand that slips off for a moment does not lose it.
+    property int patience: 300
 
     // Where the open popover points. `coordinateItem` is the space the renderer
     // measures in (the dock root for the frame, the surface root otherwise).
@@ -51,7 +53,7 @@ QtObject {
     }
 
     property Timer closeTimer: Timer {
-        interval: root.hoverDelay
+        interval: root.patience
         repeat: false
         onTriggered: root.close()
     }

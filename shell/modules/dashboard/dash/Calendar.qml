@@ -27,6 +27,8 @@ CustomMouseArea {
 
     anchors.left: parent.left
     anchors.right: parent.right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
     implicitHeight: inner.implicitHeight + inner.anchors.margins * 2
 
     acceptedButtons: Qt.MiddleButton
@@ -116,7 +118,17 @@ CustomMouseArea {
 
         Item {
             Layout.fillWidth: true
-            implicitHeight: grid.implicitHeight
+            Layout.fillHeight: true
+            // Not from the grid: its days spread out over the height it gets
+            implicitHeight: 6 * (sample.implicitHeight + Tokens.padding.small) + 5 * grid.spacing
+
+            StyledText {
+                id: sample
+
+                visible: false
+                text: "30"
+                font: Tokens.font.body.small
+            }
 
             MonthGrid {
                 id: grid
@@ -169,7 +181,7 @@ CustomMouseArea {
                 }
 
                 x: today ? today.x + (today.width - implicitWidth) / 2 : 0
-                y: today ? today.y - Tokens.padding.extraSmall - 1 : 0
+                y: today ? today.y + (today.height - implicitHeight) / 2 - 1 : 0
 
                 implicitSize: today ? Math.max(today.implicitWidth, today.implicitHeight) + Tokens.padding.extraSmall * 2 : 0
                 shape: MaterialShape.Sunny

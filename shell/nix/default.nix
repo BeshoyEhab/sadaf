@@ -31,6 +31,7 @@
   pkg-config,
   wayland,
   wayland-protocols,
+  libxkbcommon,
   wayland-scanner,
   caelestia-cli,
   m3shapes,
@@ -104,7 +105,7 @@
     };
 
     nativeBuildInputs = [cmake ninja pkg-config wayland-scanner];
-    buildInputs = [qt6.qtbase qt6.qtdeclarative qt6.qtshadertools libqalculate pipewire aubio libcava fftw lm_sensors wayland wayland-protocols];
+    buildInputs = [qt6.qtbase qt6.qtdeclarative qt6.qtshadertools libqalculate pipewire aubio libcava fftw lm_sensors wayland wayland-protocols libxkbcommon];
 
     dontWrapQtApps = true;
     cmakeFlags =

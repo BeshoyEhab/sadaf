@@ -9,7 +9,12 @@ Item {
 
     readonly property var today: Weather.forecast && Weather.forecast.length > 0 ? Weather.forecast[0] : null
 
-    implicitWidth: layout.implicitWidth > 800 ? layout.implicitWidth : 840
+    required property bool narrow
+    required property real columnWidth
+    required property real widthFactor
+    required property real heightFactor
+
+    implicitWidth: narrow ? columnWidth : Math.max(layout.implicitWidth, 840 * Tokens.zoom * widthFactor)
     implicitHeight: layout.implicitHeight
     Component.onCompleted: Weather.reload()
 
@@ -19,10 +24,11 @@ Item {
         anchors.fill: parent
         spacing: Tokens.spacing.medium
 
-        RowLayout {
+        GridLayout {
             Layout.leftMargin: Tokens.padding.large
             Layout.rightMargin: Tokens.padding.large
             Layout.fillWidth: true
+            columns: root.narrow ? 1 : 3
 
             Column {
                 spacing: Tokens.spacing.extraSmall
@@ -42,6 +48,7 @@ Item {
 
             Item {
                 Layout.fillWidth: true
+                visible: !root.narrow
             }
 
             Row {
@@ -137,9 +144,12 @@ Item {
             color: Colours.palette.m3onSurface
         }
 
-        RowLayout {
+        GridLayout {
             Layout.fillWidth: true
-            spacing: Tokens.spacing.medium
+            columns: root.narrow ? 4 : 7
+            rowSpacing: Tokens.spacing.medium
+            columnSpacing: Tokens.spacing.medium
+            uniformCellWidths: root.narrow
 
             Repeater {
                 id: forecastRepeater

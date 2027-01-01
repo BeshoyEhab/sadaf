@@ -145,6 +145,36 @@ var WIDGETS = [
         minSize: { width: 0, height: 0 }
     },
     {
+        id: "resources",
+        name: "System load",
+        description: "How busy the processor and the memory are",
+        icon: "memory",
+        category: "widget",
+        role: null,
+        singleton: true,
+        defaultOptions: {},
+        allowHelpers: false,
+        compositeOf: [],
+        wantsFocus: false,
+        ownsPopover: false,
+        minSize: { width: 0, height: 0 }
+    },
+    {
+        id: "media",
+        name: "Music",
+        description: "What plays, only while something does",
+        icon: "music_note",
+        category: "widget",
+        role: null,
+        singleton: true,
+        defaultOptions: {},
+        allowHelpers: false,
+        compositeOf: [],
+        wantsFocus: false,
+        ownsPopover: false,
+        minSize: { width: 0, height: 0 }
+    },
+    {
         id: "spacer",
         name: "Spacer",
         description: "Empty space between widgets",

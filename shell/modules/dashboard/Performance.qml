@@ -10,7 +10,12 @@ import qs.services
 Item {
     id: root
 
-    implicitWidth: placeholder.active ? Tokens.sizes.dashboard.perfPlaceholderWidth : content.implicitWidth
+    required property bool narrow
+    required property real columnWidth
+    required property real widthFactor
+    required property real heightFactor
+
+    implicitWidth: narrow ? columnWidth : placeholder.active ? Tokens.sizes.dashboard.perfPlaceholderWidth : content.implicitWidth * Math.max(1, widthFactor)
     implicitHeight: placeholder.active ? placeholder.implicitHeight + Tokens.padding.extraLarge * 2 : content.implicitHeight
 
     Loader {
@@ -47,12 +52,14 @@ Item {
         }
     }
 
-    RowLayout {
+    GridLayout {
         id: content
 
         anchors.left: parent.left
         anchors.right: parent.right
-        spacing: Tokens.spacing.medium
+        columns: root.narrow ? 1 : 2
+        rowSpacing: Tokens.spacing.medium
+        columnSpacing: Tokens.spacing.medium
         visible: !placeholder.active
 
         ColumnLayout {
@@ -61,8 +68,10 @@ Item {
             Layout.fillWidth: true
             spacing: Tokens.spacing.medium
 
-            RowLayout {
-                spacing: Tokens.spacing.medium
+            GridLayout {
+                columns: root.narrow ? 1 : 2
+                rowSpacing: Tokens.spacing.medium
+                columnSpacing: Tokens.spacing.medium
                 visible: cpuCard.active || gpuCard.active
 
                 WrappedLoader {
@@ -104,8 +113,10 @@ Item {
                 }
             }
 
-            RowLayout {
-                spacing: Tokens.spacing.medium
+            GridLayout {
+                columns: root.narrow ? 1 : 3
+                rowSpacing: Tokens.spacing.medium
+                columnSpacing: Tokens.spacing.medium
                 visible: storageCard.active || networkCard.active || memoryCard.active
 
                 WrappedLoader {
@@ -132,7 +143,7 @@ Item {
         }
 
         WrappedLoader {
-            Layout.fillWidth: false
+            Layout.fillWidth: root.narrow
             active: UPower.displayDevice.isLaptopBattery && Config.dashboard.performance.showBattery
             sourceComponent: BatteryTank {}
         }

@@ -21,8 +21,8 @@ Item {
     readonly property color background: urgency === NotificationUrgency.Critical ? Colours.palette.m3error : urgency === NotificationUrgency.Low ? Colours.layer(Colours.palette.m3surfaceContainerHighest, 3) : Colours.palette.m3secondaryContainer
     readonly property color foreground: urgency === NotificationUrgency.Critical ? Colours.palette.m3onError : urgency === NotificationUrgency.Low ? Colours.palette.m3onSurface : Colours.palette.m3onSecondaryContainer
 
-    implicitWidth: TokenConfig.sizes.notifs.image
-    implicitHeight: TokenConfig.sizes.notifs.image
+    implicitWidth: Tokens.sizes.notifs.image
+    implicitHeight: Tokens.sizes.notifs.image
 
     ClipRect {
         anchors.fill: parent

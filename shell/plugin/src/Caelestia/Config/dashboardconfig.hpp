@@ -40,6 +40,10 @@ class DashboardConfig : public ConfigObject {
     CONFIG_GLOBAL_PROPERTY(int, hoverWidth, 850)
     CONFIG_GLOBAL_PROPERTY(int, hoverHeight, 10)
     CONFIG_GLOBAL_PROPERTY(bool, showHoverIndicator, false)
+    // How large it is, 1 = usual. See PanelSizes.qml
+    CONFIG_GLOBAL_PROPERTY(qreal, scale, 1)
+    CONFIG_GLOBAL_PROPERTY(qreal, widthScale, 1)
+    CONFIG_GLOBAL_PROPERTY(qreal, heightScale, 1)
     CONFIG_SUBOBJECT(DashboardPerformance, performance)
     CONFIG_PROPERTY(QVariantList, cards,
         {

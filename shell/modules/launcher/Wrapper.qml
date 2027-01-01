@@ -13,6 +13,7 @@ Item {
     required property ShellScreen screen
     required property DrawerVisibilities visibilities
     required property var panels
+    property real widthFactor: 1
 
     // Opening during the startup load used to show a partial list that then
     // re-sorted under the cursor. Once the cached first rows exist the launcher
@@ -21,7 +22,7 @@ Item {
     readonly property bool shouldBeActive: visibilities.launcher && Config.launcher.enabled && (Apps.settled || Apps.previewReady)
 
     readonly property real maxHeight: {
-        let max = (screen?.height ?? 0) - Config.border.thickness * 2 + Tokens.padding.extraLarge;
+        let max = panels.height;
         // Only when they face each other; otherwise one of them closes
         if (visibilities.dashboard && !PanelPlaces.isSide("dashboard") && !PanelPlaces.isSide("launcher"))
             max -= panels.dashboard.nonAnimHeight;
@@ -46,7 +47,7 @@ Item {
     Component.onCompleted: Qt.callLater(() => Apps)
 
     Behavior on offsetScale {
-        Anim {}
+        PanelAnim {}
     }
 
     Loader {
@@ -61,6 +62,7 @@ Item {
             visibilities: root.visibilities
             panels: root.panels
             maxHeight: root.maxHeight
+            widthFactor: root.widthFactor
         }
     }
 }

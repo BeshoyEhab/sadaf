@@ -7,12 +7,16 @@ import qs.services
 import qs.utils
 
 // A small picture of the screen with the taskbar and every panel. Each can be dragged; the others
-// make room at once. It only tells what was dropped where, the page keeps the plan.
+// make room at once. It only tells what was dropped where, the page keeps the plan. The selected
+// panel has handles for its size.
 Item {
     id: root
 
     required property var plan // See PanelPlaces.plan
     required property list<string> changed // What is not where it is on the real screen, "bar" for the taskbar
+
+    property string selected // The panel with handles
+    property var pulled: null // The handle that is held
 
     property string held // A panel, "bar" or nothing
     property string target // Where it would land
@@ -21,11 +25,18 @@ Item {
 
     readonly property var shown: held === "" || target === "" ? plan : held === "bar" ? PanelPlaces.withBar(plan, target) : PanelPlaces.withMove(plan, held, target)
     readonly property string barEdge: shown.barEdge
-    readonly property var areas: PanelPlaces.sketch(PanelPlaces.planned(shown))
+    readonly property var areas: PanelPlaces.sketch(PanelPlaces.planned(shown), PanelSizes.drawn)
+    readonly property var handles: selected === "" || held !== "" ? [] : PanelPlaces.handles(selected, PanelPlaces.planned(shown)[selected], areaOf(selected), PanelSizes.knobs(selected))
     readonly property list<string> choices: held === "" || held === "bar" ? [] : PanelPlaces.placesFor(held)
     readonly property int barSize: TextSize.tall(22)
 
     signal dropped(name: string, target: string)
+
+    function handleAt(x: real, y: real): var {
+        // The corner first; of a side all of it counts, not only the mark in its middle
+        const a = selected === "" ? Qt.rect(0, 0, 0, 0) : areaOf(selected);
+        return handles.find(h => h.knob === "scale" && Math.hypot(h.x - x, h.y - y) < 16) ?? handles.find(h => h.knob !== "scale" && (h.px ? Math.abs(h.x - x) < 8 && y > a.y && y < a.y + a.height : Math.abs(h.y - y) < 8 && x > a.x && x < a.x + a.width)) ?? null;
+    }
 
     function barAt(edge: string): rect {
         const side = edge === "left" || edge === "right";
@@ -137,8 +148,8 @@ Item {
             opacity: held ? 0.85 : 1
             radius: Tokens.rounding.small
             color: held ? Colours.palette.m3primaryContainer : different ? Colours.palette.m3tertiaryContainer : Colours.palette.m3surfaceContainerHigh
-            border.width: held || different || hover.over === name ? 2 : 1
-            border.color: held || hover.over === name ? Colours.palette.m3primary : different ? Colours.palette.m3tertiary : Colours.palette.m3outlineVariant
+            border.width: held || different || hover.over === name || root.selected === name ? 2 : 1
+            border.color: held || hover.over === name || root.selected === name ? Colours.palette.m3primary : different ? Colours.palette.m3tertiary : Colours.palette.m3outlineVariant
 
             Behavior on x {
                 enabled: !shape.held
@@ -157,12 +168,15 @@ Item {
                 visible: !shape.isBar
 
                 MaterialIcon {
+                    visible: shape.height > TextSize.tall(44) || !caption.visible
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: PanelPlaces.icons[shape.name] ?? ""
                     color: shape.ink
                 }
 
                 StyledText {
+                    id: caption
+
                     visible: implicitWidth < shape.width - 8
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: shape.title
@@ -182,29 +196,71 @@ Item {
         }
     }
 
+    Repeater {
+        model: root.handles.length
+
+        StyledRect {
+            required property int index
+            readonly property var at: root.handles[index] ?? null
+            readonly property bool corner: at?.knob === "scale"
+            readonly property bool upright: !corner && at?.px !== 0
+
+            x: (at?.x ?? 0) - width / 2
+            y: (at?.y ?? 0) - height / 2
+            z: 6
+            width: corner ? 14 : upright ? 8 : 24
+            height: corner ? 14 : upright ? 24 : 8
+            radius: Tokens.rounding.full
+            color: Colours.palette.m3primary
+            border.width: 2
+            border.color: Colours.palette.m3surfaceContainerLowest
+        }
+    }
+
     MouseArea {
         id: hover
 
         property point start
         property string pressedOn
-        readonly property string over: root.held === "" && containsMouse ? root.nameAt(mouseX, mouseY) : ""
+        property real startValue
+        property rect startArea
+        readonly property var handle: root.pulled ?? (containsMouse && root.held === "" ? root.handleAt(mouseX, mouseY) : null)
+        readonly property string over: handle ? "" : root.held === "" && containsMouse ? root.nameAt(mouseX, mouseY) : ""
 
         function letGo(): void {
             pressedOn = "";
             root.held = "";
             root.target = "";
+            root.pulled = null;
+        }
+
+        function pull(x: real, y: real): void {
+            const h = root.pulled;
+            const grown = h.px ? 1 + (x - start.x) * h.px / startArea.width : 1 + (y - start.y) * h.py / startArea.height;
+            PanelSizes.set(root.selected, h.knob, startValue * grown);
         }
 
         anchors.fill: parent
         z: 10
         hoverEnabled: true
         preventStealing: true
-        cursorShape: root.held !== "" ? Qt.ClosedHandCursor : over !== "" ? Qt.OpenHandCursor : Qt.ArrowCursor
+        cursorShape: handle ? (handle.knob === "scale" ? Qt.SizeAllCursor : handle.px ? Qt.SizeHorCursor : Qt.SizeVerCursor) : root.held !== "" ? Qt.ClosedHandCursor : over !== "" ? Qt.OpenHandCursor : Qt.ArrowCursor
         onPressed: event => {
+            root.pulled = root.handleAt(event.x, event.y);
+            if (root.pulled) {
+                start = Qt.point(event.x, event.y);
+                startValue = PanelSizes.value(root.selected, root.pulled.knob);
+                startArea = root.areaOf(root.selected);
+                return;
+            }
             pressedOn = root.nameAt(event.x, event.y);
             start = Qt.point(event.x, event.y);
         }
         onPositionChanged: event => {
+            if (root.pulled) {
+                pull(event.x, event.y);
+                return;
+            }
             if (pressedOn === "")
                 return;
             if (root.held === "") {
@@ -221,6 +277,9 @@ Item {
         }
         onReleased: {
             const name = root.held, target = root.target;
+            // A click selects
+            if (!root.pulled && pressedOn !== "" && pressedOn !== "bar")
+                root.selected = pressedOn;
             letGo();
             if (name !== "" && target !== "")
                 root.dropped(name, target);

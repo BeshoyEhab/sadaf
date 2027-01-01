@@ -11,19 +11,18 @@ Slider {
     required property string icon
     property real oldValue
     property bool initialized
+    property bool flat // Lying down instead of upright
 
-    orientation: Qt.Vertical
+    orientation: flat ? Qt.Horizontal : Qt.Vertical
 
     background: StyledRect {
         color: Colours.layer(Colours.palette.m3surfaceContainer, 2)
         radius: Tokens.rounding.full
 
         StyledRect {
-            anchors.left: parent.left
-            anchors.right: parent.right
-
-            y: root.handle.y
-            implicitHeight: parent.height - y
+            y: root.flat ? 0 : root.handle.y
+            width: root.flat ? root.handle.x + root.handle.width : parent.width
+            height: parent.height - y
 
             color: Colours.palette.m3secondary
             radius: parent.radius
@@ -35,9 +34,10 @@ Slider {
 
         property alias moving: icon.moving
 
-        y: root.visualPosition * (root.availableHeight - height)
-        implicitWidth: root.width
-        implicitHeight: root.width
+        x: root.flat ? root.visualPosition * (root.availableWidth - width) : 0
+        y: root.flat ? 0 : root.visualPosition * (root.availableHeight - height)
+        implicitWidth: root.flat ? root.height : root.width
+        implicitHeight: implicitWidth
 
         Elevation {
             anchors.fill: parent

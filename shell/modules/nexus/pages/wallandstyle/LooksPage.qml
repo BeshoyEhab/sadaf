@@ -32,11 +32,11 @@ PageBase {
         })
     readonly property var descriptions: ({
             caelestia: qsTr("The usual look: taskbar on the left, in a round frame"),
-            end4: qsTr("Taskbar on top, ten workspaces in the middle, launcher from above"),
+            end4: qsTr("Taskbar on top with system load, ten workspaces and the time; launcher from above, dashboard from the left"),
             minimal: qsTr("A slim taskbar on top with only what you need"),
-            windows: qsTr("Taskbar at the bottom with your open apps in the middle"),
-            work: qsTr("Open apps on the left, less empty space"),
-            fancy: qsTr("See-through and very round, with a turning clock and music bars"),
+            windows: qsTr("Taskbar at the bottom, open apps in the middle, other icons behind an arrow"),
+            work: qsTr("Open apps and system load on the left, less empty space"),
+            fancy: qsTr("See-through and very round, with a turning clock, music bars and what plays"),
             focus: qsTr("Nothing but your windows: the taskbar hides at the left edge")
         })
 

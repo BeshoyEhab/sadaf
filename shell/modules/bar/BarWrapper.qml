@@ -71,6 +71,10 @@ Item {
         (content.item as Bar)?.checkPopout(pos);
     }
 
+    function widgetAt(pos: real): bool {
+        return !!(content.item as Bar)?.findEntry(pos);
+    }
+
     function cancelPendingPopout(): void {
         popouts.cancelPending();
     }
@@ -90,11 +94,11 @@ Item {
     implicitHeight: root.isVertical ? 0 : (root.shouldBeVisible ? root.contentHeight : Config.border.thickness)
 
     Behavior on implicitWidth {
-        Anim {}
+        PanelAnim {}
     }
 
     Behavior on implicitHeight {
-        Anim {}
+        PanelAnim {}
     }
 
     Loader {

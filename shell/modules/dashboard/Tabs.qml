@@ -8,6 +8,7 @@ import Caelestia.Config
 import qs.components
 import qs.components.controls
 import qs.services
+import qs.utils
 
 Item {
     id: root
@@ -17,6 +18,7 @@ Item {
     required property var tabs
 
     readonly property alias count: bar.count
+    readonly property bool tight: nonAnimWidth / Math.max(1, bar.count) < TextSize.wide(120)
 
     implicitHeight: bar.implicitHeight + bar.anchors.topMargin + indicator.implicitHeight + indicator.anchors.topMargin + separator.implicitHeight
 
@@ -64,7 +66,7 @@ Item {
         implicitWidth: {
             const tab = bar.currentItem;
             if (tab)
-                return tab.implicitWidth;
+                return Math.min(tab.implicitWidth, tab.width);
             const width = (root.nonAnimWidth - bar.spacing * (bar.count - 1)) / bar.count;
             return width;
         }
@@ -72,9 +74,7 @@ Item {
 
         x: {
             const tab = bar.currentItem;
-            const width = (root.nonAnimWidth - bar.spacing * (bar.count - 1)) / bar.count;
-            const tabWidth = tab?.implicitWidth ?? width;
-            return width * bar.currentIndex + (width - tabWidth) / 2;
+            return tab ? tab.x + (tab.width - implicitWidth) / 2 : 0;
         }
 
         clip: true
@@ -116,7 +116,8 @@ Item {
         readonly property bool current: TabBar.tabBar.currentItem === this
 
         Layout.fillWidth: true
-        Layout.preferredWidth: 1 // Uniform width across all tabs
+        // All equally wide, or where space is short as wide as their names need
+        Layout.preferredWidth: root.tight ? label.implicitWidth : 1
         implicitWidth: implicitContentWidth
         implicitHeight: implicitContentHeight
         background: null
@@ -131,7 +132,7 @@ Item {
                     root.dashState.currentTab = Math.max(root.dashState.currentTab - 1, 0);
             }
 
-            implicitWidth: Math.max(icon.width, label.width)
+            implicitWidth: Math.max(icon.width, label.implicitWidth)
             implicitHeight: icon.height + label.height
 
             hoverEnabled: true
@@ -177,6 +178,9 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
 
+                width: Math.min(implicitWidth, tab.width)
+                elide: Text.ElideRight
+                font: root.tight ? Tokens.font.label.medium : Tokens.font.body.small
                 text: tab.text
                 color: tab.current ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
             }

@@ -43,7 +43,7 @@ ColumnLayout {
         nState: root.nState
         icon: "dashboard_customize"
         text: qsTr("Where it opens: %1").arg(PanelPlaces.labels[PanelPlaces.places[root.panel]])
-        subtext: qsTr("Arrange all panels on one map")
+        subtext: qsTr("Arrange all panels on one map, and change their size")
         place: "places"
     }
 

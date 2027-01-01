@@ -20,6 +20,16 @@ If Super+V still opens CopyQ, or Super+. still opens Emote, your own `~/.config/
 `SUPER + V` and `SUPER + Period` to get the new clipboard and emojis.
 
 ### Added
+- **Size of the panels:** every panel has its own scale, and most a width and height too. In Settings → Screen layout, click a panel and
+  pull its edges on the map, or use the sliders. The panel opens while you change it, so you see what you get. Text stays sharp.
+- **One size for all panels:** Small, Normal or Large in Settings → Screen layout, for the panels and the details of the taskbar icons.
+- **Two new widgets:** the load of the processor and memory, and the music that plays. A click opens the matching tab of the dashboard.
+  Add them with "Arrange widgets"; the end-4, Work and Fancy looks have them already.
+- **Launcher, wrong keyboard language:** text typed in another of your keyboard layouts is understood too: `بثقيهعة` finds Ferdium. It
+  works for apps and open windows, in every layout you have set up. When two results fit about equally well, the one in the language
+  you typed comes first.
+- **The dashboard fits its place:** at the left or right it is a tall side panel, and all its tabs arrange their cards in one column.
+  At the top or bottom it stays wide. In the end-4 look it is now at the left, where end-4 has its panel, and no longer under the launcher.
 - **Looks:** Caelestia, end-4, Minimal, Windows, Work, Fancy and Focus set the taskbar, widgets, panels, clock and shapes with
   one click. Keep your own beside them, as many as you like: give how it is now a name, and choose it again any time. Before
   another look is applied, yours is kept by itself. In Settings → Looks. H2
@@ -63,6 +73,15 @@ If Super+V still opens CopyQ, or Super+. still opens Emote, your own `~/.config/
 - **Hints:** rest the mouse on a button that only shows an icon to read what it does.
 
 ### Changed
+- **Panels are easier to reach with the mouse:** rest it on an empty part of the taskbar, or against the screen edge behind it, and the
+  panel there opens. You no longer have to stop on the thin strip beside the taskbar.
+- **Panels and the taskbar come and go at once:** they slide in 0.1 s instead of 0.5 s, and wait less for the mouse.
+- Restarting the shell waits less for the old one to close.
+- Panels close a moment after the mouse has left them, so slipping off does no harm.
+- The details of a taskbar icon open anywhere on the group of icons, also in the gaps, and stay a moment when the mouse slips off.
+- The end-4, Work, Fancy and Windows looks are closer to what they are named after. Windows keeps other apps' icons behind an arrow.
+- The volume popup lies flat when it opens at the top or bottom.
+- The launcher has its search box at the top when it opens at the top.
 - **Settings are sorted anew** under four headings: Look, Desktop, Devices and System. Nothing is more than two clicks away.
   "Services" and "Panels" are gone. Each page starts with what most people change, the rest is under "More options", and the
   search finds everything. Words are plainer, and options that do nothing at the moment are hidden. Your settings keep
@@ -85,16 +104,18 @@ If Super+V still opens CopyQ, or Super+. still opens Emote, your own `~/.config/
 - The areas at the screen edge that open a panel are no longer marked in colour, unless you turn on "Mark the area".
 
 ### Fixed
+- Panels that slide out from behind the taskbar no longer cover its text and workspaces while they move.
 - **Overview (Super+Tab):** a preview no longer stays empty after its window changed its size. Previews follow the size while the
-  overview is open, and floating windows lie above the others instead of behind them.
+  overview is open, and floating windows lie above the others instead of behind them. A window that changed its size on a
+  workspace you were not looking at is shown as it is now, not as it was.
 - **Utilities panel:** it comes in together with the notifications, not after them.
 - **After an update** that needs a restart of the shell, the last line and a message on the screen say so. Without the restart,
   new options could be switched on but did nothing.
 - **Installing on a new computer:** the installer brings `yay` and the build tools when they are missing. Before, it only listed
   the packages from the AUR, Quickshell among them. It also asks for your password only at the start.
 - **Password window:** new computers get one, and it starts at login. Without it, Settings could not install updates.
-- **Taskbar:** the gaps between all widgets are the same at every edge, an empty tray takes no space, and the middle widgets stand in
-  the middle of the screen instead of the middle of the free space.
+- **Taskbar:** the gaps between all widgets are the same at every edge, an empty tray takes no space, and the window title is
+  equally far from the widgets on both sides of it.
 - Widgets in a panel at a screen edge show their details when the mouse rests on them.
 - The desktop clock uses the font chosen for it. Width and roundness are offered only for fonts that have them.
 

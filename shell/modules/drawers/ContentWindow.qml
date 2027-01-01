@@ -69,12 +69,15 @@ StyledWindow {
     // Arranging happens on one screen; the others stay as they are
     readonly property bool arranging: LayoutEditor.active && LayoutEditor.screenName === screen?.name
 
+    // A panel is shown while Settings changes its size. The mouse and the keys stay with Settings
+    readonly property bool trying: PanelSizes.trying !== ""
+
     name: "drawers"
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: arranging ? WlrLayer.Overlay : ((fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top)
-    WlrLayershell.keyboardFocus: arranging || visibilities.launcher || visibilities.session || visibilities.workspaceOverview ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: arranging || (!trying && (visibilities.launcher || visibilities.session)) || visibilities.workspaceOverview ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    mask: arranging ? fullScreenRegion : (visibilities.workspaceOverview ? fullScreenRegion : (hasFullscreen ? emptyRegion : regions))
+    mask: arranging ? fullScreenRegion : (visibilities.workspaceOverview ? fullScreenRegion : (hasFullscreen || trying ? emptyRegion : regions))
 
     anchors.top: true
     anchors.bottom: true
@@ -127,7 +130,7 @@ StyledWindow {
     HyprlandFocusGrab {
         id: focusGrab
 
-        active: (visibilities.launcher && root.contentItem.Config.launcher.enabled) || (visibilities.session && root.contentItem.Config.session.enabled) || (visibilities.sidebar && root.contentItem.Config.sidebar.enabled) || (!root.contentItem.Config.dashboard.showOnHover && visibilities.dashboard && root.contentItem.Config.dashboard.enabled) || (panels.popouts.currentName.startsWith("traymenu") && (panels.popouts.current as StackView)?.depth > 1) || visibilities.workspaceOverview
+        active: !root.trying && ((visibilities.launcher && root.contentItem.Config.launcher.enabled) || (visibilities.session && root.contentItem.Config.session.enabled) || (visibilities.sidebar && root.contentItem.Config.sidebar.enabled) || (!root.contentItem.Config.dashboard.showOnHover && visibilities.dashboard && root.contentItem.Config.dashboard.enabled) || (panels.popouts.currentName.startsWith("traymenu") && (panels.popouts.current as StackView)?.depth > 1) || visibilities.workspaceOverview)
         windows: [root]
         onCleared: {
             visibilities.launcher = false;
@@ -142,7 +145,7 @@ StyledWindow {
 
     StyledRect {
         anchors.fill: parent
-        opacity: (visibilities.session && Config.session.enabled) || panels.popouts.detachedMode !== "" ? 0.5 : 0
+        opacity: (visibilities.session && Config.session.enabled && !root.trying) || panels.popouts.detachedMode !== "" ? 0.5 : 0
         color: Colours.palette.m3scrim
 
         Behavior on opacity {

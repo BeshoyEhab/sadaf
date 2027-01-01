@@ -14,6 +14,7 @@ Item {
     required property bool sidebarOrSessionVisible
 
     property bool hovered
+    property real lengthFactor: 1
     readonly property Brightness.Monitor monitor: Brightness.getMonitorForScreen(root.screen)
     readonly property bool shouldBeActive: visibilities.osd && Config.osd.enabled && !(visibilities.utilities && Config.utilities.enabled)
     property real offsetScale: shouldBeActive ? 0 : 1
@@ -45,7 +46,7 @@ Item {
     opacity: 1 - offsetScale
 
     Behavior on offsetScale {
-        Anim {}
+        PanelAnim {}
     }
 
     Connections {
@@ -104,6 +105,7 @@ Item {
             sourceVolume: root.sourceVolume
             sourceMuted: root.sourceMuted
             brightness: root.brightness
+            lengthFactor: root.lengthFactor
         }
     }
 }

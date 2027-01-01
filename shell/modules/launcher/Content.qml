@@ -13,12 +13,16 @@ Item {
     required property DrawerVisibilities visibilities
     required property var panels
     required property real maxHeight
+    required property real widthFactor
 
     readonly property int padding: Tokens.padding.large
     readonly property int rounding: Tokens.rounding.extraLarge
+    // The search box is at the screen edge that the launcher comes from
+    readonly property bool searchFirst: PanelPlaces.edge("launcher") === "top"
+    readonly property real edgeMargin: PanelPlaces.touches("launcher", searchFirst ? "top" : "bottom") && !(searchFirst && PanelPlaces.barEdge === "top") ? CUtils.clamp(padding - Config.border.thickness, 0, padding) : padding
 
     implicitWidth: listWrapper.width + padding * 2
-    implicitHeight: searchWrapper.height + listWrapper.height + padding + searchWrapper.anchors.bottomMargin
+    implicitHeight: searchWrapper.height + listWrapper.height + padding + edgeMargin
 
     Item {
         id: listWrapper
@@ -27,7 +31,8 @@ Item {
         implicitHeight: list.height + root.padding
 
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: searchWrapper.top
+        anchors.top: root.searchFirst ? searchWrapper.bottom : undefined
+        anchors.bottom: root.searchFirst ? undefined : searchWrapper.top
         anchors.bottomMargin: root.padding
 
         ContentList {
@@ -36,6 +41,7 @@ Item {
             content: root
             visibilities: root.visibilities
             panels: root.panels
+            widthFactor: root.widthFactor
             maxHeight: root.maxHeight - searchWrapper.implicitHeight - root.padding * 3
             search: search
             padding: root.padding
@@ -51,9 +57,11 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: parent.bottom
+        anchors.top: root.searchFirst ? parent.top : undefined
+        anchors.bottom: root.searchFirst ? undefined : parent.bottom
         anchors.margins: root.padding
-        anchors.bottomMargin: PanelPlaces.touches("launcher", "bottom") ? CUtils.clamp(root.padding - Config.border.thickness, 0, root.padding) : root.padding
+        anchors.topMargin: root.edgeMargin
+        anchors.bottomMargin: root.edgeMargin
 
         implicitHeight: Math.max(searchIcon.implicitHeight, search.implicitHeight, clearIcon.implicitHeight)
 

@@ -16,13 +16,13 @@ wanted = set(sys.argv[4:]) or {"logo", "workspaces", "activeWindow", "clock", "s
 if missing := wanted - {i["type"] for i in items}:
     wrong.append(f"missing: {', '.join(sorted(missing))}")
 for i in items:
-    if i["type"] != "tray" and min(i["w"], i["h"]) < 8:
+    if i["type"] not in ("tray", "media") and min(i["w"], i["h"]) < 8:
         wrong.append(f"{i['type']} is {i['w']} x {i['h']}")
     middle = i["x"] + i["w"] / 2, i["y"] + i["h"] / 2
     from_edge = (middle[0], width - middle[0], middle[1], height - middle[1])[edge]
     if not 10 < from_edge < 50 or i[along] < 0 or i[along] + i[size] > (height if edge < 2 else width):
         wrong.append(f"{i['type']} is not in the bar: {i['x']}, {i['y']}, {i['w']} x {i['h']}")
-# What people see at once: uneven gaps, and a middle that is not in the middle
+# What people see at once: uneven gaps, also on the two sides of the title
 for t in regions:
     seen = sorted((i for i in t["items"] if min(i["w"], i["h"]) > 0), key=lambda i: i[along])
     gaps = [b[along] - a[along] - a[size] for a, b in zip(seen, seen[1:])]
@@ -39,11 +39,12 @@ for t in regions:
         room = [i for r in regions if r["region"] != "center" for i in r["items"] if i[size] > 0]
         before = max([i[along] + i[size] for i in room if i[along] < middle], default=0)
         after = min([i[along] for i in room if i[along] > middle], default=screen * 2)
-        half = middle - seen[0][along]
-        if abs(middle - screen) > 1 and before + 14 < screen - half and screen + half < after - 14:
-            wrong.append(f"the middle of the bar is at {middle}, not {screen}")
+        gaps = seen[0][along] - before, after - seen[-1][along] - seen[-1][size]
+        if before and after < screen * 2 and abs(gaps[0] - gaps[1]) > 2:
+            wrong.append(f"uneven gaps beside the center: {gaps}")
 items.sort(key=lambda i: i[along])
-for a, b in zip(items, items[1:]):
+seen = [i for i in items if min(i["w"], i["h"]) > 0]  # An empty one covers nothing
+for a, b in zip(seen, seen[1:]):
     if a[along] + a[size] > b[along] + 1:
         wrong.append(f"{a['type']} covers {b['type']}")
 print("\n".join(wrong))

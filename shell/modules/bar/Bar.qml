@@ -94,9 +94,8 @@ Item {
         const id = ch.entryId;
 
         if (id === "statusIcons" && Config.bar.popouts.statusIcons) {
-            const items = ch.widgetItem?.items;
-            const p = items ? pointIn(items, pos) : null;
-            const icon = items?.childAt(p.x, p.y) ?? null;
+            const p = ch.widgetItem ? pointIn(ch.widgetItem, pos) : null;
+            const icon = ch.widgetItem?.iconAt(p.x, p.y) ?? null;
             if (icon) {
                 popovers.request(icon.name, icon, root);
             } else {
@@ -110,7 +109,7 @@ Item {
                 popovers.cancelPending();
                 popouts.closeSoon();
             } else if (!Config.bar.tray.compact || (tray.expanded && !tray.expandIcon.contains(tray.mapToItem(tray.expandIcon, p)))) {
-                const index = Math.floor(((along(p.x, p.y) - tray.padding * 2 + tray.spacing) / along(tray.layout.implicitWidth, tray.layout.implicitHeight)) * tray.items.count);
+                const index = tray.indexAt(p.x, p.y);
                 const trayItem = tray.items.itemAt(index);
                 if (trayItem) {
                     popovers.request(`traymenu${index}`, trayItem, root);
@@ -136,6 +135,11 @@ Item {
             popovers.request(id.toLowerCase(), ch.widgetItem, root);
         } else {
             popovers.cancelPending();
+            // A click opened these two; they stay while the mouse is on what they belong to
+            if (id === "workspaces" && popovers.currentName === "workspacepreview" || id === "activeWindow" && popovers.currentName === "activewindow")
+                popouts.cancelClose();
+            else
+                popouts.closeSoon();
         }
     }
 
@@ -189,17 +193,9 @@ Item {
         BarRegion {
             id: centerHost
 
-            // In the middle of the screen, not of the space that the other two leave. It gives way
-            // only where one of them would touch it.
-            function middleOf(screen: real, start: real, room: real, size: real): real {
-                const gap = Tokens.spacing.medium;
-                if (size + gap * 2 > room)
-                    return (room - size) / 2;
-                return Math.round(Math.max(gap, Math.min(room - size - gap, (screen - size) / 2 - start)));
-            }
-
-            x: root.isVertical ? 0 : middleOf(root.width, parent.x, parent.width, width)
-            y: root.isVertical ? middleOf(root.height, parent.y, parent.height, height) : 0
+            // As far from the widgets before it as from those after it
+            x: root.isVertical ? 0 : Math.round((parent.width - width) / 2)
+            y: root.isVertical ? Math.round((parent.height - height) / 2) : 0
             width: root.isVertical ? root.width : implicitWidth
             height: root.isVertical ? implicitHeight : root.height
 

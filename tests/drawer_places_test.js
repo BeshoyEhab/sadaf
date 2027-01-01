@@ -76,6 +76,13 @@ eq(c.area("dashboard", "top-center", 850, 10, 1280, 720, bar), { x: 215, y: 0, w
 eq(c.area("sidebar", "right-start", 10, 75, 1280, 720, bar), { x: 1270, y: 0, width: 10, height: 75 }, "area of the sidebar");
 eq(c.area("dashboard", "right-center", 850, 10, 1280, 720, bar), { x: 1270, y: 0, width: 10, height: 720 }, "turned, and no longer than the edge");
 eq(c.area("launcher", "left-end", 300, 10, 1280, 720, bar), { x: 60, y: 420, width: 10, height: 300 }, "beside the bar");
+eq(c.ownerAlong({ dashboard: { x: 0, y: 56, width: 850, height: 10 }, launcher: { x: 655, y: 56, width: 610, height: 10 } }, false, 760, 0), "launcher", "against the edge behind the bar: the nearer middle");
+const usualMap = c.sketch(c.fromStored(c.usualStored(), "left"));
+eq(c.sketch(c.fromStored(c.usualStored(), "left"), { dashboard: { w: 1, h: 1 } }), usualMap, "the usual sizes change nothing on the map");
+eq(c.sketch(c.fromStored(c.usualStored(), "left"), { dashboard: { w: 9, h: 9 } }).dashboard.width, 1, "no wider than the map");
+eq(c.handles("sidebar", "right-start", { x: 80, y: 0, width: 20, height: 90 }, ["widthScale"]), [{ knob: "widthScale", x: 80, y: 45, px: -1, py: 0 }], "the sidebar at the right is pulled to the left");
+eq(c.handles("dashboard", "top-center", { x: 30, y: 0, width: 40, height: 30 }, ["scale", "heightScale"]), [{ knob: "scale", x: 70, y: 30, px: 2, py: 0 }, { knob: "heightScale", x: 50, y: 30, px: 0, py: 1 }], "in the middle it grows at both ends");
+eq(c.ownerAlong({}, true, 0, 5), "", "nothing opens there");
 eq(c.area("dashboard", "top-start", 300, 10, 1280, 720, { edge: "top", size: 60 }), { x: 0, y: 60, width: 300, height: 10 }, "under a bar at the top");
 eq([c.contains({ x: 0, y: 0, width: 5, height: 5 }, 5, 5), c.contains({ x: 0, y: 0, width: 5, height: 5 }, 6, 5)], [true, false], "inside and outside");
 const areas = { dashboard: { x: 200, y: 0, width: 800, height: 10 }, launcher: { x: 700, y: 0, width: 600, height: 10 } };

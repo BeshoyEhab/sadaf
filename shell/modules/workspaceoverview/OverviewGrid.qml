@@ -110,6 +110,7 @@ Item {
         running: root.overviewOpen && root.dragSourceWorkspace === -1
         onTriggered: {
             Hyprland.refreshToplevels();
+            HiddenWindows.look();
             const now = root.sizes();
             if (now !== root.knownSizes) {
                 root.knownSizes = now;

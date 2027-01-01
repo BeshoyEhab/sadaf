@@ -9,6 +9,7 @@ import Caelestia.Config
 import qs.components
 import qs.services
 import qs.utils
+import "Nearest.js" as Nearest
 
 StyledRect {
     id: root
@@ -19,6 +20,10 @@ StyledRect {
     readonly property real gap: Tokens.spacing.medium / 2
 
     property bool animationsReady: false
+
+    function iconAt(x: real, y: real): Item {
+        return Nearest.itemAt([...icons.children].filter(c => c.name), x - icons.x, y - icons.y, vertical); // qmllint disable missing-property
+    }
 
     // Ordered ids of enabled icons from the backend list. The old installed
     // plugin lacks `status.statusIcons`, so this degrades to [] (no icons).

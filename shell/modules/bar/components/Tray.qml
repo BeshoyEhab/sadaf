@@ -6,6 +6,7 @@ import Quickshell.Services.SystemTray
 import Caelestia.Config
 import qs.components
 import qs.services
+import "Nearest.js" as Nearest
 
 StyledRect {
     id: root
@@ -19,6 +20,14 @@ StyledRect {
     readonly property int spacing: Config.bar.tray.background ? Tokens.spacing.small : 0
 
     property bool expanded
+
+    // The number of the icon that is meant, or -1
+    function indexAt(x: real, y: real): int {
+        const all = [];
+        for (let i = 0; i < items.count; i++)
+            all.push(items.itemAt(i));
+        return all.indexOf(Nearest.itemAt(all.filter(i => i), x - layout.x, y - layout.y, vertical));
+    }
     property bool animationsReady: false
 
     Timer {

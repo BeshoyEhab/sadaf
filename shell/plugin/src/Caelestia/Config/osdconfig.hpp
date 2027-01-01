@@ -18,6 +18,9 @@ class OsdConfig : public ConfigObject {
     CONFIG_GLOBAL_PROPERTY(int, hoverWidth, 10)
     CONFIG_GLOBAL_PROPERTY(int, hoverHeight, 50)
     CONFIG_GLOBAL_PROPERTY(bool, showHoverIndicator, false)
+    // How large it is, 1 = usual. See PanelSizes.qml
+    CONFIG_GLOBAL_PROPERTY(qreal, scale, 1)
+    CONFIG_GLOBAL_PROPERTY(qreal, heightScale, 1)
     CONFIG_PROPERTY(int, hideDelay, 2000)
     CONFIG_PROPERTY(bool, enableBrightness, true)
     CONFIG_PROPERTY(bool, enableMicrophone, false)

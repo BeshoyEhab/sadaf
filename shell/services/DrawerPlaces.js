@@ -210,6 +210,22 @@ function owner(places, areas, x, y) {
     return best;
 }
 
+// The same, when only the place along the edge counts
+function ownerAlong(areas, vertical, x, y) {
+    var best = "", least = Infinity;
+    names().forEach(function (n) {
+        var a = areas[n];
+        if (!a)
+            return;
+        var away = vertical ? Math.abs(a.y + a.height / 2 - y) : Math.abs(a.x + a.width / 2 - x);
+        if (away < least) {
+            best = n;
+            least = away;
+        }
+    });
+    return best;
+}
+
 function overlap(a, b, slack) {
     return Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > slack && Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > slack;
 }
@@ -254,19 +270,51 @@ var SKETCH = {
     utilities: { w: 0.22, h: 0.24 }, session: { w: 0.07, h: 0.4 }, osd: { w: 0.07, h: 0.3 }
 };
 
-function sketch(places) {
+// The dashboard is a column at a side, the volume popup lies flat at the top or bottom
+function sketchSize(name, side) {
+    if (name === "osd" && !side)
+        return { w: 0.22, h: 0.08 };
+    return name === "dashboard" && side ? { w: 0.22, h: 0.8 } : SKETCH[name];
+}
+
+// sizes: { name: { w, h } }, how many times the usual size; may be left out
+function sketch(places, sizes) {
     var out = {}, all = names();
+    function sizeOf(name, side) {
+        var usual = sketchSize(name, side), by = sizes && sizes[name] || { w: 1, h: 1 };
+        return { w: Math.min(1, usual.w * by.w), h: Math.min(1, usual.h * by.h) };
+    }
     all.forEach(function (name) {
-        var side = isSide(split(places[name]).edge), size = SKETCH[name], push = 0;
+        var side = isSide(split(places[name]).edge), size = sizeOf(name, side), push = 0;
         before(places, name).forEach(function (other) {
-            push += side ? SKETCH[other].w : SKETCH[other].h;
+            push += side ? sizeOf(other, side).w : sizeOf(other, side).h;
         });
         var at = position(places[name], size.w, size.h, 1, 1, 0, push, { start: 0, end: 0 });
         out[name] = { x: at.x, y: at.y, width: size.w, height: size.h };
     });
     // The utilities take the lower end of the sidebar when they share its side
     if (touches(places.utilities, "bottom") && touches(places.utilities, split(places.sidebar).edge))
-        out.sidebar.height = 1 - SKETCH.utilities.h;
+        out.sidebar.height = 1 - out.utilities.height;
+    return out;
+}
+
+// Where a panel is taken hold of to change its size: on the sides that can move, away from its
+// edge. area: where it is on the map; knobs: what can be changed. per: how much of the usual size
+// one step of the mouse is; a panel in the middle grows at both ends.
+function handles(name, place, area, knobs) {
+    var at = split(place), side = isSide(at.edge), out = [];
+    var right = at.edge === "left" || (!side && at.align !== "end"), lower = at.edge === "top" || (side && at.align !== "end");
+    var hx = right ? area.x + area.width : area.x, hy = lower ? area.y + area.height : area.y;
+    var px = (right ? 1 : -1) * (!side && at.align === "center" ? 2 : 1), py = (lower ? 1 : -1) * (side && at.align === "center" ? 2 : 1);
+    knobs.forEach(function (knob) {
+        var wide = knob === "widthScale" || (name === "osd" && knob === "heightScale" && !side);
+        if (knob === "scale")
+            out.push({ knob: knob, x: hx, y: hy, px: area.width >= area.height ? px : 0, py: area.width >= area.height ? 0 : py });
+        else if (wide)
+            out.push({ knob: knob, x: hx, y: area.y + area.height / 2, px: px, py: 0 });
+        else
+            out.push({ knob: knob, x: area.x + area.width / 2, y: hy, px: 0, py: py });
+    });
     return out;
 }
 

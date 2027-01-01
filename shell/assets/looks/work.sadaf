@@ -84,6 +84,13 @@
        ],
        "end": [
         {
+         "type": "resources",
+         "instance": "resources",
+         "enabled": true,
+         "options": {},
+         "children": []
+        },
+        {
          "type": "tray",
          "instance": "tray",
          "enabled": true,

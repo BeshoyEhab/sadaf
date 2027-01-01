@@ -18,7 +18,9 @@ Grid {
             apps: 16,
             clock: 6,
             statusIcons: 7,
-            tray: 5
+            tray: 5,
+            resources: 8,
+            media: 9
         })
 
     columns: side ? 1 : -1

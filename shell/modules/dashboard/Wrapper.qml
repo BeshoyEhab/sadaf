@@ -12,6 +12,9 @@ Item {
     id: root
 
     required property DrawerVisibilities visibilities
+    required property real maxHeight
+    required property real widthFactor
+    required property real heightFactor
     readonly property DashboardState dashState: DashboardState {
         reloadableId: "dashboardState"
     }
@@ -39,7 +42,7 @@ Item {
     opacity: 1 - offsetScale
 
     Behavior on offsetScale {
-        Anim {}
+        PanelAnim {}
     }
 
     Loader {
@@ -54,6 +57,9 @@ Item {
             visibilities: root.visibilities
             dashState: root.dashState
             facePicker: root.facePicker
+            maxHeight: root.maxHeight
+            widthFactor: root.widthFactor
+            heightFactor: root.heightFactor
         }
     }
 }

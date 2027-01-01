@@ -94,7 +94,7 @@ Built, but never confirmed on a real desktop:
 - [ ] Launcher calculator: `2+3*4`, `100/3`, `2^8`
 - [ ] Launcher search: "D" and "Di" put Discord above Ferdium; typos still match
 - [ ] Discord screen sharing
-- [ ] **S8** Overview: a window that grew while its workspace was hidden is still drawn at its old size until you go there
+- [x] **S8** Overview: a window that grew while its workspace was hidden is drawn at its new size
 - [ ] Right-click a workspace in the bar: the overview opens; hover shows thumbnails
 - [ ] Bar hide animation speed feels right
 - [ ] Dolphin stays dark after logging in again

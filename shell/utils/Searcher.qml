@@ -1,6 +1,7 @@
 import "scripts/fzf.js" as Fzf
 import "scripts/fuzzysort.js" as Fuzzy
 import "scripts/levendist.js" as Lev
+import "OtherLayout.js" as OtherLayout
 import QtQuick
 import Quickshell
 
@@ -30,6 +31,13 @@ Singleton {
     property var aliasBoost: null // function(query) -> {idKey: 0..1}
     property string aliasIdField: "id"
     property real aliasBoostWeight: 0.4
+
+    // Tables from OtherLayout.js to also find what was typed in the wrong keyboard layout
+    property var layoutTables: []
+
+    function otherTexts(text: string): var {
+        return OtherLayout.otherTexts(text.toLowerCase(), layoutTables);
+    }
 
     function learnedScore(item: var, aliasMap: var): real {
         if (!aliasMap || !item)
@@ -140,20 +148,32 @@ Singleton {
         const aliasMap = useLearnedAliases && typeof aliasBoost === "function"
             ? aliasBoost(searchLower) : null;
 
+        // never let usage beat a clearly-better text match: usage only
+        // contributes once the text genuinely matches, so Thunderbird keeps
+        // beating Ferdium even if Ferdium was launched more often.
+        const scoreOf = (match, usage, aliased) => match * matchWeight + aliased + (match >= 0.35 ? usage * usageWeight * (1 - match) : 0);
+
         const results = list.map(item => {
             const match = getMatchScore(item, searchLower);
             const usage = getUsageScore(item, maxFreq);
             const aliased = learnedScore(item, aliasMap);
-
-            // never let usage beat a clearly-better text match: usage only
-            // contributes once the text genuinely matches, so Thunderbird keeps
-            // beating Ferdium even if Ferdium was launched more often.
-            let score = match * matchWeight + aliased;
-            if (match >= 0.35)
-                score += usage * usageWeight * (1 - match);
-
-            return { item, match, usage, score };
+            return { item, match, usage, aliased, score: scoreOf(match, usage, aliased) };
         });
+
+        // One text at a time: the matcher remembers the last one
+        for (const other of otherTexts(searchLower)) {
+            const otherAliases = aliasMap ? aliasBoost(other) : null;
+            for (const r of results) {
+                const match = getMatchScore(r.item, other);
+                if (match < OtherLayout.ENOUGH)
+                    continue;
+                const score = scoreOf(match, r.usage, Math.max(r.aliased, learnedScore(r.item, otherAliases))) - OtherLayout.COST;
+                if (score > r.score) {
+                    r.score = score;
+                    r.match = Math.max(r.match, match);
+                }
+            }
+        }
 
         // Longer queries drop clearly-unrelated entries; a lone keystroke keeps
         // the whole (sorted) list so one char still leans on history.

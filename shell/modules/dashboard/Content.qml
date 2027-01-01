@@ -8,6 +8,7 @@ import Caelestia.Config
 import qs.components
 import qs.components.filedialog
 import qs.services
+import qs.utils
 
 Item {
     id: root
@@ -15,29 +16,40 @@ Item {
     required property DrawerVisibilities visibilities
     required property DashboardState dashState
     required property FileDialog facePicker
+    required property real maxHeight
+    required property real widthFactor
+    required property real heightFactor
+
+    // At a side of the screen it is a column, where there is room for one
+    readonly property bool narrow: PanelPlaces.isSide("dashboard") && maxHeight >= TextSize.tall(850)
+    readonly property real columnWidth: Math.round(TextSize.wide(Tokens.sizes.dashboard.perfHeroCardWidth) * widthFactor)
 
     readonly property var dashboardTabs: {
         const allTabs = [
             {
                 component: dashComponent,
+                name: "dashboard",
                 iconName: "dashboard",
                 text: qsTr("Dashboard"),
                 enabled: Config.dashboard.showDashboard
             },
             {
                 component: mediaComponent,
+                name: "media",
                 iconName: "queue_music",
                 text: qsTr("Media"),
                 enabled: Config.dashboard.showMedia
             },
             {
                 component: performanceComponent,
+                name: "performance",
                 iconName: "speed",
                 text: qsTr("Performance"),
                 enabled: Config.dashboard.showPerformance
             },
             {
                 component: weatherComponent,
+                name: "weather",
                 iconName: "cloud",
                 text: qsTr("Weather"),
                 enabled: Config.dashboard.showWeather
@@ -47,7 +59,26 @@ Item {
     }
 
     readonly property real nonAnimWidth: dashboardTabs.length > 0 ? view.implicitWidth + padFor("left") + padFor("right") : 0
-    readonly property real nonAnimHeight: dashboardTabs.length > 0 ? tabs.implicitHeight + tabs.anchors.topMargin + view.implicitHeight + viewWrapper.anchors.topMargin + viewWrapper.anchors.bottomMargin : 0
+    readonly property real nonAnimHeight: dashboardTabs.length > 0 ? around + Math.min(view.implicitHeight, Math.max(0, maxHeight - around)) : 0
+    readonly property real around: tabs.implicitHeight + tabs.anchors.topMargin + viewWrapper.anchors.topMargin + viewWrapper.anchors.bottomMargin
+
+    function goToTab(): void {
+        const i = dashboardTabs.findIndex(t => t.name === visibilities.dashboardTab);
+        if (i >= 0)
+            dashState.currentTab = i;
+        visibilities.dashboardTab = "";
+    }
+
+    Component.onCompleted: if (visibilities.dashboardTab) goToTab()
+
+    Connections {
+        function onDashboardTabChanged(): void {
+            if (root.visibilities.dashboardTab)
+                root.goToTab();
+        }
+
+        target: root.visibilities
+    }
 
     // The border is there already
     function padFor(side: string): real {
@@ -99,14 +130,18 @@ Item {
 
             anchors.fill: parent
 
-            flickableDirection: Flickable.HorizontalFlick
+            // What is higher than the screen can be scrolled
+            readonly property bool scrolls: implicitHeight > height + 1 && implicitHeight + root.around > root.maxHeight
+
+            flickableDirection: scrolls ? Flickable.HorizontalAndVerticalFlick : Flickable.HorizontalFlick
+            onCurrentItemChanged: contentY = 0
 
             implicitWidth: currentItem?.implicitWidth ?? 0
             implicitHeight: currentItem?.implicitHeight ?? 0
 
             contentX: currentItem?.x ?? 0
             contentWidth: row.implicitWidth
-            contentHeight: row.implicitHeight
+            contentHeight: scrolls ? implicitHeight : height
 
             onContentXChanged: {
                 if (!moving || !currentItem)
@@ -169,6 +204,10 @@ Item {
                     visibilities: root.visibilities
                     dashState: root.dashState
                     facePicker: root.facePicker
+                    narrow: root.narrow
+                    columnWidth: root.columnWidth
+                    widthFactor: root.widthFactor
+                    heightFactor: root.heightFactor
                 }
             }
 
@@ -177,19 +216,33 @@ Item {
 
                 Media {
                     visibilities: root.visibilities
+                    narrow: root.narrow
+                    columnWidth: root.columnWidth
+                    widthFactor: root.widthFactor
+                    heightFactor: root.heightFactor
                 }
             }
 
             Component {
                 id: performanceComponent
 
-                Performance {}
+                Performance {
+                    narrow: root.narrow
+                    columnWidth: root.columnWidth
+                    widthFactor: root.widthFactor
+                    heightFactor: root.heightFactor
+                }
             }
 
             Component {
                 id: weatherComponent
 
-                WeatherTab {}
+                WeatherTab {
+                    narrow: root.narrow
+                    columnWidth: root.columnWidth
+                    widthFactor: root.widthFactor
+                    heightFactor: root.heightFactor
+                }
             }
 
             Behavior on contentX {

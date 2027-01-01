@@ -28,9 +28,9 @@ stop_shell() {
     local i
     # One instance each time. Starting before the old one is gone would start
     # nothing, so give it up to 6 seconds to close.
-    for ((i = 0; i < 20; i++)); do
+    for ((i = 0; i < 60; i++)); do
         timeout 5 qs -c "$CONFIG" kill >/dev/null 2>&1 || break
-        sleep 0.3
+        sleep 0.1
     done
     # Stuck, or started in a way the line above does not know
     pkill -u "$(id -u)" -f "^([^ ]*/)?(qs|quickshell) (-n )?-c $CONFIG( -n)?( -d)?\$" 2>/dev/null && sleep 0.5

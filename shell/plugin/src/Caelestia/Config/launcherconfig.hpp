@@ -41,6 +41,9 @@ class LauncherConfig : public ConfigObject {
     CONFIG_GLOBAL_PROPERTY(int, hoverWidth, 610)
     CONFIG_GLOBAL_PROPERTY(int, hoverHeight, 10)
     CONFIG_GLOBAL_PROPERTY(bool, showHoverIndicator, false)
+    // How large it is, 1 = usual. See PanelSizes.qml
+    CONFIG_GLOBAL_PROPERTY(qreal, scale, 1)
+    CONFIG_GLOBAL_PROPERTY(qreal, widthScale, 1)
     CONFIG_GLOBAL_PROPERTY(bool, vimKeybinds, false)
     CONFIG_GLOBAL_PROPERTY(bool, calcAutoDetect, true)
     CONFIG_GLOBAL_PROPERTY(bool, sortByFrequency, true)

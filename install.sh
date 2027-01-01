@@ -1149,6 +1149,7 @@ deploy_core() {
     # Wayland protocols (needed for quickshell screencopy rebuilds)
     install_pkg wayland
     install_pkg wayland-protocols
+    install_pkg libxkbcommon
     install_pkg libdrm
     install_pkg mesa
     # Tools the shell uses

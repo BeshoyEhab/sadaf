@@ -98,7 +98,11 @@ set launcher showOnHover false => launcher
 # The dashboard at the left, beside the bar
 close => nothing
 set dashboard hoverEdge left-center => nothing
+# Over the bar too, where no widget is. In the middle the window title has a popup of its own
 2 360 => nothing
+640 660 => nothing
+2 260 => dashboard
+640 660 => nothing
 62 360 => dashboard
 640 361 => dashboard
 1000 360 => nothing
@@ -165,5 +169,17 @@ close => nothing
 640 360 => sidebar
 640 2 => dashboard
 640 600 => nothing
+set bar positioningEdge 0 => nothing
+close => nothing
+# Bar at the top: the edge behind it and its empty parts open what is under it
+set bar positioningEdge 2 => nothing
+close => nothing
+400 1 => dashboard
+400 20 => dashboard
+400 200 => dashboard
+640 660 => nothing
+# The sidebar is at the side, not under the bar
+900 1 => dashboard
+640 660 => nothing
 set bar positioningEdge 0 => nothing
 close => nothing

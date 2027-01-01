@@ -11,4 +11,13 @@ PersistentProperties {
     property bool workspaceOverview
     property bool launcherHasText
     property bool launcherShortcutActive
+
+    // Which tab the dashboard shows when it opens next, by its name there
+    property string dashboardTab
+
+    function toggleDashboard(tab: string): void {
+        if (!dashboard)
+            dashboardTab = tab;
+        dashboard = !dashboard;
+    }
 }
