@@ -50,23 +50,25 @@ if [[ -n "$READER" ]]; then
         echo "  FAIL ready-made looks, $3: $now"; FAIL=1
     }
     usual="$(bar_parts)"
-    choose() { ipc testPages reveal "$1" >/dev/null; sleep 0.5; reader press "$1" >/dev/null || { echo "  FAIL looks: $1 cannot be pressed"; FAIL=1; }; sleep 0.2; }
+    # "find" and "link" make the page again a moment later; what was chosen on the old one would be lost
+    choose() { for _ in {1..50}; do [[ "$(ipc testPages reveal "$1")" == true ]] && break; sleep 0.1; done; sleep 0.5; reader press "$1" >/dev/null || { echo "  FAIL looks: $1 cannot be pressed"; FAIL=1; }; sleep 0.2; }
+    apply() { reader press "Apply" >/dev/null || { echo "  FAIL looks: there is no Apply to press"; FAIL=1; }; }
     ipc testPages link looks >/dev/null; sleep 1.5; picture "ready-made looks"
     choose "Windows"; sleep 0.3; picture "ready-made looks, one chosen"; look left "$usual" "before Apply"
-    reader press "Apply" >/dev/null; look bottom "logo apps tray statusIcons clock power" "Windows"; picture "look windows"
-    choose "Caelestia"; reader press "Apply" >/dev/null; look left "$usual" "the usual one after another"; picture "look caelestia"
+    apply; look bottom "logo apps tray statusIcons clock power" "Windows"; picture "look windows"
+    choose "Caelestia"; apply; look left "$usual" "the usual one after another"; picture "look caelestia"
     ipc testPages reveal Caelestia >/dev/null; ipc testPages find looks "" >/dev/null; sleep 0.4; reader press "Undo" >/dev/null; look bottom "logo apps tray statusIcons clock power" "Undo"
     sleep 1; look bottom "logo apps tray statusIcons clock power" "a second after Undo"
     kept() { find "$XDG_CONFIG_HOME/caelestia/looks" -name '*.sadaf' 2>/dev/null | wc -l; }
     before="$(kept)"
     ipc testBar edge 1 >/dev/null; sleep 1.5; ipc testPages find looks "" >/dev/null
-    choose "Minimal"; reader press "Apply" >/dev/null; look top "workspaces clock tray statusIcons" "over something of one's own"
+    choose "Minimal"; apply; look top "workspaces clock tray statusIcons" "over something of one's own"
     [[ "$(kept)" == $((before + 1)) ]] || { echo "  FAIL looks: one's own is not kept before another ($before, $(kept))"; FAIL=1; }
-    choose "Windows"; reader press "Apply" >/dev/null; look bottom "logo apps tray statusIcons clock power" "a second one"
+    choose "Windows"; apply; look bottom "logo apps tray statusIcons clock power" "a second one"
     [[ "$(kept)" == $((before + 1)) ]] || { echo "  FAIL looks: a ready-made one is kept as one's own"; FAIL=1; }
     ipc testBar edge 1 >/dev/null; sleep 1.2; ipc testSaved keep "My desk" >/dev/null; sleep 1.5; picture "looks, one's own"
-    choose "Caelestia"; reader press "Apply" >/dev/null; look left "$usual" "the usual one again"
-    choose "My desk"; reader press "Apply" >/dev/null; look right "logo apps tray statusIcons clock power" "one's own by its name"
+    choose "Caelestia"; apply; look left "$usual" "the usual one again"
+    choose "My desk"; apply; look right "logo apps tray statusIcons clock power" "one's own by its name"
     ipc testPages reveal "My desk" >/dev/null; sleep 0.5; picture "looks, the own ones"
     reader press "Delete My desk" >/dev/null; reader press "Press again to delete My desk" >/dev/null || reader press "Delete My desk" >/dev/null; sleep 0.6
     [[ ! -e "$XDG_CONFIG_HOME/caelestia/looks/My desk.sadaf" ]] || { echo "  FAIL looks: one's own cannot be deleted"; FAIL=1; }

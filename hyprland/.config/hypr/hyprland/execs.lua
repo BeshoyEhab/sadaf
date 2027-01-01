@@ -13,9 +13,11 @@ hl.on("hyprland.start", function()
 
 	-- 3. Keyring and idle
 	-- hypridle only re-locks after resume; the shell owns the idle timeouts
-	-- (Settings > Screen lock) and the hyprpolkitagent unit starts on its own.
+	-- (Settings > Screen lock).
 	hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
 	hl.exec_cmd("hypridle")
+	-- The window that asks for a password
+	hl.exec_cmd("~/.config/hypr/hyprland/scripts/password_window.sh")
 
 	-- 4. Video wallpapers
 	-- mpvpaper is a separate process, so ask the shell to reconcile once the

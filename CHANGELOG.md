@@ -90,6 +90,7 @@ clipboard.
   new options could be switched on but did nothing.
 - **Installing on a new computer:** the installer brings `yay` and the build tools when they are missing. Before, it only listed
   the packages from the AUR, Quickshell among them. It also asks for your password only at the start.
+- **Password window:** new computers get one, and it starts at login. Without it, Settings could not install updates.
 - **Taskbar:** the gaps between all widgets are the same at every edge, an empty tray takes no space, and the middle widgets stand in
   the middle of the screen instead of the middle of the free space.
 - Widgets in a panel at a screen edge show their details when the mouse rests on them.

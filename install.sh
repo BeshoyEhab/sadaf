@@ -1135,6 +1135,8 @@ deploy_core() {
     install_pkg xdg-desktop-portal-hyprland
     # Keyboard layout database (Nexus keyboard page reads base.xml)
     install_pkg xkeyboard-config
+    # Asks for the password when Settings installs an update (started by password_window.sh)
+    install_pkg hyprpolkitagent
     # Qt/QML runtime
     install_pkg qt6-base
     install_pkg qt6-declarative
@@ -2217,7 +2219,7 @@ _doctor_session() {
         systemctl --user is-active --quiet "$svc" 2>/dev/null || _doc_problem "$svc is not running; there will be no sound." "systemctl --user enable --now $svc"
     done
     pgrep -u "$(id -u)" -f 'polkit.*agent|polkit-(gnome|kde|mate)' &>/dev/null \
-        || _doc_note "No password-window agent is running; Settings cannot install updates." "install and start hyprpolkitagent"
+        || _doc_note "No password-window agent is running; Settings cannot install updates." "systemctl --user start hyprpolkitagent"
 }
 
 cmd_doctor() {

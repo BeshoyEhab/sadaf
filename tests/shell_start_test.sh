@@ -147,9 +147,9 @@ add(root + "/modules/nexus/NexusState.qml", """
             if (sub > 0)
                 openSubPage(sub);
         }
-        function find(id: string, label: string): void { gotoRow({ page: locate(id).page, subs: [], label }); }
-        function reveal(title: string): bool { return testCards(title); }
-        function link(place: string): void { visitPlace(place); }
+        function find(id: string, label: string): void { testCards = null; gotoRow({ page: locate(id).page, subs: [], label }); }
+        function reveal(title: string): bool { return testCards?.(title) ?? false; } // Not before the page is made again
+        function link(place: string): void { testCards = null; visitPlace(place); }
         function at(): string { return PageRegistry.pages[currentPageIdx].id + subPageIdxStack.join(); }
     }
 """)
