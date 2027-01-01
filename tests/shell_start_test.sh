@@ -346,6 +346,16 @@ add(weather, """
         function get(): string { return root.city + " " + root.temp; }
     }
 """)
+add(root + "/modules/dashboard/Tabs.qml", """
+    IpcHandler {
+        target: "testLine"
+        // How far the line is from the middle of the open tab
+        function off(): int {
+            const tab = bar.itemAt(root.dashState.currentTab);
+            return Math.round(Math.abs(indicator.x + indicator.width / 2 - tab.x - tab.width / 2)) + (indicator.width > 10 ? 0 : 1000);
+        }
+    }
+""")
 add(root + "/services/Notifs.qml", """
     property int testTab
     property int testFields
@@ -592,7 +602,12 @@ mapfile -t drawers < <(ipc drawers list | grep -E '^[a-zA-Z]+$' | grep -v '^laun
 for d in "${drawers[@]}"; do
     ipc drawers toggle "$d" >/dev/null; sleep 0.5
     said="$(reader names)" || { echo "  FAIL screen reader, $d: $said"; FAIL=1; }
-    if [[ "$d" == dashboard ]]; then for t in 0 1 2 3 4; do ipc testTabs go "$t" >/dev/null; sleep 0.4; picture "dashboard $t"; check "dashboard, tab $((t + 1))"; done; fi
+    if [[ "$d" == dashboard ]]; then for t in 0 1 2 3 4; do ipc testTabs go "$t" >/dev/null; sleep 0.4; picture "dashboard $t"; check "dashboard, tab $((t + 1))"; done
+        # The line under the tabs, also when the dashboard opens again at another tab than the first
+        ipc testTabs go 2 >/dev/null; sleep 0.5; line="$(ipc testLine off)"
+        ipc drawers toggle dashboard >/dev/null; sleep 1; ipc drawers toggle dashboard >/dev/null; sleep 1; line+=" $(ipc testLine off)"
+        [[ "$line" =~ ^[0-2]\ [0-2]$ ]] || { echo "  FAIL dashboard: the line is this far from its tab, before and after opening again: $line"; FAIL=1; }
+    fi
     if [[ "$d" == launcher ]]; then
         for t in testing 'فثسفهىل' '>' '>calc 1+1' '>scheme ' '>variant '; do
             ipc testSearch type "$t" >/dev/null; sleep 0.7; rows="$(ipc testSearch rows)"

@@ -75,7 +75,7 @@ If Super+V still opens CopyQ, or Super+. still opens Emote, your own `~/.config/
 ### Changed
 - **Panels are easier to reach with the mouse:** rest it on an empty part of the taskbar, or against the screen edge behind it, and the
   panel there opens. You no longer have to stop on the thin strip beside the taskbar.
-- **Panels and the taskbar come and go at once:** they slide in 0.1 s instead of 0.5 s.
+- **Panels and the taskbar come and go faster:** they slide in 0.3 s instead of 0.5 s, and close 0.1 s after the mouse left (the launcher 0.05 s).
 - Restarting the shell waits less for the old one to close.
 - Panels close a moment after the mouse has left them, so slipping off does no harm.
 - The details of a taskbar icon open anywhere on the group of icons, also in the gaps, and stay a moment when the mouse slips off.
@@ -104,6 +104,7 @@ If Super+V still opens CopyQ, or Super+. still opens Emote, your own `~/.config/
 - The areas at the screen edge that open a panel are no longer marked in colour, unless you turn on "Mark the area".
 
 ### Fixed
+- The line under the tabs of the dashboard stands under the open one again, also when the dashboard opens at another than the first.
 - Panels that slide out from behind the taskbar no longer cover its text and workspaces while they move.
 - **Overview (Super+Tab):** a preview no longer stays empty after its window changed its size. Previews follow the size while the
   overview is open, and floating windows lie above the others instead of behind them. A window that changed its size on a

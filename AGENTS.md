@@ -329,7 +329,7 @@ Rules that keep it from flickering again:
 - The place is stored in `<panel>.hoverEdge`; the usual place keeps its old name (`top`), so a bar on the right still mirrors it. `Panels`, `Regions` and `ContentWindow` never name an edge themselves.
 - The sidebar, messages, toasts and, in its lower corner, the utilities stay one group on the sidebar's side.
 - With a fixed bar at the same edge, resting on an empty part of it or at the screen edge behind it opens the panel too (`pushed`,
-  200 ms, 400 for a hidden bar); `staysOverBar` keeps it open on the way. A panel the mouse left closes after `patience` (`leave`, `closeLeft`), never at once.
+  200 ms, 400 for a hidden bar); `staysOverBar` keeps it open on the way. A panel the mouse left closes after `patience` (0.1 s, launcher 0.05 s; `leave`, `closeLeft`), never at once.
   These waits are as the user wants them: making the slide (`PanelAnim`) faster is no reason to shorten them.
 - `Panels` clips only while a panel slides out from behind the bar: panels are drawn in front of it.
 - The dashboard is a column at a side with room for it (`Content.narrow`). `DashFlow.js` places the cards of the first tab; the other
@@ -341,7 +341,7 @@ Rules that keep it from flickering again:
 - `PanelSizes.setAll` sets the scale of all panels and of the popouts (`bar.popouts.scale`) together.
 - `DrawerVisibilities.toggleDashboard(tab)` opens the dashboard at a tab by its name.
 - A getter of `Tokens` must not emit `sourceChanged` directly (`announceSource`): it runs inside bindings, which Qt then reports as a loop.
-- Panels and the bar slide with `PanelAnim` (0.1 s), not `Anim`.
+- Panels and the bar slide with `PanelAnim` (0.3 s; 0.1 s was too fast for the user), not `Anim`.
 - `along()` must not read an item's `x` or `y`: they would depend on each other when a panel changes from a side to the top.
 - Mouse behaviour is recorded in `tests/shell_start/hover_steps.txt`; `PLACES_ALL=1` tries every panel at every place.
 

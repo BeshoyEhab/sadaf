@@ -1,8 +1,8 @@
 import Caelestia.Config
 
-// Panels and the bar sliding in and out: 0.1 s, so that nobody waits for them. Follows
-// `appearance.anim.durations.scale`. Without the swing of Anim, which is only a twitch at this speed.
+// Panels and the bar sliding in and out: 0.3 s, slow enough to see where they come from. Follows
+// `appearance.anim.durations.scale`. Without the swing of Anim.
 Anim {
-    duration: Tokens.anim.durations.expressiveDefaultSpatial / 5
+    duration: Tokens.anim.durations.expressiveDefaultSpatial * 0.6
     easing: Tokens.anim.standardDecel
 }

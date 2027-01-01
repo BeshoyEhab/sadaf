@@ -60,21 +60,26 @@ Item {
     Item {
         id: indicator
 
+        // Where it belongs. Nothing here may read x or implicitWidth: they are on their way there, and
+        // a place that follows them starts its own way anew with every step, or never.
+        // Not currentItem: the bar does not tell when the first one gets there, as on opening at another tab
+        readonly property Item tab: bar.count > 0 ? bar.itemAt(bar.currentIndex) : null
+        readonly property real length: tab ? Math.min(tab.implicitWidth, tab.width) : 0
+        readonly property real place: tab ? tab.x + (tab.width - length) / 2 : 0
+        // The tabs get their places a moment after the dashboard opens: no way to go from there
+        property bool placed
+
         anchors.top: bar.bottom
         anchors.topMargin: Tokens.spacing.extraSmall
 
-        implicitWidth: {
-            const tab = bar.currentItem;
-            if (tab)
-                return Math.min(tab.implicitWidth, tab.width);
-            const width = (root.nonAnimWidth - bar.spacing * (bar.count - 1)) / bar.count;
-            return width;
-        }
+        implicitWidth: length
         implicitHeight: 3
+        x: place
 
-        x: {
-            const tab = bar.currentItem;
-            return tab ? tab.x + (tab.width - implicitWidth) / 2 : 0;
+        Timer {
+            interval: 100
+            running: indicator.length > 0
+            onTriggered: indicator.placed = true
         }
 
         clip: true
@@ -90,10 +95,14 @@ Item {
         }
 
         Behavior on x {
+            enabled: indicator.placed
+
             Anim {}
         }
 
         Behavior on implicitWidth {
+            enabled: indicator.placed
+
             Anim {}
         }
     }

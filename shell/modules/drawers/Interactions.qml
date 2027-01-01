@@ -119,23 +119,26 @@ CustomMouseArea {
     }
 
     // A panel the mouse has left closes a moment later, so that slipping off it does no harm
-    readonly property int patience: 300
     readonly property var departed: ({}) // name: when
+
+    function patience(name: string): int {
+        return name === "launcher" ? 50 : 100;
+    }
 
     function leave(name: string): void {
         if (!visibilities[name] || departed[name])
             return;
         departed[name] = Date.now();
-        if (!leaveTimer.running) {
-            leaveTimer.interval = patience;
-            leaveTimer.start();
+        if (!leaveTimer.running || leaveTimer.interval > patience(name)) {
+            leaveTimer.interval = patience(name);
+            leaveTimer.restart();
         }
     }
 
     function closeLeft(all: bool): void {
         let wait = 0;
         for (const name of Object.keys(departed)) {
-            const rest = departed[name] + patience - Date.now();
+            const rest = departed[name] + patience(name) - Date.now();
             if (rest > 0 && !all) {
                 wait = wait ? Math.min(wait, rest) : rest;
                 continue;
