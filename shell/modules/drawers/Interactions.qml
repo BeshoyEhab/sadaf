@@ -119,7 +119,7 @@ CustomMouseArea {
     }
 
     // A panel the mouse has left closes a moment later, so that slipping off it does no harm
-    readonly property int patience: 150
+    readonly property int patience: 300
     readonly property var departed: ({}) // name: when
 
     function leave(name: string): void {
@@ -163,7 +163,7 @@ CustomMouseArea {
     Timer {
         id: pushTimer
 
-        interval: root.Config.bar.persistent ? 100 : 200 // Time to reach a bar that was hidden
+        interval: root.Config.bar.persistent ? 200 : 400 // Time to reach a bar that was hidden
         onTriggered: {
             const name = root.containsMouse ? root.pushed(root.mouseX, root.mouseY) : "";
             if (!name || root.visibilities[name] || root.popouts.hasCurrent || LayoutEditor.active || root.hideForFullscreen)

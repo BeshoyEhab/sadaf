@@ -75,7 +75,7 @@ If Super+V still opens CopyQ, or Super+. still opens Emote, your own `~/.config/
 ### Changed
 - **Panels are easier to reach with the mouse:** rest it on an empty part of the taskbar, or against the screen edge behind it, and the
   panel there opens. You no longer have to stop on the thin strip beside the taskbar.
-- **Panels and the taskbar come and go at once:** they slide in 0.1 s instead of 0.5 s, and wait less for the mouse.
+- **Panels and the taskbar come and go at once:** they slide in 0.1 s instead of 0.5 s.
 - Restarting the shell waits less for the old one to close.
 - Panels close a moment after the mouse has left them, so slipping off does no harm.
 - The details of a taskbar icon open anywhere on the group of icons, also in the gaps, and stay a moment when the mouse slips off.

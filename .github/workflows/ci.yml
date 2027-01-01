@@ -157,8 +157,14 @@ jobs:
       - name: Start the whole shell
         run: SHELL_START_REQUIRED=1 bash tests/shell_start_test.sh
 
+      - name: Windows, popouts and settings
+        run: SHELL_START_REQUIRED=1 bash tests/shell_windows_test.sh
+
       - name: Start it in light mode on two screens, with large text and high contrast
         run: SHELL_START_REQUIRED=1 SHELL_START_LIGHT=1 SHELL_START_SCREENS=2 SHELL_START_TEXT=1.5 SHELL_START_CONTRAST=true bash tests/shell_start_test.sh
+
+      - name: Windows, popouts and settings in the same way
+        run: SHELL_START_REQUIRED=1 SHELL_START_LIGHT=1 SHELL_START_SCREENS=2 SHELL_START_TEXT=1.5 SHELL_START_CONTRAST=true bash tests/shell_windows_test.sh
 
       - name: Every look, and one's own
         run: SHELL_START_REQUIRED=1 bash tests/shell_looks_test.sh

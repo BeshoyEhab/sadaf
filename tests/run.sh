@@ -153,6 +153,7 @@ test_suite "command_test" "tests/command_test.sh"
 test_suite "qml_lint_test" "tests/qml_lint_test.sh"
 test_suite "plugin_load_test" "tests/plugin_load_test.sh"
 test_suite "shell_start_test" "tests/shell_start_test.sh"
+test_suite "shell_windows_test" "tests/shell_windows_test.sh"
 test_suite "shell_looks_test" "tests/shell_looks_test.sh"
 
 echo ""

@@ -149,7 +149,7 @@ Any widget can live in any container. A **surface** is a placement; a **widget**
 | `shell/modules/surfaces/LayoutWidgetCard.qml` | Card of the selected widget |
 | `shell/modules/surfaces/LayoutDrop.js` | Pure rules: `resolveDrop`, `arrange` (shifts and free place), `stepFrom`, `itemAt` |
 | `tests/layout_edit_math_test.js`, `tests/layout_editor_test.sh` | Rules; structure |
-| `tests/shell_start_test.sh` | A real mouse on a bar at the side and at the top, counts rebuilt widgets |
+| `tests/shell_windows_test.sh` | A real mouse on a bar at the side and at the top, counts rebuilt widgets |
 | `tests/layout_editor_e2e.sh` | Opt-in live IPC test (`LAYOUT_E2E=1`) |
 
 Rules that must not regress:
@@ -266,7 +266,7 @@ Rules that keep it from flickering again:
   every start and takes the lock over. Without that there is no password field.
 - `PreLockDim.qml` writes the levels from before a dim to `$XDG_RUNTIME_DIR/caelestia-dim.json` and
   empties it after restoring them, so a new shell can undo a dim that a crash left behind.
-- `tests/shell_start_test.sh` kills a locked shell and checks both.
+- `tests/shell_windows_test.sh` kills a locked shell and checks both.
 
 ## The `sadaf` command
 
@@ -329,7 +329,8 @@ Rules that keep it from flickering again:
 - The place is stored in `<panel>.hoverEdge`; the usual place keeps its old name (`top`), so a bar on the right still mirrors it. `Panels`, `Regions` and `ContentWindow` never name an edge themselves.
 - The sidebar, messages, toasts and, in its lower corner, the utilities stay one group on the sidebar's side.
 - With a fixed bar at the same edge, resting on an empty part of it or at the screen edge behind it opens the panel too (`pushed`,
-  100 ms); `staysOverBar` keeps it open on the way. A panel the mouse left closes after `patience` (`leave`, `closeLeft`), never at once.
+  200 ms, 400 for a hidden bar); `staysOverBar` keeps it open on the way. A panel the mouse left closes after `patience` (`leave`, `closeLeft`), never at once.
+  These waits are as the user wants them: making the slide (`PanelAnim`) faster is no reason to shorten them.
 - `Panels` clips only while a panel slides out from behind the bar: panels are drawn in front of it.
 - The dashboard is a column at a side with room for it (`Content.narrow`). `DashFlow.js` places the cards of the first tab; the other
   tabs take `narrow` and `columnWidth`. Show a new card or tab in both forms.
@@ -624,8 +625,14 @@ Monday. It is not part of the merge job, because it needs the AUR and takes long
 
 ### Whole-shell test
 
-One run has a time limit of 7 minutes. The looks, the shutdown countdown and panels at the edges are a part of their own,
-`tests/shell_looks_test.sh` (`tests/shell_start/looks.sh`).
+One run has a time limit of 7 minutes, so there are three, each with a shell of its own (`SHELL_START_PART`). Keep them about
+equally long and below 5 minutes on a quiet computer; `gh run view <id> --log` has the time of every check.
+
+| Test | Checks |
+|---|---|
+| `tests/shell_start_test.sh` | The first start, the taskbar and its icons, every panel, the mouse |
+| `tests/shell_windows_test.sh` (`shell_start/windows.sh`) | Popouts, windows, clipboard, arranging widgets, messages, lock screen, settings |
+| `tests/shell_looks_test.sh` (`shell_start/looks.sh` and others) | Emojis, sizes, hovering icons, looks, shutdown countdown, panels at the edges |
 
 `tests/shell_start_test.sh` starts the real shell on an invisible screen (headless Sway,
 software drawing) and fails on any QML error, naming the panel or page. It runs in CI and is
