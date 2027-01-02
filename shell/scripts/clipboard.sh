@@ -70,6 +70,15 @@ copy() {
 press() {
     [[ "$(hyprctl dispatch "hl.dsp.send_shortcut({ mods = \"$1\", key = \"code:55\", window = \"address:$2\" })")" == ok ]] ||
         hyprctl dispatch sendshortcut "$1, code:55, address:$2" >/dev/null # Hyprland without Lua
+    resend_layout
+}
+
+# Hyprland tells the window that the first layout is on while it sends keys, and never takes that back.
+# Setting the layout that is on already makes it send the real one.
+resend_layout() {
+    local layout
+    layout=$(hyprctl devices -j 2>/dev/null | jq -r 'first(.keyboards[] | select(.main) | .active_layout_index) // empty')
+    [[ -z "$layout" ]] || hyprctl switchxkblayout all "$layout" >/dev/null
 }
 
 # Pastes into that window, and never into another than the one it was opened from

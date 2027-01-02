@@ -14,6 +14,9 @@ printf '#!/bin/sh\necho "$1" > "$T/copied.how"; echo "$2" > "$T/copied.type"; ca
 cat > "$T/bin/hyprctl" <<'E'
 #!/bin/sh
 [ "$1" = activewindow ] && exec cat "$T/window"
+[ "$1" = devices ] && exec cat "$T/devices"
+# Noted only once the keys are out: before them it would undo nothing
+[ "$1" = switchxkblayout ] && { [ -e "$T/keys" ] && echo "$2 $3" >> "$T/layout"; echo ok; exit; }
 case "$OLD$2" in old*hl.dsp*) echo "Invalid dispatcher"; exit ;; esac
 shift; echo "$@" > "$T/keys"; echo ok
 E
@@ -67,8 +70,16 @@ ok "pasting into an app" "$(cat "$T/copied") $(cat "$T/keys")" 'n3 hl.dsp.send_s
 window 0xb "$TERMINAL"; clip paste 0xb "$(id n4)"
 ok "pasting into a terminal" "$(cat "$T/copied") $(cat "$T/keys")" 'n4 hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "code:55", window = "address:0xb" })'
 OLD=old clip paste 0xb "$(id n4)"; ok "also where Hyprland has no Lua" "$(cat "$T/keys")" "sendshortcut CTRL SHIFT, code:55, address:0xb"
+# Hyprland's send_shortcut leaves the window on the first layout; setting the current one again sends it the real one
+echo '{"keyboards":[{"main":false,"active_layout_index":0},{"main":true,"active_layout_index":1}]}' > "$T/devices"
+window 0xa $$; rm -f "$T/keys" "$T/layout"; clip paste 0xa "$(id n3)"
+ok "the window is told the layout again after the keys" "$(cat "$T/layout" 2>/dev/null)" "all 1"
+window 0xb "$TERMINAL"; rm -f "$T/keys" "$T/layout"; clip paste-text 0xb "👋"
+ok "after an emoji too" "$(cat "$T/layout" 2>/dev/null)" "all 1"
+echo '{"keyboards":[]}' > "$T/devices"; rm -f "$T/keys" "$T/layout"; clip paste 0xb "$(id n3)"
+ok "with no main keyboard no layout is set" "$? $(ls "$T/layout" 2>/dev/null)" "0 "
 rm "$T/keys"; clip paste 0xa "$(id n2)"
-ok "never into another window" "$? $(cat "$T/copied") $(ls "$T/keys" 2>/dev/null)" "3 n2 "
+ok "never into another window" "$? $(cat "$T/copied") $(ls "$T/keys" "$T/layout" 2>/dev/null)" "3 n2 "
 clip paste "" "$(id n2)"; ok "without a window it is only copied" "$? $(ls "$T/keys" 2>/dev/null)" "0 "
 before="$(texts)"; window 0xb "$TERMINAL"; clip paste-text 0xb "👋🏿❤️"
 ok "pasting emojis" "$(cat "$T/copied") $(cat "$T/keys")" '👋🏿❤️ hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "code:55", window = "address:0xb" })'

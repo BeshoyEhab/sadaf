@@ -104,6 +104,7 @@ If Super+V still opens CopyQ, or Super+. still opens Emote, your own `~/.config/
 - The areas at the screen edge that open a panel are no longer marked in colour, unless you turn on "Mark the area".
 
 ### Fixed
+- Pasting from the clipboard history or the emoji picker no longer leaves the app typing in your first keyboard layout.
 - The line under the tabs of the dashboard stands under the open one again, also when the dashboard opens at another than the first.
 - Panels that slide out from behind the taskbar no longer cover its text and workspaces while they move.
 - **Overview (Super+Tab):** a preview no longer stays empty after its window changed its size. Previews follow the size while the

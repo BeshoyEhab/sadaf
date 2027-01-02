@@ -367,6 +367,7 @@ Rules that keep it from flickering again:
 - Never store what is marked secret (`CLIPBOARD_STATE`, `passwordManagerHint`), and never paste unless the window it was opened from
   has the focus again. Terminals get Ctrl+Shift+V, recognised by the program's name.
   Keys go out with Hyprland's `send_shortcut` and `code:55`, never `wtype`: on its keyboard V is where Escape is, which triggers shortcuts.
+  `send_shortcut` leaves the window on the first layout, so `press()` sets the current layout again afterwards (`resend_layout`).
 - The list is a `ScriptModel` of ids, so what a row remembers moves with its entry. Not a number: rows would keep the state of others.
   Pinned entries stand in the order they were pinned. Only scrolling, the arrow keys and a new search move the list, never a click.
 - Entries are untrusted text: `Text.PlainText` only.
